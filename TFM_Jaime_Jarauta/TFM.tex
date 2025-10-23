@@ -1,0 +1,270 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   TRABAJO DE FIN DE GRADO - BACHELOR'S DEGREE FINAL PROJECT
+%   Universidad Pontificia Comillas - ICAI
+%   University of Illinois at Urbana-Champaign
+%
+%   Autor: Jaime Jarauta Gastelu       <[email removed]>
+%   Director: Dr. Richard B. Sowers     <r-sowers@illinois.edu>
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt, a4paper]{book}
+
+% ----------------------------------------------------------------
+%% PACKAGES
+% ----------------------------------------------------------------
+
+\usepackage[utf8]{inputenc} % Set the
+\usepackage[utf8]{inputenc} % Set the utf8 input encoding
+\usepackage[spanish,english]{babel}  % English is the main language
+\usepackage[T1]{fontenc} % Adding extended character support
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{amsmath, amsfonts, amssymb} % Mathematical notation
+\usepackage{fancyhdr} % Header and footer customization
+\usepackage{titlesec} % Section printing customization
+\usepackage{graphicx} % Graphics import and tools
+\usepackage{geometry} % To modify the geometry of pages (margins and other lengths)
+\usepackage{booktabs} % To create beautiful tables
+\usepackage{hyperref} % "Advance" and easier referencing
+\usepackage{listings} % To add and format code. See
+\usepackage{xcolor} % Adds more colors to the available list
+\usepackage{amsmath} % Required for \text and math environments
+
+% Color Definitions
+\definecolor{mygreen}{rgb}{0,0.6,0}
+\definecolor{mymauve}{rgb}{0.58,0,0.82}
+\definecolor{backgray}{rgb}{0.94, 0.94,0.94}
+\definecolor{mygray}{rgb}{0.5, 0.5, 0.5}
+
+\lstset{
+  backgroundcolor=\color{backgray},   % choose the background color; you must add \usepackage{color} or \usepackage{xcolor}; should come as last argument
+  basicstyle=\footnotesize,        % the size of the fonts that are used for the code
+  breakatwhitespace=false,         % sets if automatic breaks should only happen at whitespace
+  breaklines=true,                 % sets automatic line breaking
+  captionpos=b,                    % sets the caption-position to bottom
+  commentstyle=\color{mygreen},    % comment style
+  deletekeywords={...},            % if you want to delete keywords from the given language
+  extendedchars=true,              % lets you use non-ASCII characters; for 8-bits encodings only, does not work with UTF-8
+  %frame=single,	                   % adds a frame around the code
+  keepspaces=true,                 % keeps spaces in text, useful for keeping indentation of code (possibly needs columns=flexible)
+  keywordstyle=\color{blue},       % keyword style
+  numbers=left,                    % where to put the line-numbers; possible values are (none, left, right)
+  numbersep=5pt,                   % how far the line-numbers are from the code
+  numberstyle=\tiny\color{mygray}, % the style that is used for the line-numbers
+  rulecolor=\color{black},         % if not set, the frame-color may be changed on line-breaks within not-black text (e.g. comments (green here))
+  showspaces=false,                % show spaces everywhere adding particular underscores; it overrides 'showstringspaces'
+  showstringspaces=false,          % underline spaces within strings only
+  showtabs=false,                  % show tabs within strings adding particular underscores
+  stepnumber=1,                    % the step between two line-numbers. If it's 1, each line will be numbered
+  stringstyle=\color{mymauve},     % string literal style
+  tabsize=4,	                   % sets default tabsize to 2 spaces
+  title=\lstname                   % show the filename of files included with \lstinputlisting; also try caption instead of title
+}
+
+\usepackage[final]{pdfpages} % Includes pdfs directly, not as images
+\usepackage{lipsum} % Dummy text to test the design
+\usepackage[backend=biber,
+            style=numeric,
+            citestyle=numeric,
+            sorting=none]{biblatex}
+        % Citation configuration. We use biblatex, which is more
+        % complex, but as customizable as it gets.
+        % Please, modify this to your liking.
+        % IMPORTANT: this requires biber to be installed and run every time
+        % you change the .bib file! To make it easier, if you are using TeXStudio, do the following:
+        % 1. Go to options. 2. Select the Build menu. 3 In standard bibliography, change bibtex to biber. 4. Profit
+        % These changes will allow the editor to detect any changes and "recompile" the files if needed.
+        % For other editors see: https://tex.stackexchange.com/questions/154751/biblatex-with-biber-configuring-my-editor-to-avoid-undefined-citations
+        % See link for a quick introduction: https://tex.stackexchange.com/questions/26516/how-to-use-biber/34136
+        % If you are having issues with the bibliography, please, search for how to install and run biber!
+\usepackage{afterpage}
+\usepackage{anysize}
+\usepackage{ragged2e}
+
+
+% Specialised packages
+\usepackage{algorithm2e} % To write beautiful algorithms
+\usepackage{pgfplots} % Create native LaTeX looking plots (other backends are available)
+\pgfplotsset{compat=1.18}
+\usepackage{todonotes} % Graphically create TODO entries
+\usepackage{siunitx} % Write Units in accordance with the SI organization
+\usepackage{eurosym} % Official Euro symbol
+\usepackage{caption} % List or avoid listing images
+\usepackage{enumitem} % http://ctan.org/pkg/enumitem
+
+% Credit to Xavi in StackOverflow - https://tex.stackexchange.com/questions/95029/add-source-to-figure-caption
+%\newcommand{\source}[1]{\caption*{Source: {#1}} }
+\newcommand{\source}[1]{\vspace{-5pt} \caption*{ Source: {#1}} }
+% \newcommand{\source}[1]{\caption*{\hfill Source: {#1}} }
+% Usage:
+%\begin{figure}
+%    \includegraphics{./imageName}
+%    \caption{Caption of the image.}\label{imageLabel}
+%    \caption*{Source: Source of the image.}
+%\end{figure}
+\usepackage{multirow} % To make tables with multiple rows
+\usepackage{multicol} % To make tables with multiple columns
+\usepackage{tabularx} % Better tables
+\usepackage{xurl} % Better url breaks
+
+
+% ----------------------------------------------------------------
+% PACKAGE CONFIGURATION
+% ----------------------------------------------------------------
+
+% Header and footer customization
+\fancyhf{}
+\fancyhead[LE]{\slshape \leftmark}
+\fancyhead[RO]{\slshape \nouppercase \rightmark}
+\fancyfoot[LE, RO]{\thepage}
+\setlength{\headheight}{14.49998pt}
+% IMPORTANT! If your chapter/section names are too long to nicely fit on the header, use the shortened variant:
+% \chapter[short tile]{actual long title} or \section[short title]{actual long title, title}
+
+% Add abstract environment to book style
+\newenvironment{abstract}%
+{\cleardoublepage \null \vfill \begin{center}%
+        \bfseries \abstractname \end{center}}%
+{\vfill\null}
+
+% Margin adjustment
+
+% Bibliography resource
+\addbibresource{references.bib}
+
+% Blank pages do not count towards pages
+\newcommand\blankpage{%
+    \null
+    \thispagestyle{empty}%
+    \addtocounter{page}{-1}%
+    \newpage}
+
+\setlength{\parskip}{\baselineskip}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% START OF THE DOCUMENT
+% ---
+
+\title{SIMULATION OF THE DYNAMICS OF A MOUNTAIN
+CAR IN A ROS/GAZEBO ENVIRONMENT}
+\author{Jaime Jarauta Gastelu}
+\date{May 2026}
+
+\begin{document}
+
+    % ----- TITLE PAGE -----
+    % Configuration
+    \frontmatter % First few pages
+    \pagestyle{empty} % We suppress the "fancy" headers in the front matter
+
+    \begin{titlepage}
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.3\linewidth]{Images/0.0/LogoUniversidad.png}
+       \end{figure}
+        \vspace{3em}
+        \begin{center}
+            \Large \MakeUppercase{Máster en Ingeniería en Tecnologías Industriales} \\ % Modify accordingly
+            \vspace{3.5em} % This just adds some vertical spacing
+            \large \MakeUppercase{TRABAJO FIN DE MÁSTER}\\ % Modify accordingly
+            \vspace{1em}
+            \Large \MakeUppercase{JAILBREAK DE LLMs MEDIANTE SUFIJOS ADVERSARIOS UNIVERSALES} % Write here the title of your study
+            \\ \large
+            \vspace{6em}
+            \large Autor \\ Jaime Jarauta Gastelu \\ % Your name
+            \vspace{1em}
+            Director \\ Dr. Álvaro López López  % Supervisor(s) name(s)
+        \end{center}
+        \vfill
+        \begin{center}
+            Madrid \\
+            Mayo 2026
+        \end{center}
+
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
+
+
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.3\linewidth]{Images/0.0/LogoUniversidad.png}
+       \end{figure}
+        \vspace{3em}
+        \begin{center}
+            \Large \MakeUppercase{Master's Degree in Industrial Engineering} \\ % Modify accordingly
+            \vspace{3.5em} % This just adds some vertical spacing
+            \large \MakeUppercase{MASTER'S THESIS}\\ % Modify accordingly
+            \vspace{1em}
+            \Large {JAILBREAKING LLMs VIA UNIVERSAL ADVERSARIAL SUFFIXES} % Write here the title of your study
+            \\ \large
+            \vspace{6em}
+            \large Author \\ Jaime Jarauta Gastelu \\ % Your name
+            \vspace{1em}
+            Director \\ Dr. Álvaro López López  % Supervisor(s) name(s)
+        \end{center}
+        \vfill
+        \begin{center}
+            Madrid \\
+            May 2026
+        \end{center}
+    \end{titlepage}
+    \newpage
+
+
+    % ----- PLAGIARISM ACKNOWLEDGEMENT -----
+    \input{Chapters/0.1-Introduction/plagiarism}
+    \newpage
+
+    % ----- ACKNOWLEDGEMENTS -----
+    \input{Chapters/0.1-Introduction/awknowledgments}
+    \afterpage{\blankpage}
+    \newpage
+
+    % ----- RESUMEN DEL PROYECTO -----
+    \begin{noindent}
+    \textrm{\input{Chapters/0.2-Abstract/abstract-es}}
+
+    \setcounter{figure}{0}
+    \newpage
+    % ----- PROJECT SUMMARY -----
+    \textrm{\input{Chapters/0.2-Abstract/abstract-en}}
+    \newpage
+    \end{noindent}
+    \setcounter{figure}{0}
+    \setlength{\parskip}{.5pt}
+
+    \tableofcontents % Create the index
+    \listoffigures % Create index of figures
+    \listoftables % Create index of tables
+    \lstlistoflistings % Create index for code sections
+    \setlength{\parskip}{\baselineskip}
+
+    \cleardoublepage % Open on right hand page (odd numbered)
+
+    \mainmatter
+    \pagestyle{fancy}
+
+    % Chapter 1 - Introduction
+    \chapter{Introduction}\label{chap:Ch1}
+        \section{Introduction}
+        \input{Chapters/1.0-Introduction/introduction}
+
+    \cleardoublepage
+    \printbibliography[heading=bibintoc]
+    % We print the entire bibliography of the document. The author recommends that, if the document contains tremendous amounts of references, that
+    % they should be written at the end of each chapter. Refer to https://www.overleaf.com/learn/latex/Bibliography_management_in_LaTeX for more
+    % information.
+
+    \appendix
+    \chapter{Code}
+    \section{Launch Files}\label{apn:Launch}
+        \subsection{car launch File}\label{apn:CarLaunch}
+            \input{Chapters/A.0-Code/A.0.1-Code}
+
+
+
+    \backmatter
+\end{document}
