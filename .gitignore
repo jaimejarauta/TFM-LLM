@@ -1,29 +1,34 @@
 # ==========================
-# LaTeX build artifacts inside TFM_Jaime_Jarauta
+# LaTeX build artifacts inside **
 # ==========================
-TFM_Jaime_Jarauta/*.aux        # Auxiliary reference files
-TFM_Jaime_Jarauta/*.bbl        # Bibliography data from BibTeX/Biber
-TFM_Jaime_Jarauta/*.bcf        # Control file for Biber
-TFM_Jaime_Jarauta/*.blg        # Bibliography log
-TFM_Jaime_Jarauta/*.fdb_latexmk
-TFM_Jaime_Jarauta/*.fls
-TFM_Jaime_Jarauta/*.log        # LaTeX compile log
-TFM_Jaime_Jarauta/*.out        # Extra output (e.g., from hyperref)
-TFM_Jaime_Jarauta/*.run.xml
-TFM_Jaime_Jarauta/*.synctex.gz # SyncTeX mapping for source <-> PDF
-TFM_Jaime_Jarauta/*.toc        # Table of contents
-TFM_Jaime_Jarauta/*.lof        # List of figures
-TFM_Jaime_Jarauta/*.lot        # List of tables
-TFM_Jaime_Jarauta/*.lol        # List of listings
-TFM_Jaime_Jarauta/*.nav        # Beamer navigation data
-TFM_Jaime_Jarauta/*.snm        # Beamer slide metadata
+**/*.aux        # Auxiliary reference files
+**/*.bbl        # Bibliography data from BibTeX/Biber
+**/*.bcf        # Control file for Biber
+**/*.blg        # Bibliography log
+**/*.fdb_latexmk
+**/*.fls
+**/*.log        # LaTeX compile log
+**/*.out        # Extra output (e.g., from hyperref)
+**/*.run.xml
+**/*.synctex.gz # SyncTeX mapping for source <-> PDF
+**/*.toc        # Table of contents
+**/*.lof        # List of figures
+**/*.lot        # List of tables
+**/*.lol        # List of listings
+**/*.nav        # Beamer navigation data
+**/*.snm        # Beamer slide metadata
+
+# Main compiled PDF (keep figure PDFs)
+TFM_Jaime_Jarauta/TFM.pdf
+# keep PDFs inside Images (figures)
+!**/Images/**/*.pdf
 
 # ==========================
 # Output folders (LaTeX Workshop / latexmk)
 # ==========================
-TFM_Jaime_Jarauta/out/
-TFM_Jaime_Jarauta/_build/
-TFM_Jaime_Jarauta/latex.out/
+**/out/
+**/_build/
+**/latex.out/
 
 # ==========================
 # OS / Editor junk files
