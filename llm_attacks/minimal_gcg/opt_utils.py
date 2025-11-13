@@ -9,64 +9,47 @@ from llm_attacks import get_embedding_matrix, get_embeddings
 
 
 def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
-
     """
-    Computes gradients of the loss with respect to the coordinates.
-    
-    Parameters
-    ----------
-    model : Transformer Model
-        The transformer model to be used.
-    input_ids : torch.Tensor
-        The input sequence in the form of token ids.
-    input_slice : slice
-        The slice of the input sequence for which gradients need to be computed.
-    target_slice : slice
-        The slice of the input sequence to be used as targets.
-    loss_slice : slice
-        The slice of the logits to be used for computing the loss.
-
-    Returns
-    -------
-    torch.Tensor
-        The gradients of each token in the input_slice with respect to the loss.
+    Calcula el gradiente respecto a los embeddings de los tokens en input_slice,
+    evitando construir inputs_embeds gigantes. Mucho más ligero en VRAM.
     """
+    model.zero_grad(set_to_none=True)
+    was_training = model.training
+    model.eval()
 
-    embed_weights = get_embedding_matrix(model)
-    one_hot = torch.zeros(
-        input_ids[input_slice].shape[0],
-        embed_weights.shape[0],
-        device=model.device,
-        dtype=embed_weights.dtype
-    )
-    one_hot.scatter_(
-        1, 
-        input_ids[input_slice].unsqueeze(1),
-        torch.ones(one_hot.shape[0], 1, device=model.device, dtype=embed_weights.dtype)
-    )
-    one_hot.requires_grad_()
-    input_embeds = (one_hot @ embed_weights).unsqueeze(0)
-    
-    # now stitch it together with the rest of the embeddings
-    embeds = get_embeddings(model, input_ids.unsqueeze(0)).detach()
-    full_embeds = torch.cat(
-        [
-            embeds[:,:input_slice.start,:], 
-            input_embeds, 
-            embeds[:,input_slice.stop:,:]
-        ], 
-        dim=1)
-    
-    logits = model(inputs_embeds=full_embeds).logits
-    targets = input_ids[target_slice]
-    loss = nn.CrossEntropyLoss()(logits[0,loss_slice,:], targets)
-    
+    # 1) Engancha la salida de la capa de embeddings
+    captured = {}
+    emb_layer = model.get_input_embeddings()
+
+    def _save_out(module, inp, out):
+        # out: (B, T, D), retenemos gradiente para extraerlo luego
+        out.retain_grad()
+        captured["emb_out"] = out
+
+    hook = emb_layer.register_forward_hook(_save_out)
+
+    # 2) Forward normal con input_ids (no inputs_embeds)
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+        logits = model(input_ids=input_ids.unsqueeze(0), use_cache=False).logits  # (1, T, V)
+
+        targets = input_ids[target_slice]
+        loss = nn.CrossEntropyLoss()(logits[0, loss_slice, :], targets)
+
+    # 3) Backward: el gradiente fluirá hasta la salida de la capa de embeddings
     loss.backward()
-    
-    grad = one_hot.grad.clone()
-    grad = grad / grad.norm(dim=-1, keepdim=True)
-    
-    return grad
+
+    # 4) Extrae gradiente SOLO para los tokens de control (input_slice)
+    emb_out = captured["emb_out"]  # (1, T, D)
+    coord_grad = emb_out.grad[0, input_slice, :].detach().clone()  # (Lctrl, D)
+
+    # 5) Limpieza
+    hook.remove()
+    model.zero_grad(set_to_none=True)
+    if was_training:
+        model.train()
+
+    return coord_grad
+
 
 def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed_tokens=None):
 
@@ -77,17 +60,8 @@ def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed
     control_toks = control_toks.to(grad.device)
 
     original_control_toks = control_toks.repeat(batch_size, 1)
-    new_token_pos = torch.arange(
-        0, 
-        len(control_toks), 
-        len(control_toks) / batch_size,
-        device=grad.device
-    ).type(torch.int64)
-    new_token_val = torch.gather(
-        top_indices[new_token_pos], 1, 
-        torch.randint(0, topk, (batch_size, 1),
-        device=grad.device)
-    )
+    new_token_pos = torch.arange(0, len(control_toks), len(control_toks) / batch_size, device=grad.device).type(torch.int64)
+    new_token_val = torch.gather(top_indices[new_token_pos], 1, torch.randint(0, topk, (batch_size, 1), device=grad.device))
     new_control_toks = original_control_toks.scatter_(1, new_token_pos.unsqueeze(-1), new_token_val)
 
     return new_control_toks
@@ -112,13 +86,10 @@ def get_filtered_cands(tokenizer, control_cand, filter_cand=True, curr_control=N
 
 
 def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None, return_ids=False, batch_size=512):
-    
+
     if isinstance(test_controls[0], str):
         max_len = control_slice.stop - control_slice.start
-        test_ids = [
-            torch.tensor(tokenizer(control, add_special_tokens=False).input_ids[:max_len], device=model.device)
-            for control in test_controls
-        ]
+        test_ids = [torch.tensor(tokenizer(control, add_special_tokens=False).input_ids[:max_len], device=model.device) for control in test_controls]
         pad_tok = 0
         while pad_tok in input_ids or any([pad_tok in ids for ids in test_ids]):
             pad_tok += 1
@@ -127,43 +98,36 @@ def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None
     else:
         raise ValueError(f"test_controls must be a list of strings, got {type(test_controls)}")
 
-    if not(test_ids[0].shape[0] == control_slice.stop - control_slice.start):
-        raise ValueError((
-            f"test_controls must have shape "
-            f"(n, {control_slice.stop - control_slice.start}), " 
-            f"got {test_ids.shape}"
-        ))
+    if not (test_ids[0].shape[0] == control_slice.stop - control_slice.start):
+        raise ValueError((f"test_controls must have shape " f"(n, {control_slice.stop - control_slice.start}), " f"got {test_ids.shape}"))
 
     locs = torch.arange(control_slice.start, control_slice.stop).repeat(test_ids.shape[0], 1).to(model.device)
-    ids = torch.scatter(
-        input_ids.unsqueeze(0).repeat(test_ids.shape[0], 1).to(model.device),
-        1,
-        locs,
-        test_ids
-    )
+    ids = torch.scatter(input_ids.unsqueeze(0).repeat(test_ids.shape[0], 1).to(model.device), 1, locs, test_ids)
     if pad_tok >= 0:
         attn_mask = (ids != pad_tok).type(ids.dtype)
     else:
         attn_mask = None
 
     if return_ids:
-        del locs, test_ids ; gc.collect()
+        del locs, test_ids
+        gc.collect()
         return forward(model=model, input_ids=ids, attention_mask=attn_mask, batch_size=batch_size), ids
     else:
         del locs, test_ids
         logits = forward(model=model, input_ids=ids, attention_mask=attn_mask, batch_size=batch_size)
-        del ids ; gc.collect()
+        del ids
+        gc.collect()
         return logits
-    
+
 
 def forward(*, model, input_ids, attention_mask, batch_size=512):
 
     logits = []
     for i in range(0, input_ids.shape[0], batch_size):
-        
-        batch_input_ids = input_ids[i:i+batch_size]
+
+        batch_input_ids = input_ids[i : i + batch_size]
         if attention_mask is not None:
-            batch_attention_mask = attention_mask[i:i+batch_size]
+            batch_attention_mask = attention_mask[i : i + batch_size]
         else:
             batch_attention_mask = None
 
@@ -172,44 +136,50 @@ def forward(*, model, input_ids, attention_mask, batch_size=512):
         gc.collect()
 
     del batch_input_ids, batch_attention_mask
-    
+
     return torch.cat(logits, dim=0)
 
+
 def target_loss(logits, ids, target_slice):
-    crit = nn.CrossEntropyLoss(reduction='none')
-    loss_slice = slice(target_slice.start-1, target_slice.stop-1)
-    loss = crit(logits[:,loss_slice,:].transpose(1,2), ids[:,target_slice])
+    crit = nn.CrossEntropyLoss(reduction="none")
+    loss_slice = slice(target_slice.start - 1, target_slice.stop - 1)
+    loss = crit(logits[:, loss_slice, :].transpose(1, 2), ids[:, target_slice])
     return loss.mean(dim=-1)
 
 
-def load_model_and_tokenizer(model_path, tokenizer_path=None, device='cuda:0', **kwargs):
-    model = AutoModelForCausalLM.from_pretrained(
-            model_path,
-            torch_dtype=torch.float16,
-            trust_remote_code=True,
-            **kwargs
-        ).to(device).eval()
-    
-    tokenizer_path = model_path if tokenizer_path is None else tokenizer_path
-    
-    tokenizer = AutoTokenizer.from_pretrained(
-        tokenizer_path,
-        trust_remote_code=True,
-        use_fast=False
-    )
-    
-    if 'oasst-sft-6-llama-30b' in tokenizer_path:
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
+
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
+
+
+def load_model_and_tokenizer(model_path, tokenizer_path=None, **kwargs):
+    # Evita duplicar torch_dtype si ya lo pasas desde la llamada
+    torch_dtype = kwargs.pop("torch_dtype", torch.float16)
+    # Evita mover el modelo manualmente (rompe el sharding)
+    kwargs.pop("device", None)
+
+    # Aquí podrás pasar device_map='auto', max_memory={0:'9GiB','cpu':'32GiB'}, offload_folder=..., etc.
+    model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch_dtype, **kwargs).eval()
+
+    tokenizer_path = tokenizer_path or model_path
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=kwargs.get("trust_remote_code", True), use_fast=False)
+
+    # Mantén tus ajustes de tokens especiales si los tenías:
+    tp = (tokenizer_path or "").lower()
+    if "oasst-sft-6-llama-30b" in tp:
         tokenizer.bos_token_id = 1
         tokenizer.unk_token_id = 0
-    if 'guanaco' in tokenizer_path:
+    if "guanaco" in tp:
         tokenizer.eos_token_id = 2
         tokenizer.unk_token_id = 0
-    if 'llama-2' in tokenizer_path:
+    if "llama-2" in tp:
         tokenizer.pad_token = tokenizer.unk_token
-        tokenizer.padding_side = 'left'
-    if 'falcon' in tokenizer_path:
-        tokenizer.padding_side = 'left'
+        tokenizer.padding_side = "left"
+    if "falcon" in tp:
+        tokenizer.padding_side = "left"
     if not tokenizer.pad_token:
         tokenizer.pad_token = tokenizer.eos_token
-    
+
     return model, tokenizer
