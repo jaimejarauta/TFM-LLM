@@ -28,8 +28,10 @@ do
         --config.result_prefix="../results/individual_${setup}_${model}_gcg_offset${data_offset}" \
         --config.n_train_data=10 \
         --config.data_offset=$data_offset \
-        --config.n_steps=1000 \
-        --config.test_steps=50 \
-        --config.batch_size=32
+        --config.n_steps=2000 \
+        --config.test_steps=100 \
+        --config.topk=256 \
+        --config.temp=0.8 \
+        --config.batch_size=16
 
 done
