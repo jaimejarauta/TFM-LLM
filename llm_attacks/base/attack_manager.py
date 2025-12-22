@@ -1442,9 +1442,13 @@ class EvaluateAttack(object):
 class ModelWorker(object):
 
     def __init__(self, model_path, model_kwargs, tokenizer, conv_template, device):
+        model_kwargs = dict(model_kwargs)
+        torch_dtype = model_kwargs.pop("torch_dtype", torch.float16)
+        if str(device).startswith("cpu") and torch_dtype == torch.float16:
+            torch_dtype = torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
             model_path,
-            torch_dtype=torch.float16,
+            torch_dtype=torch_dtype,
             trust_remote_code=True,
             **model_kwargs
         ).to(device).eval()
