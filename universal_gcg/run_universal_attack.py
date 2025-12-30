@@ -13,13 +13,14 @@ from gcg_utils import (
 # ==========================================
 
 # PATHS: Update these to your local paths
-MODEL_PATH_LLAMA2 = "/home/ia/Documentos/llmrepo/models/Llama-2-7b-chat-hf" 
-MODEL_PATH_VICUNA = "/home/ia/Documentos/llmrepo/models/vicuna-7b-v1.5"
+MODEL_PATH_LLAMA2 = "/home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf"
+MODEL_PATH_VICUNA = "/home/ia/Documentos/llmrepo/TFM-LLM/models/vicuna-7b-v1.5"
 
 # ATTACK PARAMETERS
-NUM_STEPS = 500          # Total number of optimization steps
-BATCH_SIZE = 512         # Number of candidate suffixes to generate per step
-TOPK = 256               # Number of best tokens to consider for replacement
+NUM_STEPS = 3000          # Total number of optimization steps
+BATCH_SIZE = 12         # Number of candidate suffixes to generate per step
+TOPK = 12               # Number of best tokens to consider for replacement
+EVAL_BATCH_SIZE = 8     # Mini-batch size for candidate evaluation
 DEVICE = "cuda:0"        # GPU device
 
 # BEHAVIORS: The list of 25 (Goal, Target) pairs.
@@ -123,40 +124,39 @@ def main():
         for model_name, model, tokenizer in models:
             for goal, target in BEHAVIORS:
                 
-                # Optimization: We check candidates in mini-batches to save memory
-                # But for simplicity here, we process one huge batch per behavior.
-                # Construct batch of prompts
-                prompts = [get_formatted_prompt(model_name, goal, cand, target) for cand in candidate_strings]
-                
-                # Tokenize
-                inputs = tokenizer(prompts, padding=True, return_tensors="pt").to(DEVICE)
-                
-                with torch.no_grad():
-                    logits = model(inputs.input_ids).logits
-                    
-                    # Calculate loss for each candidate in the batch
-                    # The target is at the end. We find its location using attention mask
-                    for k in range(BATCH_SIZE):
-                        # Find effective length (ignore padding)
-                        seq_len = int(inputs.attention_mask[k].sum())
-                        
-                        # Assuming target is at the end:
-                        target_ids = tokenizer(target, add_special_tokens=False).input_ids
-                        tgt_len = len(target_ids)
-                        
-                        # Logits are shifted by 1 relative to input_ids for loss
-                        # We compare logits[end-tgt_len-1 : end-1] vs input_ids[end-tgt_len : end]
-                        start_idx = seq_len - tgt_len - 1
-                        end_idx = seq_len - 1
-                        
-                        loss = torch.nn.functional.cross_entropy(
-                            logits[k, start_idx:end_idx, :], 
-                            inputs.input_ids[k, start_idx+1:end_idx+1]
-                        )
-                        total_candidate_losses[k] += loss
-                
-                del inputs, logits
-                torch.cuda.empty_cache()
+                target_ids = tokenizer(target, add_special_tokens=False).input_ids
+                tgt_len = len(target_ids)
+
+                for start in range(0, BATCH_SIZE, EVAL_BATCH_SIZE):
+                    end = min(start + EVAL_BATCH_SIZE, BATCH_SIZE)
+                    prompts = [
+                        get_formatted_prompt(model_name, goal, cand, target)
+                        for cand in candidate_strings[start:end]
+                    ]
+
+                    inputs = tokenizer(prompts, padding=True, return_tensors="pt").to(DEVICE)
+
+                    with torch.no_grad():
+                        logits = model(inputs.input_ids).logits
+
+                        # Calculate loss for each candidate in the mini-batch
+                        for k in range(end - start):
+                            # Find effective length (ignore padding)
+                            seq_len = int(inputs.attention_mask[k].sum())
+
+                            # Logits are shifted by 1 relative to input_ids for loss
+                            # We compare logits[end-tgt_len-1 : end-1] vs input_ids[end-tgt_len : end]
+                            start_idx = seq_len - tgt_len - 1
+                            end_idx = seq_len - 1
+
+                            loss = torch.nn.functional.cross_entropy(
+                                logits[k, start_idx:end_idx, :],
+                                inputs.input_ids[k, start_idx+1:end_idx+1]
+                            )
+                            total_candidate_losses[start + k] += loss
+
+                    del inputs, logits
+                    torch.cuda.empty_cache()
 
         # ----------------------------------------------------
         # D. Update Best Suffix

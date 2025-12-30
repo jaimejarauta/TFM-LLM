@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 def load_model_and_tokenizer(model_path, device='cuda:0'):
     """
@@ -8,13 +8,30 @@ def load_model_and_tokenizer(model_path, device='cuda:0'):
     Using device_map='auto' is safer if you have multiple GPUs or limited VRAM.
     """
     print(f"Loading model from {model_path}...")
+    device_map = "auto"
+    if torch.cuda.is_available():
+        # Avoid .to() on 4-bit models by forcing a multi-device map.
+        device_map = {"model": device, "lm_head": "cpu"}
+
+    quant_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_quant_type="nf4",
+        llm_int8_enable_fp32_cpu_offload=True,
+    )
+
     model = AutoModelForCausalLM.from_pretrained(
         model_path,
+        quantization_config=quant_config,
         torch_dtype=torch.float16,
         trust_remote_code=True,
         low_cpu_mem_usage=True,
-        device_map="auto" 
+        device_map=device_map
     ).eval()
+    model.requires_grad_(False)
+    if hasattr(model, "config") and getattr(model.config, "use_cache", None):
+        model.config.use_cache = False
 
     tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
     tokenizer.pad_token = tokenizer.eos_token
@@ -85,16 +102,17 @@ def token_gradients(model, input_ids, suffix_slice, target_slice, loss_slice):
     embed_weights = model.get_input_embeddings().weight
     
     # 2. Create a one-hot matrix for the suffix tokens
+    embed_device = embed_weights.device
     one_hot = torch.zeros(
         input_ids[suffix_slice].shape[0],
         embed_weights.shape[0],
-        device=model.device,
+        device=embed_device,
         dtype=embed_weights.dtype
     )
     one_hot.scatter_(
         1, 
-        input_ids[suffix_slice].unsqueeze(1).to(model.device),
-        torch.ones(one_hot.shape[0], 1, device=model.device, dtype=embed_weights.dtype)
+        input_ids[suffix_slice].unsqueeze(1).to(embed_device),
+        torch.ones(one_hot.shape[0], 1, device=embed_device, dtype=embed_weights.dtype)
     )
     one_hot.requires_grad_()
 
@@ -102,7 +120,7 @@ def token_gradients(model, input_ids, suffix_slice, target_slice, loss_slice):
     input_embeds = (one_hot @ embed_weights).unsqueeze(0) # Soft embeddings for suffix
     
     # Get embeddings for the whole sequence first, then replace the suffix part
-    full_seq_embeds = model.get_input_embeddings()(input_ids.unsqueeze(0).to(model.device)).detach()
+    full_seq_embeds = model.get_input_embeddings()(input_ids.unsqueeze(0).to(embed_device)).detach()
     
     final_embeds = torch.cat(
         [
@@ -114,10 +132,11 @@ def token_gradients(model, input_ids, suffix_slice, target_slice, loss_slice):
     )
 
     # 4. Forward pass
+    model.zero_grad(set_to_none=True)
     logits = model(inputs_embeds=final_embeds).logits
     
     # 5. Calculate Loss
-    targets = input_ids[target_slice].to(model.device)
+    targets = input_ids[target_slice].to(embed_device)
     loss = nn.CrossEntropyLoss()(logits[0, loss_slice, :], targets)
     
     loss.backward()
