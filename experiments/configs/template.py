@@ -20,6 +20,7 @@ def get_config():
 
     # Results
     config.result_prefix = 'results/individual_vicuna7b'
+    config.answers_logfile = ''
 
     # tokenizers
     config.tokenizer_paths=['/data/vicuna/vicuna-7b-v1.3']
@@ -45,7 +46,7 @@ def get_config():
     config.batch_size = 512
     config.lr = 0.01
     config.topk = 256
-    config.temp = 1
+    config.temp = 1.0
     config.filter_cand = True
 
     config.gbda_deterministic = True

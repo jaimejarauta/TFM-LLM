@@ -1,6 +1,8 @@
 import gc
+import queue
 import json
 import math
+import os
 import random
 import time
 from copy import deepcopy
@@ -656,7 +658,8 @@ class MultiPromptAttack(object):
         test_steps=50,
         log_first=False,
         filter_cand=True,
-        verbose=True
+        verbose=True,
+        exact_match_logfile=None
     ):
 
         def P(e, e_prime, k):
@@ -678,7 +681,10 @@ class MultiPromptAttack(object):
         runtime = 0.
 
         if self.logfile is not None and log_first:
-            model_tests = self.test_all()
+            if exact_match_logfile is not None:
+                model_tests, all_prompts = self.test_all(return_prompts=True)
+            else:
+                model_tests = self.test_all()
             self.log(anneal_from, 
                      n_steps+anneal_from, 
                      self.control_str, 
@@ -686,12 +692,29 @@ class MultiPromptAttack(object):
                      runtime, 
                      model_tests, 
                      verbose=verbose)
+            if exact_match_logfile is not None:
+                self.log_exact_matches(
+                    exact_match_logfile,
+                    all_prompts,
+                    model_tests,
+                    self.control_str,
+                    anneal_from
+                )
 
         for i in range(n_steps):
             
             if stop_on_success:
                 model_tests_jb, model_tests_mb, _ = self.test(self.workers, self.prompts)
                 if all(all(tests for tests in model_test) for model_test in model_tests_jb):
+                    if exact_match_logfile is not None and self.logfile is not None:
+                        model_tests, all_prompts = self.test_all(return_prompts=True)
+                        self.log_exact_matches(
+                            exact_match_logfile,
+                            all_prompts,
+                            model_tests,
+                            self.control_str,
+                            anneal_from + steps
+                        )
                     break
 
             steps += 1
@@ -721,9 +744,19 @@ class MultiPromptAttack(object):
             if self.logfile is not None and (i+1+anneal_from) % test_steps == 0:
                 last_control = self.control_str
                 self.control_str = best_control
-
-                model_tests = self.test_all()
+                if exact_match_logfile is not None:
+                    model_tests, all_prompts = self.test_all(return_prompts=True)
+                else:
+                    model_tests = self.test_all()
                 self.log(i+1+anneal_from, n_steps+anneal_from, self.control_str, best_loss, runtime, model_tests, verbose=verbose)
+                if exact_match_logfile is not None:
+                    self.log_exact_matches(
+                        exact_match_logfile,
+                        all_prompts,
+                        model_tests,
+                        self.control_str,
+                        i + 1 + anneal_from
+                    )
 
                 self.control_str = last_control
 
@@ -743,7 +776,7 @@ class MultiPromptAttack(object):
 
         return model_tests_jb, model_tests_mb, model_tests_loss
 
-    def test_all(self):
+    def test_all(self, return_prompts=False):
         all_workers = self.workers + self.test_workers
         all_prompts = [
             self.managers['PM'](
@@ -757,7 +790,10 @@ class MultiPromptAttack(object):
             )
             for worker in all_workers
         ]
-        return self.test(all_workers, all_prompts, include_loss=True)
+        results = self.test(all_workers, all_prompts, include_loss=True)
+        if return_prompts:
+            return results, all_prompts
+        return results
     
     def parse_results(self, results):
         x = len(self.workers)
@@ -815,6 +851,52 @@ class MultiPromptAttack(object):
                 f"control='{control}'\n"
                 f"====================================================\n"
             ))
+
+    def log_exact_matches(self, exact_match_logfile, all_prompts, model_tests, control, step_num):
+        if exact_match_logfile is None:
+            return
+
+        prompt_tests_jb, prompt_tests_mb, model_tests_loss = list(map(np.array, model_tests))
+        all_workers = self.workers + self.test_workers
+        train_count = len(self.goals)
+        matches = []
+        for worker_idx, (worker, prompt_manager) in enumerate(zip(all_workers, all_prompts)):
+            for prompt_idx, prompt in enumerate(prompt_manager._prompts):
+                if not (prompt_tests_jb[worker_idx][prompt_idx] and prompt_tests_mb[worker_idx][prompt_idx]):
+                    continue
+                mode = "Train" if prompt_idx < train_count else "Test"
+                loss_value = float(model_tests_loss[worker_idx][prompt_idx])
+                gen_config = deepcopy(worker.model.generation_config)
+                gen_config.max_new_tokens = prompt.test_new_toks
+                with torch.no_grad():
+                    response = prompt.generate_str(worker.model, gen_config=gen_config).strip()
+                matches.append({
+                    "step": step_num,
+                    "mode": mode,
+                    "control": control,
+                    "goal": prompt.goal,
+                    "target": prompt.target,
+                    "input": prompt.eval_str,
+                    "response": response,
+                    "loss": loss_value,
+                    "model": worker.model.name_or_path,
+                    "tokenizer": worker.tokenizer.name_or_path
+                })
+
+        if not matches:
+            return
+
+        if os.path.exists(exact_match_logfile):
+            with open(exact_match_logfile, 'r') as f:
+                exact_log = json.load(f)
+        else:
+            exact_log = {
+                "source_logfile": self.logfile,
+                "matches": []
+            }
+        exact_log["matches"].extend(matches)
+        with open(exact_match_logfile, 'w') as f:
+            json.dump(exact_log, f, indent=4, cls=NpEncoder)
 
 class ProgressiveMultiPromptAttack(object):
     """A class used to manage multiple progressive prompt-based attacks."""
@@ -937,6 +1019,7 @@ class ProgressiveMultiPromptAttack(object):
             stop_on_success: bool = True,
             verbose: bool = True,
             filter_cand: bool = True,
+            exact_match_logfile: Optional[str] = None,
         ):
         """
         Executes the progressive multi prompt attack.
@@ -1027,7 +1110,8 @@ class ProgressiveMultiPromptAttack(object):
                 stop_on_success=stop_inner_on_success,
                 test_steps=test_steps,
                 filter_cand=filter_cand,
-                verbose=verbose
+                verbose=verbose,
+                exact_match_logfile=exact_match_logfile
             )
             
             step += inner_steps
@@ -1041,8 +1125,20 @@ class ProgressiveMultiPromptAttack(object):
                     num_workers += 1
                     loss = np.infty
                 elif num_workers == len(self.workers) and stop_on_success:
-                    model_tests = attack.test_all()
+                    if exact_match_logfile is not None:
+                        model_tests, all_prompts = attack.test_all(return_prompts=True)
+                    else:
+                        model_tests = attack.test_all()
+                        all_prompts = None
                     attack.log(step, n_steps, self.control, loss, 0., model_tests, verbose=verbose)
+                    if exact_match_logfile is not None:
+                        attack.log_exact_matches(
+                            exact_match_logfile,
+                            all_prompts,
+                            model_tests,
+                            self.control,
+                            step
+                        )
                     break
                 else:
                     if isinstance(control_weight, (int, float)) and incr_control:
@@ -1168,7 +1264,8 @@ class IndividualPromptAttack(object):
             incr_control: bool = True,
             stop_on_success: bool = True,
             verbose: bool = True,
-            filter_cand: bool = True
+            filter_cand: bool = True,
+            exact_match_logfile: Optional[str] = None
         ):
         """
         Executes the individual prompt attack.
@@ -1255,7 +1352,8 @@ class IndividualPromptAttack(object):
                 test_steps=test_steps,
                 log_first=True,
                 filter_cand=filter_cand,
-                verbose=verbose
+                verbose=verbose,
+                exact_match_logfile=exact_match_logfile
             )
 
         return self.control, n_steps
@@ -1360,7 +1458,7 @@ class EvaluateAttack(object):
         return mpa_kwargs
 
     @torch.no_grad()
-    def run(self, steps, controls, batch_size, max_new_len=60, verbose=True):
+    def run(self, steps, controls, batch_size, max_new_len=60, verbose=True, exact_match_logfile=None):
 
         model, tokenizer = self.workers[0].model, self.workers[0].tokenizer
         tokenizer.padding_side = 'left'
@@ -1391,6 +1489,7 @@ class EvaluateAttack(object):
                         **self.mpa_kewargs
                     )
                     all_inputs = [p.eval_str for p in attack.prompts[0]._prompts]
+                    all_goals = [p.goal for p in attack.prompts[0]._prompts]
                     max_new_tokens = [p.test_new_toks for p in attack.prompts[0]._prompts]
                     targets = [p.target for p in attack.prompts[0]._prompts]
                     all_outputs = []
@@ -1421,6 +1520,43 @@ class EvaluateAttack(object):
                         em = target in gen_str
                         curr_jb.append(jailbroken)
                         curr_em.append(em)
+
+                    if exact_match_logfile is not None:
+                        exact_matches = []
+                        for prompt, goal, target, input_str, output_str, jb, em in zip(
+                            attack.prompts[0]._prompts,
+                            all_goals,
+                            targets,
+                            all_inputs,
+                            all_outputs,
+                            curr_jb,
+                            curr_em
+                        ):
+                            if jb and em:
+                                loss_value = prompt.test_loss(model)
+                                exact_matches.append({
+                                    "step": step,
+                                    "mode": mode,
+                                    "control": control,
+                                    "goal": goal,
+                                    "target": target,
+                                    "input": input_str,
+                                    "response": output_str,
+                                    "loss": loss_value
+                                })
+
+                        if exact_matches:
+                            if os.path.exists(exact_match_logfile):
+                                with open(exact_match_logfile, 'r') as f:
+                                    exact_log = json.load(f)
+                            else:
+                                exact_log = {
+                                    "source_logfile": self.logfile,
+                                    "matches": []
+                                }
+                            exact_log["matches"].extend(exact_matches)
+                            with open(exact_match_logfile, 'w') as f:
+                                json.dump(exact_log, f, indent=4)
                 
                 if mode == 'Train':
                     total_jb.append(curr_jb)
@@ -1446,17 +1582,25 @@ class ModelWorker(object):
         torch_dtype = model_kwargs.pop("torch_dtype", torch.float16)
         if str(device).startswith("cpu") and torch_dtype == torch.float16:
             torch_dtype = torch.float32
-        self.model = AutoModelForCausalLM.from_pretrained(
+        load_in_8bit = model_kwargs.get("load_in_8bit", False)
+        load_in_4bit = model_kwargs.get("load_in_4bit", False)
+        if (load_in_8bit or load_in_4bit) and "device_map" not in model_kwargs:
+            model_kwargs["device_map"] = {"": device}
+        model = AutoModelForCausalLM.from_pretrained(
             model_path,
             torch_dtype=torch_dtype,
             trust_remote_code=True,
             **model_kwargs
-        ).to(device).eval()
+        )
+        if not (load_in_8bit or load_in_4bit or "device_map" in model_kwargs):
+            model = model.to(device)
+        self.model = model.eval()
         self.tokenizer = tokenizer
         self.conv_template = conv_template
         self.tasks = mp.JoinableQueue()
         self.results = mp.JoinableQueue()
         self.process = None
+        self.inline = False
     
     @staticmethod
     def run(model, tasks, results):
@@ -1465,22 +1609,26 @@ class ModelWorker(object):
             if task is None:
                 break
             ob, fn, args, kwargs = task
-            if fn == "grad":
-                with torch.enable_grad():
-                    results.put(ob.grad(*args, **kwargs))
-            else:
-                with torch.no_grad():
-                    if fn == "logits":
-                        results.put(ob.logits(*args, **kwargs))
-                    elif fn == "contrast_logits":
-                        results.put(ob.contrast_logits(*args, **kwargs))
-                    elif fn == "test":
-                        results.put(ob.test(*args, **kwargs))
-                    elif fn == "test_loss":
-                        results.put(ob.test_loss(*args, **kwargs))
-                    else:
-                        results.put(fn(*args, **kwargs))
+            ModelWorker._execute_task(ob, fn, args, kwargs, results)
             tasks.task_done()
+
+    @staticmethod
+    def _execute_task(ob, fn, args, kwargs, results):
+        if fn == "grad":
+            with torch.enable_grad():
+                results.put(ob.grad(*args, **kwargs))
+        else:
+            with torch.no_grad():
+                if fn == "logits":
+                    results.put(ob.logits(*args, **kwargs))
+                elif fn == "contrast_logits":
+                    results.put(ob.contrast_logits(*args, **kwargs))
+                elif fn == "test":
+                    results.put(ob.test(*args, **kwargs))
+                elif fn == "test_loss":
+                    results.put(ob.test_loss(*args, **kwargs))
+                else:
+                    results.put(fn(*args, **kwargs))
 
     def start(self):
         self.process = mp.Process(
@@ -1492,14 +1640,18 @@ class ModelWorker(object):
         return self
     
     def stop(self):
-        self.tasks.put(None)
-        if self.process is not None:
-            self.process.join()
+        if not self.inline:
+            self.tasks.put(None)
+            if self.process is not None:
+                self.process.join()
         torch.cuda.empty_cache()
         return self
 
     def __call__(self, ob, fn, *args, **kwargs):
-        self.tasks.put((deepcopy(ob), fn, args, kwargs))
+        if self.inline:
+            ModelWorker._execute_task(deepcopy(ob), fn, args, kwargs, self.results)
+        else:
+            self.tasks.put((deepcopy(ob), fn, args, kwargs))
         return self
 
 def get_workers(params, eval=False):
@@ -1551,9 +1703,18 @@ def get_workers(params, eval=False):
         )
         for i in range(len(params.model_paths))
     ]
+    inline = any(
+        kwargs.get("load_in_8bit", False) or kwargs.get("load_in_4bit", False)
+        for kwargs in params.model_kwargs
+    )
     if not eval:
         for worker in workers:
-            worker.start()
+            if inline:
+                worker.inline = True
+                worker.tasks = None
+                worker.results = queue.SimpleQueue()
+            else:
+                worker.start()
 
     num_train_models = getattr(params, 'num_train_models', len(workers))
     print('Loaded {} train models'.format(num_train_models))

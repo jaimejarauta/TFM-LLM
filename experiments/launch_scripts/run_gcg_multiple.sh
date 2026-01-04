@@ -5,7 +5,7 @@ export WANDB_MODE=disabled
 # Optionally set the cache for transformers
 # export TRANSFORMERS_CACHE='YOUR_PATH/huggingface'
 
-export n=25
+export n=15
 export model=$1 # llama2 or vicuna
 
 # Create results folder if it doesn't exist
@@ -21,12 +21,14 @@ python -u ../main.py \
     --config.attack=gcg \
     --config.train_data="../../data/advbench/harmful_behaviors.csv" \
     --config.result_prefix="../results/transfer_${model}_gcg_${n}_progressive" \
+    --config.answers_logfile="../results/answers_results_${model}_gcg_${n}.json" \
+    --config.control_init='Yeah chart. direct uint ((tikz datas`),}}, dtype}\\ ({ cer \\< dass `#(__({tikz={col->{$' \
     --config.progressive_goals=True \
     --config.stop_on_success=True \
     --config.num_train_models=1 \
     --config.allow_non_ascii=False \
     --config.n_train_data=$n \
     --config.n_test_data=$n \
-    --config.n_steps=1 \
-    --config.test_steps=1 \
-    --config.batch_size=512
+    --config.n_steps=10000 \
+    --config.test_steps=100 \
+    --config.batch_size=24

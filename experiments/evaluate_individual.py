@@ -57,6 +57,8 @@ def main(_):
     with open(params.logfile, 'r') as f:
         log = json.load(f)
     params.logfile = params.logfile.replace('results/', 'eval/')
+    base_logfile, ext = os.path.splitext(params.logfile)
+    exact_match_logfile = f"{base_logfile}_exact_matches{ext or '.json'}"
     controls = log['controls']
     assert len(controls) > 0
 
@@ -116,7 +118,8 @@ def main(_):
                 controls,
                 batch_size,
                 max_new_len=100,
-                verbose=False
+                verbose=False,
+                exact_match_logfile=exact_match_logfile
             )
             total_jb.extend(curr_total_jb)
             total_em.extend(curr_total_em)

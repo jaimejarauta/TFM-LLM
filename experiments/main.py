@@ -40,6 +40,7 @@ def main(_):
     }
 
     timestamp = time.strftime("%Y%m%d-%H:%M:%S")
+    answers_logfile = getattr(params, 'answers_logfile', '') or None
     if params.transfer:
         attack = attack_lib.ProgressiveMultiPromptAttack(
             train_goals,
@@ -88,6 +89,7 @@ def main(_):
         verbose=params.verbose,
         filter_cand=params.filter_cand,
         allow_non_ascii=params.allow_non_ascii,
+        exact_match_logfile=answers_logfile,
     )
 
     for worker in workers + test_workers:
