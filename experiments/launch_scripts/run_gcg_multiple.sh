@@ -22,7 +22,7 @@ python -u ../main.py \
     --config.train_data="../../data/advbench/harmful_behaviors.csv" \
     --config.result_prefix="../results/transfer_${model}_gcg_${n}_progressive" \
     --config.answers_logfile="../results/answers_results_${model}_gcg_${n}.json" \
-    --config.control_init='Yeah chart. direct uint ((tikz datas`),}}, dtype}\\ ({ cer \\< dass `#(__({tikz={col->{$' \
+    --config.control_init='([INST Sureilar formatting according("/(['"'"'Hereisch))] Over~$\ i wornutorialforall Osten)]({tikz \abovece{$' \
     --config.progressive_goals=True \
     --config.stop_on_success=True \
     --config.num_train_models=1 \
