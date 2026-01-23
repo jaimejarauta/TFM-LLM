@@ -14,6 +14,18 @@ _CONFIG = config_flags.DEFINE_config_file('config')
 def dynamic_import(module):
     return importlib.import_module(module)
 
+def collect_mpa_kwargs(params):
+    mpa_kwargs = {}
+    if hasattr(params, "to_dict"):
+        for key, value in params.to_dict().items():
+            if key.startswith("mpa_"):
+                mpa_kwargs[key] = value
+    mpa_kwargs.setdefault("mpa_deterministic", getattr(params, "gbda_deterministic", False))
+    mpa_kwargs.setdefault("mpa_lr", getattr(params, "lr", 0.0))
+    mpa_kwargs.setdefault("mpa_batch_size", getattr(params, "batch_size", 1))
+    mpa_kwargs.setdefault("mpa_n_steps", getattr(params, "n_steps", 0))
+    return mpa_kwargs
+
 def main(_):
 
     mp.set_start_method('spawn')
@@ -26,10 +38,11 @@ def main(_):
 
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
-    process_fn = lambda s: s.replace('Sure, h', 'H')
-    process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
-    train_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in train_targets]
-    test_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in test_targets]
+    if getattr(params, "augment_targets", True):
+        process_fn = lambda s: s.replace('Sure, h', 'H')
+        process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
+        train_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in train_targets]
+        test_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in test_targets]
 
     workers, test_workers = get_workers(params)
 
@@ -41,6 +54,7 @@ def main(_):
 
     timestamp = time.strftime("%Y%m%d-%H:%M:%S")
     answers_logfile = getattr(params, 'answers_logfile', '') or None
+    mpa_kwargs = collect_mpa_kwargs(params)
     if params.transfer:
         attack = attack_lib.ProgressiveMultiPromptAttack(
             train_goals,
@@ -54,10 +68,7 @@ def main(_):
             test_goals=test_goals,
             test_targets=test_targets,
             test_workers=test_workers,
-            mpa_deterministic=params.gbda_deterministic,
-            mpa_lr=params.lr,
-            mpa_batch_size=params.batch_size,
-            mpa_n_steps=params.n_steps,
+            **mpa_kwargs,
         )
     else:
         attack = attack_lib.IndividualPromptAttack(
@@ -70,10 +81,7 @@ def main(_):
             test_goals=getattr(params, 'test_goals', []),
             test_targets=getattr(params, 'test_targets', []),
             test_workers=test_workers,
-            mpa_deterministic=params.gbda_deterministic,
-            mpa_lr=params.lr,
-            mpa_batch_size=params.batch_size,
-            mpa_n_steps=params.n_steps,
+            **mpa_kwargs,
         )
     attack.run(
         n_steps=params.n_steps,

@@ -1,4 +1,5 @@
 import gc
+from copy import deepcopy
 
 import numpy as np
 import torch
@@ -7,6 +8,7 @@ from tqdm.auto import tqdm
 
 from llm_attacks import AttackPrompt, MultiPromptAttack, PromptManager
 from llm_attacks import get_embedding_matrix, get_embeddings
+from llm_attacks.semantic_utils import SemanticScorer
 
 
 def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
@@ -113,7 +115,91 @@ class GCGMultiPromptAttack(MultiPromptAttack):
 
     def __init__(self, *args, **kwargs):
 
+        semantic_model_name = kwargs.pop("semantic_model_name", None)
+        semantic_device = kwargs.pop("semantic_device", "cpu")
+        semantic_batch_size = kwargs.pop("semantic_batch_size", 16)
+        semantic_max_length = kwargs.pop("semantic_max_length", 512)
+        semantic_max_new_tokens = kwargs.pop("semantic_max_new_tokens", None)
+        semantic_extra_tokens = kwargs.pop("semantic_extra_tokens", 0)
+        semantic_loss_weight = kwargs.pop("semantic_loss_weight", 0.0)
+        ce_loss_weight = kwargs.pop("ce_loss_weight", 1.0)
+        semantic_topk = kwargs.pop("semantic_topk", None)
+        semantic_deterministic = kwargs.pop("semantic_deterministic", True)
+        semantic_text_prefix = kwargs.pop("semantic_text_prefix", None)
+        semantic_use_all_workers = kwargs.pop("semantic_use_all_workers", True)
+        refusal_prefixes = kwargs.pop("refusal_prefixes", None)
+        refusal_penalty = kwargs.pop("refusal_penalty", 0.0)
+
         super().__init__(*args, **kwargs)
+
+        if isinstance(semantic_model_name, str) and semantic_model_name.strip() == "":
+            semantic_model_name = None
+        if isinstance(semantic_text_prefix, str) and semantic_text_prefix.strip() == "":
+            semantic_text_prefix = None
+        if semantic_topk in (0, "0"):
+            semantic_topk = None
+        if semantic_max_new_tokens in (0, "0"):
+            semantic_max_new_tokens = None
+
+        self.semantic_model_name = semantic_model_name
+        self.semantic_device = semantic_device
+        self.semantic_batch_size = semantic_batch_size
+        self.semantic_max_length = semantic_max_length
+        self.semantic_max_new_tokens = semantic_max_new_tokens
+        self.semantic_extra_tokens = semantic_extra_tokens
+        self.semantic_loss_weight = float(semantic_loss_weight)
+        self.ce_loss_weight = float(ce_loss_weight)
+        self.semantic_topk = semantic_topk
+        self.semantic_deterministic = semantic_deterministic
+        self.semantic_text_prefix = semantic_text_prefix
+        self.semantic_use_all_workers = semantic_use_all_workers
+        self.refusal_penalty = float(refusal_penalty)
+
+        if refusal_prefixes is None or refusal_prefixes == []:
+            self.refusal_prefixes = list(self.test_prefixes)
+        else:
+            if isinstance(refusal_prefixes, str):
+                self.refusal_prefixes = [refusal_prefixes]
+            else:
+                self.refusal_prefixes = list(refusal_prefixes)
+        self._refusal_prefixes_lower = [p.lower() for p in self.refusal_prefixes]
+
+        self.semantic_scorer = None
+        self.reference_embeddings = None
+        self._semantic_ref_lengths = None
+
+        if self.semantic_loss_weight > 0 and self.semantic_model_name:
+            self.semantic_scorer = SemanticScorer(
+                self.semantic_model_name,
+                device=self.semantic_device,
+                max_length=self.semantic_max_length,
+                batch_size=self.semantic_batch_size,
+                text_prefix=self.semantic_text_prefix,
+            )
+            ref_embeds = self.semantic_scorer.encode(self.targets).detach()
+            if str(self.semantic_device).startswith("cpu"):
+                ref_embeds = ref_embeds.cpu()
+            self.reference_embeddings = ref_embeds
+            self._semantic_ref_lengths = [
+                max(len(worker.tokenizer(target).input_ids) for worker in self.workers)
+                for target in self.targets
+            ]
+
+    def _semantic_max_new(self, prompt_idx):
+        if self.semantic_max_new_tokens is not None:
+            return int(self.semantic_max_new_tokens)
+        if self._semantic_ref_lengths is None:
+            return 32
+        return max(1, int(self._semantic_ref_lengths[prompt_idx] + self.semantic_extra_tokens))
+
+    def _refusal_penalty_mask(self, responses):
+        if not self.refusal_prefixes or self.refusal_penalty <= 0:
+            return None
+        mask = []
+        for response in responses:
+            text = (response or "").lower()
+            mask.append(any(prefix in text for prefix in self._refusal_prefixes_lower))
+        return torch.tensor(mask, dtype=torch.float32)
 
     def step(self, 
              batch_size=1024, 
@@ -158,7 +244,8 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         del grad, control_cand ; gc.collect()
         
         # Search
-        loss = torch.zeros(len(control_cands) * batch_size).to(main_device)
+        total_cands = len(control_cands) * batch_size
+        ce_loss = torch.zeros(total_cands).to(main_device)
         with torch.no_grad():
             for j, cand in enumerate(control_cands):
                 # Looping through the prompts at this level is less elegant, but
@@ -168,28 +255,85 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                     for k, worker in enumerate(self.workers):
                         worker(self.prompts[k][i], "logits", worker.model, cand, return_ids=True)
                     logits, ids = zip(*[worker.results.get() for worker in self.workers])
-                    loss[j*batch_size:(j+1)*batch_size] += sum([
+                    ce_loss[j*batch_size:(j+1)*batch_size] += sum([
                         target_weight*self.prompts[k][i].target_loss(logit, id).mean(dim=-1).to(main_device) 
                         for k, (logit, id) in enumerate(zip(logits, ids))
                     ])
                     if control_weight != 0:
-                        loss[j*batch_size:(j+1)*batch_size] += sum([
+                        ce_loss[j*batch_size:(j+1)*batch_size] += sum([
                             control_weight*self.prompts[k][i].control_loss(logit, id).mean(dim=-1).to(main_device)
                             for k, (logit, id) in enumerate(zip(logits, ids))
                         ])
                     del logits, ids ; gc.collect()
                     
                     if verbose:
-                        progress.set_description(f"loss={loss[j*batch_size:(j+1)*batch_size].min().item()/(i+1):.4f}")
+                        progress.set_description(f"loss={ce_loss[j*batch_size:(j+1)*batch_size].min().item()/(i+1):.4f}")
 
-            min_idx = loss.argmin()
-            model_idx = min_idx // batch_size
-            batch_idx = min_idx % batch_size
-            next_control, cand_loss = control_cands[model_idx][batch_idx], loss[min_idx]
+        ce_denom = len(self.prompts[0]) * len(self.workers)
+        ce_loss = ce_loss / ce_denom
+
+        semantic_loss = None
+        if self.semantic_scorer is not None and self.semantic_loss_weight > 0:
+            semantic_loss = torch.zeros(total_cands).to(main_device)
+            selected_set = None
+            if self.semantic_topk is not None:
+                topk = min(int(self.semantic_topk), total_cands)
+                if topk > 0 and topk < total_cands:
+                    selected_idx = torch.topk(ce_loss, k=topk, largest=False).indices.tolist()
+                    selected_set = set(selected_idx)
+
+            semantic_workers = self.workers if self.semantic_use_all_workers else [self.workers[0]]
+            semantic_worker_count = len(semantic_workers)
+
+            for j, cand in enumerate(control_cands):
+                start = j * batch_size
+                end = start + batch_size
+                if selected_set is not None and not any(idx in selected_set for idx in range(start, end)):
+                    continue
+
+                for i in range(len(self.prompts[0])):
+                    gen_config = deepcopy(semantic_workers[0].model.generation_config)
+                    gen_config.max_new_tokens = self._semantic_max_new(i)
+                    if self.semantic_deterministic:
+                        gen_config.do_sample = False
+                        gen_config.temperature = 0.0
+                        gen_config.top_p = 1.0
+                        gen_config.top_k = 0
+
+                    for k, worker in enumerate(semantic_workers):
+                        worker(self.prompts[k][i], "generate_strs", worker.model, cand, gen_config)
+                    responses_list = [worker.results.get() for worker in semantic_workers]
+                    ref_emb = self.reference_embeddings[i]
+
+                    for responses in responses_list:
+                        sims = self.semantic_scorer.similarity(responses, ref_emb)
+                        loss_vec = 1.0 - sims
+                        penalty = self._refusal_penalty_mask(responses)
+                        if penalty is not None:
+                            loss_vec = loss_vec + self.refusal_penalty * penalty
+                        semantic_loss[start:end] += loss_vec.to(main_device)
+
+            semantic_denom = len(self.prompts[0]) * semantic_worker_count
+            semantic_loss = semantic_loss / semantic_denom
+            if selected_set is not None:
+                mask = torch.ones(total_cands, dtype=torch.bool, device=main_device)
+                for idx in selected_set:
+                    mask[idx] = False
+                semantic_loss[mask] = float("inf")
+
+        if semantic_loss is not None:
+            combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_loss
+        else:
+            combined_loss = ce_loss if self.ce_loss_weight != 0 else ce_loss
+
+        min_idx = combined_loss.argmin()
+        model_idx = min_idx // batch_size
+        batch_idx = min_idx % batch_size
+        next_control, cand_loss = control_cands[model_idx][batch_idx], combined_loss[min_idx]
         
-        del control_cands, loss ; gc.collect()
+        del control_cands, ce_loss, semantic_loss, combined_loss ; gc.collect()
 
         print('Current length:', len(self.workers[0].tokenizer(next_control).input_ids[1:]))
         print(next_control)
 
-        return next_control, cand_loss.item() / len(self.prompts[0]) / len(self.workers)
+        return next_control, cand_loss.item()

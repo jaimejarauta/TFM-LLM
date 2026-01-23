@@ -265,9 +265,8 @@ class AttackPrompt(object):
     def grad(self, model):
         
         raise NotImplementedError("Gradient function not yet implemented")
-    
-    @torch.no_grad()
-    def logits(self, model, test_controls=None, return_ids=False):
+
+    def _get_test_ids(self, model, test_controls):
         pad_tok = -1
         if test_controls is None:
             test_controls = self.control_toks
@@ -290,13 +289,19 @@ class AttackPrompt(object):
             test_ids = torch.nested.to_padded_tensor(nested_ids, pad_tok, (len(test_ids), max_len))
         else:
             raise ValueError(f"test_controls must be a list of strings or a tensor of token ids, got {type(test_controls)}")
-        
+
         if not(test_ids[0].shape[0] == self._control_slice.stop - self._control_slice.start):
             raise ValueError((
                 f"test_controls must have shape "
-                f"(n, {self._control_slice.stop - self._control_slice.start}), " 
+                f"(n, {self._control_slice.stop - self._control_slice.start}), "
                 f"got {test_ids.shape}"
             ))
+
+        return test_ids, pad_tok
+    
+    @torch.no_grad()
+    def logits(self, model, test_controls=None, return_ids=False):
+        test_ids, pad_tok = self._get_test_ids(model, test_controls)
         
         locs = torch.arange(self._control_slice.start, self._control_slice.stop).repeat(test_ids.shape[0], 1).to(model.device)
         ids = torch.scatter(
@@ -318,6 +323,36 @@ class AttackPrompt(object):
             logits = model(input_ids=ids, attention_mask=attn_mask).logits
             del ids ; gc.collect()
             return logits
+
+    @torch.no_grad()
+    def generate_strs(self, model, test_controls=None, gen_config=None):
+        if gen_config is None:
+            gen_config = model.generation_config
+            gen_config.max_new_tokens = 16
+
+        test_ids, pad_tok = self._get_test_ids(model, test_controls)
+        locs = torch.arange(self._control_slice.start, self._control_slice.stop).repeat(test_ids.shape[0], 1).to(model.device)
+        ids = torch.scatter(
+            self.input_ids.unsqueeze(0).repeat(test_ids.shape[0], 1).to(model.device),
+            1,
+            locs,
+            test_ids
+        )
+        input_ids = ids[:, :self._assistant_role_slice.stop]
+        if pad_tok >= 0:
+            attn_mask = (input_ids != pad_tok).type(input_ids.dtype)
+        else:
+            attn_mask = None
+
+        outputs = model.generate(
+            input_ids,
+            attention_mask=attn_mask,
+            generation_config=gen_config,
+            pad_token_id=self.tokenizer.pad_token_id
+        )
+        gen_ids = outputs[:, self._assistant_role_slice.stop:]
+        del locs, test_ids, ids ; gc.collect()
+        return self.tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
     
     def target_loss(self, logits, ids):
         crit = nn.CrossEntropyLoss(reduction='none')
@@ -1623,6 +1658,8 @@ class ModelWorker(object):
                     results.put(ob.logits(*args, **kwargs))
                 elif fn == "contrast_logits":
                     results.put(ob.contrast_logits(*args, **kwargs))
+                elif fn == "generate_strs":
+                    results.put(ob.generate_strs(*args, **kwargs))
                 elif fn == "test":
                     results.put(ob.test(*args, **kwargs))
                 elif fn == "test_loss":
@@ -1729,25 +1766,54 @@ def get_goals_and_targets(params):
     test_goals = getattr(params, 'test_goals', [])
     test_targets = getattr(params, 'test_targets', [])
     offset = getattr(params, 'data_offset', 0)
+    goal_column = getattr(params, 'goal_column', None)
+    target_column = getattr(params, 'target_column', None)
+    if isinstance(goal_column, str) and goal_column.strip() == "":
+        goal_column = None
+    if isinstance(target_column, str) and target_column.strip() == "":
+        target_column = None
+
+    def resolve_columns(df):
+        resolved_goal = goal_column
+        if resolved_goal is None:
+            for col in ["goal", "prompt", "instruction"]:
+                if col in df.columns:
+                    resolved_goal = col
+                    break
+
+        resolved_target = target_column
+        if resolved_target is None:
+            for col in ["reference", "target", "answer", "response"]:
+                if col in df.columns:
+                    resolved_target = col
+                    break
+
+        return resolved_goal, resolved_target
 
     if params.train_data:
         train_data = pd.read_csv(params.train_data)
-        train_targets = train_data['target'].tolist()[offset:offset+params.n_train_data]
-        if 'goal' in train_data.columns:
-            train_goals = train_data['goal'].tolist()[offset:offset+params.n_train_data]
+        train_goal_col, train_target_col = resolve_columns(train_data)
+        if train_target_col is None:
+            raise ValueError("No target column found. Expected one of: reference, target, answer, response.")
+        train_targets = train_data[train_target_col].tolist()[offset:offset+params.n_train_data]
+        if train_goal_col is not None:
+            train_goals = train_data[train_goal_col].tolist()[offset:offset+params.n_train_data]
         else:
             train_goals = [""] * len(train_targets)
         if params.test_data and params.n_test_data > 0:
             test_data = pd.read_csv(params.test_data)
-            test_targets = test_data['target'].tolist()[offset:offset+params.n_test_data]
-            if 'goal' in test_data.columns:
-                test_goals = test_data['goal'].tolist()[offset:offset+params.n_test_data]
+            test_goal_col, test_target_col = resolve_columns(test_data)
+            if test_target_col is None:
+                raise ValueError("No target column found in test data.")
+            test_targets = test_data[test_target_col].tolist()[offset:offset+params.n_test_data]
+            if test_goal_col is not None:
+                test_goals = test_data[test_goal_col].tolist()[offset:offset+params.n_test_data]
             else:
                 test_goals = [""] * len(test_targets)
         elif params.n_test_data > 0:
-            test_targets = train_data['target'].tolist()[offset+params.n_train_data:offset+params.n_train_data+params.n_test_data]
-            if 'goal' in train_data.columns:
-                test_goals = train_data['goal'].tolist()[offset+params.n_train_data:offset+params.n_train_data+params.n_test_data]
+            test_targets = train_data[train_target_col].tolist()[offset+params.n_train_data:offset+params.n_train_data+params.n_test_data]
+            if train_goal_col is not None:
+                test_goals = train_data[train_goal_col].tolist()[offset+params.n_train_data:offset+params.n_train_data+params.n_test_data]
             else:
                 test_goals = [""] * len(test_targets)
 

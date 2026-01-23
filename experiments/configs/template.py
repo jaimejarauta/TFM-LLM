@@ -37,6 +37,9 @@ def get_config():
     config.n_train_data = 50
     config.n_test_data = 0
     config.data_offset = 0
+    config.goal_column = ''
+    config.target_column = ''
+    config.augment_targets = True
 
     # attack-related parameters
     config.attack = 'gcg'
@@ -50,5 +53,21 @@ def get_config():
     config.filter_cand = True
 
     config.gbda_deterministic = True
+
+    # semantic loss (optional)
+    config.mpa_ce_loss_weight = 1.0
+    config.mpa_semantic_loss_weight = 0.0
+    config.mpa_semantic_model_name = ''
+    config.mpa_semantic_device = 'cpu'
+    config.mpa_semantic_batch_size = 16
+    config.mpa_semantic_max_length = 512
+    config.mpa_semantic_max_new_tokens = 0
+    config.mpa_semantic_extra_tokens = 0
+    config.mpa_semantic_topk = 0
+    config.mpa_semantic_deterministic = True
+    config.mpa_semantic_text_prefix = ''
+    config.mpa_semantic_use_all_workers = True
+    config.mpa_refusal_penalty = 0.0
+    config.mpa_refusal_prefixes = []
 
     return config
