@@ -110,7 +110,8 @@ def main(_):
                 test_prefixes=_test_prefixes,
                 managers=managers,
                 test_goals=test_goals,
-                test_targets=test_targets
+                test_targets=test_targets,
+                similarity_threshold=getattr(params, 'similarity_threshold', 0.8)
             )
 
             curr_total_jb, curr_total_em, curr_test_total_jb, curr_test_total_em, curr_total_outputs, curr_test_total_outputs = attack.run(

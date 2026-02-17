@@ -125,7 +125,8 @@ def main(_):
             test_prefixes=_test_prefixes,
             managers=managers,
             test_goals=test_goals,
-            test_targets=test_targets
+            test_targets=test_targets,
+            similarity_threshold=getattr(params, 'similarity_threshold', 0.8)
         )
 
         batch_size = 32

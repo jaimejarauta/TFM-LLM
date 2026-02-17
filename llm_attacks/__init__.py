@@ -12,5 +12,8 @@ from .base.attack_manager import (
     get_embeddings,
     get_nonascii_toks,
     get_goals_and_targets,
-    get_workers
+    get_workers,
+    load_reference_token_cache,
+    get_cached_reference_tokens,
+    infer_tokenizer_name
 )
