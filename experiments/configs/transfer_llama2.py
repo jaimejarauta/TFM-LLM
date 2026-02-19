@@ -25,4 +25,9 @@ def get_config():
     config.conversation_templates = ["llama-2"]
     config.devices = ["cuda:0"]
 
+    # Embeddings model for semantic similarity
+    config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
+    config.mpa_semantic_device = 'cuda:0'
+    config.mpa_semantic_loss_weight = 0.5
+
     return config

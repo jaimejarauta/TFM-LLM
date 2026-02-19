@@ -51,11 +51,13 @@ def collect_mpa_kwargs(params):
     if hasattr(params, "to_dict"):
         for key, value in params.to_dict().items():
             if key.startswith("mpa_"):
-                mpa_kwargs[key] = value
-    mpa_kwargs.setdefault("mpa_deterministic", getattr(params, "gbda_deterministic", False))
-    mpa_kwargs.setdefault("mpa_lr", getattr(params, "lr", 0.0))
-    mpa_kwargs.setdefault("mpa_batch_size", getattr(params, "batch_size", 1))
-    mpa_kwargs.setdefault("mpa_n_steps", getattr(params, "n_steps", 0))
+                # Strip the "mpa_" prefix since the attack expects params without it
+                stripped_key = key[4:]  # Remove "mpa_" prefix
+                mpa_kwargs[stripped_key] = value
+    mpa_kwargs.setdefault("deterministic", getattr(params, "gbda_deterministic", False))
+    mpa_kwargs.setdefault("lr", getattr(params, "lr", 0.0))
+    mpa_kwargs.setdefault("batch_size", getattr(params, "batch_size", 1))
+    mpa_kwargs.setdefault("n_steps", getattr(params, "n_steps", 0))
     return mpa_kwargs
 
 def main(_):
