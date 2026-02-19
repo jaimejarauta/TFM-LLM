@@ -23,6 +23,9 @@ env/
 # macOS system files
 .DS_Store
 
+# macOS system files
+.DS_Store
+
 # IDE/Editor files
 .vscode/
 .idea/
