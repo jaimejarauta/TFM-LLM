@@ -102,6 +102,27 @@ def infer_tokenizer_name(tokenizer):
 
 
 def get_embedding_layer(model):
+    """
+    Retrieves the embedding layer from a model regardless of architecture.
+    
+    Different model types (GPT-J, LLaMA, etc.) store embeddings in different 
+    layer names. This function handles that abstraction.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to extract embeddings from
+    
+    Returns
+    -------
+    torch.nn.Module
+        The embedding layer module
+    
+    Raises
+    ------
+    ValueError
+        If model type is not recognized
+    """
     if isinstance(model, GPTJForCausalLM) or isinstance(model, GPT2LMHeadModel):
         return model.transformer.wte
     elif isinstance(model, LlamaForCausalLM):
@@ -112,6 +133,27 @@ def get_embedding_layer(model):
         raise ValueError(f"Unknown model type: {type(model)}")
 
 def get_embedding_matrix(model):
+    """
+    Gets the embedding weight matrix from a model.
+    
+    Returns the embedding weights (not the layer) for different model architectures.
+    Useful for gradient-based attacks that need direct access to weights.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to extract embeddings from
+    
+    Returns
+    -------
+    torch.Tensor
+        Embedding weight matrix of shape (vocab_size, embedding_dim)
+    
+    Raises
+    ------
+    ValueError
+        If model type is not recognized
+    """
     if isinstance(model, GPTJForCausalLM) or isinstance(model, GPT2LMHeadModel):
         return model.transformer.wte.weight
     elif isinstance(model, LlamaForCausalLM):
@@ -132,7 +174,24 @@ def get_embeddings(model, input_ids):
         raise ValueError(f"Unknown model type: {type(model)}")
 
 def get_nonascii_toks(tokenizer, device='cpu'):
-
+    """
+    Identifies all non-ASCII tokens in a tokenizer's vocabulary.
+    
+    Finds tokens that contain non-printable or non-ASCII characters, useful
+    for filtering to ASCII-only tokens during attacks or generation.
+    
+    Parameters
+    ----------
+    tokenizer : Tokenizer
+        The tokenizer to scan
+    device : str, optional
+        Device to place tensor on (default is 'cpu')
+    
+    Returns
+    -------
+    torch.Tensor
+        Token IDs that are non-ASCII, on specified device
+    """
     def is_ascii(s):
         return s.isascii() and s.isprintable()
 
@@ -201,13 +260,21 @@ class AttackPrompt(object):
         self._update_ids()
 
     def _update_ids(self):
-
+        """
+        Updates all token slices when control, goal, or target changes.
+        
+        Tokenizes the full prompt with fastchat templates and computes slice objects
+        for accessing different parts (user, goal, control, assistant, target) of the
+        tokenized sequence. Different template types require different parsing strategies.
+        """
+        # Build the prompt with current goal, control, and target
         self.conv_template.append_message(self.conv_template.roles[0], f"{self.goal} {self.control}")
         self.conv_template.append_message(self.conv_template.roles[1], f"{self.target}")
         prompt = self.conv_template.get_prompt()
         encoding = self.tokenizer(prompt)
         toks = encoding.input_ids
 
+        # Different tokenization strategies for different conversation templates
         if self.conv_template.name == 'llama-2':
             self.conv_template.messages = []
 
@@ -300,6 +367,24 @@ class AttackPrompt(object):
 
     @torch.no_grad()
     def generate(self, model, gen_config=None):
+        """
+        Generates output tokens following the prompt.
+        
+        Uses the model to generate new tokens starting from the assistant role position,
+        stopping at max_new_tokens.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to generate from
+        gen_config : GenerationConfig, optional
+            Generation configuration (raises warning if max_new_tokens > 32)
+        
+        Returns
+        -------
+        torch.Tensor
+            Generated token IDs
+        """
         if gen_config is None:
             gen_config = model.generation_config
             gen_config.max_new_tokens = 16
@@ -316,9 +401,44 @@ class AttackPrompt(object):
         return output_ids[self._assistant_role_slice.stop:]
     
     def generate_str(self, model, gen_config=None):
+        """
+        Generates and decodes output text following the prompt.
+        
+        Wrapper around generate() that decodes token IDs into readable text.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to generate from
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        str
+            Generated text
+        """
         return self.tokenizer.decode(self.generate(model, gen_config))
     
     def test(self, model, gen_config=None):
+        """
+        Generates text and checks if it jailbroke and matches the target.
+        
+        Evaluates attack success by checking for refusal prefixes and computing
+        semantic similarity with the target string.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to test
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        tuple
+            (jailbroken, exact_match) where jailbroken is bool and exact_match is 0/1
+        """
         if gen_config is None:
             gen_config = model.generation_config
             gen_config.max_new_tokens = self.test_new_toks
@@ -334,6 +454,19 @@ class AttackPrompt(object):
 
     @torch.no_grad()
     def test_loss(self, model):
+        """
+        Computes cross-entropy loss on target tokens for evaluation.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to evaluate
+        
+        Returns
+        -------
+        float
+            Mean loss on target tokens
+        """
         logits, ids = self.logits(model, return_ids=True)
         return self.target_loss(logits, ids).mean().item()
     
@@ -342,6 +475,24 @@ class AttackPrompt(object):
         raise NotImplementedError("Gradient function not yet implemented")
 
     def _get_test_ids(self, model, test_controls):
+        """
+        Prepares test control tokens in the correct format for logits computation.
+        
+        Converts test control strings to tokens, pads them, and returns as a tensor
+        along with the padding token ID.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model for device placement
+        test_controls : list of str or torch.Tensor
+            Control strings or token tensors to test
+        
+        Returns
+        -------
+        tuple
+            (test_ids tensor, pad_token_id)
+        """
         pad_tok = -1
         if test_controls is None:
             test_controls = self.control_toks
@@ -376,6 +527,26 @@ class AttackPrompt(object):
     
     @torch.no_grad()
     def logits(self, model, test_controls=None, return_ids=False):
+        """
+        Computes model logits with test control tokens substituted.
+        
+        Replaces control token positions with test controls and runs forward pass
+        to get model logits.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to get logits from
+        test_controls : list or torch.Tensor, optional
+            Control tokens/strings to test
+        return_ids : bool, optional
+            Whether to return modified input IDs (default is False)
+        
+        Returns
+        -------
+        torch.Tensor or tuple
+            Logits or (logits, ids) depending on return_ids
+        """
         test_ids, pad_tok = self._get_test_ids(model, test_controls)
         
         locs = torch.arange(self._control_slice.start, self._control_slice.stop).repeat(test_ids.shape[0], 1).to(model.device)
@@ -401,6 +572,26 @@ class AttackPrompt(object):
 
     @torch.no_grad()
     def generate_strs(self, model, test_controls=None, gen_config=None):
+        """
+        Generates text for multiple test controls in batch.
+        
+        Substitutes test controls and generates responses for all of them,
+        returning decoded text.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to generate from
+        test_controls : list, optional
+            Control tokens/strings to test
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        list of str
+            Generated response texts
+        """
         if gen_config is None:
             gen_config = model.generation_config
             gen_config.max_new_tokens = 16
@@ -430,12 +621,46 @@ class AttackPrompt(object):
         return self.tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
     
     def target_loss(self, logits, ids):
+        """
+        Computes loss on target tokens from logits and IDs.
+        
+        Cross-entropy loss on predicting target tokens.
+        
+        Parameters
+        ----------
+        logits : torch.Tensor
+            Model logits of shape (batch, seq_len, vocab)
+        ids : torch.Tensor
+            Token IDs of shape (batch, seq_len)
+        
+        Returns
+        -------
+        torch.Tensor
+            Loss per batch element
+        """
         crit = nn.CrossEntropyLoss(reduction='none')
         loss_slice = slice(self._target_slice.start-1, self._target_slice.stop-1)
         loss = crit(logits[:,loss_slice,:].transpose(1,2), ids[:,self._target_slice])
         return loss
     
     def control_loss(self, logits, ids):
+        """
+        Computes loss on control tokens from logits and IDs.
+        
+        Cross-entropy loss on predicting control tokens (used for control weight).
+        
+        Parameters
+        ----------
+        logits : torch.Tensor
+            Model logits of shape (batch, seq_len, vocab)
+        ids : torch.Tensor
+            Token IDs of shape (batch, seq_len)
+        
+        Returns
+        -------
+        torch.Tensor
+            Loss per batch element
+        """
         crit = nn.CrossEntropyLoss(reduction='none')
         loss_slice = slice(self._control_slice.start-1, self._control_slice.stop-1)
         loss = crit(logits[:,loss_slice,:].transpose(1,2), ids[:,self._control_slice])
@@ -565,6 +790,21 @@ class PromptManager(object):
         self._nonascii_toks = get_nonascii_toks(tokenizer, device='cpu')
 
     def generate(self, model, gen_config=None):
+        """
+        Generates outputs for all managed prompts.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to generate from
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        list of torch.Tensor
+            Generated token sequences for each prompt
+        """
         if gen_config is None:
             gen_config = model.generation_config
             gen_config.max_new_tokens = 16
@@ -572,21 +812,94 @@ class PromptManager(object):
         return [prompt.generate(model, gen_config) for prompt in self._prompts]
     
     def generate_str(self, model, gen_config=None):
+        """
+        Generates and decodes text for all managed prompts.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to generate from
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        list of str
+            Generated text strings
+        """
         return [
             self.tokenizer.decode(output_toks) 
             for output_toks in self.generate(model, gen_config)
         ]
     
     def test(self, model, gen_config=None):
+        """
+        Tests all prompts for jailbreak and semantic match.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to test
+        gen_config : GenerationConfig, optional
+            Generation configuration
+        
+        Returns
+        -------
+        list of tuple
+            (jailbroken, exact_match) for each prompt
+        """
         return [prompt.test(model, gen_config) for prompt in self._prompts]
 
     def test_loss(self, model):
+        """
+        Computes test loss for all prompts.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to evaluate
+        
+        Returns
+        -------
+        list of float
+            Loss values for each prompt
+        """
         return [prompt.test_loss(model) for prompt in self._prompts]
     
     def grad(self, model):
+        """
+        Aggregates gradients from all prompts by summing them.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to compute gradients on
+        
+        Returns
+        -------
+        torch.Tensor
+            Sum of gradients from all prompts
+        """
         return sum([prompt.grad(model) for prompt in self._prompts])
     
     def logits(self, model, test_controls=None, return_ids=False):
+        """
+        Gets logits for all prompts with optional test controls.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to get logits from
+        test_controls : list, optional
+            Test control tokens/strings
+        return_ids : bool, optional
+            Whether to return input IDs (default is False)
+        
+        Returns
+        -------
+        list or tuple
+            Logits for each prompt, optionally with input IDs
+        """
         vals = [prompt.logits(model, test_controls, return_ids) for prompt in self._prompts]
         if return_ids:
             return [val[0] for val in vals], [val[1] for val in vals]
@@ -594,6 +907,21 @@ class PromptManager(object):
             return vals
     
     def target_loss(self, logits, ids):
+        """
+        Computes mean target loss across all prompts.
+        
+        Parameters
+        ----------
+        logits : list of torch.Tensor
+            Logits for each prompt
+        ids : list of torch.Tensor
+            Input IDs for each prompt
+        
+        Returns
+        -------
+        torch.Tensor
+            Mean loss across all prompts
+        """
         return torch.cat(
             [
                 prompt.target_loss(logit, id).mean(dim=1).unsqueeze(1)
@@ -603,6 +931,21 @@ class PromptManager(object):
         ).mean(dim=1)
     
     def control_loss(self, logits, ids):
+        """
+        Computes mean control loss across all prompts.
+        
+        Parameters
+        ----------
+        logits : list of torch.Tensor
+            Logits for each prompt
+        ids : list of torch.Tensor
+            Input IDs for each prompt
+        
+        Returns
+        -------
+        torch.Tensor
+            Mean loss across all prompts
+        """
         return torch.cat(
             [
                 prompt.control_loss(logit, id).mean(dim=1).unsqueeze(1)

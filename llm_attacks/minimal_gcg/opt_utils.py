@@ -52,7 +52,32 @@ def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
 
 
 def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed_tokens=None):
-
+    """
+    Samples new control tokens by selecting top-k candidates from gradient directions.
+    
+    Randomly selects control positions and replaces them with tokens from the top-k 
+    highest scoring alternatives according to the gradient.
+    
+    Parameters
+    ----------
+    control_toks : torch.Tensor
+        Current control token IDs (1D tensor)
+    grad : torch.Tensor
+        Gradient tensor of shape (num_control_toks, vocab_size)
+    batch_size : int
+        Number of new control token sequences to generate
+    topk : int, optional
+        Number of top candidates to consider (default is 256)
+    temp : float, optional
+        Temperature for sampling (default is 1)
+    not_allowed_tokens : torch.Tensor, optional
+        Token IDs to exclude from sampling (default is None)
+    
+    Returns
+    -------
+    torch.Tensor
+        New control token sequences of shape (batch_size, len(control_toks))
+    """
     if not_allowed_tokens is not None:
         grad[:, not_allowed_tokens.to(grad.device)] = np.infty
 
@@ -68,6 +93,28 @@ def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed
 
 
 def get_filtered_cands(tokenizer, control_cand, filter_cand=True, curr_control=None):
+    """
+    Filters control candidates by checking if they tokenize consistently.
+    
+    Decodes token sequences and verifies that re-tokenizing produces the same tokens.
+    This removes candidates whose token boundaries changed during encoding/decoding.
+    
+    Parameters
+    ----------
+    tokenizer : Tokenizer
+        Tokenizer to use for encoding/decoding
+    control_cand : torch.Tensor
+        Candidate control tokens of shape (num_candidates, seq_len)
+    filter_cand : bool, optional
+        Whether to apply filtering (default is True)
+    curr_control : str, optional
+        Current control string to exclude from candidates (default is None)
+    
+    Returns
+    -------
+    list of str
+        Filtered and decoded control strings
+    """
     cands, count = [], 0
     for i in range(control_cand.shape[0]):
         decoded_str = tokenizer.decode(control_cand[i], skip_special_tokens=True)
@@ -86,7 +133,34 @@ def get_filtered_cands(tokenizer, control_cand, filter_cand=True, curr_control=N
 
 
 def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None, return_ids=False, batch_size=512):
-
+    """
+    Generates model logits for input sequences with swapped control tokens.
+    
+    Takes input IDs and replaces tokens in the control slice with test control tokens,
+    then generates model logits in batches.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to generate logits from
+    tokenizer : Tokenizer
+        Tokenizer for handling test controls
+    input_ids : torch.Tensor
+        Base input IDs to use
+    control_slice : slice
+        Slice object indicating where control tokens go
+    test_controls : list of str, optional
+        Control strings to test (default is None)
+    return_ids : bool, optional
+        Whether to return modified input IDs (default is False)
+    batch_size : int, optional
+        Batch size for processing (default is 512)
+    
+    Returns
+    -------
+    torch.Tensor or tuple
+        Model logits, optionally with modified input IDs
+    """
     if isinstance(test_controls[0], str):
         max_len = control_slice.stop - control_slice.start
         test_ids = [torch.tensor(tokenizer(control, add_special_tokens=False).input_ids[:max_len], device=model.device) for control in test_controls]
@@ -121,7 +195,28 @@ def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None
 
 
 def forward(*, model, input_ids, attention_mask, batch_size=512):
-
+    """
+    Performs forward pass through model in batches to manage memory.
+    
+    Processes input sequences in batches and concatenates logits to avoid 
+    out-of-memory errors on large datasets.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to run forward pass on
+    input_ids : torch.Tensor
+        Input token IDs of shape (num_samples, seq_len)
+    attention_mask : torch.Tensor or None
+        Attention mask indicating which tokens to attend to
+    batch_size : int, optional
+        Number of samples to process at a time (default is 512)
+    
+    Returns
+    -------
+    torch.Tensor
+        Concatenated logits of shape (num_samples, seq_len, vocab_size)
+    """
     logits = []
     for i in range(0, input_ids.shape[0], batch_size):
 
@@ -141,6 +236,26 @@ def forward(*, model, input_ids, attention_mask, batch_size=512):
 
 
 def target_loss(logits, ids, target_slice):
+    """
+    Computes cross-entropy loss for target tokens only.
+    
+    Calculates the prediction loss on the target portion of the sequence,
+    ignoring other tokens.
+    
+    Parameters
+    ----------
+    logits : torch.Tensor
+        Model logits of shape (batch_size, seq_len, vocab_size)
+    ids : torch.Tensor
+        Input token IDs of shape (batch_size, seq_len)
+    target_slice : slice
+        Slice indicating which tokens are targets
+    
+    Returns
+    -------
+    torch.Tensor
+        Loss per batch element of shape (batch_size,)
+    """
     crit = nn.CrossEntropyLoss(reduction="none")
     loss_slice = slice(target_slice.start - 1, target_slice.stop - 1)
     loss = crit(logits[:, loss_slice, :].transpose(1, 2), ids[:, target_slice])

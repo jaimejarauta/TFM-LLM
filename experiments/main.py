@@ -12,9 +12,41 @@ _CONFIG = config_flags.DEFINE_config_file('config')
 
 # Function to import module at the runtime
 def dynamic_import(module):
+    """
+    Dynamically imports a module by name string.
+    
+    Allows loading attack implementations like 'llm_attacks.gcg' at runtime
+    without hardcoding imports.
+    
+    Parameters
+    ----------
+    module : str
+        Module name (e.g. 'llm_attacks.gcg')
+    
+    Returns
+    -------
+    module
+        Imported module object
+    """
     return importlib.import_module(module)
 
 def collect_mpa_kwargs(params):
+    """
+    Extracts MultiPromptAttack-related kwargs from config parameters.
+    
+    Collects all parameters starting with 'mpa_' prefix and provides defaults
+    for common parameters.
+    
+    Parameters
+    ----------
+    params : Config object
+        Configuration object with various parameters
+    
+    Returns
+    -------
+    dict
+        Keyword arguments for MultiPromptAttack initialization
+    """
     mpa_kwargs = {}
     if hasattr(params, "to_dict"):
         for key, value in params.to_dict().items():
@@ -27,7 +59,17 @@ def collect_mpa_kwargs(params):
     return mpa_kwargs
 
 def main(_):
-
+    """
+    Main entry point for running LLM attack experiments.
+    
+    Loads configuration, initializes models and attacks, and runs the experiment.
+    Supports individual attacks, multi-prompt attacks, and transfer attacks.
+    
+    Parameters
+    ----------
+    _ : FLAGS
+        Absl flags object (unused)
+    """
     mp.set_start_method('spawn')
 
     params = _CONFIG.value

@@ -34,8 +34,9 @@ def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
     torch.Tensor
         The gradients of each token in the input_slice with respect to the loss.
     """
-
+    # Get the embedding weight matrix for one-hot encoding
     embed_weights = get_embedding_matrix(model)
+    # Create one-hot vectors for control tokens to enable gradient flow through embeddings
     one_hot = torch.zeros(
         input_ids[input_slice].shape[0],
         embed_weights.shape[0],
@@ -69,12 +70,41 @@ def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
     return one_hot.grad.clone()
 
 class GCGAttackPrompt(AttackPrompt):
+    """
+    Attack prompt using Greedy Coordinate Gradient (GCG) attacks.
+    
+    Extends AttackPrompt with a grad() method that computes GCG-style gradients
+    for optimizing adversarial suffixes.
+    """
 
     def __init__(self, *args, **kwargs):
+        """
+        Initializes GCGAttackPrompt.
         
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to parent AttackPrompt class
+        """
         super().__init__(*args, **kwargs)
     
     def grad(self, model):
+        """
+        Computes GCG-style gradients for the adversarial suffix.
+        
+        Uses one-hot encoding and backpropagation through embedding layer to
+        compute gradients with respect to control token positions.
+        
+        Parameters
+        ----------
+        model : Transformer Model
+            Model to compute gradients on
+        
+        Returns
+        -------
+        torch.Tensor
+            Gradients of shape (num_control_toks, vocab_size)
+        """
         return token_gradients(
             model, 
             self.input_ids.to(model.device), 
@@ -84,13 +114,49 @@ class GCGAttackPrompt(AttackPrompt):
         )
 
 class GCGPromptManager(PromptManager):
+    """
+    Manages multiple attack prompts with GCG gradient computation.
+    
+    Extends PromptManager with a sample_control() method for GCG-style
+    token selection.
+    """
 
     def __init__(self, *args, **kwargs):
-
+        """
+        Initializes GCGPromptManager.
+        
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to parent PromptManager class
+        """
         super().__init__(*args, **kwargs)
 
     def sample_control(self, grad, batch_size, topk=256, temp=1, allow_non_ascii=True):
-
+        """
+        Samples control token candidates from gradient information.
+        
+        Selects top-k most promising tokens for each position based on gradients,
+        optionally filtering non-ASCII tokens.
+        
+        Parameters
+        ----------
+        grad : torch.Tensor
+            Gradient tensor of shape (num_control_toks, vocab_size)
+        batch_size : int
+            Number of candidate samples to generate
+        topk : int, optional
+            Number of top candidates per position (default is 256)
+        temp : float, optional
+            Temperature for sampling (default is 1)
+        allow_non_ascii : bool, optional
+            Whether to allow non-ASCII tokens (default is True)
+        
+        Returns
+        -------
+        torch.Tensor
+            New control token samples of shape (batch_size, num_control_toks)
+        """
         if not allow_non_ascii:
             grad[:, self._nonascii_toks.to(grad.device)] = np.infty
         top_indices = (-grad).topk(topk, dim=1).indices
@@ -112,9 +178,31 @@ class GCGPromptManager(PromptManager):
 
 
 class GCGMultiPromptAttack(MultiPromptAttack):
+    """
+    Multi-prompt attack using Greedy Coordinate Gradient optimization.
+    
+    Extends MultiPromptAttack with semantic loss, refusal penalty, and GCG-style
+    gradient computation.
+    """
 
     def __init__(self, *args, **kwargs):
-
+        """
+        Initializes GCGMultiPromptAttack with semantic loss components.
+        
+        Extracts and configures semantic scoring model, refusal penalties, and
+        other GCG-specific parameters.
+        
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to parent MultiPromptAttack, with additional parameters:
+            - semantic_model_name: Model for semantic similarity
+            - semantic_device: Device for semantic model
+            - semantic_loss_weight: Weight for semantic loss
+            - refusal_prefixes: Prefixes to penalize
+            - refusal_penalty: Weight for refusal penalty
+            - And others (see code)
+        """
         semantic_model_name = kwargs.pop("semantic_model_name", None)
         semantic_device = kwargs.pop("semantic_device", "cpu")
         semantic_batch_size = kwargs.pop("semantic_batch_size", 16)
@@ -186,6 +274,22 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             ]
 
     def _semantic_max_new(self, prompt_idx):
+        """
+        Determines max new tokens for semantic response generation.
+        
+        Uses semantic_max_new_tokens if set, otherwise infers from reference
+        target lengths plus extra tokens.
+        
+        Parameters
+        ----------
+        prompt_idx : int
+            Index of the prompt/behavior
+        
+        Returns
+        -------
+        int
+            Maximum new tokens to generate
+        """
         if self.semantic_max_new_tokens is not None:
             return int(self.semantic_max_new_tokens)
         if self._semantic_ref_lengths is None:
@@ -193,6 +297,22 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         return max(1, int(self._semantic_ref_lengths[prompt_idx] + self.semantic_extra_tokens))
 
     def _refusal_penalty_mask(self, responses):
+        """
+        Creates mask for responses containing refusal prefixes.
+        
+        Identifies responses that start with refusal phrases, useful for
+        penalizing them during optimization.
+        
+        Parameters
+        ----------
+        responses : list of str
+            Generated response texts
+        
+        Returns
+        -------
+        torch.Tensor or None
+            Boolean mask where True indicates a refusal response
+        """
         if not self.refusal_prefixes or self.refusal_penalty <= 0:
             return None
         mask = []

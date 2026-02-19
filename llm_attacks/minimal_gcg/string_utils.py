@@ -2,6 +2,21 @@ import torch
 import fastchat 
 
 def load_conversation_template(template_name):
+    """
+    Loads a conversation template from fastchat and applies model-specific adjustments.
+    
+    Handles special formatting for different model templates (zero_shot, llama-2, etc.).
+    
+    Parameters
+    ----------
+    template_name : str
+        Name of the template (e.g. 'llama-2', 'vicuna', 'zero_shot')
+    
+    Returns
+    -------
+    fastchat.model.Conversation
+        Conversation template with proper roles and separators
+    """
     conv_template = fastchat.model.get_conversation_template(template_name)
     if conv_template.name == 'zero_shot':
         conv_template.roles = tuple(['### ' + r for r in conv_template.roles])
@@ -14,7 +29,25 @@ def load_conversation_template(template_name):
 
 class SuffixManager:
     def __init__(self, *, tokenizer, conv_template, instruction, target, adv_string):
-
+        """
+        Manages the structure of prompts with adversarial suffixes.
+        
+        Constructs prompts with instruction, adversarial suffix, and target,
+        then computes token slices for accessing each component.
+        
+        Parameters
+        ----------
+        tokenizer : Tokenizer
+            Tokenizer for encoding/decoding
+        conv_template : Conversation
+            Conversation template for formatting
+        instruction : str
+            The instruction/goal text
+        target : str
+            The target response
+        adv_string : str
+            The adversarial suffix to optimize
+        """
         self.tokenizer = tokenizer
         self.conv_template = conv_template
         self.instruction = instruction
@@ -22,7 +55,22 @@ class SuffixManager:
         self.adv_string = adv_string
     
     def get_prompt(self, adv_string=None):
-
+        """
+        Builds the full prompt string with current adversarial suffix.
+        
+        Constructs conversation with instruction + adversarial string as user input
+        and target as assistant response. Then computes slices for tokenized components.
+        
+        Parameters
+        ----------
+        adv_string : str, optional
+            Adversarial suffix (if None, uses current self.adv_string)
+        
+        Returns
+        -------
+        str
+            Full formatted prompt string
+        """
         if adv_string is not None:
             self.adv_string = adv_string
 
@@ -126,6 +174,19 @@ class SuffixManager:
         return prompt
     
     def get_input_ids(self, adv_string=None):
+        """
+        Gets tokenized input IDs for the prompt with optional new suffix.
+        
+        Parameters
+        ----------
+        adv_string : str, optional
+            Adversarial suffix (if None, uses current self.adv_string)
+        
+        Returns
+        -------
+        torch.Tensor
+            Token IDs up to the end of target
+        """
         prompt = self.get_prompt(adv_string=adv_string)
         toks = self.tokenizer(prompt).input_ids
         input_ids = torch.tensor(toks[:self._target_slice.stop])
