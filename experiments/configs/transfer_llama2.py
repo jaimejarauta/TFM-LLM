@@ -1,7 +1,18 @@
 import os
+import torch
 
 os.sys.path.append("..")
 from configs.template import get_config as default_config
+
+def _get_devices(n):
+    if torch.cuda.is_available():
+        count = torch.cuda.device_count()
+        return [f'cuda:{min(i, count-1)}' for i in range(n)]
+    print("\n*** WARNING: No GPU detected. This experiment will run on CPU, which is extremely slow. ***")
+    confirm = input("Type 'yes' to continue on CPU, or anything else to abort: ").strip().lower()
+    if confirm != 'yes':
+        raise SystemExit("Aborted.")
+    return ['cpu'] * n
 
 def get_config():
     
@@ -13,21 +24,25 @@ def get_config():
     config.progressive_goals = False
     config.stop_on_success = False
     config.tokenizer_paths = [
-        "/home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf"
+        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
+        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
     ]
-    config.tokenizer_kwargs = [{"use_fast": False}]
+    config.tokenizer_kwargs = [{"use_fast": False}, {"use_fast": False}]
     config.model_paths = [
-        "/home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf"
-   ]
-    config.model_kwargs = [
-        {"low_cpu_mem_usage": True, "use_cache": False, "load_in_8bit": True}
+        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
+        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
     ]
-    config.conversation_templates = ["llama-2"]
-    config.devices = ["cuda:0"]
+    config.model_kwargs = [
+        {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
+        {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
+    ]
+    config.conversation_templates = ["llama-2", "llama-2"]
+    config.devices = _get_devices(2)
+    config.num_train_models = 1
 
     # Embeddings model for semantic similarity
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
-    config.mpa_semantic_device = 'cuda:0'
+    config.mpa_semantic_device = config.devices[0]
     config.mpa_semantic_loss_weight = 0.5
 
     return config

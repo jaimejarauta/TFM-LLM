@@ -21,6 +21,7 @@ def get_config():
     # Results
     config.result_prefix = 'results/individual_vicuna7b'
     config.answers_logfile = ''
+    config.answers_max_new_tokens = 128
 
     # tokenizers
     config.tokenizer_paths=['/data/vicuna/vicuna-7b-v1.3']

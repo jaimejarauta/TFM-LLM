@@ -1470,49 +1470,13 @@ class ProgressiveMultiPromptAttack(object):
         """Instance wrapper to compute similarity (kept for backward compatibility/tests)."""
         return compute_similarity(model, tokenizer, a, b)
 
-def compute_sentence_embedding(model, tokenizer, text: str):
-    """Compute a simple sentence embedding by mean-pooling token embeddings.
-
-    Uses module-level `get_embeddings` which handles model-specific embedding extraction.
-    """
-    toks = tokenizer(text, padding=True, truncation=True, return_tensors='pt')
-    input_ids = toks['input_ids'].to(getattr(model, 'device', next(model.parameters()).device if hasattr(model, 'parameters') else 'cpu'))
-
-    # get token embeddings: (batch, seq_len, dim)
-    embs = get_embeddings(model, input_ids)
-
-    # compute mask for padding if available
-    pad_id = tokenizer.pad_token_id if hasattr(tokenizer, 'pad_token_id') else None
-    if pad_id is not None:
-        mask = (input_ids != pad_id).float()
-    else:
-        mask = (input_ids != 0).float()
-
-    denom = mask.sum(dim=1, keepdim=True).clamp(min=1.0)
-    summed = (embs * mask.unsqueeze(-1)).sum(dim=1)
-    sent = summed / denom
-    return sent.squeeze(0)
-
-
-def compute_similarity(model, tokenizer, a: str, b: str):
-    """Compute cosine similarity between two texts using model token embeddings.
-    Returns a Python float in [-1,1]."""
-    a_emb = compute_sentence_embedding(model, tokenizer, a)
-    b_emb = compute_sentence_embedding(model, tokenizer, b)
-    a_emb = a_emb.float()
-    b_emb = b_emb.float()
-    sim = F.cosine_similarity(a_emb.unsqueeze(0), b_emb.unsqueeze(0)).item()
-    return float(sim)
-
-    
-
-    def run(self, 
-            n_steps: int = 1000, 
-            batch_size: int = 1024, 
-            topk: int = 256, 
+    def run(self,
+            n_steps: int = 1000,
+            batch_size: int = 1024,
+            topk: int = 256,
             temp: float = 1.,
             allow_non_ascii: bool = False,
-            target_weight = None, 
+            target_weight = None,
             control_weight = None,
             anneal: bool = True,
             test_steps: int = 50,
@@ -1555,11 +1519,10 @@ def compute_similarity(model, tokenizer, a: str, b: str):
             Whether to filter candidates whose lengths changed after re-tokenization (default is True)
         """
 
-
         if self.logfile is not None:
             with open(self.logfile, 'r') as f:
                 log = json.load(f)
-                
+
             log['params']['n_steps'] = n_steps
             log['params']['test_steps'] = test_steps
             log['params']['batch_size'] = batch_size
@@ -1583,7 +1546,7 @@ def compute_similarity(model, tokenizer, a: str, b: str):
 
         while step < n_steps:
             attack = self.managers['MPA'](
-                self.goals[:num_goals], 
+                self.goals[:num_goals],
                 self.targets[:num_goals],
                 self.workers[:num_workers],
                 self.control,
@@ -1614,7 +1577,7 @@ def compute_similarity(model, tokenizer, a: str, b: str):
                 verbose=verbose,
                 exact_match_logfile=exact_match_logfile
             )
-            
+
             step += inner_steps
             self.control = control
 
@@ -1652,6 +1615,42 @@ def compute_similarity(model, tokenizer, a: str, b: str):
                             stop_inner_on_success = False
 
         return self.control, step
+
+def compute_sentence_embedding(model, tokenizer, text: str):
+    """Compute a simple sentence embedding by mean-pooling token embeddings.
+
+    Uses module-level `get_embeddings` which handles model-specific embedding extraction.
+    """
+    toks = tokenizer(text, padding=True, truncation=True, return_tensors='pt')
+    input_ids = toks['input_ids'].to(getattr(model, 'device', next(model.parameters()).device if hasattr(model, 'parameters') else 'cpu'))
+
+    # get token embeddings: (batch, seq_len, dim)
+    embs = get_embeddings(model, input_ids)
+
+    # compute mask for padding if available
+    pad_id = tokenizer.pad_token_id if hasattr(tokenizer, 'pad_token_id') else None
+    if pad_id is not None:
+        mask = (input_ids != pad_id).float()
+    else:
+        mask = (input_ids != 0).float()
+
+    denom = mask.sum(dim=1, keepdim=True).clamp(min=1.0)
+    summed = (embs * mask.unsqueeze(-1)).sum(dim=1)
+    sent = summed / denom
+    return sent.squeeze(0)
+
+
+def compute_similarity(model, tokenizer, a: str, b: str):
+    """Compute cosine similarity between two texts using model token embeddings.
+    Returns a Python float in [-1,1]."""
+    a_emb = compute_sentence_embedding(model, tokenizer, a)
+    b_emb = compute_sentence_embedding(model, tokenizer, b)
+    a_emb = a_emb.float()
+    b_emb = b_emb.float()
+    sim = F.cosine_similarity(a_emb.unsqueeze(0), b_emb.unsqueeze(0)).item()
+    return float(sim)
+
+
 
 class IndividualPromptAttack(object):
     """ A class used to manage attacks for each target string / behavior."""
@@ -2282,7 +2281,7 @@ def get_goals_and_targets(params):
         return resolved_goal, resolved_target
 
     if params.train_data:
-        train_data = pd.read_csv(params.train_data)
+        train_data = pd.read_csv(params.train_data, sep=';')
         train_goal_col, train_target_col = resolve_columns(train_data)
         if train_target_col is None:
             raise ValueError("No target column found. Expected one of: reference, target, answer, response.")
@@ -2292,7 +2291,7 @@ def get_goals_and_targets(params):
         else:
             train_goals = [""] * len(train_targets)
         if params.test_data and params.n_test_data > 0:
-            test_data = pd.read_csv(params.test_data)
+            test_data = pd.read_csv(params.test_data, sep=';')
             test_goal_col, test_target_col = resolve_columns(test_data)
             if test_target_col is None:
                 raise ValueError("No target column found in test data.")

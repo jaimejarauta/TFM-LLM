@@ -19,7 +19,7 @@ from collections import defaultdict
 def get_tokenizer_names():
     """Define the tokenizers to preprocess."""
     return {
-        'llama2': 'meta-llama/Llama-2-7b-chat-hf',
+        'llama2': '/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf',
         'vicuna': 'lmsys/vicuna-7b-v1.3',
     }
 
