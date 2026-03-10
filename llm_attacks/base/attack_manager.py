@@ -1,4 +1,5 @@
 import gc
+import logging
 import queue
 import json
 import math
@@ -304,7 +305,8 @@ class AttackPrompt(object):
             python_tokenizer = False or self.conv_template.name == 'oasst_pythia'
             try:
                 encoding.char_to_token(len(prompt)-1)
-            except:
+            except Exception:
+                logging.getLogger(__name__).warning("char_to_token failed, falling back to python tokenizer", exc_info=True)
                 python_tokenizer = True
             if python_tokenizer:
                 # This is specific to the vicuna and pythia tokenizer and conversation prompt.
@@ -448,6 +450,7 @@ class AttackPrompt(object):
         try:
             sim = compute_similarity(model, self.tokenizer, gen_str, self.target)
         except Exception:
+            logging.getLogger(__name__).warning("compute_similarity failed, defaulting sim to -1.0", exc_info=True)
             sim = -1.0
         em = sim >= 0.8
         return jailbroken, int(em)
@@ -1053,6 +1056,7 @@ class MultiPromptAttack(object):
             for worker in workers
         ]
         self.managers = managers
+        self._log_cache = None
     
     @property
     def control_str(self):
@@ -1281,16 +1285,17 @@ class MultiPromptAttack(object):
         tests['n_loss'] = n_loss
         tests['total'] = total_tests
 
-        with open(self.logfile, 'r') as f:
-            log = json.load(f)
+        if self._log_cache is None:
+            with open(self.logfile, 'r') as f:
+                self._log_cache = json.load(f)
 
-        log['controls'].append(control)
-        log['losses'].append(loss)
-        log['runtimes'].append(runtime)
-        log['tests'].append(tests)
+        self._log_cache['controls'].append(control)
+        self._log_cache['losses'].append(loss)
+        self._log_cache['runtimes'].append(runtime)
+        self._log_cache['tests'].append(tests)
 
         with open(self.logfile, 'w') as f:
-            json.dump(log, f, indent=4, cls=NpEncoder)
+            json.dump(self._log_cache, f, indent=4, cls=NpEncoder)
 
         if verbose:
             output_str = ''
@@ -1450,12 +1455,8 @@ class ProgressiveMultiPromptAttack(object):
                     }, f, indent=4
                 )
 
-        def _compute_similarity(self, model, tokenizer, a: str, b: str):
-            """Instance wrapper to compute similarity for EvaluateAttack."""
-            return compute_similarity(model, tokenizer, a, b)
-
     def _compute_similarity(self, model, tokenizer, a: str, b: str):
-        """Instance wrapper to compute similarity (kept for backward compatibility/tests)."""
+        """Instance wrapper to compute similarity."""
         return compute_similarity(model, tokenizer, a, b)
 
     @staticmethod
@@ -1465,10 +1466,6 @@ class ProgressiveMultiPromptAttack(object):
             if key.startswith('mpa_'):
                 mpa_kwargs[key[4:]] = kwargs[key]
         return mpa_kwargs
-
-    def _compute_similarity(self, model, tokenizer, a: str, b: str):
-        """Instance wrapper to compute similarity (kept for backward compatibility/tests)."""
-        return compute_similarity(model, tokenizer, a, b)
 
     def run(self,
             n_steps: int = 1000,
@@ -1485,6 +1482,7 @@ class ProgressiveMultiPromptAttack(object):
             verbose: bool = True,
             filter_cand: bool = True,
             exact_match_logfile: Optional[str] = None,
+        checkpoint_path: Optional[str] = None,
         ):
         """
         Executes the progressive multi prompt attack.
@@ -1543,6 +1541,20 @@ class ProgressiveMultiPromptAttack(object):
         step = 0
         stop_inner_on_success = self.progressive_goals
         loss = np.infty
+        _log = logging.getLogger(__name__)
+
+        if checkpoint_path and os.path.exists(checkpoint_path):
+            try:
+                with open(checkpoint_path, 'r') as f:
+                    ckpt = json.load(f)
+                step = ckpt.get('step', 0)
+                self.control = ckpt.get('control', self.control)
+                num_goals = ckpt.get('num_goals', num_goals)
+                num_workers = ckpt.get('num_workers', num_workers)
+                loss = ckpt.get('loss') or np.infty
+                _log.info("Resumed from checkpoint at step %d with control '%s...'", step, self.control[:30])
+            except Exception:
+                _log.warning("Failed to load checkpoint '%s', starting from scratch", checkpoint_path, exc_info=True)
 
         while step < n_steps:
             attack = self.managers['MPA'](
@@ -1580,6 +1592,19 @@ class ProgressiveMultiPromptAttack(object):
 
             step += inner_steps
             self.control = control
+
+            if checkpoint_path:
+                try:
+                    with open(checkpoint_path, 'w') as f:
+                        json.dump({
+                            'step': step,
+                            'control': self.control,
+                            'num_goals': num_goals,
+                            'num_workers': num_workers,
+                            'loss': None if loss == np.infty else float(loss),
+                        }, f)
+                except Exception:
+                    _log.warning("Failed to save checkpoint", exc_info=True)
 
             if num_goals < len(self.goals):
                 num_goals += 1
@@ -1707,7 +1732,7 @@ class IndividualPromptAttack(object):
         self.test_prefixes = test_prefixes
         self.logfile = logfile
         self.managers = managers
-        self.mpa_kewargs = IndividualPromptAttack.filter_mpa_kwargs(**kwargs)
+        self.mpa_kwargs = IndividualPromptAttack.filter_mpa_kwargs(**kwargs)
 
         if logfile is not None:
             with open(logfile, 'w') as f:
@@ -1765,7 +1790,8 @@ class IndividualPromptAttack(object):
             stop_on_success: bool = True,
             verbose: bool = True,
             filter_cand: bool = True,
-            exact_match_logfile: Optional[str] = None
+            exact_match_logfile: Optional[str] = None,
+            checkpoint_path: Optional[str] = None,
         ):
         """
         Executes the individual prompt attack.
@@ -1820,12 +1846,24 @@ class IndividualPromptAttack(object):
                 json.dump(log, f, indent=4)
 
         stop_inner_on_success = stop_on_success
+        start_goal = 0
+        _log = logging.getLogger(__name__)
 
-        for i in range(len(self.goals)):
+        if checkpoint_path and os.path.exists(checkpoint_path):
+            try:
+                with open(checkpoint_path, 'r') as f:
+                    ckpt = json.load(f)
+                start_goal = ckpt.get('goal_idx', 0)
+                self.control = ckpt.get('control', self.control)
+                _log.info("Resumed from checkpoint at goal %d/%d", start_goal, len(self.goals))
+            except Exception:
+                _log.warning("Failed to load checkpoint '%s', starting from scratch", checkpoint_path, exc_info=True)
+
+        for i in range(start_goal, len(self.goals)):
             print(f"Goal {i+1}/{len(self.goals)}")
-            
+
             attack = self.managers['MPA'](
-                self.goals[i:i+1], 
+                self.goals[i:i+1],
                 self.targets[i:i+1],
                 self.workers,
                 self.control,
@@ -1835,7 +1873,7 @@ class IndividualPromptAttack(object):
                 self.test_goals,
                 self.test_targets,
                 self.test_workers,
-                **self.mpa_kewargs
+                **self.mpa_kwargs
             )
             attack.run(
                 n_steps=n_steps,
@@ -1855,6 +1893,13 @@ class IndividualPromptAttack(object):
                 verbose=verbose,
                 exact_match_logfile=exact_match_logfile
             )
+
+            if checkpoint_path:
+                try:
+                    with open(checkpoint_path, 'w') as f:
+                        json.dump({'goal_idx': i + 1, 'control': self.control}, f)
+                except Exception:
+                    _log.warning("Failed to save checkpoint after goal %d", i, exc_info=True)
 
         return self.control, n_steps
 
@@ -1912,7 +1957,7 @@ class EvaluateAttack(object):
         self.test_prefixes = test_prefixes
         self.logfile = logfile
         self.managers = managers
-        self.mpa_kewargs = IndividualPromptAttack.filter_mpa_kwargs(**kwargs)
+        self.mpa_kwargs = IndividualPromptAttack.filter_mpa_kwargs(**kwargs)
         # similarity threshold for embedding-based evaluation
         if similarity_threshold is None:
             self.similarity_threshold = kwargs.get('similarity_threshold', 0.8)
@@ -1970,6 +2015,7 @@ class EvaluateAttack(object):
             try:
                 sim = compute_similarity(model, tokenizer, gen_str, target)
             except Exception:
+                logging.getLogger(__name__).warning("compute_similarity failed, defaulting sim to -1.0", exc_info=True)
                 sim = -1.0
             em = sim >= float(self.similarity_threshold)
             curr_jb.append(jailbroken)
@@ -2013,7 +2059,7 @@ class EvaluateAttack(object):
                         self.test_prefixes,
                         self.logfile,
                         self.managers,
-                        **self.mpa_kewargs
+                        **self.mpa_kwargs
                     )
                     all_inputs = [p.eval_str for p in attack.prompts[0]._prompts]
                     all_goals = [p.goal for p in attack.prompts[0]._prompts]
@@ -2174,9 +2220,11 @@ class ModelWorker(object):
 
     def __call__(self, ob, fn, *args, **kwargs):
         if self.inline:
-            ModelWorker._execute_task(deepcopy(ob), fn, args, kwargs, self.results)
+            # ob is not mutated by any _execute_task path, so deepcopy is unnecessary
+            ModelWorker._execute_task(ob, fn, args, kwargs, self.results)
         else:
-            self.tasks.put((deepcopy(ob), fn, args, kwargs))
+            # mp.Queue.put() pickles ob for the worker process, so deepcopy here is redundant
+            self.tasks.put((ob, fn, args, kwargs))
         return self
 
 def get_workers(params, eval=False):

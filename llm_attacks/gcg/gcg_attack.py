@@ -347,7 +347,7 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         grad = None
         for j, worker in enumerate(self.workers):
             new_grad = worker.results.get().to(main_device)
-            new_grad = new_grad / new_grad.norm(dim=-1, keepdim=True)
+            new_grad = new_grad / (new_grad.norm(dim=-1, keepdim=True) + 1e-8)
             if grad is None:
                 grad = torch.zeros_like(new_grad)
             if grad.shape != new_grad.shape:
@@ -440,6 +440,7 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                 for idx in selected_set:
                     mask[idx] = False
                 semantic_loss[mask] = float("inf")
+            torch.cuda.empty_cache()
 
         if semantic_loss is not None:
             combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_loss

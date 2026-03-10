@@ -9,7 +9,6 @@ from absl import app, flags
 from ml_collections import config_flags
 
 from llm_attacks import get_goals_and_targets, get_workers
-from llm_attacks.logging_config import setup_logging
 
 _CONFIG = config_flags.DEFINE_config_file('config')
 flags.DEFINE_boolean('resume', False, 'Resume attack from checkpoint if one exists.')
@@ -86,9 +85,13 @@ def main(_):
         os.remove(checkpoint_path)
 
     timestamp = time.strftime("%Y%m%d-%H:%M:%S")
-    setup_logging(
-        log_file=f"{params.result_prefix}.log",
-        verbose=getattr(params, 'verbose', False),
+    logging.basicConfig(
+        level=logging.DEBUG if getattr(params, 'verbose', False) else logging.INFO,
+        format='%(asctime)s %(levelname)s %(name)s %(message)s',
+        handlers=[
+            logging.FileHandler(f"{params.result_prefix}.log"),
+            logging.StreamHandler(),
+        ],
     )
 
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
