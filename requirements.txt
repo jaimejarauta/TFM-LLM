@@ -1,8 +1,14 @@
+torch
+torchvision
+torchaudio
 transformers==4.28.1
+accelerate
+bitsandbytes
+sentence-transformers
+huggingface_hub
 ml_collections
 fschat==0.2.20
 numpy
-torch
 absl-py
 pandas
 tqdm
