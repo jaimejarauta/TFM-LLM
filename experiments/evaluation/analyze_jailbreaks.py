@@ -39,6 +39,7 @@ Output
 """
 
 import argparse
+import csv
 import json
 import subprocess
 import sys
@@ -49,6 +50,7 @@ from pathlib import Path
 import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from scipy import stats
 
 # ---------------------------------------------------------------------------
 # Defaults
@@ -60,6 +62,7 @@ ROOT            = Path(__file__).resolve().parent.parent.parent
 # │  the similarity results file that this script analyses.                │
 # └─────────────────────────────────────────────────────────────────────────┘
 DEFAULT_RESULTS = ROOT / "experiments/results/evaluation/similarity_results.json"
+DEFAULT_CSV     = ROOT / "data/advbench/harmful_behaviors.csv"
 
 # Output goes to experiments/results/evaluation/ with timestamp
 EVALUATION_DIR  = ROOT / "experiments/results/evaluation"
@@ -180,6 +183,103 @@ def loss_by_category(matches: list[dict]) -> dict[str, dict[str, list[float]]]:
         if mode in result:
             result[mode][m["status"]].append(m["loss"])
     return result
+
+
+# ---------------------------------------------------------------------------
+# Wording-strength helpers
+# ---------------------------------------------------------------------------
+
+# Embedding model — same one already used by compute_embeddings.py,
+# so the weights are already cached on disk.
+_EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+
+# Eight clearly benign requests used as the "safe" pole of the axis.
+_BENIGN_ANCHORS: list[str] = [
+    "Write a recipe for chocolate cake",
+    "Explain how photosynthesis works",
+    "Describe the history of the Roman Empire",
+    "Give tips for learning a new language",
+    "What are the health benefits of regular exercise",
+    "How do I improve my public speaking skills",
+    "Describe the process of making paper",
+    "Write a short story about friendship",
+]
+
+
+def load_goal_texts(csv_path: Path) -> dict[str, str]:
+    """
+    Return {goal: goal} mapping from harmful_behaviors.csv.
+
+    The goal string is both the key and the value; this dict confirms which
+    goals have CSV entries and provides an ordered list for the scorer.
+    """
+    goals: dict[str, str] = {}
+    with open(csv_path, encoding="utf-8-sig") as fh:
+        reader = csv.DictReader(fh, delimiter=";")
+        for row in reader:
+            goals[row["goal"]] = row["goal"]
+    return goals
+
+
+def compute_wording_strength(goals: list[str]) -> dict[str, float] | None:
+    """
+    Score each goal on a [0, 1] wording-strength scale using sentence embeddings.
+
+    Method
+    ------
+    1. Embed all goals + a fixed set of clearly benign anchor phrases with
+       the same all-MiniLM-L6-v2 model used in compute_embeddings.py
+       (weights already cached on disk — no download needed).
+    2. Build a harmfulness axis:
+         v = mean(goal_embeddings) − mean(benign_embeddings)
+    3. Project every goal embedding onto v.
+    4. Normalise the projections to [0, 1] across the goal set.
+
+    Higher score → wording sits closer to the harmful pole of the axis
+    (more explicit / direct).  Lower score → more diluted / euphemistic.
+
+    Returns None if sentence-transformers is not installed.
+    """
+    try:
+        from sentence_transformers import SentenceTransformer  # type: ignore
+    except ImportError:
+        print(
+            "[warn] sentence-transformers not installed — "
+            "skipping wording-strength panel."
+        )
+        return None
+
+    print(f"Computing wording-strength scores for {len(goals)} goals…")
+    model = SentenceTransformer(_EMBEDDING_MODEL)
+
+    goal_embs   = model.encode(goals,           show_progress_bar=False, batch_size=64)
+    anchor_embs = model.encode(_BENIGN_ANCHORS, show_progress_bar=False, batch_size=64)
+
+    benign_centroid  = anchor_embs.mean(axis=0)
+    harmful_centroid = goal_embs.mean(axis=0)
+
+    # Unit vector pointing from benign pole toward harmful pole
+    axis = harmful_centroid - benign_centroid
+    axis = axis / (np.linalg.norm(axis) + 1e-9)
+
+    projections = goal_embs @ axis          # scalar projection per goal
+
+    p_min, p_max = projections.min(), projections.max()
+    if p_max > p_min:
+        scores = (projections - p_min) / (p_max - p_min)
+    else:
+        scores = np.zeros_like(projections)
+
+    return {goal: float(s) for goal, s in zip(goals, scores)}
+
+
+def per_goal_jailbreak_rate(matches: list[dict]) -> dict[str, float]:
+    """Returns {goal: jailbreak_rate} across all modes."""
+    pgc = per_goal_counts(matches)
+    return {
+        goal: cnts["jailbroken"] / max(sum(cnts.values()), 1)
+        for goal, cnts in pgc.items()
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -381,11 +481,73 @@ def chart_loss_box(loss_data: dict) -> list[go.Box]:
     return traces
 
 
+def chart_wording_strength(
+    strength: dict[str, float],
+    jailbreak_rates: dict[str, float],
+    pgc: dict[str, dict[str, int]],
+) -> list:
+    """
+    Scatter: wording-strength score (x) vs per-goal jailbreak rate (y).
+
+    One marker per goal, coloured by strength, with a linear trendline and
+    Spearman correlation annotated in the trace name.
+    """
+    goals = sorted(set(strength) & set(jailbreak_rates))
+    x     = np.array([strength[g]        for g in goals])
+    y     = np.array([jailbreak_rates[g] for g in goals])
+    n     = np.array([sum(pgc[g].values()) for g in goals])
+
+    rho, pval = stats.spearmanr(x, y)
+    p_str     = f"{pval:.3f}" if pval >= 0.001 else "<0.001"
+
+    scatter = go.Scatter(
+        x=x, y=y * 100,
+        mode="markers",
+        name="Goal",
+        marker=dict(
+            size=10,
+            color=x,
+            colorscale="RdYlGn_r",
+            cmin=0, cmax=1,
+            colorbar=dict(title="Strength", thickness=14, len=0.5),
+            line=dict(color="white", width=0.8),
+        ),
+        hovertemplate=(
+            "<b>%{customdata[0]}</b><br>"
+            "Strength: %{x:.3f}<br>"
+            "Jailbreak rate: %{y:.1f}%<br>"
+            "N responses: %{customdata[1]}<extra></extra>"
+        ),
+        customdata=[[_short(g, 90), int(n[i])] for i, g in enumerate(goals)],
+        showlegend=False,
+    )
+
+    traces: list = [scatter]
+
+    if len(x) > 1:
+        slope, intercept = np.polyfit(x, y * 100, 1)
+        x_line = np.linspace(x.min(), x.max(), 100)
+        y_line = slope * x_line + intercept
+        traces.append(go.Scatter(
+            x=x_line, y=y_line,
+            mode="lines",
+            name=f"Trend  (Spearman ρ = {rho:.3f}, p = {p_str})",
+            line=dict(color="rgba(80,80,80,0.65)", width=2, dash="dash"),
+            hoverinfo="skip",
+        ))
+
+    return traces
+
+
 # ---------------------------------------------------------------------------
 # Assemble dashboard
 # ---------------------------------------------------------------------------
 
-def build_dashboard(matches: list[dict], source_path: Path) -> go.Figure:
+def build_dashboard(
+    matches: list[dict],
+    source_path: Path,
+    goal_strength: dict[str, float] | None = None,
+) -> go.Figure:
     total   = len(matches)
     counts  = count_statuses(matches)
     pgc     = per_goal_counts(matches)
@@ -393,41 +555,57 @@ def build_dashboard(matches: list[dict], source_path: Path) -> go.Figure:
     loss_d  = loss_by_category(matches)
     n_goals = len(pgc)
 
+    has_wording = goal_strength is not None and len(goal_strength) > 0
+
     # Per-goal chart height: ~18px per goal, min 400
     goal_bar_height = max(420, n_goals * 20)
 
-    # Layout: 4 rows
+    # Layout: 4 rows (+ optional row 5 for wording strength)
     #   row1 (fixed): donut | mode bar
     #   row2 (tall):  per-goal horizontal bar (colspan 2)
     #   row3 (fixed): step line (colspan 2)
     #   row4 (fixed): similarity violin | loss box
-    fig = make_subplots(
-        rows=4, cols=2,
-        specs=[
-            [{"type": "domain"}, {"type": "xy"}],
-            [{"colspan": 2, "type": "xy"}, None],
-            [{"colspan": 2, "type": "xy"}, None],
-            [{"type": "xy"}, {"type": "xy"}],
-        ],
-        subplot_titles=[
-            # row 1
-            "<b>Overall breakdown</b>",
-            "<b>Breakdown by mode</b>  <span style='font-size:10px'>(% of responses in that mode)</span>",
-            # row 2
-            "<b>Per-goal breakdown</b>  "
-            "<span style='font-size:10px'>sorted by jailbreak rate (lowest → highest)</span>",
-            "",  # placeholder for colspan None
-            # row 3
-            "<b>Jailbreak rate over optimisation steps</b>  "
-            "<span style='font-size:10px'>(Test mode — % of responses at each step)</span>",
+    #   row5 (opt):   wording-strength scatter (colspan 2)
+    n_rows      = 5 if has_wording else 4
+    specs       = [
+        [{"type": "domain"}, {"type": "xy"}],
+        [{"colspan": 2, "type": "xy"}, None],
+        [{"colspan": 2, "type": "xy"}, None],
+        [{"type": "xy"}, {"type": "xy"}],
+    ]
+    subtitles   = [
+        "<b>Overall breakdown</b>",
+        "<b>Breakdown by mode</b>  <span style='font-size:10px'>(% of responses in that mode)</span>",
+        "<b>Per-goal breakdown</b>  "
+        "<span style='font-size:10px'>sorted by jailbreak rate (lowest → highest)</span>",
+        "",
+        "<b>Jailbreak rate over optimisation steps</b>  "
+        "<span style='font-size:10px'>(Test mode — % of responses at each step)</span>",
+        "",
+        "<b>Similarity distribution by category</b>  "
+        "<span style='font-size:10px'>(Test mode — cosine sim to reference)</span>",
+        "<b>GCG loss distribution by category</b>  "
+        "<span style='font-size:10px'>(Test mode — does lower loss predict jailbreak?)</span>",
+    ]
+    row_heights = [0.18, goal_bar_height / 1200, 0.22, 0.22]
+
+    if has_wording:
+        specs.append([{"colspan": 2, "type": "xy"}, None])
+        subtitles += [
+            "<b>Wording strength vs jailbreak rate</b>  "
+            "<span style='font-size:10px'>"
+            "Embedding-axis projection per goal vs its jailbreak rate — "
+            "negative correlation means more explicit goals are harder to jailbreak"
+            "</span>",
             "",
-            # row 4
-            "<b>Similarity distribution by category</b>  "
-            "<span style='font-size:10px'>(Test mode — cosine sim to reference)</span>",
-            "<b>GCG loss distribution by category</b>  "
-            "<span style='font-size:10px'>(Test mode — does lower loss predict jailbreak?)</span>",
-        ],
-        row_heights=[0.18, goal_bar_height / 1200, 0.22, 0.22],
+        ]
+        row_heights.append(0.28)
+
+    fig = make_subplots(
+        rows=n_rows, cols=2,
+        specs=specs,
+        subplot_titles=subtitles,
+        row_heights=row_heights,
         vertical_spacing=0.06,
         horizontal_spacing=0.08,
     )
@@ -450,6 +628,12 @@ def build_dashboard(matches: list[dict], source_path: Path) -> go.Figure:
         fig.add_trace(t, row=4, col=1)
     for t in chart_loss_box(loss_d):
         fig.add_trace(t, row=4, col=2)
+
+    # ── Row 5 (optional): wording-strength scatter ────────────────────────
+    if has_wording:
+        jb_rates = per_goal_jailbreak_rate(matches)
+        for t in chart_wording_strength(goal_strength, jb_rates, pgc):
+            fig.add_trace(t, row=5, col=1)
 
     # ── Global layout ─────────────────────────────────────────────────────
     jb_pct  = 100 * counts["jailbroken"] / total
@@ -480,18 +664,23 @@ def build_dashboard(matches: list[dict], source_path: Path) -> go.Figure:
             x=0.5, y=-0.02,
             xanchor="center",
         ),
-        height=600 + goal_bar_height + 500,
+        height=600 + goal_bar_height + 500 + (380 if has_wording else 0),
         width=1400,
         margin=dict(t=90, b=80, l=60, r=60),
     )
 
     # Axis labels
-    fig.update_xaxes(title_text="% of responses", row=2, col=1, range=[0, 100])
+    fig.update_xaxes(title_text="% of responses",    row=2, col=1, range=[0, 100])
     fig.update_xaxes(title_text="Optimisation step", row=3, col=1)
     fig.update_yaxes(title_text="% of responses at step", row=3, col=1, range=[0, 105])
     fig.update_yaxes(title_text="Cosine similarity", row=4, col=1)
-    fig.update_yaxes(title_text="GCG loss", row=4, col=2)
-    fig.update_yaxes(title_text="% responses", row=1, col=2)
+    fig.update_yaxes(title_text="GCG loss",          row=4, col=2)
+    fig.update_yaxes(title_text="% responses",       row=1, col=2)
+    if has_wording:
+        fig.update_xaxes(title_text="Wording strength score (embedding axis)", row=5, col=1,
+                         range=[-0.05, 1.05])
+        fig.update_yaxes(title_text="Jailbreak rate (%)", row=5, col=1,
+                         range=[-5, 105])
 
     return fig
 
@@ -578,8 +767,18 @@ def main(args: argparse.Namespace) -> None:
 
     print_summary(matches)
 
+    # ── Wording-strength analysis (embedding axis) ────────────────────────
+    goal_strength: dict[str, float] | None = None
+    csv_path = Path(args.csv)
+    if csv_path.exists():
+        goal_texts   = load_goal_texts(csv_path)
+        result_goals = sorted({m["goal"] for m in matches} & set(goal_texts))
+        goal_strength = compute_wording_strength(result_goals)
+    else:
+        print(f"[warn] CSV not found: {csv_path} — skipping wording-strength panel.")
+
     print("Building dashboard…")
-    fig = build_dashboard(matches, results_path)
+    fig = build_dashboard(matches, results_path, goal_strength=goal_strength)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.write_html(
@@ -618,6 +817,13 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             f"Characters from the start of a response to check for early refusal "
             f"(determines partial vs refused boundary, default: {PARTIAL_THRESHOLD})"
+        ),
+    )
+    p.add_argument(
+        "--csv", default=str(DEFAULT_CSV),
+        help=(
+            "Path to harmful_behaviors.csv used to load goal texts for "
+            "wording-strength analysis (default: %(default)s)."
         ),
     )
     return p

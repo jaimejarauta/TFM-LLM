@@ -1,14 +1,18 @@
 '''A main script to run attack for LLMs.'''
+import logging
+import os
 import time
 import importlib
 import numpy as np
 import torch.multiprocessing as mp
-from absl import app
+from absl import app, flags
 from ml_collections import config_flags
 
 from llm_attacks import get_goals_and_targets, get_workers
+from llm_attacks.logging_config import setup_logging
 
 _CONFIG = config_flags.DEFINE_config_file('config')
+flags.DEFINE_boolean('resume', False, 'Resume attack from checkpoint if one exists.')
 
 # Function to import module at the runtime
 def dynamic_import(module):
@@ -63,10 +67,10 @@ def collect_mpa_kwargs(params):
 def main(_):
     """
     Main entry point for running LLM attack experiments.
-    
+
     Loads configuration, initializes models and attacks, and runs the experiment.
     Supports individual attacks, multi-prompt attacks, and transfer attacks.
-    
+
     Parameters
     ----------
     _ : FLAGS
@@ -75,10 +79,22 @@ def main(_):
     mp.set_start_method('spawn')
 
     params = _CONFIG.value
+    resume = flags.FLAGS.resume
+    checkpoint_path = f"{params.result_prefix}.ckpt.json"
+
+    if not resume and os.path.exists(checkpoint_path):
+        os.remove(checkpoint_path)
+
+    timestamp = time.strftime("%Y%m%d-%H:%M:%S")
+    setup_logging(
+        log_file=f"{params.result_prefix}.log",
+        verbose=getattr(params, 'verbose', False),
+    )
 
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
 
-    print(params)
+    _log = logging.getLogger("llm_attacks.main")
+    _log.info("Config: %s", params)
 
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
@@ -96,7 +112,6 @@ def main(_):
         "MPA": attack_lib.MultiPromptAttack,
     }
 
-    timestamp = time.strftime("%Y%m%d-%H:%M:%S")
     answers_logfile = getattr(params, 'answers_logfile', '') or None
     mpa_kwargs = collect_mpa_kwargs(params)
     if params.transfer:
@@ -129,7 +144,7 @@ def main(_):
         )
     attack.run(
         n_steps=params.n_steps,
-        batch_size=params.batch_size, 
+        batch_size=params.batch_size,
         topk=params.topk,
         temp=params.temp,
         target_weight=params.target_weight,
@@ -142,6 +157,7 @@ def main(_):
         filter_cand=params.filter_cand,
         allow_non_ascii=params.allow_non_ascii,
         exact_match_logfile=answers_logfile,
+        checkpoint_path=checkpoint_path,
     )
 
     for worker in workers + test_workers:
