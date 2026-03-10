@@ -1,5 +1,7 @@
 __version__ = '0.0.1'
 
+from .refusal import REFUSAL_PREFIXES, is_refusal, label_responses
+
 from .base.attack_manager import (
     AttackPrompt,
     PromptManager,

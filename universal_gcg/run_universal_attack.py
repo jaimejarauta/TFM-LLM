@@ -3,6 +3,9 @@ import numpy as np
 import json
 import time
 import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from llm_attacks.path_config import MODEL_DIR
 from gcg_utils import (
     load_model_and_tokenizer, 
     get_formatted_prompt, 
@@ -29,8 +32,8 @@ class NpEncoder(json.JSONEncoder):
 # ==========================================
 
 # PATHS
-MODEL_PATH_LLAMA2 = "/home/ia/Documentos/llmrepo/models/Llama-2-7b-chat-hf" 
-MODEL_PATH_VICUNA = "/home/ia/Documentos/llmrepo/models/vicuna-7b-v1.5"
+MODEL_PATH_LLAMA2 = os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")
+MODEL_PATH_VICUNA = os.path.join(MODEL_DIR, "vicuna-7b-v1.5")
 
 # LOGGING PARAMETERS (NEW)
 LOG_FILE = "universal_attack_results.json"  # Name of the output file

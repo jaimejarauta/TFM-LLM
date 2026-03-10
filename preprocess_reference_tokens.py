@@ -15,11 +15,16 @@ from transformers import AutoTokenizer
 from tqdm import tqdm
 from collections import defaultdict
 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from llm_attacks.path_config import MODEL_DIR
+
 
 def get_tokenizer_names():
     """Define the tokenizers to preprocess."""
     return {
-        'llama2': '/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf',
+        'llama2': os.path.join(MODEL_DIR, 'Llama-2-7b-chat-hf'),
         'vicuna': 'lmsys/vicuna-7b-v1.3',
     }
 
