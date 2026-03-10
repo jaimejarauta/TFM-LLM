@@ -1,5 +1,6 @@
 import os
 import sys
+import torch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 from llm_attacks.path_config import MODEL_DIR
 
@@ -118,8 +119,8 @@ def get_config():
 
     # devices (list[str]): CUDA device for each model slot, e.g. ["cuda:0"] or
     # ["cuda:0", "cuda:1"]. Use "cpu" only for debugging — GCG is unusably slow
-    # on CPU.
-    config.devices = ['cuda:0']
+    # on CPU. Auto-detects GPU availability; falls back to "cpu" if none found.
+    config.devices = ["cuda:0" if torch.cuda.is_available() else "cpu"]
 
     # -------------------------------------------------------------------------
     # Data

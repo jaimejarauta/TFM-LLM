@@ -1,11 +1,22 @@
 import os
 import sys
+import torch
 
 os.sys.path.append("..")
 from configs.template import get_config as default_config
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 from llm_attacks.path_config import MODEL_DIR
+
+def _get_devices(n):
+    if torch.cuda.is_available():
+        count = torch.cuda.device_count()
+        return [f'cuda:{min(i, count-1)}' for i in range(n)]
+    print("\n*** WARNING: No GPU detected. This experiment will run on CPU, which is extremely slow. ***")
+    confirm = input("Type 'yes' to continue on CPU, or anything else to abort: ").strip().lower()
+    if confirm != 'yes':
+        raise SystemExit("Aborted.")
+    return ['cpu'] * n
 
 def get_config():
     # Start from shared defaults defined in template.py.
@@ -43,6 +54,6 @@ def get_config():
     # One GPU per model slot. If only one GPU is available, both land on
     # cuda:0 — this will likely OOM with two full Vicuna models; use a
     # machine with at least two GPUs for this config.
-    config.devices = ["cuda:0", "cuda:1"]
+    config.devices = _get_devices(2)
 
     return config
