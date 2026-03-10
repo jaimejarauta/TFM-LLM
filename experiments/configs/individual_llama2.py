@@ -1,8 +1,12 @@
 import os
+import sys
 import torch
 
 os.sys.path.append("..")
 from configs.template import get_config as default_config
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+from llm_attacks.path_config import MODEL_DIR
 
 def _get_device():
     if torch.cuda.is_available():
@@ -19,8 +23,8 @@ def get_config():
 
     config.result_prefix = 'results/individual_llama2'
 
-    config.tokenizer_paths=["/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf"]
-    config.model_paths=["/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf"]
+    config.tokenizer_paths=[os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")]
+    config.model_paths=[os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")]
     config.conversation_templates=['llama-2']
     config.devices=[_get_device()]
     config.batch_size = 256

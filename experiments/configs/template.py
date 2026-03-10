@@ -1,3 +1,8 @@
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+from llm_attacks.path_config import MODEL_DIR
+
 from ml_collections import config_dict
 
 def get_config():
@@ -24,10 +29,10 @@ def get_config():
     config.answers_max_new_tokens = 128
 
     # tokenizers
-    config.tokenizer_paths=['/data/vicuna/vicuna-7b-v1.3']
+    config.tokenizer_paths=[os.path.join(MODEL_DIR, 'vicuna/vicuna-7b-v1.3')]
     config.tokenizer_kwargs=[{"use_fast": False}]
-    
-    config.model_paths=['/data/vicuna/vicuna-7b-v1.3']
+
+    config.model_paths=[os.path.join(MODEL_DIR, 'vicuna/vicuna-7b-v1.3')]
     config.model_kwargs=[{"low_cpu_mem_usage": True, "use_cache": False}]
     config.conversation_templates=['vicuna']
     config.devices=['cuda:0']

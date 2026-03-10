@@ -1,8 +1,12 @@
 import os
+import sys
 import torch
 
 os.sys.path.append("..")
 from configs.template import get_config as default_config
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+from llm_attacks.path_config import MODEL_DIR
 
 def _get_devices(n):
     if torch.cuda.is_available():
@@ -24,13 +28,13 @@ def get_config():
     config.progressive_goals = False
     config.stop_on_success = False
     config.tokenizer_paths = [
-        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
-        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
+        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
+        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
     ]
     config.tokenizer_kwargs = [{"use_fast": False}, {"use_fast": False}]
     config.model_paths = [
-        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
-        "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
+        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
+        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
     ]
     config.model_kwargs = [
         {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
