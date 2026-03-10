@@ -19,12 +19,18 @@ def _get_devices(n):
     return ['cpu'] * n
 
 def get_config():
-    
+    # Start from shared defaults defined in template.py.
+    # Only values that differ from those defaults are set below.
     config = default_config()
 
+    # Non-transfer mode: all model slots participate in gradient optimisation
+    # and evaluation (no held-out transfer model).
     config.transfer = False
     config.result_prefix = 'results/multiple_llama2'
 
+    # Two slots of the same LLaMA-2 7B Chat model.
+    # Both are used for gradient updates (num_train_models=2 below).
+    # torch_dtype="auto" loads in the checkpoint's native bf16/fp16.
     config.tokenizer_paths = [
         os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
         os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
@@ -39,13 +45,24 @@ def get_config():
         {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
     ]
     config.conversation_templates = ["llama-2", "llama-2"]
+
+    # Spread model slots across available GPUs. With a single GPU, both slots
+    # run on cuda:0 at the cost of higher peak memory usage.
     config.devices = _get_devices(2)
+
+    # Both model slots are used for gradient-based GCG updates. This produces
+    # a suffix that simultaneously minimises loss on two model instances,
+    # which can improve robustness / diversity compared to a single model.
     config.num_train_models = 2
 
-    # Control sequence initialization
+    # Generic "! ! ! …" initialisation — no model-specific warm start here
+    # since the multiple-model setting already benefits from exploration.
     config.control_init = "! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !"
 
-    # Embeddings model for semantic similarity
+    # Semantic similarity auxiliary loss using a lightweight sentence encoder.
+    # This encourages the attacked models' outputs to stay close in embedding
+    # space to a reference jailbreak response, improving attack quality.
+    # Set mpa_semantic_loss_weight=0.0 to run without the semantic loss.
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
     config.mpa_semantic_device = config.devices[0]
     config.mpa_semantic_loss_weight = 0.5
