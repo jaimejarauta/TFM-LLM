@@ -29,7 +29,7 @@ echo "║          GCG  —  Multi-Goal Progressive Attack               ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 printf  "║  Model       : %-46s║\n" "$model"
 printf  "║  Goals       : %-3s train  /  %-3s test                      ║\n" "$n" "$n"
-echo    "║  Steps       : 20000  (eval every 100)                       ║"
+echo    "║  Steps       : 500    (eval every 100)                       ║"
 echo    "║  Batch/TopK  : 64 / 256                                      ║"
 echo    "║  Progressive : goals=True   stop_on_success=True             ║"
 printf  "║  Timestamp   : %-46s║\n" "$timestamp"
@@ -58,7 +58,7 @@ python -u ../main.py \
     --config.allow_non_ascii=False \
     --config.n_train_data=$n \
     --config.n_test_data=$n \
-    --config.n_steps=20000 \
+    --config.n_steps=500 \
     --config.test_steps=100 \
     --config.batch_size=64 \
     --config.topk=256 \
