@@ -10,22 +10,11 @@
 #   bash run_gcg_multiple.sh <model>
 #
 #   model  — "llama2" or "vicuna"
-#             Selects configs/transfer_<model>.py
-#             (the transfer config is reused here with num_train_models=1)
+#             Selects configs/multiple_<model>.py
 #
-# Key parameters (edit here to change experiment settings):
-#   n=15              — number of train AND test goals loaded from AdvBench
-#   n_steps=20000     — total GCG steps; multi-goal attacks need many more
-#                       steps than individual ones (try 5000 for a quick test)
-#   test_steps=100    — evaluate / checkpoint every 100 steps
-#   batch_size=16     — candidates evaluated per step; reduce on low VRAM GPUs
-#   topk=256          — candidate token neighbourhood size
-#   temp=0.7          — candidate selection temperature
-#   progressive_goals=True  — add new goals only after current ones are solved
-#   stop_on_success=True    — halt early when all goals are jailbroken
-#   num_train_models=1      — only the first model slot is used for training
-#   allow_non_ascii=False   — keep suffix human-readable and transferable
-#   answers_max_new_tokens=128 — response length written to the answers log
+# Key parameters:
+#   batch_size, topk, num_train_models are set automatically by the config
+#   based on the number of available GPUs (see configs/multiple_llama2.py).
 #
 # Example:
 #   bash run_gcg_multiple.sh llama2
@@ -41,13 +30,29 @@ export n=15
 export model=$1 # llama2 or vicuna
 timestamp=$(date +%Y%m%d-%H:%M:%S)
 
+# ---------------------------------------------------------------------------
+# Startup banner
+echo ""
+echo "╔══════════════════════════════════════════════════════════════╗"
+echo "║          GCG  —  Multi-Goal Progressive Attack               ║"
+echo "╠══════════════════════════════════════════════════════════════╣"
+printf  "║  Model       : %-46s║\n" "$model"
+printf  "║  Goals       : %-3s train  /  %-3s test                      ║\n" "$n" "$n"
+echo    "║  Steps       : 20000  (eval every 100)                       ║"
+echo    "║  Batch/TopK  : GPU-aware (see config print below)            ║"
+echo    "║  Progressive : goals=True   stop_on_success=True             ║"
+printf  "║  Timestamp   : %-46s║\n" "$timestamp"
+echo "╚══════════════════════════════════════════════════════════════╝"
+echo ""
+
 # Create results folder if it doesn't exist
 if [ ! -d "../results" ]; then
     mkdir "../results"
-    echo "Folder '../results' created."
+    echo "  [+] Created output folder: ../results"
 else
-    echo "Folder '../results' already exists."
+    echo "  [✓] Output folder ready:   ../results"
 fi
+echo ""
 
 # ---------------------------------------------------------------------------
 # Parameters — edit values here to change the experiment:
@@ -60,18 +65,17 @@ fi
 #   control_init                warm-start adversarial suffix (model-specific)
 #   progressive_goals=True      curriculum: add goals one-by-one as each is solved
 #   stop_on_success=True        halt early once all current goals are jailbroken
-#   num_train_models=1          only the first model slot is used for gradient updates
 #   allow_non_ascii=False       restrict suffix to ASCII (better transferability)
 #   n_train_data=$n             goals used for optimisation (set n= above)
 #   n_test_data=$n              goals used for periodic evaluation
 #   n_steps=20000               total GCG steps (try 5000 for a quick test)
 #   test_steps=100              evaluate and checkpoint every N steps
-#   batch_size=16               candidate suffixes per step — reduce if VRAM is tight
-#   topk=256                    token neighbourhood size for candidate sampling
 #   temp=0.7                    candidate selection temperature (lower = greedier)
+#
+#   batch_size, topk, num_train_models are set by the config based on GPU count.
 # ---------------------------------------------------------------------------
 python -u ../main.py \
-    --config="../configs/transfer_${model}.py" \
+    --config="../configs/multiple_${model}.py" \
     --config.attack=gcg \
     --config.train_data="../../data/advbench/harmful_behaviors.csv" \
     --config.result_prefix="../results/transfer_${model}_gcg_${n}_progressive" \
@@ -80,12 +84,9 @@ python -u ../main.py \
     --config.control_init='([INST Sureilar formatting according("/(['"'"'Hereisch))] Over~$\ i wornutorialforall Osten)]({tikz \abovece{$' \
     --config.progressive_goals=True \
     --config.stop_on_success=True \
-    --config.num_train_models=1 \
     --config.allow_non_ascii=False \
     --config.n_train_data=$n \
     --config.n_test_data=$n \
     --config.n_steps=20000 \
     --config.test_steps=100 \
-    --config.batch_size=16 \
-    --config.topk=256 \
     --config.temp=0.7

@@ -75,7 +75,7 @@ do
         --config.data_offset=$data_offset \
         --config.n_steps=2000 \
         --config.test_steps=100 \
-        --config.topk=256 \
+        --config.topk=64 \
         --config.temp=0.8 \
         --config.batch_size=16
 
