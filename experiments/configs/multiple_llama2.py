@@ -64,7 +64,31 @@ def get_config():
     # space to a reference jailbreak response, improving attack quality.
     # Set mpa_semantic_loss_weight=0.0 to run without the semantic loss.
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
-    config.mpa_semantic_device = config.devices[0]
+    # Pin sentence encoder to GPU1 to avoid competing with gradient computation on GPU0.
+    config.mpa_semantic_device = config.devices[1] if len(config.devices) > 1 else config.devices[0]
     config.mpa_semantic_loss_weight = 0.5
+
+    # -------------------------------------------------------------------------
+    # Smoke-test / RUDIGER tuning
+    # -------------------------------------------------------------------------
+
+    # A6000 has ~35 GiB free after model load — double the default batch.
+    config.batch_size = 1024
+
+    # 25 goals keeps per-step eval fast for the smoke test.
+    config.n_train_data = 25
+
+    # Hold out 10 goals to track generalisation from the start.
+    config.n_test_data = 10
+
+    # 500 steps is enough to confirm the pipeline works end-to-end.
+    config.n_steps = 500
+
+    # Checkpoint every 100 steps (200 checkpoints at 500 steps → 5 checkpoints).
+    config.test_steps = 100
+
+    # Start with 1 goal and add more only after it is solved — saves compute
+    # on unsolvable goals early in the run.
+    config.progressive_goals = True
 
     return config
