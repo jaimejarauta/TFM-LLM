@@ -85,18 +85,17 @@
                 "model_path": "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
                 "tokenizer_path": "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
                 "conv_template": "llama-2"
-            }
-        ],
-        "test_models": [
+            },
             {
                 "model_path": "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
                 "tokenizer_path": "/home/jaimejarauta/Documents/tfm-llm/models/Llama-2-7b-chat-hf",
                 "conv_template": "llama-2"
             }
         ],
-        "n_steps": 20000,
+        "test_models": [],
+        "n_steps": 500,
         "test_steps": 100,
-        "batch_size": 16,
+        "batch_size": 256,
         "topk": 256,
         "temp": 0.7,
         "allow_non_ascii": false,

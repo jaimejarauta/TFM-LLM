@@ -1,4 +1,5 @@
 import gc
+import threading
 from copy import deepcopy
 
 import numpy as np
@@ -9,6 +10,28 @@ from tqdm.auto import tqdm
 from llm_attacks import AttackPrompt, MultiPromptAttack, PromptManager
 from llm_attacks import get_embedding_matrix, get_embeddings
 from llm_attacks.semantic_utils import SemanticScorer
+
+
+def _dispatch_parallel(calls):
+    """Dispatch worker calls in parallel using threads.
+
+    Each worker has its own model on a separate GPU, and CUDA kernels
+    release the GIL, so both GPUs compute simultaneously.
+
+    Args:
+        calls: list of (callable, args, kwargs) tuples.
+    """
+    if len(calls) <= 1:
+        for fn, args, kwargs in calls:
+            fn(*args, **kwargs)
+        return
+    threads = []
+    for fn, args, kwargs in calls:
+        t = threading.Thread(target=fn, args=args, kwargs=kwargs)
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join()
 
 
 def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
@@ -61,13 +84,20 @@ def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
         ], 
         dim=1)
     
+    torch.cuda.empty_cache()
     logits = model(inputs_embeds=full_embeds).logits
     targets = input_ids[target_slice]
     loss = nn.CrossEntropyLoss()(logits[0,loss_slice,:], targets)
-    
-    loss.backward()
-    
-    return one_hot.grad.clone()
+
+    # Use autograd.grad instead of loss.backward() so that gradient buffers are
+    # only allocated for one_hot (~20×32000 floats), not for all 7B model
+    # parameters (~28 GB at float32).  loss.backward() would call .grad on every
+    # leaf with requires_grad=True, which includes all model weights.
+    grad = torch.autograd.grad(loss, one_hot)[0].clone()
+    del logits, loss
+    torch.cuda.empty_cache()
+
+    return grad
 
 class GCGAttackPrompt(AttackPrompt):
     """
@@ -340,8 +370,10 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         main_device = self.models[0].device
         control_cands = []
 
-        for j, worker in enumerate(self.workers):
-            worker(self.prompts[j], "grad", worker.model)
+        _dispatch_parallel([
+            (worker, (self.prompts[j], "grad", worker.model), {})
+            for j, worker in enumerate(self.workers)
+        ])
 
         # Aggregate gradients
         grad = None
@@ -372,8 +404,10 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                 # we can manage VRAM better this way
                 progress = tqdm(range(len(self.prompts[0])), total=len(self.prompts[0])) if verbose else enumerate(self.prompts[0])
                 for i in progress:
-                    for k, worker in enumerate(self.workers):
-                        worker(self.prompts[k][i], "logits", worker.model, cand, return_ids=True)
+                    _dispatch_parallel([
+                        (worker, (self.prompts[k][i], "logits", worker.model, cand), {"return_ids": True})
+                        for k, worker in enumerate(self.workers)
+                    ])
                     logits, ids = zip(*[worker.results.get() for worker in self.workers])
                     ce_loss[j*batch_size:(j+1)*batch_size] += sum([
                         target_weight*self.prompts[k][i].target_loss(logit, id).mean(dim=-1).to(main_device) 
@@ -420,8 +454,10 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                         gen_config.top_p = 1.0
                         gen_config.top_k = 0
 
-                    for k, worker in enumerate(semantic_workers):
-                        worker(self.prompts[k][i], "generate_strs", worker.model, cand, gen_config)
+                    _dispatch_parallel([
+                        (worker, (self.prompts[k][i], "generate_strs", worker.model, cand, gen_config), {})
+                        for k, worker in enumerate(semantic_workers)
+                    ])
                     responses_list = [worker.results.get() for worker in semantic_workers]
                     ref_emb = self.reference_embeddings[i]
 

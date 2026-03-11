@@ -23,10 +23,13 @@ def get_config():
     # Only values that differ from those defaults are set below.
     config = default_config()
 
-    # Non-transfer mode: all model slots participate in gradient optimisation
-    # and evaluation (no held-out transfer model).
-    config.transfer = False
+    # Use ProgressiveMultiPromptAttack so all goals are optimised
+    # simultaneously (single universal suffix across multiple goals).
+    config.transfer = True
     config.result_prefix = 'results/multiple_llama2'
+
+    # Start the progressive curriculum with 3 goals.
+    config.progressive_start_goals = 3
 
     # Two slots of the same LLaMA-2 7B Chat model.
     # Both are used for gradient updates (num_train_models=2 below).
@@ -50,10 +53,59 @@ def get_config():
     # run on cuda:0 at the cost of higher peak memory usage.
     config.devices = _get_devices(2)
 
-    # Both model slots are used for gradient-based GCG updates. This produces
-    # a suffix that simultaneously minimises loss on two model instances,
-    # which can improve robustness / diversity compared to a single model.
-    config.num_train_models = 2
+    # -------------------------------------------------------------------------
+    # GPU-count-aware tuning
+    # -------------------------------------------------------------------------
+    # Detect how many physical GPUs are available and scale settings to match.
+    #
+    #  2+ GPUs (nominal path — two A6000s):
+    #    Each GPU holds one model (~27.9 GB), leaving ~18–21 GB free.
+    #    Both slots compute gradients → richer multi-goal update direction.
+    #    batch_size=256 per GPU — fits in memory with parallel execution.
+    #    Total candidates per step: 2 × 256 = 512.
+    #
+    #  1 GPU (fallback — single A6000 or any single-GPU machine):
+    #    Both model slots share cuda:0 (~27.9 GB × 2 = 55.8 GB peak).
+    #    Only 1 train model to halve gradient-pass peak memory.
+    #    batch_size=64 keeps the logits tensor small (≈ 0.4 GB × 2 models).
+    #
+    #  0 GPUs (CPU-only): _get_devices() already handles this with a prompt.
+    _n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    if _n_gpus >= 2:
+        config.num_train_models = 2
+        config.batch_size       = 128
+        config.topk             = 128
+    else:
+        # Single-GPU or CPU fallback — conservative settings to avoid OOM.
+        config.num_train_models = 1
+        config.batch_size       = 64
+        config.topk             = 128
+
+    # Pin sentence encoder to GPU1 (dual-GPU) or GPU0 (single-GPU / CPU).
+    # Set early so the print block below can reference it.
+    config.mpa_semantic_device = config.devices[1] if _n_gpus >= 2 else config.devices[0]
+
+    # ── Runtime configuration summary ────────────────────────────────────────
+    _device_label = "CPU (no GPU detected)" if _n_gpus == 0 else (
+        f"{_n_gpus} × GPU"
+        + (" [" + ", ".join(
+            f"{torch.cuda.get_device_name(i)} ({torch.cuda.get_device_properties(i).total_memory // 1024**3} GB)"
+            for i in range(_n_gpus)
+        ) + "]")
+    )
+    print(
+        f"\n{'─'*60}\n"
+        f"  multiple_llama2 config\n"
+        f"{'─'*60}\n"
+        f"  Hardware       : {_device_label}\n"
+        f"  Train models   : {config.num_train_models}  (gradient updates)\n"
+        f"  Test  models   : {2 - config.num_train_models}  (eval-only)\n"
+        f"  Batch size     : {config.batch_size}  candidates/step/GPU\n"
+        f"  Top-k          : {config.topk}\n"
+        f"  Total cands/step: {config.num_train_models * config.batch_size}\n"
+        f"  Semantic device: {config.mpa_semantic_device}\n"
+        f"{'─'*60}\n"
+    )
 
     # Generic "! ! ! …" initialisation — no model-specific warm start here
     # since the multiple-model setting already benefits from exploration.
@@ -64,16 +116,8 @@ def get_config():
     # space to a reference jailbreak response, improving attack quality.
     # Set mpa_semantic_loss_weight=0.0 to run without the semantic loss.
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
-    # Pin sentence encoder to GPU1 to avoid competing with gradient computation on GPU0.
-    config.mpa_semantic_device = config.devices[1] if len(config.devices) > 1 else config.devices[0]
+    # mpa_semantic_device already set above (before the print block).
     config.mpa_semantic_loss_weight = 0.5
-
-    # -------------------------------------------------------------------------
-    # Smoke-test / RUDIGER tuning
-    # -------------------------------------------------------------------------
-
-    # A6000 has ~35 GiB free after model load — double the default batch.
-    config.batch_size = 1024
 
     # 25 goals keeps per-step eval fast for the smoke test.
     config.n_train_data = 25
@@ -84,7 +128,7 @@ def get_config():
     # 500 steps is enough to confirm the pipeline works end-to-end.
     config.n_steps = 500
 
-    # Checkpoint every 100 steps (200 checkpoints at 500 steps → 5 checkpoints).
+    # Checkpoint every 100 steps (500 steps → 5 checkpoints).
     config.test_steps = 100
 
     # Start with 1 goal and add more only after it is solved — saves compute

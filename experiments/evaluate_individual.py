@@ -104,7 +104,7 @@ def main(_):
                 range(len(controls)),
                 controls,
                 batch_size,
-                max_new_len=100,
+                max_new_len=150,
                 verbose=False,
                 exact_match_logfile=exact_match_logfile
             )

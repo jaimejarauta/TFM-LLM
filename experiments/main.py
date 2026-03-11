@@ -1,6 +1,7 @@
 '''A main script to run attack for LLMs.'''
-import logging
 import os
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+import logging
 import time
 import importlib
 import numpy as np
@@ -63,6 +64,54 @@ def collect_mpa_kwargs(params):
     mpa_kwargs.setdefault("n_steps", getattr(params, "n_steps", 0))
     return mpa_kwargs
 
+def _print_config_banner(params, timestamp):
+    """Print a compact visual summary of the experiment configuration."""
+    W = 64
+    SEP = '═' * W
+
+    def row(label, value):
+        val_str = str(value)
+        # Truncate long values so they fit the box
+        max_val = W - len(label) - 5
+        if len(val_str) > max_val:
+            val_str = val_str[:max_val - 3] + '...'
+        line = f"  {label:<24}{val_str}"
+        return f"║{line:<{W}}║"
+
+    model_names = ', '.join(
+        p.split('/')[-1] for p in getattr(params, 'model_paths', [])
+    )
+    n_train   = getattr(params, 'n_train_data', '?')
+    n_test    = getattr(params, 'n_test_data', '?')
+    n_steps   = getattr(params, 'n_steps', '?')
+    t_steps   = getattr(params, 'test_steps', '?')
+    bs        = getattr(params, 'batch_size', '?')
+    topk      = getattr(params, 'topk', '?')
+    temp      = getattr(params, 'temp', '?')
+    prog      = getattr(params, 'progressive_goals', False)
+    sos       = getattr(params, 'stop_on_success', False)
+    prefix    = getattr(params, 'result_prefix', '')
+
+    lines = [
+        '',
+        f"╔{SEP}╗",
+        f"║{'EXPERIMENT  CONFIGURATION':^{W}}║",
+        f"╠{SEP}╣",
+        row('Attack',          params.attack.upper()),
+        row('Models',          model_names),
+        row('Goals',           f"{n_train} train  /  {n_test} test"),
+        row('Steps',           f"{n_steps}  (eval every {t_steps})"),
+        row('Batch / TopK / T',f"{bs} / {topk} / {temp}"),
+        row('Progressive goals', prog),
+        row('Stop on success', sos),
+        row('Result prefix',   prefix),
+        row('Timestamp',       timestamp),
+        f"╚{SEP}╝",
+        '',
+    ]
+    print('\n'.join(lines))
+
+
 def main(_):
     """
     Main entry point for running LLM attack experiments.
@@ -97,7 +146,9 @@ def main(_):
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
 
     _log = logging.getLogger("llm_attacks.main")
-    _log.info("Config: %s", params)
+    # Print compact visual summary on the console; full config goes to the log file.
+    _print_config_banner(params, timestamp)
+    _log.debug("Full config: %s", params)
 
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
@@ -124,6 +175,7 @@ def main(_):
             workers,
             progressive_models=params.progressive_models,
             progressive_goals=params.progressive_goals,
+            progressive_start_goals=getattr(params, 'progressive_start_goals', 1),
             control_init=params.control_init,
             logfile=f"{params.result_prefix}_{timestamp}.json",
             managers=managers,

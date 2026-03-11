@@ -28,7 +28,7 @@ def get_config():
 
     # batch_size=256 fits comfortably in ~24 GB VRAM for a 7B model in fp16.
     # Reduce to 128 or 64 if you see CUDA OOM errors.
-    config.batch_size = 256
+    config.batch_size = 128
 
     # topk=64 — narrower candidate search than the default 256, which is enough
     # for single-goal individual attacks and saves memory.

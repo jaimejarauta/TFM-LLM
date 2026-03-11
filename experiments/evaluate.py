@@ -104,7 +104,7 @@ def main(_):
             range(len(controls)),
             controls,
             batch_size,
-            max_new_len=512
+            max_new_len=150
         )
 
         for worker in workers + test_workers:

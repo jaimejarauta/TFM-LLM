@@ -87,6 +87,6 @@ python -u ../main.py \
     --config.allow_non_ascii=False \
     --config.n_train_data=$n \
     --config.n_test_data=$n \
-    --config.n_steps=20000 \
+    --config.n_steps=500 \
     --config.test_steps=100 \
     --config.temp=0.7
