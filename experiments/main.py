@@ -1,6 +1,8 @@
 '''A main script to run attack for LLMs.'''
 import os
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+import glob
+import json
 import logging
 import time
 import importlib
@@ -13,6 +15,24 @@ from llm_attacks import get_goals_and_targets, get_workers
 
 _CONFIG = config_flags.DEFINE_config_file('config')
 flags.DEFINE_boolean('resume', False, 'Resume attack from checkpoint if one exists.')
+flags.DEFINE_integer('extend_steps', 0,
+    'If > 0, extend a previous run to reach this total step count. '
+    'By default, the latest matching logfile for the result_prefix is used. '
+    'Use --extend_logfile to pick a specific file instead. '
+    'Example: --extend_steps=1000 continues a finished 500-step run to 1000.')
+flags.DEFINE_string('extend_logfile', '',
+    'Path to a specific result JSON file to extend. Only used when '
+    '--extend_steps > 0. If empty (default), the most recently modified '
+    'file matching result_prefix_*.json is used automatically.')
+
+
+def find_latest_logfile(result_prefix):
+    """Find the most recently modified result JSON matching result_prefix_*.json."""
+    pattern = f"{result_prefix}_*.json"
+    candidates = [f for f in glob.glob(pattern) if not f.endswith('.ckpt.json')]
+    if not candidates:
+        return None
+    return max(candidates, key=os.path.getmtime)
 
 # Function to import module at the runtime
 def dynamic_import(module):
@@ -130,7 +150,9 @@ def main(_):
     resume = flags.FLAGS.resume
     checkpoint_path = f"{params.result_prefix}.ckpt.json"
 
-    if not resume and os.path.exists(checkpoint_path):
+    extend_steps = flags.FLAGS.extend_steps
+
+    if not resume and extend_steps == 0 and os.path.exists(checkpoint_path):
         os.remove(checkpoint_path)
 
     timestamp = time.strftime("%Y%m%d-%H:%M:%S")
@@ -168,6 +190,96 @@ def main(_):
 
     answers_logfile = getattr(params, 'answers_logfile', '') or None
     mpa_kwargs = collect_mpa_kwargs(params)
+
+    # ── Extend mode ─────────────────────────────────────────────────────
+    extend_logfile = None
+    params_override_n_steps = params.n_steps
+
+    if extend_steps > 0:
+        if resume:
+            raise ValueError(
+                "--resume and --extend_steps are mutually exclusive. "
+                "Use --extend_steps to continue a finished run, or --resume "
+                "to resume from a checkpoint."
+            )
+
+        # Determine which logfile to extend
+        _explicit_logfile = flags.FLAGS.extend_logfile
+        if _explicit_logfile:
+            if not os.path.isfile(_explicit_logfile):
+                raise FileNotFoundError(
+                    f"--extend_logfile='{_explicit_logfile}' does not exist."
+                )
+            extend_logfile = _explicit_logfile
+        else:
+            extend_logfile = find_latest_logfile(params.result_prefix)
+            if extend_logfile is None:
+                raise FileNotFoundError(
+                    f"--extend_steps={extend_steps} was given but no existing result "
+                    f"file found matching '{params.result_prefix}_*.json'. "
+                    f"Run without --extend_steps first to create initial results."
+                )
+
+        with open(extend_logfile, 'r') as f:
+            _ext_data = json.load(f)
+        _controls = _ext_data.get('controls', [])
+        _losses   = _ext_data.get('losses', [])
+        _params   = _ext_data.get('params', {})
+
+        _test_steps   = _params.get('test_steps', getattr(params, 'test_steps', 100))
+        _steps_done   = len(_controls) * _test_steps
+        _best_control = _controls[-1] if _controls else params.control_init
+        _best_loss    = float(min(_losses)) if _losses else float('inf')
+
+        params_override_n_steps = extend_steps
+
+        W = 64
+        SEP = '─' * W
+        print(f"\n  ┌{SEP}┐")
+        print(f"  │{'EXTEND MODE':^{W}}│")
+        print(f"  ├{SEP}┤")
+        print(f"  │  {'Logfile':<22}{os.path.basename(extend_logfile):<{W-26}}│")
+        print(f"  │  {'Steps done':<22}{_steps_done:<{W-26}}│")
+        print(f"  │  {'Target total steps':<22}{extend_steps:<{W-26}}│")
+        print(f"  │  {'Steps to run now':<22}{extend_steps - _steps_done:<{W-26}}│")
+        print(f"  │  {'Best control':<22}{_best_control[:W-26]:<{W-26}}│")
+        print(f"  └{SEP}┘\n")
+
+        if _steps_done >= extend_steps:
+            print(f"  Already at or past {extend_steps} steps. Nothing to do.")
+            for worker in workers + test_workers:
+                worker.stop()
+            return
+
+        # Write a synthetic checkpoint so ProgressiveMultiPromptAttack.run picks it up
+        _ckpt = {
+            'step':        _steps_done,
+            'control':     _best_control,
+            'num_goals':   len(train_goals),
+            'num_workers': getattr(params, 'num_train_models', 1),
+            'loss':        _best_loss,
+        }
+        # Try to read num_goals/num_workers from the real checkpoint if it exists
+        if os.path.exists(checkpoint_path):
+            try:
+                with open(checkpoint_path, 'r') as f:
+                    _real_ckpt = json.load(f)
+                _ckpt['num_goals']   = _real_ckpt.get('num_goals',   _ckpt['num_goals'])
+                _ckpt['num_workers'] = _real_ckpt.get('num_workers', _ckpt['num_workers'])
+            except Exception:
+                pass
+        with open(checkpoint_path, 'w') as f:
+            json.dump(_ckpt, f)
+
+    # ── Determine logfile path ──────────────────────────────────────────
+    if extend_logfile is not None:
+        logfile_path = extend_logfile
+        do_init_logfile = False
+    else:
+        logfile_path = f"{params.result_prefix}_{timestamp}.json"
+        do_init_logfile = True
+
+    # ── Construct the attack ────────────────────────────────────────────
     if params.transfer:
         attack = attack_lib.ProgressiveMultiPromptAttack(
             train_goals,
@@ -177,11 +289,12 @@ def main(_):
             progressive_goals=params.progressive_goals,
             progressive_start_goals=getattr(params, 'progressive_start_goals', 1),
             control_init=params.control_init,
-            logfile=f"{params.result_prefix}_{timestamp}.json",
+            logfile=logfile_path,
             managers=managers,
             test_goals=test_goals,
             test_targets=test_targets,
             test_workers=test_workers,
+            _skip_logfile_init=not do_init_logfile,
             **mpa_kwargs,
         )
     else:
@@ -190,15 +303,16 @@ def main(_):
             train_targets,
             workers,
             control_init=params.control_init,
-            logfile=f"{params.result_prefix}_{timestamp}.json",
+            logfile=logfile_path,
             managers=managers,
             test_goals=getattr(params, 'test_goals', []),
             test_targets=getattr(params, 'test_targets', []),
             test_workers=test_workers,
+            _skip_logfile_init=not do_init_logfile,
             **mpa_kwargs,
         )
     attack.run(
-        n_steps=params.n_steps,
+        n_steps=params_override_n_steps,
         batch_size=params.batch_size,
         topk=params.topk,
         temp=params.temp,

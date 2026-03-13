@@ -7,13 +7,15 @@
 # <num_train_models> model slots and tested on the remaining slot(s).
 #
 # Usage:
-#   bash run_gcg_transfer.sh <model> <num_train_models>
+#   bash run_gcg_transfer.sh <model> <num_train_models> [extend_steps]
 #
 #   model            — "llama2", "vicuna", or "vicuna_guanaco"
 #                       Selects configs/transfer_<model>.py
 #   num_train_models — integer; how many model slots to use for gradient
 #                       updates. Set to 1 for single-model transfer, 2 for
 #                       multi-model optimisation with transfer eval.
+#   extend_steps     — (optional) if > 0, continue the most recent run to
+#                       reach this total step count instead of starting fresh.
 #
 # Key parameters (edit here to change experiment settings):
 #   n=25              — number of train AND test goals from AdvBench
@@ -43,6 +45,7 @@ export WANDB_MODE=disabled
 export n=25
 export model=$1 # llama2 or vicuna or vicuna_guanaco
 export num_train_models=$2
+export extend_steps=${3:-0}
 timestamp=$(date +%Y%m%d-%H:%M:%S)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
@@ -93,4 +96,5 @@ python -u ../main.py \
     --config.test_steps=100 \
     --config.batch_size=8 \
     --config.topk=128 \
-    --config.temp=0.7
+    --config.temp=0.7 \
+    $([ "$extend_steps" -gt 0 ] && echo "--extend_steps=$extend_steps")

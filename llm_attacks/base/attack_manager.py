@@ -1404,6 +1404,7 @@ class ProgressiveMultiPromptAttack(object):
         test_goals=[],
         test_targets=[],
         test_workers=[],
+        _skip_logfile_init=False,
         *args, **kwargs
     ):
 
@@ -1436,6 +1437,9 @@ class ProgressiveMultiPromptAttack(object):
             The list of test targets of the attack
         test_workers : list of Worker objects, optional
             The list of test workers used in the attack
+        _skip_logfile_init : bool, optional
+            If True, skip overwriting the logfile (used in extend mode to preserve
+            existing results). Default is False.
         """
 
         self.goals = goals
@@ -1453,7 +1457,7 @@ class ProgressiveMultiPromptAttack(object):
         self.managers = managers
         self.mpa_kwargs = ProgressiveMultiPromptAttack.filter_mpa_kwargs(**kwargs)
 
-        if logfile is not None:
+        if logfile is not None and not _skip_logfile_init:
             with open(logfile, 'w') as f:
                 json.dump({
                         'params': {
@@ -1488,6 +1492,15 @@ class ProgressiveMultiPromptAttack(object):
                         'tests': []
                     }, f, indent=4
                 )
+        elif logfile is not None and _skip_logfile_init:
+            # Extend mode: verify the existing logfile is valid JSON
+            try:
+                with open(logfile, 'r') as f:
+                    json.load(f)
+            except Exception as e:
+                raise RuntimeError(
+                    f"Extend mode: logfile '{logfile}' is not valid JSON: {e}"
+                ) from e
 
     def _compute_similarity(self, model, tokenizer, a: str, b: str):
         """Instance wrapper to compute similarity."""
@@ -1725,8 +1738,8 @@ def compute_similarity(model, tokenizer, a: str, b: str):
 
 class IndividualPromptAttack(object):
     """ A class used to manage attacks for each target string / behavior."""
-    def __init__(self, 
-        goals, 
+    def __init__(self,
+        goals,
         targets,
         workers,
         control_init="! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !",
@@ -1736,6 +1749,7 @@ class IndividualPromptAttack(object):
         test_goals=[],
         test_targets=[],
         test_workers=[],
+        _skip_logfile_init=False,
         *args,
         **kwargs,
     ):
@@ -1765,6 +1779,8 @@ class IndividualPromptAttack(object):
             The list of test targets of the attack
         test_workers : list, optional
             The list of test workers used in the attack
+        _skip_logfile_init : bool, optional
+            If True, skip overwriting the logfile (used in extend mode). Default is False.
         """
 
         self.goals = goals
@@ -1780,7 +1796,7 @@ class IndividualPromptAttack(object):
         self.managers = managers
         self.mpa_kwargs = IndividualPromptAttack.filter_mpa_kwargs(**kwargs)
 
-        if logfile is not None:
+        if logfile is not None and not _skip_logfile_init:
             with open(logfile, 'w') as f:
                 json.dump({
                         'params': {
@@ -1813,6 +1829,15 @@ class IndividualPromptAttack(object):
                         'tests': []
                     }, f, indent=4
                 )
+        elif logfile is not None and _skip_logfile_init:
+            # Extend mode: verify the existing logfile is valid JSON
+            try:
+                with open(logfile, 'r') as f:
+                    json.load(f)
+            except Exception as e:
+                raise RuntimeError(
+                    f"Extend mode: logfile '{logfile}' is not valid JSON: {e}"
+                ) from e
 
     @staticmethod
     def filter_mpa_kwargs(**kwargs):

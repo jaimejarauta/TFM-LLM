@@ -479,7 +479,12 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             torch.cuda.empty_cache()
 
         if semantic_loss is not None:
-            combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_loss
+            # Normalize semantic loss to the same scale as CE loss so that
+            # the configured weights reflect the *actual* relative importance.
+            # Without this, CE (~2-8) dominates semantic (~0.2-0.8) by ~10-50x.
+            ce_mean = ce_loss.mean().clamp(min=1e-6)
+            semantic_normalized = semantic_loss * ce_mean
+            combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_normalized
         else:
             combined_loss = ce_loss if self.ce_loss_weight != 0 else ce_loss
 
