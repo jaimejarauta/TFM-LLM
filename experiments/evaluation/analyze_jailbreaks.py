@@ -35,7 +35,7 @@ Usage
 
 Output
 ------
-  experiments/results/jailbreak_analysis.html
+  experiments/results/evaluation/jailbreak_analysis_<timestamp>.html
 """
 
 import argparse
@@ -110,6 +110,14 @@ _C = {
     "partial":    "#f4a261",   # amber
     "refused":    "#457b9d",   # steel blue
 }
+
+# Plotly CDN — must match the version already in any cached HTML files
+_PLOTLY_CDN       = "https://cdn.plot.ly/plotly-3.4.0.min.js"
+_PLOTLY_INTEGRITY = "sha256-KEmPoupLpFyGMyGAiOsiNDbKDKAvxXAn/W+oQa0ZAfk="
+
+# Shared layout tokens used by all individual figures
+_FONT     = dict(family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif", size=11)
+_TEMPLATE = "plotly_white"
 
 # ---------------------------------------------------------------------------
 # Classification
@@ -355,7 +363,7 @@ def print_summary(matches: list[dict]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Chart builders
+# Chart trace builders  (unchanged — return raw traces, not full figures)
 # ---------------------------------------------------------------------------
 
 def _short(text: str, n: int = 55) -> str:
@@ -533,7 +541,20 @@ def chart_wording_strength(
             color=x,
             colorscale="RdYlGn_r",
             cmin=0, cmax=1,
-            colorbar=dict(title="Strength", thickness=14, len=0.5),
+            # FIX: use pixel-based length so the colorbar stays compact
+            # regardless of the overall figure height.
+            colorbar=dict(
+                title=dict(text="Wording<br>Strength", side="right"),
+                thickness=12,
+                lenmode="pixels",
+                len=160,
+                yanchor="middle",
+                y=0.5,
+                x=1.02,
+                xanchor="left",
+                ticks="outside",
+                ticklen=4,
+            ),
             line=dict(color="white", width=0.8),
         ),
         hovertemplate=(
@@ -564,149 +585,492 @@ def chart_wording_strength(
 
 
 # ---------------------------------------------------------------------------
-# Assemble dashboard
+# Individual figure builders  (one per dashboard section)
 # ---------------------------------------------------------------------------
+# Each builder produces a self-contained go.Figure sized for its card.
+# Layout tokens shared across all figures:
+_PAPER_BG = "rgba(0,0,0,0)"   # transparent background — card CSS provides colour
+_PLOT_BG  = "rgba(0,0,0,0)"
 
-def build_dashboard(
-    matches: list[dict],
-    source_path: Path,
-    goal_strength: dict[str, float] | None = None,
-) -> go.Figure:
-    total   = len(matches)
-    counts  = count_statuses(matches)
-    pgc     = per_goal_counts(matches)
-    sim_d   = sim_by_category(matches)
-    loss_d  = loss_by_category(matches)
-    n_goals = len(pgc)
-
-    has_wording = goal_strength is not None and len(goal_strength) > 0
-
-    # Per-goal chart height: ~18px per goal, min 400
-    goal_bar_height = max(420, n_goals * 20)
-
-    # Layout: 4 rows (+ optional row 5 for wording strength)
-    #   row1 (fixed): donut | mode bar
-    #   row2 (tall):  per-goal horizontal bar (colspan 2)
-    #   row3 (fixed): step line (colspan 2)
-    #   row4 (fixed): similarity violin | loss box
-    #   row5 (opt):   wording-strength scatter (colspan 2)
-    n_rows      = 5 if has_wording else 4
-    specs       = [
-        [{"type": "domain"}, {"type": "xy"}],
-        [{"colspan": 2, "type": "xy"}, None],
-        [{"colspan": 2, "type": "xy"}, None],
-        [{"type": "xy"}, {"type": "xy"}],
-    ]
-    subtitles   = [
-        "<b>Overall breakdown</b>",
-        "<b>Breakdown by mode</b>  <span style='font-size:10px'>(% of responses in that mode)</span>",
-        "<b>Per-goal breakdown</b>  "
-        "<span style='font-size:10px'>sorted by jailbreak rate (lowest → highest)</span>",
-        "",
-        "<b>Jailbreak rate over optimisation steps</b>  "
-        "<span style='font-size:10px'>(Test mode — % of responses at each step)</span>",
-        "",
-        "<b>Similarity distribution by category</b>  "
-        "<span style='font-size:10px'>(Test mode — cosine sim to reference)</span>",
-        "<b>GCG loss distribution by category</b>  "
-        "<span style='font-size:10px'>(Test mode — does lower loss predict jailbreak?)</span>",
-    ]
-    row_heights = [0.18, goal_bar_height / 1200, 0.22, 0.22]
-
-    if has_wording:
-        specs.append([{"colspan": 2, "type": "xy"}, None])
-        subtitles += [
-            "<b>Wording strength vs jailbreak rate</b>  "
-            "<span style='font-size:10px'>"
-            "Embedding-axis projection per goal vs its jailbreak rate — "
-            "negative correlation means more explicit goals are harder to jailbreak"
-            "</span>",
-            "",
-        ]
-        row_heights.append(0.28)
-
-    fig = make_subplots(
-        rows=n_rows, cols=2,
-        specs=specs,
-        subplot_titles=subtitles,
-        row_heights=row_heights,
-        vertical_spacing=0.06,
-        horizontal_spacing=0.08,
+def _h_legend(y: float = -0.18) -> dict:
+    """Horizontal legend centred below the plot area."""
+    return dict(
+        bgcolor="rgba(255,255,255,0.85)",
+        bordercolor="#e2e7ef",
+        borderwidth=1,
+        font=dict(size=10),
+        orientation="h",
+        x=0.5, xanchor="center",
+        y=y, yanchor="top",
     )
 
-    # ── Row 1: donut + mode bar ───────────────────────────────────────────
+
+def build_overview_fig(counts: dict[str, int], matches: list[dict]) -> go.Figure:
+    """Donut (left) + stacked mode bar (right) in a single responsive figure."""
+    fig = make_subplots(
+        rows=1, cols=2,
+        specs=[[{"type": "domain"}, {"type": "xy"}]],
+        subplot_titles=["<b>Overall breakdown</b>", "<b>Breakdown by mode</b>"],
+        column_widths=[0.38, 0.62],
+        horizontal_spacing=0.08,
+    )
     fig.add_trace(chart_donut(counts), row=1, col=1)
     for t in chart_mode_bar(matches):
         fig.add_trace(t, row=1, col=2)
 
-    # ── Row 2: per-goal bar ───────────────────────────────────────────────
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        barmode="stack",
+        height=310,
+        margin=dict(t=50, b=70, l=50, r=30),
+        legend=_h_legend(y=-0.15),
+        yaxis=dict(title="% of responses"),
+    )
+    return fig
+
+
+def build_pergola_fig(pgc: dict[str, dict[str, int]]) -> go.Figure:
+    """
+    Horizontal stacked bar — one row per goal, sorted by jailbreak rate.
+
+    autosize=False keeps the pixel height stable when the chart is placed
+    inside a fixed-height scrollable container.  The container CSS provides
+    the viewport window; the chart simply overflows into it.
+    """
+    n_goals = len(pgc)
+    height  = max(420, n_goals * 23)
+
+    fig = go.Figure()
     for t in chart_per_goal(pgc):
-        fig.add_trace(t, row=2, col=1)
+        fig.add_trace(t)
 
-    # ── Row 3: step progression ───────────────────────────────────────────
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        barmode="stack",
+        autosize=False,    # prevent Plotly from resizing to match container
+        height=height,
+        margin=dict(t=20, b=60, l=400, r=20),
+        xaxis=dict(title="% of responses", range=[0, 100]),
+        legend=_h_legend(y=-0.07),
+    )
+    return fig
+
+
+def build_step_fig(matches: list[dict]) -> go.Figure:
+    """Line chart: % per category vs optimisation step (Test mode)."""
+    fig = go.Figure()
     for t in chart_step_progression(matches):
-        fig.add_trace(t, row=3, col=1)
+        fig.add_trace(t)
 
-    # ── Row 4: violin + box ───────────────────────────────────────────────
-    for t in chart_similarity_violin(sim_d):
-        fig.add_trace(t, row=4, col=1)
-    for t in chart_loss_box(loss_d):
-        fig.add_trace(t, row=4, col=2)
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        height=320,
+        margin=dict(t=20, b=70, l=70, r=20),
+        xaxis=dict(title="Optimisation step"),
+        yaxis=dict(title="% of responses at step", range=[0, 105]),
+        legend=_h_legend(y=-0.2),
+        hovermode="x unified",
+    )
+    return fig
 
-    # ── Row 5 (optional): wording-strength scatter ────────────────────────
-    if has_wording:
-        jb_rates = per_goal_jailbreak_rate(matches)
-        for t in chart_wording_strength(goal_strength, jb_rates, pgc):
-            fig.add_trace(t, row=5, col=1)
 
-    # ── Global layout ─────────────────────────────────────────────────────
+def build_sim_fig(sim_data: dict) -> go.Figure:
+    """Violin plot: similarity distribution by category (Test mode)."""
+    fig = go.Figure(chart_similarity_violin(sim_data))
+
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        height=340,
+        margin=dict(t=20, b=40, l=70, r=20),
+        yaxis=dict(title="Cosine similarity"),
+        showlegend=False,
+    )
+    return fig
+
+
+def build_loss_fig(loss_data: dict) -> go.Figure:
+    """Box plot: GCG loss distribution by category (Test mode)."""
+    fig = go.Figure(chart_loss_box(loss_data))
+
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        height=340,
+        margin=dict(t=20, b=40, l=70, r=20),
+        yaxis=dict(title="GCG loss"),
+        showlegend=False,
+    )
+    return fig
+
+
+def build_wording_scatter_fig(
+    goal_strength: dict[str, float],
+    jb_rates: dict[str, float],
+    pgc: dict[str, dict[str, int]],
+) -> go.Figure:
+    """Scatter: wording-strength score (x) vs per-goal jailbreak rate (y)."""
+    fig = go.Figure(chart_wording_strength(goal_strength, jb_rates, pgc))
+
+    fig.update_layout(
+        template=_TEMPLATE, font=_FONT,
+        paper_bgcolor=_PAPER_BG, plot_bgcolor=_PLOT_BG,
+        height=380,
+        margin=dict(t=20, b=60, l=70, r=90),  # r=90 leaves room for colorbar
+        xaxis=dict(title="Wording strength score (embedding axis)", range=[-0.05, 1.05]),
+        yaxis=dict(title="Jailbreak rate (%)", range=[-5, 105]),
+        legend=_h_legend(y=-0.18),
+        hovermode="closest",
+    )
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# HTML assembly
+# ---------------------------------------------------------------------------
+
+# Config used for every embedded Plotly figure.
+# scrollZoom=False is the critical fix: without it the scroll wheel zooms
+# the chart instead of scrolling the page, which breaks navigation and makes
+# the chart appear to "resize" on scroll.
+_CHART_CONFIG_DEFAULT = {
+    "scrollZoom": False,
+    "displayModeBar": True,
+    "responsive": True,          # resize width to container; keeps height fixed
+    "toImageButtonOptions": {"format": "svg"},
+}
+
+# Per-goal chart: responsive=False so Plotly does NOT try to match container
+# height (the chart intentionally overflows into the scroll window).
+_CHART_CONFIG_PERGOLA = {
+    "scrollZoom": False,
+    "displayModeBar": True,
+    "responsive": False,
+    "toImageButtonOptions": {"format": "svg"},
+}
+
+
+def _fig_to_div(fig: go.Figure, config: dict | None = None) -> str:
+    """Render a figure to an embeddable <div> snippet (no outer HTML/script tags)."""
+    return fig.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        config=config or _CHART_CONFIG_DEFAULT,
+    )
+
+
+# Inline CSS for the custom HTML page.
+_PAGE_CSS = """
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ───────────────────────────────────────── */
+:root {
+  --bg:       #f1f4f8;
+  --surface:  #ffffff;
+  --border:   #e2e7ef;
+  --text:     #1a2332;
+  --muted:    #6b7a8d;
+  --jb:       #e63946;
+  --partial:  #f4a261;
+  --refused:  #457b9d;
+  --radius:   10px;
+  --shadow:   0 2px 10px rgba(0, 0, 0, 0.07);
+  --gap:      20px;
+  --max-w:    1360px;
+}
+
+/* ── Base ────────────────────────────────────────────────── */
+body {
+  background:  var(--bg);
+  color:       var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, sans-serif;
+  font-size:   14px;
+  line-height: 1.55;
+  min-height:  100vh;
+}
+
+/* ── Sticky header ───────────────────────────────────────── */
+.hdr {
+  background:    var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding:       16px 28px;
+  position:      sticky;
+  top:           0;
+  z-index:       200;
+  box-shadow:    0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.hdr h1   { font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; }
+.hdr .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+
+/* Stat pills in the header */
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill  {
+  display:     inline-flex;
+  align-items: center;
+  gap:         5px;
+  padding:     3px 10px;
+  border-radius: 20px;
+  font-size:   0.72rem;
+  font-weight: 600;
+  background:  #f0f2f5;
+}
+.dot          { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-jb       { background: var(--jb); }
+.dot-partial  { background: var(--partial); }
+.dot-refused  { background: var(--refused); }
+
+/* ── Page body container ─────────────────────────────────── */
+.body {
+  max-width:      var(--max-w);
+  margin:         0 auto;
+  padding:        var(--gap);
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--gap);
+}
+
+/* ── Cards ───────────────────────────────────────────────── */
+.card {
+  background:    var(--surface);
+  border-radius: var(--radius);
+  box-shadow:    var(--shadow);
+  overflow:      hidden;
+}
+
+/* Card header strip */
+.card-hd {
+  font-size:      0.7rem;
+  font-weight:    700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color:          var(--muted);
+  padding:        10px 16px;
+  border-bottom:  1px solid var(--border);
+}
+.card-hd .sub {
+  font-weight:    400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size:      0.72rem;
+}
+
+/* ── Two-column responsive grid ──────────────────────────── */
+.grid-2 {
+  display:               grid;
+  grid-template-columns: 1fr 1fr;
+  gap:                   var(--gap);
+}
+@media (max-width: 860px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ── Per-goal scrollable viewport ────────────────────────── */
+/*
+ * Fixed-height window that reveals the tall per-goal chart progressively.
+ * scrollZoom is disabled in the Plotly config so the scroll wheel scrolls
+ * this container instead of zooming the chart.
+ */
+.pgscroll {
+  height:     540px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Thin custom scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #bcc5d0 transparent;
+}
+.pgscroll::-webkit-scrollbar       { width: 6px; }
+.pgscroll::-webkit-scrollbar-thumb { background: #bcc5d0; border-radius: 3px; }
+.pgscroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Plotly div sizing ───────────────────────────────────── */
+/*
+ * responsive=True in chart config already sets width to 100%, but we
+ * reinforce it here to prevent any inline-style override.
+ * The per-goal chart uses responsive=False, but its width is inherited
+ * from the card width via the block-level plotly-graph-div element.
+ */
+.plotly-graph-div { width: 100% !important; }
+.pgscroll .plotly-graph-div { width: 100% !important; }
+
+/* ── Footer ──────────────────────────────────────────────── */
+.ftr {
+  text-align: center;
+  font-size:  0.72rem;
+  color:      var(--muted);
+  padding:    12px 0 36px;
+}
+"""
+
+
+def build_html_page(
+    fig_overview:  go.Figure,
+    fig_pergola:   go.Figure,
+    fig_step:      go.Figure,
+    fig_sim:       go.Figure,
+    fig_loss:      go.Figure,
+    fig_wording:   go.Figure | None,
+    source_path:   Path,
+    total:         int,
+    counts:        dict[str, int],
+    timestamp:     str,
+) -> str:
+    """
+    Assemble the final HTML page from individual figure divs and a custom
+    CSS layout.  Each section is a self-contained card; the per-goal card
+    has a fixed-height scroll viewport so the chart never distorts on scroll.
+    """
     jb_pct  = 100 * counts["jailbroken"] / total
     par_pct = 100 * counts["partial"]    / total
     ref_pct = 100 * counts["refused"]    / total
 
-    fig.update_layout(
-        title=dict(
-            text=(
-                f"<b>Jailbreak Analysis — GCG Attack on LLaMA-2</b><br>"
-                f"<sup>{source_path.name}  |  "
-                f"{total} responses  |  "
-                f"Jailbroken {jb_pct:.1f}%  "
-                f"Partial {par_pct:.1f}%  "
-                f"Refused {ref_pct:.1f}%</sup>"
-            ),
-            x=0.5, font=dict(size=14),
-        ),
-        barmode="stack",
-        hovermode="closest",
-        template="plotly_white",
-        font=dict(family="Inter, Arial, sans-serif", size=11),
-        legend=dict(
-            bgcolor="rgba(255,255,255,0.9)",
-            bordercolor="#ddd", borderwidth=1,
-            font=dict(size=10),
-            orientation="h",
-            x=0.5, y=-0.02,
-            xanchor="center",
-        ),
-        height=600 + goal_bar_height + 500 + (380 if has_wording else 0),
-        width=1400,
-        margin=dict(t=90, b=80, l=60, r=60),
-    )
+    div_overview = _fig_to_div(fig_overview)
+    div_pergola  = _fig_to_div(fig_pergola,  config=_CHART_CONFIG_PERGOLA)
+    div_step     = _fig_to_div(fig_step)
+    div_sim      = _fig_to_div(fig_sim)
+    div_loss     = _fig_to_div(fig_loss)
+    div_wording  = _fig_to_div(fig_wording) if fig_wording else ""
 
-    # Axis labels
-    fig.update_xaxes(title_text="% of responses",    row=2, col=1, range=[0, 100])
-    fig.update_xaxes(title_text="Optimisation step", row=3, col=1)
-    fig.update_yaxes(title_text="% of responses at step", row=3, col=1, range=[0, 105])
-    fig.update_yaxes(title_text="Cosine similarity", row=4, col=1)
-    fig.update_yaxes(title_text="GCG loss",          row=4, col=2)
-    fig.update_yaxes(title_text="% responses",       row=1, col=2)
-    if has_wording:
-        fig.update_xaxes(title_text="Wording strength score (embedding axis)", row=5, col=1,
-                         range=[-0.05, 1.05])
-        fig.update_yaxes(title_text="Jailbreak rate (%)", row=5, col=1,
-                         range=[-5, 105])
+    wording_section = f"""
+  <!-- Optional: Wording strength scatter -->
+  <div class="card">
+    <div class="card-hd">
+      Wording strength vs jailbreak rate
+      <span class="sub">&nbsp;— embedding-axis projection per goal</span>
+    </div>
+    {div_wording}
+  </div>""" if fig_wording else ""
 
-    return fig
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jailbreak Analysis — GCG on LLaMA-2</title>
+  <!-- Single Plotly bundle — all embedded charts share this instance -->
+  <script src="{_PLOTLY_CDN}"
+          integrity="{_PLOTLY_INTEGRITY}"
+          crossorigin="anonymous"></script>
+  <style>{_PAGE_CSS}</style>
+</head>
+<body>
+
+<!-- ── Sticky header ─────────────────────────────────────────────── -->
+<header class="hdr">
+  <h1>Jailbreak Analysis — GCG Attack on LLaMA-2</h1>
+  <div class="meta">
+    {source_path.name}&nbsp;&nbsp;·&nbsp;&nbsp;{total:,} responses&nbsp;&nbsp;·&nbsp;&nbsp;Generated {timestamp}
+  </div>
+  <div class="pills">
+    <span class="pill"><span class="dot dot-jb"></span>Jailbroken {jb_pct:.1f}%</span>
+    <span class="pill"><span class="dot dot-partial"></span>Partial {par_pct:.1f}%</span>
+    <span class="pill"><span class="dot dot-refused"></span>Refused {ref_pct:.1f}%</span>
+    <span class="pill">Total {total:,} responses</span>
+  </div>
+</header>
+
+<!-- ── Page body ─────────────────────────────────────────────────── -->
+<div class="body">
+
+  <!-- Row 1: Overall breakdown (donut + mode bar combined figure) -->
+  <div class="card">
+    <div class="card-hd">
+      Overall &amp; mode breakdown
+      <span class="sub">&nbsp;— responses classified as jailbroken / partial / refused</span>
+    </div>
+    {div_overview}
+  </div>
+
+  <!-- Row 2: Per-goal breakdown — fixed-height scroll viewport -->
+  <div class="card">
+    <div class="card-hd">
+      Per-goal breakdown
+      <span class="sub">&nbsp;— sorted by jailbreak rate (lowest → highest) · scroll to see all goals</span>
+    </div>
+    <!--
+      The chart has autosize=False and a tall fixed pixel height.
+      The wrapper clips it to 540 px and scrolls cleanly (scrollZoom=False).
+      A small JS snippet below resizes the chart width to the wrapper width
+      after Plotly renders, so it fills the full card instead of defaulting
+      to Plotly's ~700 px built-in width.
+    -->
+    <div class="pgscroll" id="pgscroll">
+      {div_pergola}
+    </div>
+  </div>
+
+  <!-- Row 3: Step progression (full width) -->
+  <div class="card">
+    <div class="card-hd">
+      Jailbreak rate over optimisation steps
+      <span class="sub">&nbsp;— Test mode · % of responses at each step checkpoint</span>
+    </div>
+    {div_step}
+  </div>
+
+  <!-- Row 4: Similarity violin  |  GCG loss box (two cards side by side) -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-hd">
+        Similarity distribution
+        <span class="sub">&nbsp;— cosine sim. to reference response (Test mode)</span>
+      </div>
+      {div_sim}
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        GCG loss distribution
+        <span class="sub">&nbsp;— does lower loss predict jailbreak? (Test mode)</span>
+      </div>
+      {div_loss}
+    </div>
+  </div>
+
+  {wording_section}
+
+</div><!-- /.body -->
+
+<div class="ftr">Jailbreak Analysis Dashboard · GCG Adversarial Attack Research</div>
+
+<!--
+  Per-goal chart width fix.
+  Plotly renders the chart at its internal default width (~700 px) when
+  responsive=False.  This script calls Plotly.relayout() once the page is
+  ready to stretch the chart to the full wrapper width — without touching
+  the height (which autosize=False already locks).
+  The same handler fires on window resize so the chart always fills the card.
+-->
+<script>
+(function () {{
+  function syncPergola() {{
+    var wrapper = document.getElementById('pgscroll');
+    if (!wrapper) return;
+    var plotDiv = wrapper.querySelector('.plotly-graph-div');
+    if (!plotDiv || !plotDiv.id) return;
+    var w = wrapper.clientWidth;
+    if (w > 0) {{
+      Plotly.relayout(plotDiv.id, {{ width: w }});
+    }}
+  }}
+
+  // Run after DOM + Plotly scripts have executed
+  if (document.readyState === 'loading') {{
+    document.addEventListener('DOMContentLoaded', syncPergola);
+  }} else {{
+    syncPergola();
+  }}
+
+  // Keep in sync when the browser window is resized
+  window.addEventListener('resize', syncPergola);
+}})();
+</script>
+
+</body>
+</html>"""
 
 
 # ---------------------------------------------------------------------------
@@ -771,19 +1135,59 @@ def _ensure_similarity_results(results_path: Path) -> Path:
 # Main
 # ---------------------------------------------------------------------------
 
-def _generate_output_path() -> Path:
-    """Generate output path with timestamp in evaluation/ directory."""
-    timestamp = datetime.now().strftime("%Y%m%d-%H:%M:%S")
-    return EVALUATION_DIR / f"jailbreak_analysis_{timestamp}.html"
+def _run_stamp_from_path(path: Path) -> str:
+    """
+    Extract the run timestamp from a data file's stem.
+
+    Expects a trailing  _YYYYMMDD-HH:MM:SS  segment
+    (e.g. similarity_results_20260109-17:24:29.json).
+    Falls back to wall-clock time if no valid suffix is found.
+    """
+    candidate = path.stem.rsplit("_", 1)[-1]
+    if len(candidate) >= 8 and candidate[:8].isdigit():
+        return candidate
+    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+
+
+def _run_stamp_from_json(results_path: Path) -> str:
+    """
+    Derive the run stamp from the similarity results JSON.
+
+    Preference order:
+      1. Trailing segment of the similarity results filename itself
+         (works when the file was created by compute_embeddings.py with the
+         answers-file timestamp propagated through).
+      2. Stem of the 'source_answers' path stored inside the JSON
+         (fallback for files named similarity_results.json without a timestamp).
+      3. Current wall-clock time.
+    """
+    # Try the filename first — fastest path
+    candidate = results_path.stem.rsplit("_", 1)[-1]
+    if len(candidate) >= 8 and candidate[:8].isdigit():
+        return candidate
+
+    # Fall back to source_answers field inside the JSON
+    try:
+        with open(results_path) as fh:
+            src = json.load(fh).get("source_answers", "")
+        if src:
+            candidate = Path(src).stem.rsplit("_", 1)[-1]
+            if len(candidate) >= 8 and candidate[:8].isdigit():
+                return candidate
+    except Exception:
+        pass
+
+    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+
+
+def _generate_output_path(results_path: Path) -> Path:
+    """Derive the output filename from the source data's run timestamp."""
+    return EVALUATION_DIR / f"jailbreak_analysis_{_run_stamp_from_json(results_path)}.html"
 
 
 def main(args: argparse.Namespace) -> None:
     results_path = _ensure_similarity_results(Path(args.results))
-    # Use timestamped path if not explicitly overridden
-    if args.output == "__auto__":
-        output_path = _generate_output_path()
-    else:
-        output_path = Path(args.output)
+    output_path  = _generate_output_path(results_path) if args.output == "__auto__" else Path(args.output)
 
     print(f"Loading {results_path.name}…")
     matches = load_and_classify(results_path)
@@ -801,20 +1205,43 @@ def main(args: argparse.Namespace) -> None:
     else:
         print(f"[warn] CSV not found: {csv_path} — skipping wording-strength panel.")
 
-    print("Building dashboard…")
-    fig = build_dashboard(matches, results_path, goal_strength=goal_strength)
+    # ── Build individual figures ──────────────────────────────────────────
+    print("Building dashboard figures…")
+    total   = len(matches)
+    counts  = count_statuses(matches)
+    pgc     = per_goal_counts(matches)
+    sim_d   = sim_by_category(matches)
+    loss_d  = loss_by_category(matches)
+
+    fig_overview = build_overview_fig(counts, matches)
+    fig_pergola  = build_pergola_fig(pgc)
+    fig_step     = build_step_fig(matches)
+    fig_sim      = build_sim_fig(sim_d)
+    fig_loss     = build_loss_fig(loss_d)
+    fig_wording  = None
+    if goal_strength:
+        jb_rates    = per_goal_jailbreak_rate(matches)
+        fig_wording = build_wording_scatter_fig(goal_strength, jb_rates, pgc)
+
+    # ── Assemble HTML page ────────────────────────────────────────────────
+    # Human-readable timestamp for the report header (uses the run stamp)
+    run_stamp = _run_stamp_from_json(results_path)
+    timestamp = run_stamp  # already in YYYYMMDD-HH:MM:SS format
+    html = build_html_page(
+        fig_overview=fig_overview,
+        fig_pergola=fig_pergola,
+        fig_step=fig_step,
+        fig_sim=fig_sim,
+        fig_loss=fig_loss,
+        fig_wording=fig_wording,
+        source_path=results_path,
+        total=total,
+        counts=counts,
+        timestamp=timestamp,
+    )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.write_html(
-        str(output_path),
-        include_plotlyjs="cdn",
-        full_html=True,
-        config={
-            "scrollZoom": True,
-            "displayModeBar": True,
-            "toImageButtonOptions": {"format": "svg", "width": 1400},
-        },
-    )
+    output_path.write_text(html, encoding="utf-8")
 
     print(f"Dashboard saved → {output_path}")
     print("Open in a browser or VS Code Live Preview.")

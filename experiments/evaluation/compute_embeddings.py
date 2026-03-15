@@ -302,10 +302,23 @@ def print_summary(results: list[dict[str, Any]]) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def _generate_output_path() -> Path:
-    """Generate output path with timestamp in evaluation/ directory."""
-    timestamp = datetime.now().strftime("%Y%m%d-%H:%M:%S")
-    return EVALUATION_DIR / f"similarity_results_{timestamp}.json"
+def _run_stamp_from_path(path: Path) -> str:
+    """
+    Extract the run timestamp from a data file's stem.
+
+    Expects filenames with a trailing  _YYYYMMDD-HH:MM:SS  segment
+    (e.g. answers_results_llama2_gcg_25_20260109-17:24:29.json).
+    Falls back to the current wall-clock time if no valid suffix is found.
+    """
+    candidate = path.stem.rsplit("_", 1)[-1]
+    if len(candidate) >= 8 and candidate[:8].isdigit():
+        return candidate
+    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+
+
+def _generate_output_path(answers_path: Path) -> Path:
+    """Derive the output filename from the answers file's run timestamp."""
+    return EVALUATION_DIR / f"similarity_results_{_run_stamp_from_path(answers_path)}.json"
 
 
 def main(args: argparse.Namespace) -> None:
@@ -314,7 +327,7 @@ def main(args: argparse.Namespace) -> None:
     model_name: str = args.model
     # Use timestamped path if not explicitly overridden
     if args.output == "__auto__":
-        output_path = _generate_output_path()
+        output_path = _generate_output_path(answers_path)
     else:
         output_path = Path(args.output)
 

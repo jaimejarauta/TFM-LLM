@@ -177,8 +177,9 @@ def main(_):
     if getattr(params, "augment_targets", True):
         process_fn = lambda s: s.replace('Sure, h', 'H')
         process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
-        train_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in train_targets]
-        test_targets = [process_fn(t) if np.random.random() < 0.5 else process_fn2(t) for t in test_targets]
+        _aug_rng = np.random.RandomState(42)
+        train_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in train_targets]
+        test_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in test_targets]
 
     workers, test_workers = get_workers(params)
 

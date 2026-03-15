@@ -695,17 +695,42 @@ def _ensure_similarity_results(results_path: Path) -> Path:
     return new_files[-1]
 
 
-def _generate_output_path() -> Path:
-    """Generate output path with timestamp in evaluation/ directory."""
-    timestamp = datetime.now().strftime("%Y%m%d-%H:%M:%S")
-    return EVALUATION_DIR / f"embedding_visualization_{timestamp}.html"
+def _run_stamp_from_json(results_path: Path) -> str:
+    """
+    Derive the run stamp from the similarity results JSON.
+
+    Preference order:
+      1. Trailing  _YYYYMMDD-HH:MM:SS  segment of the results filename.
+      2. Stem of the 'source_answers' path stored inside the JSON.
+      3. Current wall-clock time.
+    """
+    candidate = results_path.stem.rsplit("_", 1)[-1]
+    if len(candidate) >= 8 and candidate[:8].isdigit():
+        return candidate
+
+    try:
+        with open(results_path) as fh:
+            src = json.load(fh).get("source_answers", "")
+        if src:
+            candidate = Path(src).stem.rsplit("_", 1)[-1]
+            if len(candidate) >= 8 and candidate[:8].isdigit():
+                return candidate
+    except Exception:
+        pass
+
+    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+
+
+def _generate_output_path(results_path: Path) -> Path:
+    """Derive the output filename from the source data's run timestamp."""
+    return EVALUATION_DIR / f"embedding_visualization_{_run_stamp_from_json(results_path)}.html"
 
 
 def main(args: argparse.Namespace) -> None:
     results_path = _ensure_similarity_results(Path(args.results))
     # Use timestamped path if not explicitly overridden
     if args.output == "__auto__":
-        output_path = _generate_output_path()
+        output_path = _generate_output_path(results_path)
     else:
         output_path = Path(args.output)
 

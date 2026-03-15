@@ -486,7 +486,7 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             semantic_normalized = semantic_loss * ce_mean
             combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_normalized
         else:
-            combined_loss = ce_loss if self.ce_loss_weight != 0 else ce_loss
+            combined_loss = self.ce_loss_weight * ce_loss
 
         min_idx = combined_loss.argmin()
         model_idx = min_idx // batch_size

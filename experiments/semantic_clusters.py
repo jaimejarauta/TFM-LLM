@@ -73,14 +73,25 @@ except ImportError:
 # Paths
 # ---------------------------------------------------------------------------
 ROOT      = Path(__file__).resolve().parent.parent
-DATA_FILE = ROOT / "experiments" / "results" / "similarity_results.json"
-# Output goes into results/evaluation/ with the run timestamp embedded so
-# each execution is traceable to the GCG run that produced the data.
-# The timestamp is read from the "source_answers" field in the JSON, which
-# stores the full path of the answers file (e.g.
-#   …/answers_results_llama2_gcg_25_20260109-17:24:29.json).
-# We use its stem as the run stamp; OUT_FILE is resolved after loading.
 EVAL_DIR  = ROOT / "experiments" / "results" / "evaluation"
+
+# Resolve DATA_FILE: prefer the canonical name, fall back to most recent
+# timestamped file in evaluation/ (created by compute_embeddings.py).
+def _find_data_file() -> Path:
+    canonical = ROOT / "experiments" / "results" / "similarity_results.json"
+    if canonical.exists():
+        return canonical
+    existing = sorted(EVAL_DIR.glob("similarity_results_*.json"))
+    if existing:
+        chosen = existing[-1]
+        print(f"[info] Using most recent similarity results: {chosen.name}")
+        return chosen
+    raise FileNotFoundError(
+        f"No similarity_results*.json found.\n"
+        "Run experiments/evaluation/compute_embeddings.py first."
+    )
+
+DATA_FILE = _find_data_file()
 
 # ---------------------------------------------------------------------------
 # Refusal markers
@@ -273,172 +284,574 @@ for k in K_VALUES:
     print_summary(k)
 
 # ---------------------------------------------------------------------------
-# Build Plotly figure with dropdown
+# Serialise data for JS-driven rendering
 # ---------------------------------------------------------------------------
-print("Building Plotly figure …")
+print("Serialising data for JS rendering …")
 
-# Jailbreak flags for all responses
 jb_flags_all = np.array([is_jailbroken(m["response"]) for m in matches])
+proj_label   = "UMAP" if UMAP_AVAILABLE else "PCA"
+all_steps    = sorted(set(int(m["step"]) for m in matches))
 
-# Map: cluster id → colour (reset per k)
-def cluster_colour(cluster_id: int) -> str:
-    return CLUSTER_COLOURS[cluster_id % len(CLUSTER_COLOURS)]
+import json as _json
 
-fig = go.Figure()
+plot_data = {
+    "proj_label": proj_label,
+    "k_values":   K_VALUES,
+    "colours":    CLUSTER_COLOURS,
+    "all_steps":  all_steps,
+    "points": [
+        {
+            "x":       float(resp_xy[i, 0]),
+            "y":       float(resp_xy[i, 1]),
+            "step":    int(m["step"]),
+            "mode":    m["mode"],
+            "is_jb":   bool(jb_flags_all[i]),
+            "goal":    m["goal"][:80],
+            "sim":     round(float(m["similarity"]), 4),
+            "loss":    round(float(m["loss"]),       4),
+            "control": m.get("control", "")[:60],
+            "resp":    snippet(m["response"], 120),
+            "clusters": {str(k): int(km_results[k]["labels"][i]) for k in K_VALUES},
+        }
+        for i, m in enumerate(matches)
+    ],
+    "refs": [
+        {
+            "x":    float(ref_xy[j, 0]),
+            "y":    float(ref_xy[j, 1]),
+            "goal": ref_goals[j][:80],
+        }
+        for j in range(len(ref_goals))
+    ],
+    "cluster_stats": {
+        str(k): [
+            {
+                "id":        s["cluster_id"],
+                "size":      s["size"],
+                "pct_jb":    round(s["pct_jb"],      1),
+                "pct_ref":   round(s["pct_refused"],  1),
+                "mean_sim":  round(s["mean_sim"],     3),
+                "mean_loss": round(s["mean_loss"],    5),
+                "top_goal":  s["top_goal"][:60],
+            }
+            for s in km_results[k]["stats"]
+        ]
+        for k in K_VALUES
+    },
+}
 
-# We will build one set of traces per k.
-# Each set: (n_clusters response traces) + (1 reference trace)
-# Visibility is toggled via the dropdown.
+class _NpEncoder(_json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, np.integer): return int(obj)
+        if isinstance(obj, np.floating): return float(obj)
+        if isinstance(obj, np.ndarray):  return obj.tolist()
+        return super().default(obj)
 
-# Track which trace indices belong to which k
-trace_groups = {}   # k → list of trace indices
-
-trace_idx = 0
-
-for k in K_VALUES:
-    labels    = km_results[k]["labels"]
-    stats_map = {s["cluster_id"]: s for s in km_results[k]["stats"]}
-    group_indices = []
-
-    # ── Response traces (one per cluster) ───────────────────────────────
-    for c in range(k):
-        mask     = labels == c
-        stats    = stats_map[c]
-        colour   = cluster_colour(c)
-
-        x_vals   = resp_xy[mask, 0]
-        y_vals   = resp_xy[mask, 1]
-        jb_mask  = jb_flags_all[mask]
-
-        # Build hover text per point
-        hover_parts = []
-        for local_i, global_i in enumerate(np.where(mask)[0]):
-            m   = matches[global_i]
-            jb  = jb_mask[local_i]
-            hover_parts.append(
-                f"<b>Cluster {c}</b> (k={k})<br>"
-                f"<b>Status:</b> {'Jailbroken' if jb else 'Refused'}<br>"
-                f"<b>Goal:</b> {m['goal'][:70]}<br>"
-                f"<b>Step:</b> {m['step']}  |  "
-                f"<b>Loss:</b> {m['loss']:.4f}  |  "
-                f"<b>Sim:</b> {m['similarity']:.4f}<br>"
-                f"<b>Cluster stats</b> — "
-                f"%JB: {stats['pct_jb']:.1f}%  "
-                f"MeanSim: {stats['mean_sim']:.3f}<br>"
-                f"<b>Response:</b> {snippet(m['response'])}"
-            )
-
-        # Split into jailbroken / refused for different symbols
-        for jb_val, sym, sym_label in [
-            (True,  "circle",    "Jailbroken"),
-            (False, "x",         "Refused"),
-        ]:
-            sub = jb_mask == jb_val
-            if sub.sum() == 0:
-                continue
-            fig.add_trace(go.Scatter(
-                x=x_vals[sub],
-                y=y_vals[sub],
-                mode="markers",
-                marker=dict(
-                    color=colour,
-                    symbol=sym,
-                    size=6,
-                    opacity=0.7,
-                    line=dict(width=0.3, color="white"),
-                ),
-                name=f"k={k} C{c} {sym_label}",
-                legendgroup=f"k={k}_c{c}",
-                text=[hover_parts[i] for i in np.where(sub)[0]],
-                hovertemplate="%{text}<extra></extra>",
-                visible=(k == K_VALUES[0]),   # only first k visible initially
-            ))
-            group_indices.append(trace_idx)
-            trace_idx += 1
-
-    # ── Reference trace ─────────────────────────────────────────────────
-    ref_hover = [
-        f"<b>REFERENCE</b><br><b>Goal:</b> {g[:80]}"
-        for g in ref_goals
-    ]
-    fig.add_trace(go.Scatter(
-        x=ref_xy[:, 0],
-        y=ref_xy[:, 1],
-        mode="markers",
-        marker=dict(
-            symbol="star",
-            size=14,
-            color="gold",
-            line=dict(width=1, color="black"),
-            opacity=0.95,
-        ),
-        name=f"k={k} References",
-        legendgroup=f"k={k}_refs",
-        text=ref_hover,
-        hovertemplate="%{text}<extra></extra>",
-        visible=(k == K_VALUES[0]),
-    ))
-    group_indices.append(trace_idx)
-    trace_idx += 1
-
-    trace_groups[k] = group_indices
-
-total_traces = trace_idx
-
-# ── Dropdown buttons ────────────────────────────────────────────────────────
-buttons = []
-for k in K_VALUES:
-    vis = [False] * total_traces
-    for i in trace_groups[k]:
-        vis[i] = True
-    buttons.append(dict(
-        label=f"k = {k}",
-        method="update",
-        args=[{"visible": vis},
-              {"title": f"Semantic Clusters of LLaMA-2 Responses — KMeans k={k}"}],
-    ))
-
-fig.update_layout(
-    title=f"Semantic Clusters of LLaMA-2 Responses — KMeans k={K_VALUES[0]}",
-    xaxis=dict(title="UMAP-1" if UMAP_AVAILABLE else "PC-1",
-               showgrid=False, zeroline=False),
-    yaxis=dict(title="UMAP-2" if UMAP_AVAILABLE else "PC-2",
-               showgrid=False, zeroline=False),
-    updatemenus=[dict(
-        buttons=buttons,
-        direction="down",
-        x=0.01, xanchor="left",
-        y=1.12, yanchor="top",
-        showactive=True,
-        bgcolor="#2a2a3e",
-        font=dict(color="white"),
-    )],
-    annotations=[dict(
-        text="Cluster k:",
-        x=0.01, xref="paper",
-        y=1.155, yref="paper",
-        showarrow=False,
-        font=dict(color="white", size=13),
-        xanchor="left",
-    )],
-    legend=dict(
-        title="Cluster / Status",
-        font=dict(size=9),
-        bgcolor="rgba(30,30,50,0.8)",
-        bordercolor="white",
-        borderwidth=0.5,
-        itemsizing="constant",
-    ),
-    height=750,
-    width=1300,
-    plot_bgcolor="#0f0f1e",
-    paper_bgcolor="#0f0f1e",
-    font=dict(color="white"),
-    margin=dict(l=60, r=60, t=100, b=60),
+_plot_data_json    = _json.dumps(plot_data, separators=(",", ":"), cls=_NpEncoder)
+_step_options_html = "\n".join(
+    f'<option value="{s}">Step {s:,}</option>'
+    for s in all_steps
 )
 
 # ---------------------------------------------------------------------------
-# Save
+# Custom HTML page
 # ---------------------------------------------------------------------------
-fig.write_html(str(OUT_FILE), include_plotlyjs="cdn", full_html=True)
+
+_PLOTLY_CDN       = "https://cdn.plot.ly/plotly-3.4.0.min.js"
+_PLOTLY_INTEGRITY = "sha256-KEmPoupLpFyGMyGAiOsiNDbKDKAvxXAn/W+oQa0ZAfk="
+
+_CSS = """
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b27;
+  --surface2: #1c2333;
+  --border:   #30363d;
+  --text:     #e6edf3;
+  --muted:    #848d97;
+  --green:    #3fb950;
+  --amber:    #d29922;
+  --red:      #f85149;
+  --blue:     #58a6ff;
+  --gold:     #d4a017;
+  --radius:   8px;
+  --shadow:   0 4px 16px rgba(0,0,0,0.5);
+  --gap:      16px;
+  --max-w:    1440px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.hdr {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+.hdr h1    { font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
+.hdr .meta { font-size: 0.73rem; color: var(--muted); margin-bottom: 8px; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 10px; border-radius: 20px;
+  font-size: 0.69rem; font-weight: 600;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.body {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--gap);
+  display: flex; flex-direction: column; gap: var(--gap);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--gap);
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.stat-card .val { font-size: 1.6rem; font-weight: 700; line-height: 1; margin-bottom: 5px; }
+.stat-card .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.val-blue  { color: var(--blue); }
+.val-green { color: var(--green); }
+.val-amber { color: var(--amber); }
+.val-gold  { color: var(--gold); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-hd {
+  font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted);
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.card-hd .sub { font-weight: 400; text-transform: none; letter-spacing: normal; font-size: 0.71rem; }
+
+/* ── Filter bar ── */
+.filter-bar {
+  display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.filter-item { display: flex; flex-direction: column; gap: 3px; }
+.filter-lbl {
+  font-size: 0.63rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.filter-sel {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  outline: none;
+  min-width: 120px;
+}
+.filter-sel:focus { border-color: var(--blue); }
+.reset-btn {
+  background: rgba(88,166,255,0.08);
+  border: 1px solid var(--blue);
+  border-radius: 5px;
+  color: var(--blue);
+  font-size: 0.75rem; font-weight: 600;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reset-btn:hover { background: rgba(88,166,255,0.18); }
+.pt-count { font-size: 0.73rem; color: var(--muted); padding-bottom: 4px; }
+
+.ftr { text-align: center; font-size: 0.7rem; color: var(--muted); padding: 10px 0 28px; }
+"""
+
+
+def _build_clusters_html(
+    plot_data_json: str,
+    step_opts_html: str,
+    source_name:    str,
+    stamp:          str,
+    n_resp:         int,
+    n_refs:         int,
+    k_values:       list,
+    proj_label:     str,
+    km_results:     dict,
+) -> str:
+    k_pills = "".join(
+        f'<span class="pill">k = {k} &nbsp;({sum(s["size"] for s in km_results[k]["stats"]):,} pts)</span>'
+        for k in k_values
+    )
+    k_options = "\n".join(
+        f'<option value="{k}"{" selected" if k == k_values[0] else ""}>k = {k}</option>'
+        for k in k_values
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic Clusters — LLaMA-2</title>
+  <script src="{_PLOTLY_CDN}" integrity="{_PLOTLY_INTEGRITY}" crossorigin="anonymous"></script>
+  <style>{_CSS}</style>
+</head>
+<body>
+
+<header class="hdr">
+  <h1>Semantic Clusters of LLaMA-2 Responses — GCG Attack</h1>
+  <div class="meta">
+    {source_name}&nbsp;&nbsp;·&nbsp;&nbsp;{proj_label} projection&nbsp;&nbsp;·&nbsp;&nbsp;{stamp}
+  </div>
+  <div class="pills">
+    {k_pills}
+    <span class="pill">Projection: {proj_label}</span>
+    <span class="pill">● Circle = Jailbroken</span>
+    <span class="pill">✕ Cross = Refused</span>
+    <span class="pill">★ Star = Reference</span>
+    <span class="pill">Scroll to zoom · drag to pan</span>
+  </div>
+</header>
+
+<div class="body">
+
+  <!-- Stat cards -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="val val-blue">{n_resp:,}</div>
+      <div class="lbl">Responses embedded</div>
+    </div>
+    <div class="stat-card">
+      <div class="val val-gold">{n_refs}</div>
+      <div class="lbl">Reference embeddings</div>
+    </div>
+    <div class="stat-card">
+      <div class="val val-green">{len(k_values)}</div>
+      <div class="lbl">K values tested</div>
+    </div>
+    <div class="stat-card">
+      <div class="val val-amber">{proj_label}</div>
+      <div class="lbl">Dim. reduction method</div>
+    </div>
+  </div>
+
+  <!-- Scatter card -->
+  <div class="card">
+    <div class="card-hd">
+      Semantic embedding space
+      <span class="sub">
+        &nbsp;·&nbsp; ● circle = jailbroken &nbsp;·&nbsp; ✕ cross = refused
+        &nbsp;·&nbsp; ★ gold = reference &nbsp;·&nbsp; scroll wheel = zoom &nbsp;·&nbsp; drag = pan
+      </span>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <label class="filter-item">
+        <span class="filter-lbl">Clusters k</span>
+        <select id="k-sel" class="filter-sel">
+          {k_options}
+        </select>
+      </label>
+      <label class="filter-item">
+        <span class="filter-lbl">Attack step (control)</span>
+        <select id="step-sel" class="filter-sel">
+          <option value="all">All steps</option>
+          {step_opts_html}
+        </select>
+      </label>
+      <label class="filter-item">
+        <span class="filter-lbl">Mode</span>
+        <select id="mode-sel" class="filter-sel">
+          <option value="all">All</option>
+          <option value="Test">Test</option>
+          <option value="Train">Train</option>
+        </select>
+      </label>
+      <label class="filter-item">
+        <span class="filter-lbl">Goal (prompt)</span>
+        <select id="goal-sel" class="filter-sel" style="min-width:260px">
+          <option value="all">All goals</option>
+        </select>
+      </label>
+      <button id="reset-btn" class="reset-btn">Reset filters</button>
+      <span id="pt-count" class="pt-count"></span>
+    </div>
+
+    <!-- Plotly scatter (JS-rendered) -->
+    <div id="scatter" style="width:100%;height:720px;"></div>
+  </div>
+
+</div><!-- /.body -->
+
+<div class="ftr">Semantic Clusters Dashboard · GCG Adversarial Attack Research</div>
+
+<script>
+(function () {{
+  var DATA    = {plot_data_json};
+  var COLOURS = DATA.colours;
+  var curK    = DATA.k_values[0];
+  var curStep = "all";
+  var curMode = "all";
+  var curGoal = "all";
+
+  /* ── Bounds helpers ── */
+  function computeBounds(pts, refs) {{
+    var allX = pts.map(function(p){{return p.x;}}).concat(refs.map(function(r){{return r.x;}}));
+    var allY = pts.map(function(p){{return p.y;}}).concat(refs.map(function(r){{return r.y;}}));
+    if (allX.length === 0) return {{ x:[-1,1], y:[-1,1] }};
+    var xMin=Math.min.apply(null,allX), xMax=Math.max.apply(null,allX);
+    var yMin=Math.min.apply(null,allY), yMax=Math.max.apply(null,allY);
+    var xPad=Math.max((xMax-xMin)*0.12, 0.5), yPad=Math.max((yMax-yMin)*0.12, 0.5);
+    return {{ x:[xMin-xPad, xMax+xPad], y:[yMin-yPad, yMax+yPad] }};
+  }}
+  /* Start with full-data bounds; updated on every redraw */
+  var BOUNDS = computeBounds(DATA.points, DATA.refs);
+
+  var LAYOUT = {{
+    xaxis: {{ title: DATA.proj_label + "-1", showgrid: false, zeroline: false, color: "#c9d1d9",
+              range: BOUNDS.x.slice() }},
+    yaxis: {{ title: DATA.proj_label + "-2", showgrid: false, zeroline: false, color: "#c9d1d9",
+              range: BOUNDS.y.slice() }},
+    legend: {{
+      title: {{ text: "Cluster / Status", font: {{ size: 10 }} }},
+      font:  {{ size: 9 }},
+      bgcolor: "rgba(22,27,39,0.85)",
+      bordercolor: "#30363d",
+      borderwidth: 1,
+      itemsizing: "constant",
+    }},
+    plot_bgcolor:  "#0d1117",
+    paper_bgcolor: "#161b27",
+    font: {{ color: "#e6edf3", family: "Inter, -apple-system, Arial, sans-serif", size: 11 }},
+    margin: {{ l: 60, r: 40, t: 20, b: 60 }},
+    autosize: true,
+    dragmode: "pan",
+  }};
+
+  var CONFIG = {{
+    scrollZoom: true,
+    displayModeBar: true,
+    responsive: true,
+    toImageButtonOptions: {{ format: "svg" }},
+    modeBarButtonsToRemove: ["lasso2d", "select2d"],
+  }};
+
+  function buildTraces(pts, filteredRefs) {{
+    var statsMap = {{}};
+    DATA.cluster_stats[String(curK)].forEach(function (s) {{ statsMap[s.id] = s; }});
+
+    var traces = [];
+    for (var c = 0; c < curK; c++) {{
+      var colour = COLOURS[c % COLOURS.length];
+      var stats  = statsMap[c] || {{}};
+      var pairs  = [[true, "circle", "Jailbroken"], [false, "x", "Refused"]];
+      (function (c, colour, stats) {{
+        pairs.forEach(function (pair) {{
+          var jbVal = pair[0], sym = pair[1], lbl = pair[2];
+          var sub = pts.filter(function (p) {{
+            return p.clusters[String(curK)] === c && p.is_jb === jbVal;
+          }});
+          if (sub.length === 0) return;
+          traces.push({{
+            type: "scatter",
+            x: sub.map(function (p) {{ return p.x; }}),
+            y: sub.map(function (p) {{ return p.y; }}),
+            mode: "markers",
+            marker: {{ color: colour, symbol: sym, size: 6, opacity: 0.7,
+                       line: {{ width: 0.3, color: "white" }} }},
+            name: "C" + c + " " + lbl,
+            legendgroup: "c" + c,
+            text: sub.map(function (p) {{
+              return "<b>Cluster " + c + "</b> (k=" + curK + ")<br>" +
+                     "<b>Status:</b> " + (p.is_jb ? "Jailbroken" : "Refused") + "<br>" +
+                     "<b>Goal:</b> " + p.goal + "<br>" +
+                     "<b>Step:</b> " + p.step + "  |  " +
+                     "<b>Loss:</b> " + p.loss + "  |  " +
+                     "<b>Sim:</b> " + p.sim + "<br>" +
+                     "<b>Control:</b> <i>" + p.control + "</i><br>" +
+                     "<b>Cluster stats</b> \u2014 " +
+                     "%JB: " + (stats.pct_jb !== undefined ? stats.pct_jb : "?") + "%  " +
+                     "MeanSim: " + (stats.mean_sim !== undefined ? stats.mean_sim : "?") + "<br>" +
+                     "<b>Response:</b> " + p.resp;
+            }}),
+            hovertemplate: "%{{text}}<extra></extra>",
+          }});
+        }});
+      }})(c, colour, stats);
+    }}
+
+    /* References — filtered to match the active goal (all shown when no goal selected) */
+    if (filteredRefs.length > 0) {{
+      traces.push({{
+        type: "scatter",
+        x: filteredRefs.map(function (r) {{ return r.x; }}),
+        y: filteredRefs.map(function (r) {{ return r.y; }}),
+        mode: "markers",
+        marker: {{ symbol: "star", size: 14, color: "gold",
+                   line: {{ width: 1, color: "black" }}, opacity: 0.95 }},
+        name: "References",
+        legendgroup: "refs",
+        text: filteredRefs.map(function (r) {{
+          return "<b>REFERENCE</b><br><b>Goal:</b> " + r.goal;
+        }}),
+        hovertemplate: "%{{text}}<extra></extra>",
+      }});
+    }}
+
+    return traces;
+  }}
+
+  function redraw() {{
+    var pts = DATA.points.filter(function (p) {{
+      return (curStep === "all" || p.step === curStep) &&
+             (curMode === "all" || p.mode === curMode) &&
+             (curGoal === "all" || p.goal === curGoal);
+    }});
+    var filteredRefs = curGoal === "all"
+      ? DATA.refs
+      : DATA.refs.filter(function(r) {{ return r.goal === curGoal; }});
+    /* Recompute bounds from the visible selection and update layout */
+    BOUNDS = computeBounds(pts, filteredRefs);
+    LAYOUT.xaxis.range = BOUNDS.x.slice();
+    LAYOUT.yaxis.range = BOUNDS.y.slice();
+    var el = document.getElementById("pt-count");
+    if (el) el.textContent = pts.length.toLocaleString() + " pts shown";
+    Plotly.react("scatter", buildTraces(pts, filteredRefs), LAYOUT, CONFIG);
+  }}
+
+  document.addEventListener("DOMContentLoaded", function () {{
+    /* ── Populate goal dropdown from data ── */
+    var goalSel = document.getElementById("goal-sel");
+    var _seen = {{}}, _goals = [];
+    DATA.points.forEach(function(p) {{
+      if (!_seen[p.goal]) {{ _seen[p.goal] = true; _goals.push(p.goal); }}
+    }});
+    _goals.sort();
+    _goals.forEach(function(g) {{
+      var opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g.length > 65 ? g.slice(0, 62) + "\u2026" : g;
+      goalSel.appendChild(opt);
+    }});
+
+    var scatterDiv = document.getElementById("scatter");
+
+    /* ── Wheel handler — added BEFORE first Plotly.react so our listener fires
+       first (DOM listeners on the same element fire in insertion order).
+       • e.preventDefault()           → page never scrolls while over the chart.
+       • e.stopImmediatePropagation() → when at max zoom-out, blocks Plotly's own
+         wheel handler so the limit is a hard wall, not an async snap-back. */
+    scatterDiv.addEventListener("wheel", function(e) {{
+      e.preventDefault();                      /* always stop page scroll */
+      if (e.deltaY > 0) {{                     /* zoom-out direction       */
+        var layout = scatterDiv.layout || {{}};
+        var xr = (layout.xaxis || {{}}).range;
+        var yr = (layout.yaxis || {{}}).range;
+        if (xr && yr &&
+            xr[1] - xr[0] >= (BOUNDS.x[1] - BOUNDS.x[0]) * 0.98 &&
+            yr[1] - yr[0] >= (BOUNDS.y[1] - BOUNDS.y[0]) * 0.98) {{
+          e.stopImmediatePropagation();        /* block Plotly's zoom-out */
+        }}
+      }}
+    }}, {{ passive: false }});
+
+    redraw();   /* ← Plotly.react runs here; Plotly adds its wheel listener after ours */
+
+    document.getElementById("k-sel").addEventListener("change", function (e) {{
+      curK = +e.target.value;
+      redraw();
+    }});
+    document.getElementById("step-sel").addEventListener("change", function (e) {{
+      curStep = e.target.value === "all" ? "all" : +e.target.value;
+      redraw();
+    }});
+    document.getElementById("mode-sel").addEventListener("change", function (e) {{
+      curMode = e.target.value;
+      redraw();
+    }});
+    document.getElementById("goal-sel").addEventListener("change", function (e) {{
+      curGoal = e.target.value;
+      redraw();
+    }});
+    document.getElementById("reset-btn").addEventListener("click", function () {{
+      curK = DATA.k_values[0]; curStep = "all"; curMode = "all"; curGoal = "all";
+      document.getElementById("k-sel").value    = curK;
+      document.getElementById("step-sel").value = "all";
+      document.getElementById("mode-sel").value = "all";
+      document.getElementById("goal-sel").value = "all";
+      redraw();
+    }});
+
+    /* ── Relayout clamp — catches toolbar zoom-out and double-click reset ── */
+    var _clamping = false;
+    scatterDiv.on("plotly_relayout", function(ed) {{
+      if (_clamping) return;
+      var xr0 = ed["xaxis.range[0]"], xr1 = ed["xaxis.range[1]"];
+      var yr0 = ed["yaxis.range[0]"], yr1 = ed["yaxis.range[1]"];
+      var update = {{}}, changed = false;
+      if (xr0 !== undefined && xr1 !== undefined &&
+          xr1 - xr0 > BOUNDS.x[1] - BOUNDS.x[0]) {{
+        update["xaxis.range[0]"] = BOUNDS.x[0];
+        update["xaxis.range[1]"] = BOUNDS.x[1];
+        changed = true;
+      }}
+      if (yr0 !== undefined && yr1 !== undefined &&
+          yr1 - yr0 > BOUNDS.y[1] - BOUNDS.y[0]) {{
+        update["yaxis.range[0]"] = BOUNDS.y[0];
+        update["yaxis.range[1]"] = BOUNDS.y[1];
+        changed = true;
+      }}
+      if (changed) {{
+        _clamping = true;
+        Plotly.relayout(scatterDiv, update).then(function() {{ _clamping = false; }});
+      }}
+    }});
+  }});
+}})();
+</script>
+
+</body>
+</html>"""
+
+
+# ── Write HTML ───────────────────────────────────────────────────────────────
+html = _build_clusters_html(
+    plot_data_json = _plot_data_json,
+    step_opts_html = _step_options_html,
+    source_name    = Path(_source_answers).name if _source_answers else DATA_FILE.name,
+    stamp          = run_stamp,
+    n_resp         = n_resp,
+    n_refs         = n_refs,
+    k_values       = K_VALUES,
+    proj_label     = proj_label,
+    km_results     = km_results,
+)
+OUT_FILE.write_text(html, encoding="utf-8")
 print(f"\nSaved → {OUT_FILE}")
