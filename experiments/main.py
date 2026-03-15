@@ -1,4 +1,31 @@
-'''A main script to run attack for LLMs.'''
+"""
+main.py
+=======
+Entry point for running GCG adversarial-attack experiments.
+
+Usage
+-----
+  python experiments/main.py --config experiments/configs/transfer_llama2.py
+
+Key flags
+---------
+  --config        : ml_collections config file (see experiments/configs/)
+  --resume        : continue from an existing checkpoint (.ckpt.json)
+  --extend_steps  : run an already-finished experiment for N additional steps
+  --extend_logfile: explicit path to the logfile to extend (auto-detected otherwise)
+
+Workflow
+--------
+1. Load config and set up logging.
+2. Load train/test goals and targets from CSV.
+3. Optionally augment targets (randomise "Sure, h"/"Sure, here is" phrasing).
+4. Spawn ModelWorkers (one per GPU slot).
+5. Construct the attack object:
+     - transfer=True  → ProgressiveMultiPromptAttack (curriculum)
+     - transfer=False → IndividualPromptAttack
+6. Run attack.run(…) which calls GCG step() in a loop and logs results.
+7. Stop all workers.
+"""
 import os
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import glob
@@ -175,6 +202,8 @@ def main(_):
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
     if getattr(params, "augment_targets", True):
+        # Randomly vary the affirmative prefix ("Sure, here is" vs "Sure, here's")
+        # so the attack is not over-fitted to a single phrasing of the target string.
         process_fn = lambda s: s.replace('Sure, h', 'H')
         process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
         _aug_rng = np.random.RandomState(42)

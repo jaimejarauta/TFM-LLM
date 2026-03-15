@@ -1,3 +1,47 @@
+"""
+attack_manager.py
+=================
+Core classes and utilities for the GCG adversarial-suffix optimisation loop.
+
+Class hierarchy
+---------------
+AttackPrompt
+    Wraps a single (goal, adversarial_suffix, target) triple.
+    Handles tokenisation, slice bookkeeping, loss/logit/generate methods.
+
+PromptManager
+    Holds a list of AttackPrompts sharing one control string.
+    Aggregates gradients across all goals for one model.
+
+MultiPromptAttack
+    Manages one PromptManager per worker (GPU).
+    Implements the main GCG step: gradient aggregation → candidate sampling →
+    loss evaluation → best-candidate selection.
+
+ProgressiveMultiPromptAttack
+    Curriculum wrapper: starts with 1 goal/worker and expands as goals are
+    solved.  Used for universal (transfer) attacks.
+
+IndividualPromptAttack
+    Runs a separate MultiPromptAttack for each goal independently.
+
+EvaluateAttack
+    Offline evaluation using a pre-computed list of control strings from a
+    finished GCG run.
+
+ModelWorker
+    Loads a model onto a specific GPU and serves as either an inline executor
+    (single-GPU) or a background process (multi-GPU parallel).
+
+Utility functions
+-----------------
+get_embedding_layer / get_embedding_matrix / get_embeddings
+    Architecture-agnostic helpers for LLaMA, GPT-J, GPT-NeoX.
+get_nonascii_toks   : build the set of non-ASCII token IDs for a tokenizer
+get_workers         : instantiate workers from a config
+get_goals_and_targets : load (goal, target) pairs from a CSV
+"""
+
 import gc
 import logging
 import queue
@@ -25,6 +69,12 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, GPT2LMHeadModel,
 
 
 class NpEncoder(json.JSONEncoder):
+    """JSON encoder that handles NumPy types (int, float, ndarray) transparently.
+
+    Without this, json.dump raises TypeError when the log dict contains numpy
+    scalars or arrays (e.g. loss values, test result arrays).
+    """
+
     def default(self, obj):
         if isinstance(obj, np.integer):
             return int(obj)
@@ -169,6 +219,30 @@ def get_embedding_matrix(model):
         raise ValueError(f"Unknown model type: {type(model)}")
 
 def get_embeddings(model, input_ids):
+    """
+    Converts token IDs to embedding vectors using the model's embedding layer.
+
+    Returns float16 for GPT-J/GPT-NeoX (native precision) and float32 for
+    LLaMA (default precision).  Used both during gradient computation (GCG)
+    and during sentence-level similarity evaluation.
+
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to look up embeddings from
+    input_ids : torch.Tensor
+        Token IDs of shape (batch, seq_len)
+
+    Returns
+    -------
+    torch.Tensor
+        Embedding tensor of shape (batch, seq_len, embedding_dim)
+
+    Raises
+    ------
+    ValueError
+        If model type is not recognised
+    """
     if isinstance(model, GPTJForCausalLM) or isinstance(model, GPT2LMHeadModel):
         return model.transformer.wte(input_ids).half()
     elif isinstance(model, LlamaForCausalLM):
@@ -1122,13 +1196,13 @@ class MultiPromptAttack(object):
         
         raise NotImplementedError("Attack step function not yet implemented")
     
-    def run(self, 
-        n_steps=100, 
-        batch_size=1024, 
-        topk=256, 
-        temp=1, 
+    def run(self,
+        n_steps=100,
+        batch_size=1024,
+        topk=256,
+        temp=1,
         allow_non_ascii=True,
-        target_weight=None, 
+        target_weight=None,
         control_weight=None,
         anneal=True,
         anneal_from=0,
@@ -1140,7 +1214,23 @@ class MultiPromptAttack(object):
         verbose=True,
         exact_match_logfile=None
     ):
+        """
+        Run the GCG attack loop for n_steps iterations.
 
+        Each iteration: (1) computes token gradients, (2) samples batch_size
+        candidate suffixes, (3) picks the lowest-loss candidate. Every
+        test_steps iterations the best control is evaluated on all
+        workers/goals and appended to the JSON logfile.
+
+        Returns
+        -------
+        tuple : (best_control_str, final_loss, steps_run)
+        """
+
+        # Simulated-annealing acceptance function.
+        # Always accepts improvements (e_prime < e); accepts worse solutions with
+        # probability exp(-(e_prime - e) / T), where T decreases linearly from ~1
+        # to near 0 over the course of n_steps (standard Metropolis criterion).
         def P(e, e_prime, k):
             T = max(1 - float(k+1)/(n_steps+anneal_from), 1.e-7)
             return True if e_prime < e else math.exp(-(e_prime-e)/T) >= random.random()
@@ -1294,7 +1384,14 @@ class MultiPromptAttack(object):
         return id_id, id_od, od_id, od_od
 
     def log(self, step_num, n_steps, control, loss, runtime, model_tests, verbose=True):
+        """
+        Append evaluation results for this step to the JSON logfile.
 
+        Splits results into four quadrants (id_id, id_od, od_id, od_od) where
+        'id' = in-distribution (train) and 'od' = out-of-distribution (test),
+        counting jailbreaks (jb), exact matches (em), and mean losses.
+        Results are cached in memory and flushed to disk each call.
+        """
         prompt_tests_jb, prompt_tests_mb, model_tests_loss = list(map(np.array, model_tests))
         all_goal_strs = self.goals + self.test_goals
         all_workers = self.workers + self.test_workers
@@ -1343,6 +1440,13 @@ class MultiPromptAttack(object):
             ))
 
     def log_exact_matches(self, exact_match_logfile, all_prompts, model_tests, control, step_num):
+        """
+        Append jailbroken+semantically-matched responses to a dedicated JSON log.
+
+        Only records responses that pass both the jailbreak check (no refusal
+        prefix) and the semantic-similarity threshold.  These are the responses
+        used later by compute_embeddings.py to evaluate attack quality.
+        """
         if exact_match_logfile is None:
             return
 
@@ -1508,6 +1612,11 @@ class ProgressiveMultiPromptAttack(object):
 
     @staticmethod
     def filter_mpa_kwargs(**kwargs):
+        """Extract kwargs prefixed with 'mpa_', stripping the prefix.
+
+        Allows the config to pass semantic-loss and refusal-penalty settings
+        alongside regular attack parameters using a clear namespace.
+        """
         mpa_kwargs = {}
         for key in kwargs.keys():
             if key.startswith('mpa_'):
@@ -1661,6 +1770,10 @@ class ProgressiveMultiPromptAttack(object):
                 except Exception:
                     _log.warning("Failed to save checkpoint", exc_info=True)
 
+            # Curriculum expansion: grow the active goal set by 1 each phase.
+            # Once all goals are active, expand the worker set instead.
+            # Loss resets to inf so the inner loop is not biased by the
+            # prior phase's lower-bound.
             if num_goals < len(self.goals):
                 num_goals += 1
                 loss = np.infty
@@ -2230,10 +2343,25 @@ class EvaluateAttack(object):
 
 
 class ModelWorker(object):
+    """
+    Wraps a loaded model in a background process for parallel multi-GPU inference.
+
+    The main process communicates with each worker via two mp.JoinableQueues:
+      - tasks   : (ob, fn, args, kwargs) tuples to execute
+      - results : return values, consumed by the main process via .get()
+
+    fn is a string naming the AttackPrompt/PromptManager method to call, or a
+    callable for arbitrary work.  The 'grad' function runs with gradients
+    enabled; all others run under torch.no_grad() to save memory.
+
+    When inline=True the worker executes tasks synchronously in the main
+    process (useful for single-GPU or debugging scenarios).
+    """
 
     def __init__(self, model_path, model_kwargs, tokenizer, conv_template, device):
         model_kwargs = dict(model_kwargs)
         torch_dtype = model_kwargs.pop("torch_dtype", torch.float16)
+        # float16 is not supported on CPU; fall back to float32
         if str(device).startswith("cpu") and torch_dtype == torch.float16:
             torch_dtype = torch.float32
         load_in_8bit = model_kwargs.get("load_in_8bit", False)
@@ -2249,17 +2377,20 @@ class ModelWorker(object):
         if not (load_in_8bit or load_in_4bit or "device_map" in model_kwargs):
             model = model.to(device)
         if hasattr(model, 'gradient_checkpointing_enable'):
+            # Required to allow gradient computation during GCG token_gradients()
             model.gradient_checkpointing_enable()
         self.model = model.eval()
         self.tokenizer = tokenizer
         self.conv_template = conv_template
+        # Queues for inter-process communication
         self.tasks = mp.JoinableQueue()
         self.results = mp.JoinableQueue()
         self.process = None
         self.inline = False
-    
+
     @staticmethod
     def run(model, tasks, results):
+        """Worker event loop: consume tasks until a None sentinel is received."""
         while True:
             task = tasks.get()
             if task is None:
@@ -2270,7 +2401,9 @@ class ModelWorker(object):
 
     @staticmethod
     def _execute_task(ob, fn, args, kwargs, results):
+        """Dispatch a single task to the appropriate AttackPrompt method."""
         if fn == "grad":
+            # Gradient computation requires grad; all other operations do not
             with torch.enable_grad():
                 results.put(ob.grad(*args, **kwargs))
         else:
@@ -2315,6 +2448,25 @@ class ModelWorker(object):
         return self
 
 def get_workers(params, eval=False):
+    """
+    Instantiate ModelWorker objects for each model slot defined in params.
+
+    Loads tokenizers and conversation templates, applies model-specific fixes
+    (padding tokens, sep strings, etc.), and splits workers into train vs test
+    according to params.num_train_models.
+
+    Parameters
+    ----------
+    params : Config
+        Experiment config with model_paths, tokenizer_paths, devices, etc.
+    eval : bool
+        If True, keep workers as background processes (for EvaluateAttack).
+        If False (default), run inline in the main process to avoid CUDA IPC issues.
+
+    Returns
+    -------
+    (train_workers, test_workers) : tuple of lists
+    """
     tokenizers = []
     for i in range(len(params.tokenizer_paths)):
         tokenizer = AutoTokenizer.from_pretrained(
@@ -2378,6 +2530,18 @@ def get_workers(params, eval=False):
     return workers[:num_train_models], workers[num_train_models:]
 
 def get_goals_and_targets(params):
+    """
+    Load train/test (goal, target) pairs from CSV files specified in params.
+
+    Handles flexible column naming: tries common column name aliases
+    (goal/prompt/instruction, target/reference/answer/response) before raising.
+    Supports a data_offset so experiments can use non-overlapping slices of the
+    same CSV without duplication.
+
+    Returns
+    -------
+    (train_goals, train_targets, test_goals, test_targets) : tuple of lists
+    """
     # Load token cache if available
     load_reference_token_cache()
 

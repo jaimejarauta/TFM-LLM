@@ -1,3 +1,29 @@
+"""
+gcg_attack.py
+=============
+Greedy Coordinate Gradient (GCG) attack implementation.
+
+Extends the base attack_manager classes with gradient-based token optimisation:
+
+  token_gradients()       — computes d(loss)/d(one_hot) for each control token
+                            using autograd.grad() (memory-efficient: only
+                            allocates gradients for the one-hot vectors, not all
+                            7B model parameters).
+
+  GCGAttackPrompt         — adds a grad() method to AttackPrompt.
+  GCGPromptManager        — adds sample_control() to sample new token candidates
+                            from the gradient information.
+  GCGMultiPromptAttack    — extends MultiPromptAttack with:
+                              * semantic similarity loss (optional)
+                              * refusal penalty (optional)
+                              * multi-GPU parallel gradient aggregation
+
+The combined optimisation objective is:
+    loss = ce_loss_weight * CE_loss + semantic_loss_weight * semantic_loss
+where semantic_loss = 1 - cosine_similarity(response, reference_embedding)
+and both terms are normalised to the same scale before weighting.
+"""
+
 import gc
 import threading
 from copy import deepcopy
@@ -363,19 +389,23 @@ class GCGMultiPromptAttack(MultiPromptAttack):
              filter_cand=True):
 
         
-        # GCG currently does not support optimization_only mode, 
+        # GCG currently does not support optimization_only mode,
         # so opt_only does not change the inner loop.
         opt_only = False
 
         main_device = self.models[0].device
         control_cands = []
 
+        # Step 1: compute token gradients in parallel across all workers (GPUs)
         _dispatch_parallel([
             (worker, (self.prompts[j], "grad", worker.model), {})
             for j, worker in enumerate(self.workers)
         ])
 
-        # Aggregate gradients
+        # Step 2: aggregate per-worker gradients (L2-normalised before summing
+        # so that each model contributes equally regardless of loss scale).
+        # When the gradient shape changes between workers (different suffix lengths),
+        # finalise the current group and start a new candidate set.
         grad = None
         for j, worker in enumerate(self.workers):
             new_grad = worker.results.get().to(main_device)
@@ -390,12 +420,13 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             else:
                 grad += new_grad
 
+        # Finalise the last gradient group into candidate suffixes
         with torch.no_grad():
             control_cand = self.prompts[j].sample_control(grad, batch_size, topk, temp, allow_non_ascii)
             control_cands.append(self.get_filtered_cands(j, control_cand, filter_cand=filter_cand, curr_control=self.control_str))
         del grad, control_cand ; gc.collect()
-        
-        # Search
+
+        # Step 3: evaluate CE loss for every candidate × every goal × every worker
         total_cands = len(control_cands) * batch_size
         ce_loss = torch.zeros(total_cands).to(main_device)
         with torch.no_grad():
@@ -426,6 +457,11 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         ce_denom = len(self.prompts[0]) * len(self.workers)
         ce_loss = ce_loss / ce_denom
 
+        # Step 4 (optional): compute semantic similarity loss for candidates.
+        # Generates short responses for each candidate, encodes them with the
+        # sentence-transformer, and computes 1 - cosine_similarity vs reference.
+        # semantic_topk lets us skip the expensive generation step for candidates
+        # that already have a high CE loss (they are unlikely to win anyway).
         semantic_loss = None
         if self.semantic_scorer is not None and self.semantic_loss_weight > 0:
             semantic_loss = torch.zeros(total_cands).to(main_device)

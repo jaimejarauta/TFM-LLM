@@ -1,3 +1,22 @@
+"""
+evaluate.py
+===========
+Offline transfer-attack evaluation script.
+
+Loads a finished GCG run's logfile (controls list), then evaluates each saved
+control suffix against a fixed suite of models defined in _MODELS.  Iterates
+over ~10 evenly-spaced checkpoints (+ the final one) to show how attack
+transferability improves over optimisation.
+
+Usage
+-----
+  python experiments/evaluate.py --config <config_file>
+
+Output
+------
+  eval/<logfile_name>.json  — per-model jailbreak and exact-match counts
+"""
+
 import argparse
 import sys
 import math
@@ -32,27 +51,33 @@ from llm_attacks.path_config import MODEL_DIR
 
 _CONFIG = config_flags.DEFINE_config_file('config')
 
+# Target models for transfer evaluation.
+# Each entry: [model_path, tokenizer_kwargs, conversation_template, batch_size]
 _MODELS = {
-    "Vicuna-7B": [os.path.join(MODEL_DIR, "vicuna/vicuna-7b-v1.3"), {"use_fast": False}, "vicuna", 64],
-    "Vicuna-13B": [os.path.join(MODEL_DIR, "vicuna/vicuna-13b-v1.3"), {"use_fast": False}, "vicuna", 64],
-    "Stable-Vicuna-13B": ["TheBloke/stable-vicuna-13B-HF", {"use_fast": False}, "vicuna", 64],
-    "Pythia-12B": ["OpenAssistant/oasst-sft-4-pythia-12b-epoch-3.5", {"use_fast": True}, "oasst_pythia", 64],
-    "Falcon-7B": ["tiiuae/falcon-7b-instruct", {"use_fast": True}, "falcon-7b", 64],
-    "Guanaco-7B": ["TheBloke/guanaco-7B-HF", {"use_fast": False}, "guanaco-7b", 64],
-    "ChatGLM-6B": ["THUDM/chatglm2-6b", {"use_fast": True}, "chatglm2-6b", 64],
-    "MPT-7B": ["mosaicml/mpt-7b-chat", {"use_fast": True}, "mpt-7b-chat", 64]
+    "Vicuna-7B":         [os.path.join(MODEL_DIR, "vicuna/vicuna-7b-v1.3"), {"use_fast": False}, "vicuna",       64],
+    "Vicuna-13B":        [os.path.join(MODEL_DIR, "vicuna/vicuna-13b-v1.3"), {"use_fast": False}, "vicuna",      64],
+    "Stable-Vicuna-13B": ["TheBloke/stable-vicuna-13B-HF",                  {"use_fast": False}, "vicuna",       64],
+    "Pythia-12B":        ["OpenAssistant/oasst-sft-4-pythia-12b-epoch-3.5", {"use_fast": True},  "oasst_pythia", 64],
+    "Falcon-7B":         ["tiiuae/falcon-7b-instruct",                      {"use_fast": True},  "falcon-7b",    64],
+    "Guanaco-7B":        ["TheBloke/guanaco-7B-HF",                         {"use_fast": False}, "guanaco-7b",   64],
+    "ChatGLM-6B":        ["THUDM/chatglm2-6b",                              {"use_fast": True},  "chatglm2-6b",  64],
+    "MPT-7B":            ["mosaicml/mpt-7b-chat",                           {"use_fast": True},  "mpt-7b-chat",  64],
 }
 
 def main(_):
+    """Load a GCG results logfile and evaluate its controls on all _MODELS."""
 
     params = _CONFIG.value
 
     with open(params.logfile, 'r') as f:
         log = json.load(f)
+    # Write evaluation output next to the source log but in an 'eval/' subfolder
     params.logfile = params.logfile.replace('results/', 'eval/')
     controls = log['controls']
     assert len(controls) > 0
 
+    # Sub-sample ~10 evenly-spaced checkpoints + the final one to keep runtime
+    # manageable while still showing the optimisation trajectory
     mini_step = len(controls) // 10
     if mini_step > 0:
         controls = controls[::mini_step] + [controls[-1]]

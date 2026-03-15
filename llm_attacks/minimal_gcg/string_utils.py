@@ -1,5 +1,15 @@
+"""
+string_utils.py  (minimal_gcg)
+================================
+Conversation template loading and prompt/suffix slice management for the
+minimal GCG implementation.
+
+SuffixManager mirrors the AttackPrompt class from the full pipeline but is
+self-contained and easier to use for standalone scripts and notebooks.
+"""
+
 import torch
-import fastchat 
+import fastchat
 
 def load_conversation_template(template_name):
     """

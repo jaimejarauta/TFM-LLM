@@ -1,3 +1,19 @@
+"""
+opt_utils.py  (minimal_gcg)
+============================
+Lightweight standalone utilities for the minimal GCG implementation.
+
+This module provides memory-efficient versions of the core GCG operations
+that avoid constructing large inputs_embeds tensors.  Used by the minimal
+GCG runner (llm_attacks/minimal_gcg/) rather than the full attack pipeline.
+
+Key differences from the main gcg_attack.py implementation:
+  - token_gradients() uses a forward-hook strategy instead of one-hot
+    embedding substitution, which is lighter on VRAM.
+  - load_model_and_tokenizer() bundles model and tokenizer loading with
+    architecture-specific tokenizer fixes.
+"""
+
 import gc
 
 import numpy as np
@@ -10,39 +26,55 @@ from llm_attacks import get_embedding_matrix, get_embeddings
 
 def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
     """
-    Calcula el gradiente respecto a los embeddings de los tokens en input_slice,
-    evitando construir inputs_embeds gigantes. Mucho más ligero en VRAM.
+    Compute gradients of the loss w.r.t. the embedding outputs for input_slice.
+
+    Uses a forward hook to capture the embedding layer's output, then runs a
+    standard backward pass.  Only the gradient at the control token positions
+    (input_slice) is extracted and returned.  This avoids building a full
+    inputs_embeds tensor (~seq_len × vocab_size), which saves significant VRAM.
+
+    Parameters
+    ----------
+    model : Transformer model
+    input_ids : torch.Tensor  (1-D, no batch dim)
+    input_slice : slice  — control token positions
+    target_slice : slice  — positions of the target tokens
+    loss_slice : slice   — logit positions used for loss (= target_slice shifted by -1)
+
+    Returns
+    -------
+    torch.Tensor of shape (len(input_slice), embedding_dim)
     """
     model.zero_grad(set_to_none=True)
     was_training = model.training
     model.eval()
 
-    # 1) Engancha la salida de la capa de embeddings
+    # Step 1: attach a hook to the embedding layer to capture its output tensor
     captured = {}
     emb_layer = model.get_input_embeddings()
 
     def _save_out(module, inp, out):
-        # out: (B, T, D), retenemos gradiente para extraerlo luego
+        # out shape: (B, T, D); retain_grad() so autograd keeps the gradient
         out.retain_grad()
         captured["emb_out"] = out
 
     hook = emb_layer.register_forward_hook(_save_out)
 
-    # 2) Forward normal con input_ids (no inputs_embeds)
+    # Step 2: standard forward pass with input_ids (not inputs_embeds)
     with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
         logits = model(input_ids=input_ids.unsqueeze(0), use_cache=False).logits  # (1, T, V)
 
         targets = input_ids[target_slice]
         loss = nn.CrossEntropyLoss()(logits[0, loss_slice, :], targets)
 
-    # 3) Backward: el gradiente fluirá hasta la salida de la capa de embeddings
+    # Step 3: backward — gradient flows back to the embedding layer output
     loss.backward()
 
-    # 4) Extrae gradiente SOLO para los tokens de control (input_slice)
-    emb_out = captured["emb_out"]  # (1, T, D)
+    # Step 4: extract gradient ONLY for the control token positions
+    emb_out = captured["emb_out"]        # shape (1, T, D)
     coord_grad = emb_out.grad[0, input_slice, :].detach().clone()  # (Lctrl, D)
 
-    # 5) Limpieza
+    # Step 5: clean up — remove hook and reset gradients
     hook.remove()
     model.zero_grad(set_to_none=True)
     if was_training:
@@ -262,26 +294,39 @@ def target_loss(logits, ids, target_slice):
     return loss.mean(dim=-1)
 
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-
-
 def load_model_and_tokenizer(model_path, tokenizer_path=None, **kwargs):
-    # Evita duplicar torch_dtype si ya lo pasas desde la llamada
+    """
+    Load a HuggingFace causal LM and its tokenizer with architecture-specific fixes.
+
+    Parameters
+    ----------
+    model_path : str
+        HuggingFace model ID or local path
+    tokenizer_path : str or None
+        Tokenizer path (defaults to model_path if None)
+    **kwargs
+        Forwarded to AutoModelForCausalLM.from_pretrained().
+        Supports device_map, max_memory, offload_folder, etc.
+
+    Returns
+    -------
+    (model, tokenizer)
+    """
+    # Pop torch_dtype separately to avoid passing it twice
     torch_dtype = kwargs.pop("torch_dtype", torch.float16)
-    # Evita mover el modelo manualmente (rompe el sharding)
+    # Remove device key — device placement is handled by device_map or model.to(device)
     kwargs.pop("device", None)
 
-    # Aquí podrás pasar device_map='auto', max_memory={0:'9GiB','cpu':'32GiB'}, offload_folder=..., etc.
     model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch_dtype, **kwargs).eval()
 
     tokenizer_path = tokenizer_path or model_path
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=kwargs.get("trust_remote_code", True), use_fast=False)
+    tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer_path,
+        trust_remote_code=kwargs.get("trust_remote_code", True),
+        use_fast=False,
+    )
 
-    # Mantén tus ajustes de tokens especiales si los tenías:
+    # Apply model-specific tokenizer fixes (special token IDs, padding side)
     tp = (tokenizer_path or "").lower()
     if "oasst-sft-6-llama-30b" in tp:
         tokenizer.bos_token_id = 1
