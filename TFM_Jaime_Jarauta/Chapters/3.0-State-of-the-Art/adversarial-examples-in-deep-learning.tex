@@ -1,0 +1,52 @@
+The study of adversarial perturbations to neural networks began in computer
+vision. In this context, \citeauthor{szegedy2013intriguing} first documented the existence of
+adversarial examples in deep image classifiers~\cite{szegedy2013intriguing},
+demonstrating that imperceptible perturbations to input pixels could cause
+misclassifications despite the model's otherwise high accuracy. These adversarial
+examples were discovered empirically through optimisation: the authors used
+L-BFGS, a quasi-Newton method, to find small perturbations that minimised
+classification accuracy while remaining invisible to the human eye. This
+seminal observation motivated substantial follow-up work investigating both
+the causes of adversarial vulnerability and efficient methods for generating
+adversarial examples at scale.
+
+\citeauthor{goodfellow2014explaining} subsequently introduced the Fast
+Gradient Sign Method (FGSM)~\cite{goodfellow2014explaining}, a computationally
+efficient one-step attack that generates adversarial examples by moving a small
+distance $\epsilon$ in the direction of the gradient of the loss with respect
+to the input. FGSM demonstrated that adversarial examples arise not from rare
+pathological quirks of neural networks but from fundamental properties of
+high-dimensional geometry: linear classifiers operating in high dimensions are
+inherently vulnerable to adversarial perturbations in any direction orthogonal
+to the decision boundary. This insight motivated the adversarial robustness
+literature, establishing gradient-based perturbations as a principled attack
+methodology.
+
+A key distinction emerged in the adversarial machine learning literature:
+\textit{white-box} attacks assume full access to model weights and gradients,
+enabling gradient-based optimisation; \textit{black-box} attacks operate only
+on model outputs (class predictions or confidence scores) without gradient
+information. White-box attacks are computationally cheaper but assume an
+unrealistic threat model for deployed systems. Black-box attacks are more
+practical but require substantially more queries to the target model.
+
+\citeauthor{moosavi2016universal} extended these ideas by introducing universal
+adversarial perturbations (UAPs)~\cite{moosavi2016universal}, single
+perturbations that, when added to any input image from a dataset, fool a
+classifier with high probability. Unlike input-specific perturbations, UAPs
+capture class-agnostic decision boundary properties and enable efficient
+batch attacks.
+
+The transition to natural language processing introduced a fundamental
+complication: text is discrete. Unlike pixel values, which are continuous and
+can be perturbed by arbitrarily small amounts, tokens are discrete symbols
+drawn from a finite vocabulary. Gradient-based perturbations in continuous
+space do not directly map to valid tokens. To address this, \citeauthor{ebrahimi2018hotflip}
+proposed HotFlip~\cite{ebrahimi2018hotflip}, which
+computes gradients of the loss with respect to the embedding layer and uses
+the gradient directions to identify promising token replacements. HotFlip
+bridged continuous and discrete optimisation by approximating discrete
+token selection via continuous embedding gradients, establishing a pattern
+that would later inform the design of GCG.\@ Subsequent work in adversarial
+NLP has built upon this embedding-gradient paradigm, treating the discrete
+token space as a continuous embedding space for optimisation purposes.

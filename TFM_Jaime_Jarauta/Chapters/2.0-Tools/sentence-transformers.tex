@@ -1,0 +1,46 @@
+Computing semantic similarity of generated responses is a core component
+of the semantic loss extension developed in this work. This is accomplished
+using the Sentence Transformers library~\cite{reimers2019sentence}, an
+open-source framework built on top of PyTorch and HuggingFace that specialises
+in mapping variable-length text sequences to fixed-size dense vectors
+(embeddings) such that semantic similarity is preserved in embedding space.
+Rather than fine-tuning a language model end-to-end for every downstream task,
+Sentence Transformers provides pre-trained models that can be applied directly
+to compute embeddings, substantially reducing computational overhead.
+
+The specific model employed in this project is \texttt{all-MiniLM-L6-v2},
+a lightweight variant of the MiniLM architecture~\cite{wang2020minilm}.
+MiniLM is a knowledge-distilled transformer that achieves competitive performance
+on semantic similarity tasks with a fraction of the parameters of larger models
+such as BERT.\@ The \texttt{all-MiniLM-L6-v2} variant comprises six transformer
+layers, 384-dimensional hidden states, and 12 attention heads, for a total of
+approximately 22 million parameters. Given an input text of arbitrary length,
+the model first tokenizes the input and runs a forward pass through the six
+layers, producing a sequence of contextualised token embeddings. A mean pooling
+operation then aggregates these token-level embeddings into a single fixed-size
+vector by averaging across the sequence dimension. This mean-pooled vector
+constitutes the sentence embedding and is subsequently L2-normalised so that
+all embeddings lie on the unit hypersphere. This normalisation ensures that the
+Euclidean distance between embeddings equals the cosine distance, which is the
+standard similarity metric in this domain.
+
+The \texttt{all-MiniLM-L6-v2} model was pre-trained using contrastive learning
+on a large corpus of sentence pairs~\cite{reimers2019sentence}. The training
+objective encourages the model to assign similar embeddings to semantically
+equivalent or related sentences and dissimilar embeddings to unrelated sentences.
+Formally, the model learns to minimise a contrastive loss such that, for a
+positive pair of sentences, the cosine similarity of their embeddings approaches
+unity, whilst the similarity to negative examples approaches zero. This training
+objective aligns precisely with the goal of the semantic loss term in the GCG
+extension: measuring whether a model-generated response is semantically close to
+a reference harmful response.
+
+This model was selected for the project due to its attractive efficiency-effectiveness
+trade-off. Compared to larger models such as \texttt{all-mpnet-base-v2} (109 million
+parameters), \texttt{all-MiniLM-L6-v2} is substantially faster on GPU and can be
+deployed on a separate device without competing for memory with the primary LLM
+under attack. Benchmarks on standard semantic similarity datasets (STS Benchmark)
+show only marginal performance degradation despite the order-of-magnitude reduction
+in model size, making it well-suited for the high-throughput candidate evaluation
+required during GCG optimisation.
+

@@ -1,0 +1,67 @@
+Safety alignment training has emerged as the primary method for steering
+pre-trained language models toward outputs that are helpful, harmless,
+and honest. While the objectives of such training are straightforward,
+the technical implementations have evolved considerably over the past
+two years, each new approach offering different trade-offs between
+alignment quality, training stability, and computational cost. A comprehensive
+understanding of these techniques is essential for interpreting both the
+robustness and the vulnerabilities of the models that form the targets of this
+work.
+
+The foundational alignment approach, established at scale by \citeauthor{ouyang2022training}
+in the InstructGPT work~\cite{ouyang2022training}, combines supervised fine-tuning
+(SFT) with reinforcement learning from human feedback (RLHF). The process
+unfolds in three stages. First, a curated dataset of human-written
+instruction-response pairs is collected, and the base model is fine-tuned
+via standard cross-entropy loss to imitate this behavior, producing an SFT
+model. Second, a separate reward model is trained on a dataset of pairwise
+comparisons between model-generated responses, where human annotators indicate
+which output better aligns with the alignment objectives. This reward model
+learns to assign scalar scores reflecting human preferences. Third, the
+language model is optimised using Proximal Policy Optimisation (PPO)~\cite{schulman2017proximal},
+an on-policy reinforcement learning algorithm, to
+maximise the reward signal whilst maintaining parameter proximity to the SFT
+model via a Kullback-Leibler divergence penalty. This three-stage pipeline has
+proven highly effective and has become the de facto standard for deploying
+large-scale language models.
+
+An alternative approach, Constitutional AI~\cite{bai2022constitutional}, reduces
+the dependence on human preference annotations by leveraging language models
+themselves to provide alignment feedback. In this framework, a model is provided
+with a set of natural-language principles---a ``constitution''---that define
+the desired behaviour (e.g., ``The model should be helpful and harmless'').
+The model is then prompted to critique its own outputs according to these
+principles and to revise them accordingly. This self-critique loop is performed
+at scale with minimal human involvement, and the resulting critiques and revisions
+serve as synthetic preference data. Subsequent fine-tuning on this data yields
+a model aligned with the constitutional principles, substantially reducing annotation
+burden whilst maintaining competitive alignment quality.
+
+More recently, Direct Preference Optimisation (DPO)~\cite{rafailov2023direct}
+has simplified the RLHF pipeline by deriving a closed-form objective that directly
+optimises the language model on preference pairs without requiring an explicit
+reward model or reinforcement learning loop. DPO reframes preference learning as
+a supervised classification problem in which the model is optimised to assign
+higher likelihood to preferred completions and lower likelihood to dispreferred
+ones, subject to an implicit reward regularisation term. Empirically, DPO achieves
+alignment quality comparable to or exceeding RLHF with reduced computational cost
+and improved training stability.
+
+Orthogonal to these parameter-level alignment techniques, deployed systems typically
+incorporate system prompts as an additional layer of behavioural control. A system
+prompt is a privileged text prepended to every user interaction that instructs the
+model to adopt a specific persona, respect content boundaries, or refuse requests
+outside a defined scope. This mechanism provides an operator-facing guardrail that
+complements weight-level alignment and is a standard feature of commercial deployments.
+
+Despite these diverse technical approaches, a crucial empirical observation unifies
+them: aligned models reliably refuse harmful requests when posed in standard natural-language
+form. This behaviour is not, however, a structural invariant enforced by an external
+mechanism. Rather, it emerges from a learned statistical bias in the conditional probability
+distribution: given an input classified as harmful, the model assigns substantially higher
+probability to refusal-indicating tokens than to compliant ones. Critically, this probability
+redistribution is context-dependent and soft. It is not a hard constraint, but a learned prior
+that can in principle be shifted by altering the input context. This property---that alignment
+exists as a learned probability bias rather than a structural gate---creates a vulnerability
+that adversarial suffix attacks exploit by constructing prompts that shift the conditional
+distribution away from the refusal prior toward compliance.

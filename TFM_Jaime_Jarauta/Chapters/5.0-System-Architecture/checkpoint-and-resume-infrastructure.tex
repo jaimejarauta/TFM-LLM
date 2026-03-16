@@ -1,0 +1,33 @@
+Long-running attacks (particularly 20,000-step transfer attacks) may be
+interrupted by GPU cluster preemption or resource limits. Checkpoint and resume
+functionality enables recovery and continuation without loss of progress.
+
+\paragraph{Periodic Checkpointing.}
+At regular intervals (e.g., every 100 steps), the optimisation loop writes a
+checkpoint JSON file to \texttt{results/} with a timestamped name:
+\texttt{attack\_mode\_datetime.json}. Each checkpoint records: the control
+suffix (as a token ID sequence), the composite loss at that step, and per-goal
+test results (jailbreak rate, semantic similarity). The configuration that
+produced the checkpoint is also stored, enabling retrospective reproduction.
+
+\paragraph{Resume and Extend Flags.}
+The \texttt{--resume} flag in \texttt{main.py} detects the most recent
+checkpoint and loads it, resuming optimisation from that step. The
+\texttt{--extend\_steps} flag increments the target step count for a finished
+run and restarts optimisation, enabling users to continue beyond the original
+target without modifying the config.
+
+\paragraph{Practical Importance.}
+For transfer attacks with 20,000 steps on a single GPU (approximately 24--48
+hours of continuous computation), preemption is likely. Checkpointing prevents
+loss of all progress; a resumed run continues from the checkpoint rather than
+restarting. This is critical for practical usability on academic GPU clusters
+with finite job time limits.
+
+\paragraph{JSON Output Format.}
+Checkpoints are structured as JSON dictionaries with keys: \texttt{step}
+(current step), \texttt{control} (suffix tokens), \texttt{losses} (per-step
+losses), \texttt{config} (full configuration), and \texttt{test\_results}
+(per-step jailbreak rate and semantic similarity). This structured format
+enables post-hoc analysis via evaluation scripts and enables seamless
+continuation via the resume mechanism.

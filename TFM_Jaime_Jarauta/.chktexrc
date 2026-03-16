@@ -1,0 +1,19 @@
+# Project-level ChkTeX configuration for thesis writing style.
+# Keep logical punctuation with quotes and avoid command-spacing noise.
+QuoteStyle = Logical
+CmdSpaceStyle = Ignore
+
+# Mute style-oriented warnings that are noisy for this document.
+CmdLine
+{
+    -n2
+    -n8
+    -n11
+    -n12
+    -n13
+    -n21
+    -n26
+    -n36
+    -n38
+    -n46
+}

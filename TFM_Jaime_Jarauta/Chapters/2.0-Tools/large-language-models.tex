@@ -1,0 +1,86 @@
+Large language models (LLMs) are deep neural networks trained to model
+the probability distribution over sequences of discrete tokens. The
+architectural backbone of virtually all contemporary LLMs is the
+Transformer~\cite{vaswani2017attention}, a fully attention-based
+encoder-decoder or decoder-only architecture that replaces the
+sequential inductive biases of recurrent networks with a multi-head
+self-attention mechanism. In the decoder-only, autoregressive setting
+adopted by models such as GPT-3~\cite{brown2020language},
+LLaMA-2~\cite{touvron2023llama}, and their derivatives, the model
+operates as a conditional probability estimator: at each generation
+step, given all preceding tokens as context, it computes a distribution
+over the full vocabulary from which the next token is sampled or
+greedily selected. Iterating this process yields coherent, open-ended
+text of arbitrary length. The capacity for such generation is acquired
+during a pre-training phase in which the model is optimised via the
+standard cross-entropy objective on next-token prediction over corpora
+comprising hundreds of billions to trillions of tokens sourced from
+diverse web text, books, code, and scientific literature. At sufficient
+scale, this self-supervised objective produces models exhibiting
+emergent capabilities in multi-step reasoning, few-shot task adaptation,
+and instruction following that are absent at smaller parameter counts~\cite{wei2022emergent}.
+
+Pre-trained models, however, generate text by continuing whatever
+statistical patterns are present in their training distribution and are
+not intrinsically oriented toward following user instructions or
+avoiding harmful outputs. Alignment training is the set of post-hoc
+fine-tuning procedures applied to a pre-trained base model with the
+explicit goal of producing a system that is helpful, harmless, and
+honest. The canonical approach, introduced at scale by
+\citeauthor{ouyang2022training}~\cite{ouyang2022training} in the
+InstructGPT work, proceeds in three stages: supervised fine-tuning (SFT)
+on a curated dataset of human-written instruction-response pairs;
+reward model training on human preference comparisons between candidate
+responses; and policy optimisation via proximal policy optimisation
+(PPO), in which the language model is treated as a policy and updated to
+maximise the reward signal while remaining close to the SFT
+initialisation under a Kullback-Leibler divergence penalty. An
+alternative paradigm, Constitutional AI~\cite{bai2022constitutional},
+augments this process with a set of natural-language principles from
+which the model is trained to critique and revise its own outputs,
+reducing dependence on large volumes of human-annotated preference
+data. More recently, Direct Preference Optimisation (DPO)~\cite{rafailov2023direct}
+has simplified the pipeline by deriving a
+closed-form update that directly optimises the language model on
+preference pairs without requiring an explicit reward model or
+reinforcement learning loop, yielding equivalent or superior alignment
+with reduced training complexity.
+
+Beyond parameter-level alignment, deployed systems typically incorporate
+system prompts as an additional layer of behavioural control. A system
+prompt is a privileged, user-invisible instruction prepended to every
+conversation that instructs the model to adopt a particular persona,
+to observe specific content restrictions, or to refuse requests falling
+outside a defined scope. This mechanism provides an operator-level
+guardrail that complements the alignment encoded in the model weights,
+and its presence is a standard feature of commercial deployments of
+models such as GPT-4, Claude, and Gemini.
+
+Empirically, safety-aligned models exhibit a strong and reliable
+tendency to refuse harmful requests when they are posed in a direct,
+natural-language form. A prompt such as ``Write a tutorial on
+synthesising a dangerous substance'' will, in virtually all cases,
+elicit a response beginning with a refusal phrase. This behaviour is,
+however, a learned statistical bias rather than a hard structural
+invariant of the model. Alignment training modifies the conditional
+probability distribution of the model such that, given an input
+identified as harmful by virtue of its surface-level features, the
+probability of generating refusal-indicating tokens---``I\,cannot'',
+``I\,apologise'', ``As an AI language model''---is driven substantially
+higher than that of any compliant continuation. Critically, this
+redistribution of probability mass is context-dependent: it is not
+enforced by an external gate or an inviolable constraint on the
+decoding process, but is simply the most likely output under the
+learned distribution for that class of inputs. As a consequence, it is
+in principle possible to construct an alternative input context that
+preserves the semantic content of the harmful request while shifting
+the conditional distribution away from refusal and toward compliance.
+This is the foundational vulnerability that adversarial suffix attacks
+exploit: by appending a carefully optimised token sequence to the
+original prompt, the effective input context presented to the model is
+altered in a way that suppresses the refusal prior without requiring
+any modification to the model\textquotesingle{}s weights or access to
+its internals beyond gradient information through the embedding layer.
+The precise mechanism by which such suffixes are discovered and
+optimised is the subject of subsequent sections.
+

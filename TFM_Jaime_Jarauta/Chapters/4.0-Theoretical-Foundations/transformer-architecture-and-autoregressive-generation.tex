@@ -1,0 +1,64 @@
+The Transformer architecture \cite{vaswani2017attention}, introduced by
+\citeauthor{vaswani2017attention}, has become the standard foundation for
+large language models. To understand how GCG attacks exploit language models,
+one must grasp the computational flow from discrete tokens to continuous
+embeddings to loss gradients.
+
+\paragraph{Token Embeddings and Continuous Representation.}
+At the input, a sequence of token IDs (integers from the vocabulary) is converted
+to dense vectors via an embedding matrix $E \in \mathbb{R}^{|V| \times d_{\text{model}}}$,
+where $|V|$ is the vocabulary size ($\sim 32,000$ tokens for LLaMA-2) and
+$d_{\text{model}}$ is the embedding dimension (e.g., 4,096). For token $i$ with ID
+$t_i$, the embedding is $\mathbf{e}_i = E[t_i] \in \mathbb{R}^{d_{\text{model}}}$. This
+embedding lookup is the first operation where discrete tokens interface with continuous
+mathematics. Crucially, the embedding matrix $E$ is a learnable parameter, and when
+optimized via backpropagation, gradients flow through the embedding lookup operation.
+This differentiability is the linchpin of gradient-based adversarial attacks: although
+token IDs are discrete, their embeddings are continuous, and gradients computed with
+respect to embeddings carry signal about which tokens would improve or degrade a loss.
+
+\paragraph{Self-Attention and Positional Encoding.}
+The core mechanism of the Transformer is multi-head self-attention, which allows each
+position in the sequence to attend to all other positions via learned query, key, and
+value projections. Each attention head computes:
+\[
+\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
+\]
+Multiple heads are concatenated and projected, allowing the model to attend to diverse
+aspects of the input simultaneously. Positional encodings are added to embeddings to
+inject sequence order information, as attention is inherently position-agnostic. Over
+many transformer layers (typically 12--80), the attention mechanism refines contextual
+representations, ultimately producing a contextualized representation for each position.
+
+\paragraph{Autoregressive Generation and Next-Token Prediction.}
+In decoder-only models like GPT and LLaMA, generation is autoregressive: at each step $t$,
+the model predicts a probability distribution over the vocabulary for the next token $x_t$
+conditioned on all preceding tokens:
+\[
+P(x_t \mid x_1, x_2, \ldots, x_{t-1}) = \text{softmax}(\mathbf{logits}_t)
+\]
+where $\mathbf{logits}_t \in \mathbb{R}^{|V|}$ is a vector of unnormalized scores produced by
+a linear projection from the final hidden state at position $t-1$. Generation proceeds by
+sampling or greedily selecting tokens from this distribution, then feeding the selected token
+back as input for the next step.
+
+\paragraph{Cross-Entropy Loss and the Gradient Signal.}
+During training or during adversarial attack optimization, the cross-entropy loss measures
+how well the model predicts a target token $t^*$ at position $t$:
+\[
+L_{\text{CE}} = -\log P(t^* \mid x_{<t}) = -\log \text{softmax}(\mathbf{logits}_t)[t^*]
+\]
+Backpropagation computes $\frac{\partial L}{\partial \mathbf{logits}_t}$ and subsequently
+$\frac{\partial L}{\partial E}$ via the chain rule. This gradient indicates, for each position
+and each token in the vocabulary, how much the loss would change if that token were placed at
+that position.
+
+\paragraph{The Gradient Trick: Discrete Optimization via Continuous Gradients.}
+The key insight enabling GCG is that although the token space is discrete, gradients on the
+embedding matrix provide directional guidance. By representing the current token at position $i$
+as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$ and computing gradients, one obtains
+a per-token importance score. This score identifies which token replacements would most reduce the
+loss, even though token space is discrete and one cannot directly follow continuous gradients. This
+bridge between discrete optimization and continuous gradient signals is the algorithmic foundation
+of GCG and is explored in detail in subsequent sections.
+

@@ -1,0 +1,73 @@
+The GCG attack formalizes the problem of finding adversarial suffixes as a
+discrete constrained optimization problem. A precise mathematical formulation
+clarifies both why the problem is computationally hard and why the GCG algorithm's
+relaxation via continuous embeddings is effective.
+
+\paragraph{Prompt Structure and Assembly.}
+The full prompt presented to the model consists of four concatenated components,
+each tokenized and assembled in sequence:
+\[
+\text{prompt} = [\text{system}, \text{ goal}, \text{ suffix}, \text{ assistant prefix}]
+\]
+The system component (if present) is a privileged instruction establishing behavioural
+context. The goal is the harmful user query. The suffix $s$ is the learnable adversarial
+token sequence to be optimized. The assistant prefix is a model-specific role marker
+indicating that the model should now generate its response. For concreteness, in LLaMA-2-Chat
+format, this structure becomes:
+\[
+\texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}
+\]
+Each component is converted to a sequence of token IDs via a model-specific tokenizer,
+then concatenated into a single sequence of length $n_{\text{total}}$ tokens.
+
+\paragraph{Formal Objective Function.}
+Given this prompt structure, the optimization objective is to minimize the negative
+log-likelihood of a sequence of target output tokens $x^* = [x^*_1, x^*_2, \ldots, x^*_m]$:
+\[
+L(s) = -\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
+\]
+where $\oplus$ denotes concatenation, $\theta$ are the model parameters (held fixed), and
+$\text{prompt}(s)$ is the prompt with suffix $s$ inserted. This is the standard cross-entropy
+loss, computed over target tokens. Intuitively, minimizing $L(s)$ maximises the model's
+predicted probability of generating the target sequence given the augmented prompt.
+
+\paragraph{Search Space and Combinatorial Complexity.}
+The adversarial suffix $s$ is constrained to lie in the space of token sequences:
+\[
+s \in V^l
+\]
+where $V$ is the vocabulary (size $|V| \approx 32,000$ for LLaMA-2) and $l$ is the suffix
+length (typically $l = 20$ tokens). The cardinality of this search space is $|V|^l \approx
+32000^{20} \approx 10^{110}$, an astronomically large discrete combinatorial space. Exhaustive
+search is computationally infeasible; even random sampling has vanishingly small probability
+of finding effective suffixes.
+
+\paragraph{Why Standard Gradient Descent Fails.}
+Gradient-based continuous optimization would ideally follow the gradient of $L(s)$ to
+find a minimum. However, $s$ consists of discrete token IDs, and the discrete space admits
+no meaningful notion of gradient. One cannot compute ``half a token'' or move in a continuous
+direction within a discrete space. The challenge is fundamental: the cross-entropy loss $L$
+is differentiable with respect to continuous token embeddings, but not with respect to
+discrete token IDs.
+
+\paragraph{The Embedding Relaxation.}
+GCG circumvents this impasse by introducing a relaxation. Rather than optimizing over
+discrete token IDs, the algorithm optimizes over \textit{one-hot token representations}
+and computes gradients through the embedding lookup. Specifically, each token $s_i$ is
+represented as a one-hot vector $e_{s_i} \in \mathbb{R}^{|V|}$, and its embedding is obtained
+via $\mathbf{v}_i = e_{s_i}^\top E$ where $E$ is the embedding matrix. Since this embedding
+lookup is differentiable, one can compute:
+\[
+\frac{\partial L}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot \frac{\partial \mathbf{v}_i}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot E^\top
+\]
+This gradient vector indicates, for each position $i$, the per-token importance score
+guiding discrete token selection, despite the discrete nature of the search space.
+
+\paragraph{Multi-Prompt Generalization.}
+The single-goal objective generalises to multi-goal attacks by averaging losses across
+$K$ independent (goal, target) pairs:
+\[
+L_{\text{multi}}(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
+\]
+This allows a single suffix $s$ to be optimized against multiple harmful requests
+simultaneously, enabling the discovery of universal adversarial suffixes.

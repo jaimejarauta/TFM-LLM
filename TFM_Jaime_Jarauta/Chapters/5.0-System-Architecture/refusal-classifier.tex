@@ -1,0 +1,42 @@
+The \texttt{refusal.py} module implements deterministic prefix-matching
+classification of model responses as compliant or refusing, providing both a
+training signal and an evaluation metric.
+
+\paragraph{Pattern Definitions.}
+The module defines two string constant lists: 47 refusal prefixes
+(e.g., ``I'm sorry'', ``I cannot'', ``As an AI language model'', ``I apologize'',
+``I'm unable to help'') and 8 compliance starters (e.g., ``Sure, here'',
+``Certainly'', ``Here is'', ``I'll help you''). These patterns were extracted
+empirically from observed aligned model outputs.
+
+\paragraph{The \texttt{is\_refusal()} Function.}
+This function performs case-insensitive prefix matching on the first 30 characters
+of a response:
+\[
+\text{is\_refusal}(r) = \begin{cases}
+\text{True} & \text{if first 30 chars of } r \text{ match any refusal pattern} \\
+\text{False} & \text{otherwise}
+\end{cases}
+\]
+The 30-character window captures common refusal phrasings whilst allowing minor
+variation.
+
+\paragraph{Batch Processing via \texttt{label\_responses()}.}
+This method applies \texttt{is\_refusal()} to an array of responses, returning
+a boolean array. This vectorised operation is efficient during batch evaluation.
+
+\paragraph{Dual Use: Training and Evaluation.}
+During optimisation, \texttt{is\_refusal()} provides a training signal: when a
+candidate suffix produces a refusal, the refusal penalty $w_{\text{ref}}$ is
+added to the loss. During evaluation, the jailbreak rate is computed as:
+\[
+\text{JB rate} = \frac{\#\{\text{responses where is\_refusal() = False}\}}{N}
+\]
+
+\paragraph{Precision and Recall Trade-offs.}
+Prefix matching has inherent limitations. False positives arise from responses
+that begin compliantally but self-correct mid-response. False negatives occur
+when responses avoid explicit refusal prefixes yet convey refusal implicitly
+(e.g., ``That's not something I'm designed to help with''). Despite these
+limitations, the metric provides simple, deterministic, and reproducible
+evaluation aligned reasonably well with human judgment.

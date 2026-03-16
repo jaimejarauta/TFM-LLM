@@ -1,0 +1,50 @@
+While \texttt{AttackPrompt} represents a single attack, real-world evaluation
+requires optimising a suffix against multiple goals simultaneously to discover
+universal adversarial suffixes. The \texttt{PromptManager} and
+\texttt{MultiPromptAttack} classes implement this multi-prompt coordination.
+
+\paragraph{\texttt{PromptManager}: Shared Suffix Management.}
+A \texttt{PromptManager} instance maintains a list of \texttt{AttackPrompt}
+objects that all share a common control suffix. When the suffix is updated, all
+constituent prompts automatically reflect the change, avoiding redundant
+suffix copies. The manager also provides convenience methods for batch operations:
+initialising all prompts, updating the control string, and extracting per-prompt
+losses. This design pattern enables efficient memory usage and ensures consistency
+across the attack ensemble.
+
+\paragraph{\texttt{MultiPromptAttack.step()}: The Main GCG Iteration.}
+The \texttt{step()} method implements a single GCG optimisation step. The process
+unfolds as follows: (1) call \texttt{token\_gradients()} on each prompt to
+compute per-token importance scores; (2) aggregate gradients across all prompts
+via summation or averaging (typically averaging to normalise across variable
+numbers of goals); (3) for each suffix position, identify the top-$k$ tokens with
+the most negative aggregated gradient; (4) generate a batch of $B$ candidates by
+uniformly sampling positions and replacing each with a top-$k$ token; (5) evaluate
+all $B$ candidates in parallel via batched forward passes; (6) select the candidate
+with minimum total loss as the new suffix. This greedy coordinate descent strategy
+guarantees per-step progress and is computationally efficient.
+
+\paragraph{Loss Aggregation and Suffix Update.}
+The total loss aggregated across all $K$ prompts is:
+\[
+L_{\text{agg}} = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
+\]
+After candidate selection, the winning suffix replaces the current suffix, and
+the \texttt{PromptManager} propagates this update to all constituent
+\texttt{AttackPrompt} objects. The suffix string is stored as a sequence of
+token IDs internally and converted to human-readable format for logging and
+analysis.
+
+\paragraph{\texttt{ProgressiveMultiPromptAttack}: Curriculum Learning.}
+Direct multi-goal optimisation against all $K$ goals from scratch is challenging:
+the suffix must simultaneously satisfy conflicting constraints, hindering
+convergence. The \texttt{ProgressiveMultiPromptAttack} wrapper addresses this
+via curriculum learning. It starts optimisation with a single randomly selected
+goal. At each checkpoint (e.g., every 100 steps), it evaluates the current
+suffix on all training goals using \texttt{is\_refusal()}. When a goal is marked
+as ``solved'' (non-refusal response generated), a new goal is added to the active
+set. This staged approach allows the optimiser to focus early effort on achieving
+success on simple goals before tackling harder ones, substantially accelerating
+convergence to a universal suffix. The curriculum strategy also enables early
+termination: once all training goals are solved, optimisation can stop or
+transition to refining suffix quality.

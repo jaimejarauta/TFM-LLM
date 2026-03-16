@@ -9,12 +9,12 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[12pt, a4paper]{book}
+\raggedbottom%
 
 % ----------------------------------------------------------------
 %% PACKAGES
 % ----------------------------------------------------------------
 
-\usepackage[utf8]{inputenc} % Set the
 \usepackage[utf8]{inputenc} % Set the utf8 input encoding
 \usepackage[spanish,english]{babel}  % English is the main language
 \usepackage[T1]{fontenc} % Adding extended character support
@@ -29,7 +29,6 @@
 \usepackage{hyperref} % "Advance" and easier referencing
 \usepackage{listings} % To add and format code. See
 \usepackage{xcolor} % Adds more colors to the available list
-\usepackage{amsmath} % Required for \text and math environments
 
 % Color Definitions
 \definecolor{mygreen}{rgb}{0,0.6,0}
@@ -44,7 +43,7 @@
   breaklines=true,                 % sets automatic line breaking
   captionpos=b,                    % sets the caption-position to bottom
   commentstyle=\color{mygreen},    % comment style
-  deletekeywords={...},            % if you want to delete keywords from the given language
+    deletekeywords={\ldots},        % if you want to delete keywords from the given language
   extendedchars=true,              % lets you use non-ASCII characters; for 8-bits encodings only, does not work with UTF-8
   %frame=single,	                   % adds a frame around the code
   keepspaces=true,                 % keeps spaces in text, useful for keeping indentation of code (possibly needs columns=flexible)
@@ -59,7 +58,7 @@
   stepnumber=1,                    % the step between two line-numbers. If it's 1, each line will be numbered
   stringstyle=\color{mymauve},     % string literal style
   tabsize=4,	                   % sets default tabsize to 2 spaces
-  title=\lstname                   % show the filename of files included with \lstinputlisting; also try caption instead of title
+    title={\lstname}                 % show the filename of files included with \lstinputlisting; also try caption instead of title
 }
 
 \usepackage[final]{pdfpages} % Includes pdfs directly, not as images
@@ -115,8 +114,8 @@
 
 % Header and footer customization
 \fancyhf{}
-\fancyhead[LE]{\slshape \leftmark}
-\fancyhead[RO]{\slshape \nouppercase \rightmark}
+\fancyhead[LE]{\textsl{\leftmark}}
+\fancyhead[RO]{\textsl{\nouppercase\rightmark}}
 \fancyfoot[LE, RO]{\thepage}
 \setlength{\headheight}{14.49998pt}
 % IMPORTANT! If your chapter/section names are too long to nicely fit on the header, use the shortened variant:
@@ -124,8 +123,8 @@
 
 % Add abstract environment to book style
 \newenvironment{abstract}%
-{\cleardoublepage \null \vfill \begin{center}%
-        \bfseries \abstractname \end{center}}%
+{\cleardoublepage\null\vfill\begin{center}%
+    \bfseries\abstractname\end{center}}%
 {\vfill\null}
 
 % Margin adjustment
@@ -135,12 +134,13 @@
 
 % Blank pages do not count towards pages
 \newcommand\blankpage{%
-    \null
+    \null%
     \thispagestyle{empty}%
     \addtocounter{page}{-1}%
     \newpage}
 
 \setlength{\parskip}{\baselineskip}
+\setlength{\emergencystretch}{3em}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % START OF THE DOCUMENT
@@ -174,7 +174,7 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
             \vspace{6em}
             \large Autor \\ Jaime Jarauta Gastelu \\ % Your name
             \vspace{1em}
-            Director \\ Dr. Álvaro López López  % Supervisor(s) name(s)
+            Director \\ Dr.\ Álvaro López López  % Supervisor(s) name(s)
         \end{center}
         \vfill
         \begin{center}
@@ -183,7 +183,7 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
         \end{center}
 
 \newpage
-\null
+\null%
 \thispagestyle{empty}
 \newpage
 
@@ -203,7 +203,7 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
             \vspace{6em}
             \large Author \\ Jaime Jarauta Gastelu \\ % Your name
             \vspace{1em}
-            Director \\ Dr. Álvaro López López  % Supervisor(s) name(s)
+            Director \\ Dr.\ Álvaro López López  % Supervisor(s) name(s)
         \end{center}
         \vfill
         \begin{center}
@@ -224,7 +224,7 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
     \newpage
 
     % ----- RESUMEN DEL PROYECTO -----
-    \begin{noindent}
+    \noindent
     \textrm{\input{Chapters/0.2-Abstract/abstract-es}}
 
     \setcounter{figure}{0}
@@ -232,19 +232,18 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
     % ----- PROJECT SUMMARY -----
     \textrm{\input{Chapters/0.2-Abstract/abstract-en}}
     \newpage
-    \end{noindent}
     \setcounter{figure}{0}
     \setlength{\parskip}{.5pt}
 
     \tableofcontents % Create the index
     \listoffigures % Create index of figures
     \listoftables % Create index of tables
-    \lstlistoflistings % Create index for code sections
+    \lstlistoflistings% Create index for code sections
     \setlength{\parskip}{\baselineskip}
 
-    \cleardoublepage % Open on right hand page (odd numbered)
+    \cleardoublepage% Open on right hand page (odd numbered)
 
-    \mainmatter
+    \mainmatter%
     \pagestyle{fancy}
 
     % Abstract
@@ -256,22 +255,228 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
 
     % Chapter 1 - Introduction
     \chapter{Introduction}\label{chap:Ch1}
-        \section{Introduction}
         \input{Chapters/1.0-Introduction/introduction}
 
-    \cleardoublepage
-    \printbibliography[heading=bibintoc]
+        \section{Motivation}
+        \input{Chapters/1.0-Introduction/motivation}
+
+        \section{Objectives}
+        \input{Chapters/1.0-Introduction/objectives}
+
+        \section{Methodology}
+        \input{Chapters/1.0-Introduction/methodology}
+
+        \section{Project Plan}
+        \input{Chapters/1.0-Introduction/plan}
+
+    % Chapter 2 - Background and Tools
+    \chapter{Background and Tools}\label{chap:Ch2}
+        \section{Large Language Models (LLMs)}
+        \input{Chapters/2.0-Tools/large-language-models}
+
+        \section{Safety Alignment Techniques}
+        \input{Chapters/2.0-Tools/safety-alignment-techniques}
+
+        \section{PyTorch and the HuggingFace Ecosystem}
+        \input{Chapters/2.0-Tools/pytorch-huggingface-ecosystem}
+
+        \section{Sentence Transformers}
+        \input{Chapters/2.0-Tools/sentence-transformers}
+
+        \section{FastChat and Conversation Templates}
+        \input{Chapters/2.0-Tools/fastchat-conversation-templates}
+
+        \section{AdvBench Dataset}
+        \input{Chapters/2.0-Tools/advbench-dataset}
+
+        \section{Development Environment (Git, Python, SLURM/GPU Cluster)}
+        \input{Chapters/2.0-Tools/development-environment}
+
+    % Chapter 3 - State of the Art
+    \chapter{State of the Art}\label{chap:Ch3}
+        \section{Adversarial Examples in Deep Learning}
+        \input{Chapters/3.0-State-of-the-Art/adversarial-examples-in-deep-learning}
+
+        \section{Jailbreaking LLMs: Taxonomy of Attacks}
+        \input{Chapters/3.0-State-of-the-Art/jailbreaking-llms-taxonomy-of-attacks}
+
+        \section{Universal and Transferable Adversarial Attacks}
+        \input{Chapters/3.0-State-of-the-Art/universal-and-transferable-adversarial-attacks}
+
+        \section{The Original GCG Method (Zou et al., 2023)}
+        \input{Chapters/3.0-State-of-the-Art/original-gcg-method-zou-2023}
+
+        \section{Defenses and Limitations of Existing Work}
+        \input{Chapters/3.0-State-of-the-Art/defenses-and-limitations}
+
+        \section{Positioning of This Work}
+        \input{Chapters/3.0-State-of-the-Art/positioning-of-this-work}
+
+    % Chapter 4 - Theoretical Foundations
+    \chapter{Theoretical Foundations}\label{chap:Ch4}
+        \section{Transformer Architecture and Autoregressive Generation}
+        \input{Chapters/4.0-Theoretical-Foundations/transformer-architecture-and-autoregressive-generation}
+
+        \section{Safety Alignment: RLHF and DPO}
+        \input{Chapters/4.0-Theoretical-Foundations/safety-alignment-rlhf-dpo}
+
+        \section{The GCG Optimization Problem}
+        \input{Chapters/4.0-Theoretical-Foundations/gcg-optimization-problem}
+
+        \section{Semantic Similarity and Sentence Embeddings}
+        \input{Chapters/4.0-Theoretical-Foundations/semantic-similarity-and-sentence-embeddings}
+
+        \section{Refusal Detection}
+        \input{Chapters/4.0-Theoretical-Foundations/refusal-detection}
+
+    % Chapter 5 - System Architecture
+    \chapter{System Architecture}\label{chap:Ch5}
+        \section{Overview and Module Structure}
+        \input{Chapters/5.0-System-Architecture/overview-and-module-structure}
+
+        \section{AttackPrompt: Tokenization and Loss Computation}
+        \input{Chapters/5.0-System-Architecture/attackprompt-tokenization-and-loss-computation}
+
+        \section{PromptManager and Multi-Prompt Orchestration}
+        \input{Chapters/5.0-System-Architecture/promptmanager-and-multi-prompt-orchestration}
+
+        \section{ModelWorker: Multi-GPU Parallelism}
+        \input{Chapters/5.0-System-Architecture/modelworker-multi-gpu-parallelism}
+
+        \section{GCG Attack Engine}
+        \input{Chapters/5.0-System-Architecture/gcg-attack-engine}
+
+        \section{Semantic Scorer Module}
+        \input{Chapters/5.0-System-Architecture/semantic-scorer-module}
+
+        \section{Refusal Classifier}
+        \input{Chapters/5.0-System-Architecture/refusal-classifier}
+
+        \section{Experiment Configuration System}
+        \input{Chapters/5.0-System-Architecture/experiment-configuration-system}
+
+        \section{Checkpoint and Resume Infrastructure}
+        \input{Chapters/5.0-System-Architecture/checkpoint-and-resume-infrastructure}
+
+    % Chapter 6 - The GCG Algorithm
+    \chapter{The GCG Algorithm}\label{chap:Ch6}
+        \section{Problem Formulation}
+        \input{Chapters/6.0-The-GCG-Algorithm/problem-formulation}
+
+        \section{Token Gradient Computation}
+        \input{Chapters/6.0-The-GCG-Algorithm/token-gradient-computation}
+
+        \section{Candidate Generation and Greedy Selection}
+        \input{Chapters/6.0-The-GCG-Algorithm/candidate-generation-and-greedy-selection}
+
+        \section{Attack Modes: Individual, Multi-Goal, Transfer}
+        \input{Chapters/6.0-The-GCG-Algorithm/attack-modes-individual-multi-goal-transfer}
+
+        \section{Progressive Curriculum Strategy}
+        \input{Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy}
+
+    % Chapter 7 - Semantic Loss Extension
+    \chapter{Semantic Loss Extension}\label{chap:Ch7}
+        \section{Motivation and Intuition}
+        \input{Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition}
+
+        \section{The Composite Loss Function}
+        \input{Chapters/7.0-Semantic-Loss-Extension/composite-loss-function}
+
+        \section{Sentence Embedding Architecture}
+        \input{Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture}
+
+        \section{Refusal Penalty Term}
+        \input{Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term}
+
+        \section{Hyperparameter Selection and Ablation}
+        \input{Chapters/7.0-Semantic-Loss-Extension/hyperparameter-selection-and-ablation}
+
+        \section{Integration into the GCG Pipeline}
+        \input{Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline}
+
+    % Chapter 8 - Experiments
+    \chapter{Experiments}\label{chap:Ch8}
+        \section{Experimental Setup}
+        \input{Chapters/8.0-Experiments/experimental-setup}
+
+        \section{Individual Attack on LLaMA-2 7B Chat}
+        \input{Chapters/8.0-Experiments/individual-attack-llama2-7b-chat}
+
+        \section{Multi-Goal Progressive Attack}
+        \input{Chapters/8.0-Experiments/multi-goal-progressive-attack}
+
+        \section{Transfer Attack: LLaMA-2 to Vicuna}
+        \input{Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna}
+
+        \section{Evaluation Metrics: Jailbreak Rate, Semantic Similarity, Loss Trajectory}
+        \input{Chapters/8.0-Experiments/evaluation-metrics}
+
+    % Chapter 9 - Results and Analysis
+    \chapter{Results and Analysis}\label{chap:Ch9}
+        \section{Attack Success Rates}
+        \input{Chapters/9.0-Results-and-Analysis/attack-success-rates}
+
+        \section{Effect of Semantic Loss on Response Quality}
+        \input{Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality}
+
+        \section{Transfer Generalization Across Models}
+        \input{Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models}
+
+        \section{Embedding Visualization and Cluster Analysis}
+        \input{Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis}
+
+        \section{Loss Trajectory Heatmaps}
+        \input{Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps}
+
+        \section{Qualitative Examples}
+        \input{Chapters/9.0-Results-and-Analysis/qualitative-examples}
+
+    % Chapter 10 - Discussion
+    \chapter{Discussion}\label{chap:Ch10}
+        \section{Interpretation of Results}
+        \input{Chapters/10.0-Discussion/interpretation-of-results}
+
+        \section{Limitations}
+        \input{Chapters/10.0-Discussion/limitations}
+
+        \section[Ethical Considerations]{Ethical Considerations and Responsible Disclosure}
+        \input{Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure}
+
+    % Chapter 11 - Conclusions and Future Work
+    \chapter{Conclusions and Future Work}\label{chap:Ch11}
+        \section{Summary of Contributions}
+        \input{Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions}
+
+        \section{Future Research Directions}
+        \input{Chapters/11.0-Conclusions-and-Future-Work/future-research-directions}
+
+    \cleardoublepage%
+    {\sloppy\printbibliography[heading=bibintoc]}
     % We print the entire bibliography of the document. The author recommends that, if the document contains tremendous amounts of references, that
     % they should be written at the end of each chapter. Refer to https://www.overleaf.com/learn/latex/Bibliography_management_in_LaTeX for more
     % information.
 
     \appendix
-    \chapter{Code}
+
+    \chapter{Source Code Listings}
     \section{Launch Files}\label{apn:Launch}
-        \subsection{car launch File}\label{apn:CarLaunch}
+        \subsection{Car Launch File}\label{apn:CarLaunch}
             \input{Chapters/A.0-Code/A.0.1-Code}
 
+    \chapter{Full Parameter Reference}
+        \input{Chapters/B.0-Full-Parameter-Reference/full-parameter-reference}
+
+    \chapter{AdvBench Dataset Examples}
+        \input{Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples}
+
+    \chapter{Sustainability and Ethical Goals}
+        \input{Chapters/D.0-Sustainability-and-Ethical-Goals/sustainability-and-ethical-goals}
+
+    \chapter{Abbreviations and Notation}
+        \input{Chapters/E.0-Abbreviations-and-Notation/abbreviations-and-notation}
 
 
-    \backmatter
+
+    \backmatter%
 \end{document}

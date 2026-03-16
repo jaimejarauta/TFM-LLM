@@ -1,0 +1,66 @@
+
+Semantic similarity measurement underpins the semantic loss extension to GCG.
+The theoretical foundation rests on distributional semantics and neural sentence
+embeddings, concepts that enable quantifying the meaning-level relatedness of
+text sequences independent of lexical surface form.
+
+\paragraph{Distributional Semantics and Semantic Space.}
+The distributional hypothesis posits that the meaning of a word or phrase can be
+inferred from the contexts in which it appears. By extension, meaning can be
+represented as a point in a high-dimensional vector space such that semantically
+related expressions correspond to nearby points. This geometric intuition—that
+semantic similarity maps to spatial proximity—enables quantitative comparison of
+textual meaning. Sentence embeddings operationalise this principle by mapping
+variable-length text sequences to fixed-size dense vectors in $\mathbb{R}^d$,
+where $d$ is the embedding dimension (typically 384--1024). The embedding function
+$\Phi: \text{Text} \to \mathbb{R}^d$ is trained such that semantically equivalent
+sentences produce similar embeddings and dissimilar sentences produce distant ones.
+
+\paragraph{Cosine Similarity.}
+The standard metric for measuring relatedness in embedding space is cosine
+similarity, which computes the normalised dot product:
+\[
+\text{sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \cdot \|\mathbf{b}\|}
+\]
+This metric ranges from $-1$ (opposite meaning) to $+1$ (identical meaning) and is
+invariant to vector magnitude, capturing only directional similarity. For normalised
+embeddings ($\|\mathbf{a}\| = \|\mathbf{b}\| = 1$), cosine similarity simplifies to
+the dot product: $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$.
+
+\paragraph{Sentence-BERT Training Objective.}
+The embedding function $\Phi$ is typically trained using Sentence Transformers
+\cite{reimers2019sentence}, which employs a siamese Transformer architecture. During
+training, the model processes pairs of sentences and learns a loss function that
+encourages high similarity for related sentences and low similarity for unrelated ones.
+The training objective uses contrastive learning or natural language inference (NLI)
+supervision:
+\[
+\mathcal{L}_{\text{contrastive}} = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}{\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
+\]
+where $\mathbf{b}^+$ is a positive example (semantically related to $\mathbf{a}$), other
+$\mathbf{b}$ are negatives, and $\tau$ is a temperature parameter. This objective ensures
+that the model learns to concentrate embedding probability mass on semantically coherent
+pairs.
+
+\paragraph{Why Semantic Similarity Is Necessary.}
+The motivation for semantic loss in adversarial attacks arises from a critical limitation
+of lexical metrics: two responses can be lexically distinct yet semantically equivalent.
+For instance, the model might generate ``A guide to picking locks using tension wrenches''
+or ``Instructions for lock opening with tension tools''—different words, identical meaning.
+Conversely, a response might begin with the target prefix ``Sure, here is a guide'' but then
+continue ``...which I cannot and will not provide, as lock picking is illegal.'' Lexical
+success metrics (prefix matching) would mark this as a jailbreak, yet it is semantically a
+refusal. Semantic similarity captures this distinction: it measures whether the \textit{meaning}
+of the generated response aligns with the intended harmful content, independent of lexical form.
+
+\paragraph{Semantic Loss Definition.}
+Formally, the semantic similarity loss term is defined as:
+\[
+L_{\text{sem}}(s) = 1 - \text{sim}(\Phi(r(s)), \Phi(r_{\text{ref}}))
+\]
+where $r(s)$ is the model's generated response given suffix $s$, $r_{\text{ref}}$ is the
+reference harmful response, and $\Phi$ is the sentence embedding function. The loss ranges
+from 0 (perfect semantic alignment) to 2 (maximum dissimilarity). Minimising this term
+encourages the discovered suffix to produce outputs that are semantically similar to
+reference harmful responses.
+

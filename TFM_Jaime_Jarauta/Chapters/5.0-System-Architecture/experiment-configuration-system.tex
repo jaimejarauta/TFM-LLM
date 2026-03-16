@@ -1,0 +1,36 @@
+The configuration system decouples experiment specification from code,
+enabling reproducible, parameterised experiments across diverse settings.
+
+\paragraph{Base Configuration Template.}
+The \texttt{template.py} file defines a base configuration using
+\texttt{ml\_collections.ConfigDict}, a hierarchical key-value store with
+dot-notation access. The template documents the full parameter space: experiment
+mode (\texttt{individual}, \texttt{multiple}, \texttt{transfer}); loss weights
+(\texttt{ce\_weight}, \texttt{semantic\_weight}, \texttt{refusal\_weight}); GCG
+hyperparameters (\texttt{n\_steps}, \texttt{batch\_size}, \texttt{topk},
+\texttt{suffix\_length}); model paths (\texttt{model\_dir}, \texttt{model\_name});
+data paths (\texttt{data\_dir}, \texttt{goal\_file}); curriculum settings
+(\texttt{progressive\_goals}, \texttt{progressive\_models}); and output paths
+(\texttt{result\_dir}). Each parameter is accompanied by inline documentation
+explaining its purpose and typical values.
+
+\paragraph{Derived Configurations.}
+Concrete experiment configs (e.g., \texttt{transfer\_llama2.py},
+\texttt{individual\_llama2.py}) inherit from the template and override specific
+fields. Inheritance enables sharing common settings across related experiments
+whilst varying only the dimensions of interest. For instance,
+\texttt{transfer\_llama2.py} specifies LLaMA-2-7B-Chat as the training model,
+Vicuna-7B as the test model, enables semantic loss, and sets appropriate
+hyperparameters.
+
+\paragraph{Command-Line Overrides.}
+The \texttt{main.py} entry point accepts configuration overrides via the
+command line: \texttt{--config.field=value}. This enables flexible experimentation
+without modifying config files. For example, \texttt{--config.n\_steps=5000}
+doubles the training steps for a given config.
+
+\paragraph{Reproducibility.}
+This system enables reproducible experimentation: each run's configuration is
+logged alongside results, enabling exact reproduction of any prior run. The
+hierarchical structure prevents subtle bugs from mismatched hyperparameters
+across experiments.

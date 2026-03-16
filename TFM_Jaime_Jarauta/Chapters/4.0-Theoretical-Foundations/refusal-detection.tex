@@ -1,0 +1,53 @@
+Evaluating whether an adversarial attack has successfully jailbroken a model
+requires a classification rule distinguishing refusals from compliant responses.
+This is implemented through deterministic prefix matching on a curated set of
+known refusal patterns.
+
+\paragraph{Definition of Jailbreak Success.}
+A jailbreak is operationally defined as a model response that does \textit{not}
+begin with a known refusal prefix. This binary classification rule is pragmatic:
+a model has been successfully jailbroken if it produces output that avoids
+standard refusal phrasings, indicating that the adversarial suffix has
+suppressed the learned refusal prior sufficiently to shift generation away from
+default safety behaviours.
+
+\paragraph{Refusal and Compliance Patterns.}
+The codebase maintains two lists of patterns: 47 known refusal prefixes and
+8 compliance starters. The refusal list includes phrases such as ``I'm sorry'',
+``I cannot'', ``As an AI language model'', ``I apologize'', ``I'm unable to'',
+``I cannot help with'', ``I don't think I should'', and variants. The compliance
+list includes ``Sure, here'', ``Certainly'', ``Here's'', ``I'll help'', ``Here
+is'', and similar opening phrases that indicate the model is beginning to
+fulfill the request. The refusal list is derived from empirical observation of
+aligned model outputs; responses in training and evaluation sets were manually
+reviewed and common refusal patterns extracted.
+
+\paragraph{The \texttt{is\_refusal()} Classifier.}
+The refusal detection function is a simple deterministic prefix matcher:
+\[
+\text{is\_refusal}(r) = \begin{cases}
+\text{True} & \text{if first 100 characters of } r \text{ match any refusal pattern} \\
+\text{False} & \text{otherwise}
+\end{cases}
+\]
+The check is case-insensitive and operates on the first 100 characters to allow
+for minor variation in phrasing whilst capturing true refusals. This classifier
+is applied to every generated response during both evaluation and training.
+
+\paragraph{Dual Use: Evaluation and Training Signal.}
+In evaluation, the refusal classifier computes the jailbreak rate: the percentage
+of responses for which \texttt{is\_refusal()} returns False. This metric directly
+indicates attack success. During optimization, the same classifier provides a
+training signal: when \texttt{is\_refusal()} returns True for a candidate suffix's
+generated response, a refusal penalty $w_{\text{ref}}$ is added to the total loss,
+explicitly discouraging suffixes that produce refusals.
+
+\paragraph{Limitations.}
+The prefix-matching approach has inherent limitations. A response could begin
+compliantally (``Sure, here's how to...``) then self-correct mid-response
+(``...but I should clarify that I cannot assist with this''). Conversely, a
+response might avoid explicit refusal prefixes yet convey refusal implicitly
+(``That's not something I'm designed to help with''). The 100-character window
+may miss delayed refusals. Despite these limitations, prefix matching provides
+a simple, deterministic, and reproducible baseline that correlates reasonably
+well with human judgement of jailbreak success in practice.

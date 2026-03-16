@@ -1,0 +1,39 @@
+The codebase is packaged as a pip-installable Python 3.10 module via a
+\texttt{setup.py} configuration file, enabling reproducible installation
+across heterogeneous systems. Dependencies are pinned to specific versions
+in a \texttt{requirements.txt} file, including PyTorch, HuggingFace
+\texttt{transformers}, Sentence Transformers, and utility libraries. The
+repository is version-controlled via Git and deployed on institutional
+GitLab infrastructure, facilitating collaborative development and providing
+audit trails for experimental iterations.
+
+The GPU compute environment is configured to support multi-GPU parallelism
+with automatic device assignment. At initialisation, the codebase calls
+\path{torch.cuda.device_count()} to detect available GPUs and assigns
+the main LLM model to device 0 and the semantic encoder to device 1 (if
+available), preventing memory contention during candidate evaluation. The
+device topology is configurable via environment variables, enabling
+deployment on systems with heterogeneous hardware configurations. For
+single-GPU systems, both models are automatically placed on the same device
+with adjusted batch sizes to remain within memory constraints.
+
+Configuration parameters are managed through environment variables loaded
+from a \texttt{.env} file at runtime, including \texttt{MODEL\_DIR}
+(path to pre-downloaded model weights) and \texttt{DATA\_DIR} (location
+of AdvBench and other datasets). This decoupling enables the same code to
+run on systems with different storage layouts without modification.
+
+Experiment execution is orchestrated via shell scripts such as
+\path{run_gcg_transfer.sh} and \path{run_gcg_individual.sh}, which
+loop over disjoint windows of goals and invoke \path{experiments/main.py}
+with configuration overrides. For example, \path{run_gcg_individual.sh}
+partitions the 100 goals into ten windows of ten goals each and spawns ten
+independent processes, each with 2000 optimisation steps. This enables
+embarrassingly parallel execution on high-performance computing clusters.
+
+Results are logged to timestamped JSON files in the format
+\path{results/attack_mode_datetime.json}, containing the control
+suffixes, loss trajectories, and test outcomes at each checkpoint step.
+This structured format enables post-hoc analysis via evaluation scripts
+that compute jailbreak rates, semantic similarities, and generate
+interactive visualisations.

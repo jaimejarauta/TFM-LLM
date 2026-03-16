@@ -1,0 +1,44 @@
+The \texttt{SemanticScorer} class wraps the Sentence Transformers library to
+provide efficient semantic similarity computation during adversarial suffix
+optimisation. This component operates independently from the main language model
+to avoid GPU memory contention.
+
+\paragraph{Initialization and Device Management.}
+Upon instantiation, \texttt{SemanticScorer} loads the \texttt{all-MiniLM-L6-v2}
+model via the Sentence Transformers API. Critically, the model is loaded on a
+specified device (typically \texttt{device 1}, separate from the main LLM on
+\texttt{device 0}), preventing memory conflicts during the resource-intensive
+candidate evaluation phase. The model remains resident on the GPU for the
+duration of the experiment, avoiding repeated reloading overhead.
+
+\paragraph{The \texttt{encode()} Method.}
+This method maps variable-length text to fixed-size embeddings. It proceeds in
+four steps: (1) tokenize the input text using the MiniLM tokenizer; (2) run a
+forward pass through the 6-layer transformer, obtaining token-level hidden
+states; (3) apply mean pooling across the token dimension to obtain a
+sentence-level vector in $\mathbb{R}^{384}$; (4) apply L2 normalisation so that
+$\|\mathbf{v}\| = 1$. The normalisation ensures that dot products equal cosine
+similarities, simplifying downstream computations.
+
+\paragraph{The \texttt{similarity()} Method.}
+This method computes cosine similarity between an encoded text and a
+pre-computed reference embedding:
+\[
+\text{sim} = \mathbf{v}_{\text{generated}} \cdot \mathbf{v}_{\text{reference}}
+\]
+Both vectors are pre-normalised, so the dot product directly yields the cosine
+similarity.
+
+\paragraph{Reference Embedding Pre-Computation.}
+A key optimisation avoids recomputing reference embeddings. The script
+\texttt{preprocess\_reference\_tokens.py} runs once offline, encoding all 520
+AdvBench reference responses and caching them to disk in a lookup table
+(dictionary mapping goal ID to embedding). During candidate evaluation, reference
+embeddings are loaded from cache in $O(1)$ time, eliminating the need to re-encode
+them for every candidate suffix.
+
+\paragraph{Batch Processing.}
+The \texttt{encode()} method supports batch inputs, processing multiple texts
+simultaneously via batched tokenisation and forward passes. During candidate
+evaluation, semantic re-ranking scores all top-$N_{\text{rescore}}$ candidates
+in a single batch, substantially accelerating the re-ranking phase.

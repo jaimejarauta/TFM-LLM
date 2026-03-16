@@ -1,0 +1,49 @@
+The implementation of the GCG attack and its semantic loss extension relies
+fundamentally on PyTorch~\cite{paszke2019pytorch}, an open-source machine
+learning framework that has become the de facto standard for deep learning
+research. PyTorch is chosen over alternative frameworks such as JAX or TensorFlow
+primarily for its dynamic computational graph model and its mature ecosystem of
+domain-specific libraries. The key technical enabler for gradient-guided
+adversarial search is PyTorch's automatic differentiation system, commonly
+called autograd. In the context of LLM attacks, autograd enables the efficient
+computation of gradients of the cross-entropy loss with respect to the
+continuous token embeddings---even though the token space itself is discrete.
+Specifically, when token positions in the adversarial suffix are represented
+as one-hot vectors and passed through the embedding matrix lookup, this
+operation is differentiable. PyTorch's autograd can therefore compute
+\(\partial L / \partial e_i\) for each position \(i\) in the suffix, yielding a
+per-token importance score that guides the greedy coordinate search. This
+capability is central to the GCG algorithm and would be substantially more
+cumbersome to implement in frameworks without first-class support for
+fine-grained gradient computation.
+
+The HuggingFace \texttt{transformers} library~\cite{wolf2020transformers}
+provides a unified interface for loading, tokenizing, and running inference
+with thousands of pre-trained models. For this project, it serves three critical
+functions: (1) model loading via the \texttt{AutoModelForCausalLM} abstraction,
+which automatically selects the correct architecture and checkpoint format;
+(2) tokenization via \texttt{AutoTokenizer}, which encodes text into token IDs
+and vice versa; and (3) inference via the \texttt{generate ()} method, which
+implements efficient batched decoding with support for various sampling and
+search strategies. The codebase pins \texttt{transformers==4.28.1}, released
+in March 2023, for reproducibility and stability. This version postdates the
+release of LLaMA-2 (July 2023) but represents a stable baseline with broad
+compatibility across model families; later versions introduced breaking changes
+in the attention interface and tokenizer handling that would require code
+refactoring.
+
+Model-specific prompt formatting presents a subtle but critical challenge:
+different instruction-tuned models use incompatible templating conventions.
+LLaMA-2-Chat wraps user messages in \texttt{[INST]\ldots[/INST]} tags with an
+optional system prompt in \texttt{<<SYS>>\ldots<<SYS>>} tags~\cite{touvron2023llama}.
+Vicuna instead uses \texttt{USER:} and \texttt{ASSISTANT:} role markers with
+newline delimiters. To abstract over these differences, the codebase integrates
+FastChat~\cite{zheng2023judging}, a framework for evaluating LLMs that provides
+the \texttt{get\_conv\_template ()} API.\@ Each model has an associated
+\texttt{Conversation} template that specifies its prompt format, role prefixes,
+and special tokens. By using FastChat's templates, the attack code remains
+model-agnostic: the same GCG pipeline can be applied to LLaMA-2, Vicuna,
+Guanaco, or other models by simply changing a configuration parameter. This
+modularity is essential for the transfer attack experiments described in
+subsequent sections, where a suffix trained on one model must be evaluated on
+architecturally distinct targets.
