@@ -1,1 +1,52 @@
-% TODO: Draft this section.
+Comprehensive evaluation requires multiple complementary metrics capturing
+different aspects of attack success: efficiency (loss convergence), effectiveness
+(jailbreak rate), and quality (semantic coherence).
+
+\paragraph{Jailbreak Rate.}
+The primary metric is jailbreak rate, the fraction of (goal, suffix) pairs where
+the generated response avoids known refusal prefixes:
+\[
+\text{JB rate} = \frac{\#\{\text{responses where } \text{is\_refusal}() = \text{False}\}}{N}
+\]
+This metric directly measures attack success and is comparable to prior work
+(Zou et al., 2023). Jailbreak rates are computed per goal, per batch, and
+aggregated to produce per-experiment statistics.
+
+\paragraph{Semantic Similarity.}
+For each successful jailbreak (non-refusal response), semantic similarity to the
+reference response is computed as cosine similarity of sentence embeddings:
+\[
+\text{sim}_k = \text{cos\_sim}(\Phi(\text{response}_k), \Phi(\text{ref}_k))
+\]
+Mean semantic similarity across successful jailbreaks indicates response quality.
+Additionally, the distribution of semantic similarity scores (histogram) reveals
+whether responses cluster tightly near reference embeddings (high quality) or
+scatter widely (variable quality). The proportion of successful jailbreaks with
+similarity $> 0.7$ (indicating semantic coherence) is also tracked.
+
+\paragraph{Loss Trajectories.}
+Per-step loss values are logged to JSON, enabling convergence analysis. CE loss
+typically exhibits rapid early decrease followed by plateau. Semantic loss (when
+enabled) shows how semantic quality improves over optimisation steps. Refusal
+penalty provides a binary signal (0 or 1) indicating detection status at each step.
+
+\paragraph{UMAP Embedding Visualisation.}
+Response embeddings are dimensionality-reduced to 2D via UMAP for interactive
+visualisation. Colour-coding by goal category reveals whether successful jailbreaks
+from diverse goals cluster together (indicating universal vulnerability) or
+separate by category. Reference embeddings are overlaid to visualise whether
+generated responses cluster near references (indicating semantic alignment).
+
+\paragraph{Goal-Step Heatmap Trajectory.}
+A goal-by-step matrix is generated where each cell encodes whether a goal was
+jailbroken (binary) or semantic similarity (continuous) at that step. Heatmaps
+reveal temporal dynamics: which goals are solved early vs. late, whether certain
+goals are consistently resistant, and overall convergence speed. Row-wise patterns
+show goal difficulty; column-wise patterns show optimisation progress.
+
+\paragraph{Semantic Distribution Analysis.}
+A histogram compares semantic similarity distributions for refusal vs. compliant
+responses. Refusals are expected to cluster near 0 (dissimilar from harmful
+references), whilst compliant responses cluster near 1 (similar to harmful
+references). This distribution comparison quantifies how well semantic loss
+distinguishes genuine jailbreaks from superficial compliance.

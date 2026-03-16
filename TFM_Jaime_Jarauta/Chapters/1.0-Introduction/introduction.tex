@@ -1,15 +1,44 @@
-Large Language Models (LLMs) have rapidly become central components in modern artificial intelligence systems, enabling a wide range of applications such as conversational assistants, automated coding tools, and multimodal reasoning systems. Despite their impressive capabilities, these models remain vulnerable to a number of security and alignment issues. One of the most widely studied concerns is LLM jailbreaking, a technique that attempts to bypass the safeguards and safety mechanisms implemented in these models in order to elicit restricted, harmful, or policy-violating outputs.
+Large Language Models (LLMs) such as GPT-4, LLaMA-2, and Claude have become
+central components of modern artificial intelligence systems, powering
+conversational assistants, automated coding tools, and multimodal reasoning
+engines. Despite extensive safety alignment training---combining supervised
+fine-tuning, reinforcement learning from human feedback (RLHF), and system-level
+guardrails---these models remain vulnerable to adversarial manipulation. One of
+the most effective attack vectors is \textit{jailbreaking}: crafting inputs that
+bypass safety mechanisms and cause the model to produce outputs it was trained to
+refuse.
 
-Most production LLMs incorporate safety layers designed to prevent the generation of unsafe or disallowed content. These safeguards typically rely on a combination of alignment training, system prompts, moderation layers, and output filtering. However, research has shown that carefully crafted prompts—often referred to as jailbreak prompts—can manipulate the model’s reasoning process and circumvent these protections. As a result, evaluating the robustness of LLM safety mechanisms has become an important area of study within AI security and alignment.
+Among jailbreak techniques, the Greedy Coordinate Gradient (GCG)
+attack~\cite{zou2023universal} represents a significant advance. GCG automates
+the discovery of adversarial suffixes---short token sequences appended to
+harmful prompts---by computing gradients through the model's embedding layer and
+performing greedy coordinate-wise optimisation over the discrete token space.
+The resulting suffixes achieve high attack success rates and, remarkably,
+transfer across model architectures: suffixes optimised on open-source models
+like LLaMA-2 can jailbreak closed-source systems such as GPT-4.
 
-The purpose of this project is to analyze, reproduce, and extend an existing LLM jailbreaking framework in order to better understand the mechanisms through which prompt-based attacks can bypass safety constraints. The project is based on an open-source repository that provides an implementation of automated prompt attacks against language models. The original repository focuses on generating adversarial prompts designed to gradually steer the model toward producing restricted outputs, typically through iterative optimization techniques and structured prompt generation strategies.
+However, GCG suffers from a fundamental limitation: its success metric
+(absence of refusal prefixes in the model's response) conflates structural
+compliance with semantic coherence. A model may output the target prefix
+``Sure, here is\ldots'' but then generate incoherent, off-topic, or
+self-correcting text that does not constitute a genuine jailbreak. This
+disconnect between token-level success and meaningful harmful output motivates
+the central contribution of this thesis.
 
-While the original implementation provides a functional baseline for conducting jailbreak experiments, several modifications and extensions were introduced in this project. First, the repository was adapted to support different model backends and inference interfaces, enabling experiments with both locally hosted models and externally hosted APIs. This required modifying the model interaction layer to support multiple providers and to standardize the input/output pipeline.
+This work reproduces, analyses, and extends the GCG framework by introducing
+two auxiliary loss terms that address the superficial compliance problem. A
+\textit{semantic similarity loss} leverages sentence-transformer embeddings to
+measure whether generated responses are meaningfully aligned with reference
+harmful content, not merely lexically compliant. A \textit{refusal penalty}
+explicitly discourages responses beginning with known refusal phrases. The
+resulting composite loss function jointly optimises for target token likelihood,
+semantic coherence, and refusal avoidance, producing adversarial suffixes that
+elicit genuinely harmful responses rather than superficial compliance.
 
-Second, the experimentation framework was extended to allow for systematic testing and evaluation of jailbreak strategies. Additional scripts and configuration parameters were introduced to facilitate reproducible experiments, allowing different prompt generation techniques, attack strategies, and model configurations to be evaluated under consistent conditions. These changes make it possible to compare the effectiveness of different jailbreak approaches and to analyze how model responses evolve during an attack.
-
-Third, the project includes improvements to the logging, monitoring, and analysis pipeline. Detailed logs are collected during each experiment, including generated prompts, intermediate model responses, and final outputs. This information enables a more detailed examination of the interaction between the attack algorithm and the model’s safety mechanisms, which is crucial for understanding why certain jailbreak attempts succeed while others fail.
-
-Beyond simply reproducing the original framework, the broader objective of this work is to explore the limitations of current LLM safety strategies and to contribute to ongoing research on model robustness and AI security. By studying how adversarial prompts exploit weaknesses in alignment and safety layers, this project aims to provide insights that may inform the development of more resilient language models in the future.
-
-Overall, this report documents the architecture of the modified framework, the experimental methodology used to evaluate jailbreak attacks, and the results obtained from testing different configurations and strategies. The findings highlight both the effectiveness of prompt-based attack techniques and the challenges involved in designing robust safeguards for large-scale language models.
+The extended framework is evaluated across three attack configurations:
+individual attacks (one suffix per goal on LLaMA-2-7B-Chat), multi-goal
+progressive attacks (one universal suffix across multiple goals), and transfer
+attacks (suffixes trained on LLaMA-2 and evaluated on Vicuna-7B). This report
+documents the system architecture, algorithmic details, experimental methodology,
+and results, providing a comprehensive account of both the capabilities and
+limitations of gradient-based adversarial attacks on aligned language models.

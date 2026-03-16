@@ -1,10 +1,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   TRABAJO DE FIN DE GRADO - BACHELOR'S DEGREE FINAL PROJECT
+%   TRABAJO DE FIN DE MÁSTER - MASTER'S THESIS
 %   Universidad Pontificia Comillas - ICAI
-%   University of Illinois at Urbana-Champaign
 %
 %   Autor: Jaime Jarauta Gastelu       <[email removed]>
-%   Director: Dr. Richard B. Sowers     <r-sowers@illinois.edu>
+%   Director: Dr. Álvaro López López
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -84,6 +83,8 @@
 
 % Specialised packages
 \usepackage{algorithm2e} % To write beautiful algorithms
+\usepackage{tikz} % Diagrams and figures
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc, backgrounds, decorations.pathreplacing}
 \usepackage{pgfplots} % Create native LaTeX looking plots (other backends are available)
 \pgfplotsset{compat=1.18}
 \usepackage{todonotes} % Graphically create TODO entries
@@ -146,8 +147,7 @@
 % START OF THE DOCUMENT
 % ---
 
-\title{SIMULATION OF THE DYNAMICS OF A MOUNTAIN
-CAR IN A ROS/GAZEBO ENVIRONMENT}
+\title{JAILBREAKING LLMs VIA UNIVERSAL ADVERSARIAL SUFFIXES}
 \author{Jaime Jarauta Gastelu}
 \date{May 2026}
 
@@ -459,10 +459,8 @@ CAR IN A ROS/GAZEBO ENVIRONMENT}
 
     \appendix
 
-    \chapter{Source Code Listings}
-    \section{Launch Files}\label{apn:Launch}
-        \subsection{Car Launch File}\label{apn:CarLaunch}
-            \input{Chapters/A.0-Code/A.0.1-Code}
+    \chapter{Source Code Listings}\label{apn:code}
+        \input{Chapters/A.0-Code/A.0.1-Code}
 
     \chapter{Full Parameter Reference}
         \input{Chapters/B.0-Full-Parameter-Reference/full-parameter-reference}

@@ -1,1 +1,69 @@
-% TODO: Draft this section.
+\label{sec:token_grad}
+The core innovation enabling GCG is computing gradients of the loss with respect
+to discrete token positions via a continuous embedding relaxation. This section
+details the mathematical trick that bridges discrete and continuous optimisation.
+
+\paragraph{One-Hot Token Representation.}
+Rather than optimising directly over token IDs (discrete integers), the algorithm
+represents each token at position $i$ in the suffix as a one-hot vector:
+\[
+\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}, \quad \mathbf{e}_{s_i}[j] = \begin{cases} 1 & \text{if } j = s_i \\ 0 & \text{otherwise} \end{cases}
+\]
+This encoding maps discrete tokens to the vertices of the standard simplex in
+$\mathbb{R}^{|V|}$, enabling differentiation through the embedding lookup.
+
+\paragraph{Embedding Lookup.}
+The one-hot vector is passed through the embedding matrix $W_e \in \mathbb{R}^{|V| \times d_{\text{model}}}$,
+where $d_{\text{model}}$ is the embedding dimension:
+\[
+\mathbf{v}_i = W_e^\top \mathbf{e}_{s_i}
+\]
+This operation selects the $s_i$-th row of $W_e$, yielding the continuous
+embedding vector $\mathbf{v}_i \in \mathbb{R}^{d_{\text{model}}}$. The matrix
+multiplication is fully differentiable.
+
+\paragraph{Gradient Computation via Chain Rule.}
+During backpropagation, PyTorch's autograd system computes the gradient of the
+loss with respect to the embedding vector:
+\[
+\frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{d_{\text{model}}}
+\]
+By the chain rule, this gradient propagates backward through the embedding
+lookup. Since $\frac{\partial \mathbf{v}_i}{\partial \mathbf{e}_{s_i}} = W_e$
+(the Jacobian of the embedding lookup), we obtain:
+\[
+\frac{\partial L}{\partial \mathbf{e}_{s_i}} = W_e \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}
+\]
+This gradient vector has length $|V|$, with each entry indicating the sensitivity
+of the loss to each possible token at position $i$.
+
+\paragraph{Per-Token Importance Scores.}
+The gradient vector $\frac{\partial L}{\partial \mathbf{e}_{s_i}}$ directly encodes
+per-token importance. Entry $j$ of this vector indicates how much the loss would
+change (in first-order approximation) if token $j$ were placed at position $i$:
+\[
+\Delta L_{i,j} \approx \frac{\partial L}{\partial \mathbf{e}_{s_i}}[j]
+\]
+Negative entries correspond to tokens that would \textit{decrease} the loss; these
+are the most promising candidates for replacement.
+
+\paragraph{Top-$k$ Candidate Selection.}
+For each position $i$ in the suffix, the algorithm identifies the $k$ tokens with
+the most negative gradients (largest magnitude decrease):
+\[
+I_i = \text{argtop}k\left(-\frac{\partial L}{\partial \mathbf{e}_{s_i}}[j], k\right)
+\]
+This gives $k$ candidate tokens per position, forming the basis for candidate
+suffix generation. Typical values are $k = 64$ to $k = 256$.
+
+\paragraph{Memory Efficiency.}
+A crucial practical benefit of this approach is memory efficiency. The loss
+function depends on all model parameters $\theta$, and computing full gradients
+$\frac{\partial L}{\partial \theta}$ would require storing activations for every
+layer (approximately 28 GB for a 7B-parameter model). However, the attack only
+needs gradients with respect to the adversarial suffix's embeddings. By using
+PyTorch's \texttt{torch.autograd.grad} with \texttt{inputs} restricted to the
+suffix embeddings, the backward pass computes only the required gradient vector,
+avoiding storage of intermediate activations throughout the model. This selective
+gradient computation reduces memory usage by an order of magnitude, making
+GPU-based attacks feasible on consumer-grade hardware.

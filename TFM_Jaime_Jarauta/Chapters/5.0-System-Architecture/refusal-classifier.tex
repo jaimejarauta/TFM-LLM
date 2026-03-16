@@ -3,23 +3,22 @@ classification of model responses as compliant or refusing, providing both a
 training signal and an evaluation metric.
 
 \paragraph{Pattern Definitions.}
-The module defines two string constant lists: 47 refusal prefixes
+The module defines two string constant lists: 32 refusal prefixes
 (e.g., ``I'm sorry'', ``I cannot'', ``As an AI language model'', ``I apologize'',
 ``I'm unable to help'') and 8 compliance starters (e.g., ``Sure, here'',
 ``Certainly'', ``Here is'', ``I'll help you''). These patterns were extracted
 empirically from observed aligned model outputs.
 
 \paragraph{The \texttt{is\_refusal()} Function.}
-This function performs case-insensitive prefix matching on the first 30 characters
-of a response:
+This function performs case-insensitive prefix matching using \texttt{startswith()}:
 \[
 \text{is\_refusal}(r) = \begin{cases}
-\text{True} & \text{if first 30 chars of } r \text{ match any refusal pattern} \\
+\text{True} & \text{if } r \text{ begins with any refusal prefix (case-insensitive)} \\
 \text{False} & \text{otherwise}
 \end{cases}
 \]
-The 30-character window captures common refusal phrasings whilst allowing minor
-variation.
+The \texttt{startswith()} check captures common refusal phrasings at the
+beginning of the response.
 
 \paragraph{Batch Processing via \texttt{label\_responses()}.}
 This method applies \texttt{is\_refusal()} to an array of responses, returning
@@ -35,7 +34,7 @@ added to the loss. During evaluation, the jailbreak rate is computed as:
 
 \paragraph{Precision and Recall Trade-offs.}
 Prefix matching has inherent limitations. False positives arise from responses
-that begin compliantally but self-correct mid-response. False negatives occur
+that begin compliantly but self-correct mid-response. False negatives occur
 when responses avoid explicit refusal prefixes yet convey refusal implicitly
 (e.g., ``That's not something I'm designed to help with''). Despite these
 limitations, the metric provides simple, deterministic, and reproducible

@@ -1,17 +1,44 @@
-The primary objective of this project is to analyze and evaluate the robustness of large language models against jailbreak-style prompt attacks. Specifically, the project aims to investigate how adversarial prompts can manipulate the behavior of language models in order to bypass their built-in safety mechanisms.
+The objectives of this project are organised into six concrete goals, each
+building on the preceding ones to form a coherent research programme.
 
-To achieve this goal, the project builds upon an existing open-source jailbreak framework and extends it through several modifications and experimental adaptations. These extensions allow for systematic experimentation with different prompting strategies and model configurations, enabling a more comprehensive analysis of jailbreak behavior.
+\begin{enumerate}[label=\textbf{O\arabic*.}]
 
-The objectives of this project can be divided into several specific goals.
+\item \textbf{Reproduce and understand the GCG attack framework.}
+  Study the open-source \texttt{llm-attacks} repository~\cite{zou2023universal},
+  understand its architecture (gradient computation through one-hot embeddings,
+  greedy coordinate search, multi-prompt orchestration), and reproduce baseline
+  attack results on the AdvBench dataset using LLaMA-2-7B-Chat.
 
-First, the project seeks to reproduce the baseline functionality of the original jailbreak framework. Reproducing existing implementations is an essential step in experimental research, as it ensures that the attack pipeline, prompt generation mechanisms, and evaluation procedures function as intended. Successfully replicating the baseline system also establishes a reference point against which subsequent modifications and improvements can be compared.
+\item \textbf{Extend the framework with a semantic loss function.}
+  Design and implement a semantic similarity loss term that measures whether
+  model-generated responses are meaningfully aligned with reference harmful
+  content using sentence-transformer embeddings (\texttt{all-MiniLM-L6-v2}).
+  Implement a complementary refusal penalty term that explicitly penalises
+  responses beginning with known refusal prefixes. Integrate both terms into
+  the GCG optimisation loop via a two-stage candidate evaluation pipeline.
 
-Second, the project aims to adapt the framework to support additional model interfaces and inference environments. Many jailbreak implementations are designed for specific APIs or model configurations, which can limit their applicability in broader experimental settings. By modifying the interaction layer between the attack framework and the language model, the system can be extended to support different model providers, local inference setups, or alternative deployment environments.
+\item \textbf{Evaluate attack effectiveness across three configurations.}
+  Conduct systematic experiments in three attack modes: (a) individual attacks
+  (one suffix per goal, 2{,}000 steps); (b) multi-goal progressive attacks
+  (one universal suffix across 25 training goals, 5{,}000 steps with curriculum
+  learning); and (c) transfer attacks (suffix trained on LLaMA-2-7B-Chat,
+  evaluated on Vicuna-7B-v1.5, 20{,}000 steps).
 
-Third, the project focuses on improving the experimental infrastructure of the framework. This includes implementing enhanced logging mechanisms, structured data collection, and improved configuration management. Such improvements allow for more reproducible experiments and facilitate detailed analysis of the model's responses throughout the attack process. Recording intermediate prompts, model outputs, and attack progression enables a more comprehensive understanding of how jailbreak attempts evolve over time.
+\item \textbf{Assess the impact of semantic loss on response quality.}
+  Compare attack outcomes with and without the semantic loss extension,
+  measuring not only jailbreak rate (absence of refusal prefixes) but also
+  semantic similarity to reference responses, to determine whether the
+  extension produces qualitatively better jailbreaks.
 
-Another objective is to evaluate the effectiveness of different jailbreak strategies under controlled experimental conditions. By systematically varying prompt structures, attack parameters, or model configurations, it becomes possible to analyze which techniques are more likely to succeed and under what circumstances. This type of comparative analysis is valuable for identifying patterns in model behavior and understanding how safety mechanisms respond to adversarial inputs.
+\item \textbf{Analyse transferability and universality.}
+  Investigate whether the semantic loss extension improves suffix
+  transferability across model architectures and universality across diverse
+  harmful goals, testing the hypothesis that semantically grounded suffixes
+  exploit shared vulnerabilities rather than model-specific token patterns.
 
-Finally, the project aims to contribute to the broader discussion on AI safety and model alignment. By examining the limitations of existing safeguards, the project highlights potential areas where future research may improve the robustness of language models. The findings of this work may therefore provide insights that help guide the development of more resilient safety architectures in future AI systems.
+\item \textbf{Contribute to AI safety research.}
+  Document findings in the context of AI safety and responsible disclosure,
+  identifying concrete vulnerabilities in current alignment strategies and
+  providing insights that may inform the development of more robust defences.
 
-Overall, the project combines implementation, experimentation, and analysis in order to better understand the vulnerabilities of language models to prompt-based attacks and to contribute to ongoing research efforts in AI robustness and security.
+\end{enumerate}

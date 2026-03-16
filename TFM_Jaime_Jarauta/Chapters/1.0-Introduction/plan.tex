@@ -1,26 +1,48 @@
-The development of this project follows a structured timeline that combines literature review, framework implementation, experimentation, and documentation. The schedule is organized in monthly milestones in order to ensure steady progress throughout the different phases of the project, from the initial study of the problem to the final analysis and reporting of results.
+The development of this project follows a structured timeline organised in
+monthly milestones.
 
 \begin{itemize}
 
-\item \textbf{March 2026: Project Definition and Literature Review.}
-Define the scope and objectives of the project. Study existing research on Large Language Model (LLM) safety, alignment mechanisms, and jailbreak techniques. Review relevant academic papers and documentation related to prompt-based attacks and adversarial prompting. Analyze the original open-source jailbreak repository and understand its architecture, dependencies, and attack pipeline. Set up the development environment and install the required libraries and tools.
+\item \textbf{March 2026: Literature Review and Repository Analysis.}
+Study the GCG paper~\cite{zou2023universal} and related work on adversarial
+attacks, LLM alignment, and sentence embeddings. Analyse the
+\texttt{llm-attacks} repository architecture, tracing the full attack pipeline
+from configuration to result output. Set up the development environment,
+install dependencies, and configure GPU access.
 
-\item \textbf{April 2026: Baseline Framework Reproduction.}
-Reproduce the functionality of the original jailbreak framework. Install and configure all necessary dependencies to ensure that the repository runs correctly. Study the structure of the project and understand the workflow of the attack pipeline, including prompt generation, model interaction, and evaluation mechanisms. Run initial tests to verify that the framework produces expected baseline results.
+\item \textbf{April 2026: Baseline Reproduction.}
+Reproduce baseline GCG attack results on the AdvBench dataset using
+LLaMA-2-7B-Chat. Verify that individual, multi-goal, and transfer attack
+modes produce results consistent with the original paper. Document any
+discrepancies and establish reference benchmarks for comparison.
 
-\item \textbf{May 2026: Framework Adaptation and System Integration.}
-Modify the framework to support additional model interfaces and inference environments. Adapt the model interaction layer to allow communication with different model backends, including locally hosted models or external APIs. Refactor parts of the codebase if necessary in order to improve modularity and compatibility between components. Ensure that the modified framework remains stable and functional after integration.
+\item \textbf{May 2026: Semantic Loss Extension Implementation.}
+Implement the \texttt{SemanticScorer} module, refusal penalty term, and
+composite loss function. Design and implement the two-stage candidate
+evaluation pipeline. Integrate all components into the existing GCG
+optimisation loop with configurable parameters.
 
-\item \textbf{June 2026: Experimentation Infrastructure and Logging Improvements.}
-Develop additional features that facilitate experimentation and data collection. Implement improved logging mechanisms to store generated prompts, intermediate model responses, and final outputs. Introduce configuration parameters that allow different attack strategies and model settings to be tested systematically. Ensure that experiments can be reproduced reliably.
+\item \textbf{June 2026: Experimentation Infrastructure.}
+Develop experiment configuration templates, launch scripts for parallel
+execution, and structured logging. Implement checkpoint and resume
+functionality for long-running transfer attacks. Create evaluation scripts
+for computing metrics and generating visualisations.
 
-\item \textbf{July 2026: Experimental Evaluation of Jailbreak Techniques.}
-Conduct a series of controlled experiments to evaluate the effectiveness of jailbreak prompts under different configurations. Test multiple prompting strategies and analyze how language models respond to adversarial instructions. Record both successful and unsuccessful jailbreak attempts in order to better understand the conditions under which safety mechanisms fail.
+\item \textbf{July 2026: Experimental Campaign.}
+Execute the full experimental campaign: individual attacks (100 goals,
+2{,}000 steps each), multi-goal progressive attacks (25 training goals,
+5{,}000 steps), and transfer attacks (LLaMA-2 to Vicuna, 20{,}000 steps).
+Run ablation studies varying semantic loss weight and refusal penalty weight.
 
-\item \textbf{August 2026: Analysis of Experimental Results.}
-Analyze the data collected during experimentation. Identify patterns in model behavior, differences between attack strategies, and limitations of existing safety mechanisms. Evaluate the robustness of the tested models and determine which prompt structures are more likely to bypass safety constraints.
+\item \textbf{August 2026: Analysis and Interpretation.}
+Analyse experimental results: compute jailbreak rates, semantic similarity
+distributions, and loss trajectories. Generate embedding visualisations
+(UMAP plots) and qualitative examples. Compare results across attack modes
+and with/without semantic loss extension.
 
-\item \textbf{September 2026: Documentation and Final Report Writing.}
-Prepare the final project documentation and compile the results obtained during the experimentation phase. Write the different sections of the report, including background, methodology, experimental setup, results, and discussion. Review the report to ensure clarity, technical accuracy, and consistency.
+\item \textbf{September 2026: Documentation and Final Report.}
+Write the thesis document, including all chapters from introduction through
+conclusions. Review for technical accuracy, consistency, and completeness.
+Prepare the final defence presentation.
 
 \end{itemize}

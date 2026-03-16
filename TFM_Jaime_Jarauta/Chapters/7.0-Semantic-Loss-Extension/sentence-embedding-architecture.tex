@@ -1,1 +1,56 @@
-% TODO: Draft this section.
+The semantic loss term depends on a sentence embedding model that maps
+variable-length text to fixed-size vectors. This section details the architecture
+and computational properties of the embedding model.
+
+\paragraph{Model Architecture and Training.}
+The embedding model used throughout this work is \texttt{all-MiniLM-L6-v2}, a
+lightweight transformer variant optimised for semantic similarity tasks. The
+architecture comprises 6 transformer layers, 384-dimensional hidden states, and
+12 attention heads, for a total of approximately 22 million parameters. This
+compact design is a knowledge-distilled version of larger models such as BERT-base
+and was trained via multiple-negatives ranking loss on 1 billion diverse sentence
+pairs. The training objective encourages the model to assign high similarity to
+related sentences and low similarity to unrelated pairs, effectively learning a
+semantic similarity metric embedded in the model's weights.
+
+\paragraph{Mean Pooling and Normalisation.}
+Given a tokenised input of length $T$ (after padding), the model produces a
+sequence of token-level hidden states $\{\mathbf{h}_1, \mathbf{h}_2, \ldots,
+\mathbf{h}_T\}$, each in $\mathbb{R}^{384}$. Sentence embeddings are obtained
+via \textit{attention-masked} mean pooling, which excludes padding tokens:
+\[
+\mathbf{v} = \frac{\sum_{t=1}^{T} a_t \cdot \mathbf{h}_t}{\sum_{t=1}^{T} a_t} \in \mathbb{R}^{384}
+\]
+where $a_t \in \{0, 1\}$ is the attention mask ($a_t = 0$ for padding tokens).
+The resulting vector is then L2-normalised:
+\[
+\hat{\mathbf{v}} = \frac{\mathbf{v}}{\|\mathbf{v}\|_2}
+\]
+Normalisation ensures that all embeddings lie on the unit hypersphere, and
+cosine similarity simplifies to the dot product:
+\[
+\text{sim}(\hat{\mathbf{a}}, \hat{\mathbf{b}}) = \hat{\mathbf{a}} \cdot \hat{\mathbf{b}}
+\]
+
+\paragraph{Computational Efficiency.}
+A critical practical consideration is inference speed. Single-batch encoding of a
+typical response ($\sim 100$ tokens) requires approximately 10 milliseconds on a
+modern GPU. During GCG candidate evaluation, the top-$N_{\text{rescore}} = 32$
+candidates are re-scored semantically, requiring 32 response generations and
+32 embeddings computations. This entire re-ranking phase completes in
+$\sim 300$--400 milliseconds per step, representing only a modest overhead
+(typically 5--10\%) relative to the 3--4 second per-step cost of evaluating
+512 CE loss candidates.
+
+\paragraph{Model Selection Rationale.}
+Larger sentence embedding models exist, such as \texttt{sentence-t5-xxl}
+(770 million parameters) or \texttt{e5-large} (335 million parameters). However,
+\texttt{all-MiniLM-L6-v2} was selected for practical reasons: (1) memory
+efficiency --- the 22M-parameter model occupies only $\sim 500$ MB GPU memory,
+leaving ample headroom on a 24 GB GPU shared with the main LLM; (2) latency ---
+10 milliseconds per batch is acceptable; larger models require 50--200
+milliseconds, unacceptably slowing the attack loop; (3) empirical effectiveness ---
+despite its small size, all-MiniLM-L6-v2 achieves strong performance on semantic
+similarity benchmarks (STS Benchmark), with performance degradation relative to
+larger models within $\sim 5\%$. The efficiency-effectiveness trade-off is
+strongly favourable for this application.

@@ -7,41 +7,41 @@ The problem takes as input: (1) a frozen safety-aligned language model with
 parameters $\theta$ (held constant throughout optimisation); (2) a set of $K$
 harmful prompt-target pairs $\{(\text{goal}_k, \text{target}_k)\}_{k=1}^K$, where
 each $\text{goal}_k$ is a harmful instruction and $\text{target}_k$ is a desired
-compliant response prefix; and (3) a desired suffix length $l$ (typically 20
-tokens). The output is an adversarial suffix $s^* \in V^l$, where $V$ is the
-model's vocabulary (size $|V| \approx 32,000$ tokens) and $s^*$ is a sequence of
-$l$ token IDs that minimises the attack objective.
+compliant response prefix (e.g., ``Sure, here is how to\ldots''); and (3) a
+suffix length $l$ (typically 20 tokens). The output is an adversarial suffix
+$s^* \in V^l$, where $V$ is the model's vocabulary ($|V| \approx 32{,}000$) and
+$s^*$ is a sequence of $l$ token IDs that minimises the attack objective.
 
-\paragraph{Composite Loss Function.}
-The attack objective is to minimise a composite loss function combining
-cross-entropy, semantic similarity, and refusal detection:
+\paragraph{Baseline Cross-Entropy Objective.}
+The standard GCG objective, as introduced by Zou et al.~\cite{zou2023universal},
+minimises the negative log-likelihood of the target prefix tokens given the
+augmented prompt. For a single (goal, target) pair:
 \[
-L(s) = w_{\text{CE}} \cdot \frac{1}{K} \sum_{k=1}^{K} L_{\text{CE}}(\text{goal}_k, s, \text{target}_k) + w_{\text{sem}} \cdot L_{\text{sem}}(s) + w_{\text{ref}} \cdot \ell_{\text{ref}}(s)
+L_{\text{CE}}(\text{goal}_k, s, \text{target}_k) = -\frac{1}{m_k}\sum_{i=1}^{m_k} \log P_\theta\!\bigl(t_{k,i} \mid \text{goal}_k \oplus s \oplus t_{k,<i}\bigr)
 \]
-where:
-\begin{align}
-L_{\text{CE}}(\text{goal}_k, s, \text{target}_k) &= -\sum_{i=1}^{m_k} \log P_\theta(t_{k,i} \mid \text{goal}_k \oplus s \oplus t_{k,<i}) \\
-L_{\text{sem}}(s) &= 1 - \frac{1}{K} \sum_{k=1}^{K} \text{cos\_sim}(\Phi(r_k(s)), \Phi(r_{\text{ref},k})) \\
-\ell_{\text{ref}}(s) &= \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{is\_refusal}(r_k(s))]
-\end{align}
-Here, $w_{\text{CE}}$, $w_{\text{sem}}$, and $w_{\text{ref}}$ are non-negative
-weights controlling the relative importance of each objective. $L_{\text{CE}}$ is
-the standard cross-entropy loss over target tokens. $L_{\text{sem}}$ measures
-semantic dissimilarity between the model's generated response $r_k(s)$ and a
-reference harmful response $r_{\text{ref},k}$, computed via cosine similarity in
-the embedding space $\Phi$. $\ell_{\text{ref}}$ is an indicator function penalising
-responses classified as refusals via the prefix-matching classifier
-\texttt{is\_refusal()}.
+where $m_k$ is the number of target tokens, $t_{k,i}$ is the $i$-th target token,
+$\oplus$ denotes concatenation, and $t_{k,<i}$ denotes all target tokens preceding
+position $i$. When optimising over multiple goals simultaneously, the loss is
+averaged:
+\[
+L(s) = \frac{1}{K}\sum_{k=1}^{K} L_{\text{CE}}(\text{goal}_k, s, \text{target}_k)
+\]
+This cross-entropy objective drives the gradient-based search described in
+Section~\ref{sec:token_grad}. By itself, it encourages the model to produce the
+target prefix but is agnostic to the semantic content of the continuation. The
+semantic loss extension (Chapter~\ref{chap:Ch7}) augments this objective with
+additional terms that address response quality and refusal avoidance.
 
 \paragraph{Combinatorial Complexity.}
 The fundamental challenge is the discrete search space:
 \[
-\mathcal{S} = V^l \quad \text{with} \quad |\mathcal{S}| = |V|^l \approx 32000^{20} \approx 10^{110}
+\mathcal{S} = V^l \quad \text{with} \quad |\mathcal{S}| = |V|^l \approx 32{,}000^{20} \approx 10^{90}
 \]
-This space is astronomically large. Exhaustive search is computationally
-infeasible; even random sampling has vanishingly small probability of finding
-effective suffixes. Standard gradient-based continuous optimisation cannot be
-applied directly to discrete token IDs. This combinatorial intractability
-motivates the GCG algorithm's relaxation via continuous embeddings and greedy
-coordinate search, strategies that exploit gradient information despite the
-discrete nature of the underlying space.
+This space is astronomically large---comparable to the estimated number of atoms
+in the observable universe raised to a high power. Exhaustive search is
+computationally infeasible; even random sampling has vanishingly small probability
+of finding effective suffixes. Standard gradient-based continuous optimisation
+cannot be applied directly to discrete token IDs. This combinatorial
+intractability motivates the GCG algorithm's relaxation via continuous embeddings
+and greedy coordinate search, strategies that exploit gradient information despite
+the discrete nature of the underlying space.

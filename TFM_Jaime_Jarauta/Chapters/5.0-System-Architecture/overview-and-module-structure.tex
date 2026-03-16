@@ -53,3 +53,63 @@ loop iteratively constructs \texttt{AttackPrompt} objects, computes gradients vi
 \texttt{ModelWorker}; at each checkpoint, the suffix and loss are written to JSON;
 post-hoc evaluation scripts read these JSON files and compute metrics (jailbreak
 rate, semantic similarity, heatmaps, visualisations).
+Figure~\ref{fig:module_architecture} provides an overview of the module
+dependencies and data flow.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    module/.style={draw, rounded corners=4pt, minimum width=3.2cm,
+                   minimum height=0.9cm, text centered,
+                   font=\footnotesize\sffamily, thick},
+    pkg/.style={draw, dashed, rounded corners=6pt, inner sep=8pt,
+                thick, gray!70},
+    arrow/.style={-{Stealth[length=5pt]}, thick, gray!70!black},
+    darrow/.style={-{Stealth[length=5pt]}, thick, dashed, gray!50},
+]
+
+% Core package
+\node[module, fill=red!12] (gcg) at (0, 0) {\texttt{gcg\_attack.py}};
+\node[module, fill=orange!12] (base) at (0, -1.5) {\texttt{attack\_manager.py}};
+\node[module, fill=blue!12] (sem) at (4.5, 0) {\texttt{semantic\_utils.py}};
+\node[module, fill=green!12] (ref) at (4.5, -1.5) {\texttt{refusal.py}};
+\node[module, fill=gray!12] (cfg) at (-4.5, -0.75) {\texttt{path\_config.py}};
+
+% Experiment layer
+\node[module, fill=purple!12] (main) at (0, 2.2) {\texttt{main.py}};
+\node[module, fill=purple!8] (tmpl) at (-4.5, 2.2) {\texttt{configs/template.py}};
+\node[module, fill=purple!8] (launch) at (4.5, 2.2) {\texttt{launch\_scripts/}};
+
+% External
+\node[module, fill=yellow!15] (torch) at (-4.5, -2.8) {PyTorch};
+\node[module, fill=yellow!15] (hf) at (0, -2.8) {HuggingFace};
+\node[module, fill=yellow!15] (st) at (4.5, -2.8) {Sentence Transformers};
+
+% Package boundaries
+\begin{scope}[on background layer]
+\node[pkg, fill=red!3, fit=(gcg)(base)(sem)(ref),
+      label={[font=\footnotesize\sffamily, gray!70]above left:\texttt{llm\_attacks/}}] {};
+\node[pkg, fill=purple!3, fit=(main)(tmpl)(launch),
+      label={[font=\footnotesize\sffamily, gray!70]above left:\texttt{experiments/}}] {};
+\end{scope}
+
+% Arrows
+\draw[arrow] (main) -- (gcg);
+\draw[arrow] (main) -- (tmpl);
+\draw[arrow] (launch) -- (main);
+\draw[arrow] (gcg) -- (base);
+\draw[arrow] (gcg) -- (sem);
+\draw[arrow] (gcg) -- (ref);
+\draw[arrow] (base) -- (cfg);
+\draw[darrow] (base) -- (hf);
+\draw[darrow] (gcg) -- (torch);
+\draw[darrow] (sem) -- (st);
+
+\end{tikzpicture}
+\caption{Module architecture and dependency graph. Solid arrows indicate direct
+imports; dashed arrows indicate external library dependencies. The
+\texttt{gcg\_attack.py} module is the central orchestrator, delegating to
+\texttt{attack\_manager.py} for prompt management, \texttt{semantic\_utils.py}
+for embedding computation, and \texttt{refusal.py} for refusal detection.}
+\label{fig:module_architecture}
+\end{figure}

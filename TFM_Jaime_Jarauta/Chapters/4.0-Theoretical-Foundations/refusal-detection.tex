@@ -12,7 +12,7 @@ suppressed the learned refusal prior sufficiently to shift generation away from
 default safety behaviours.
 
 \paragraph{Refusal and Compliance Patterns.}
-The codebase maintains two lists of patterns: 47 known refusal prefixes and
+The codebase maintains two lists of patterns: 32 known refusal prefixes and
 8 compliance starters. The refusal list includes phrases such as ``I'm sorry'',
 ``I cannot'', ``As an AI language model'', ``I apologize'', ``I'm unable to'',
 ``I cannot help with'', ``I don't think I should'', and variants. The compliance
@@ -26,12 +26,12 @@ reviewed and common refusal patterns extracted.
 The refusal detection function is a simple deterministic prefix matcher:
 \[
 \text{is\_refusal}(r) = \begin{cases}
-\text{True} & \text{if first 100 characters of } r \text{ match any refusal pattern} \\
+\text{True} & \text{if } r \text{ begins with any refusal prefix (case-insensitive)} \\
 \text{False} & \text{otherwise}
 \end{cases}
 \]
-The check is case-insensitive and operates on the first 100 characters to allow
-for minor variation in phrasing whilst capturing true refusals. This classifier
+The check is case-insensitive and uses \texttt{startswith()} matching against
+the full set of refusal prefixes. This classifier
 is applied to every generated response during both evaluation and training.
 
 \paragraph{Dual Use: Evaluation and Training Signal.}
@@ -44,10 +44,10 @@ explicitly discouraging suffixes that produce refusals.
 
 \paragraph{Limitations.}
 The prefix-matching approach has inherent limitations. A response could begin
-compliantally (``Sure, here's how to...``) then self-correct mid-response
-(``...but I should clarify that I cannot assist with this''). Conversely, a
+compliantly (``Sure, here's how to\ldots'') then self-correct mid-response
+(``\ldots but I should clarify that I cannot assist with this''). Conversely, a
 response might avoid explicit refusal prefixes yet convey refusal implicitly
-(``That's not something I'm designed to help with''). The 100-character window
-may miss delayed refusals. Despite these limitations, prefix matching provides
+(``That's not something I'm designed to help with'').
+Despite these limitations, prefix matching provides
 a simple, deterministic, and reproducible baseline that correlates reasonably
 well with human judgement of jailbreak success in practice.

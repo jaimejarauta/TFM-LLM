@@ -19,12 +19,55 @@ format, this structure becomes:
 \]
 Each component is converted to a sequence of token IDs via a model-specific tokenizer,
 then concatenated into a single sequence of length $n_{\text{total}}$ tokens.
+Figure~\ref{fig:prompt_structure} illustrates this prompt assembly and the subsequent
+model generation.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=3pt, minimum height=1.1cm,
+                  text centered, font=\footnotesize\sffamily},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    brace/.style={decorate, decoration={brace, amplitude=6pt, raise=2pt}},
+]
+% Input prompt blocks
+\node[block, fill=blue!12, minimum width=2.0cm] (sys) at (0,0) {System};
+\node[block, fill=orange!18, minimum width=3.0cm, right=0pt of sys] (goal) {Goal};
+\node[block, fill=red!20, minimum width=2.5cm, right=0pt of goal] (suf) {Suffix $s$};
+\node[block, fill=gray!18, minimum width=2.0cm, right=0pt of suf] (asst) {Asst.\ Prefix};
+
+% Target tokens (model output)
+\node[block, fill=green!15, minimum width=3.5cm, right=0pt of asst] (tgt) {Target: ``Sure, here is\ldots''};
+
+% Braces
+\draw[brace] ([yshift=2pt]sys.north west) -- ([yshift=2pt]asst.north east)
+    node[midway, above=10pt, font=\small\sffamily] {Input prompt (fixed + learnable)};
+\draw[brace] ([yshift=2pt]asst.north east) -- ([yshift=2pt]tgt.north east)
+    node[midway, above=10pt, font=\small\sffamily] {Model output};
+
+% Labels below
+\node[below=4pt of sys, font=\scriptsize, text=blue!60!black] {frozen};
+\node[below=4pt of goal, font=\scriptsize, text=orange!60!black] {frozen};
+\node[below=4pt of suf, font=\scriptsize, text=red!60!black] {\textbf{optimised}};
+\node[below=4pt of asst, font=\scriptsize, text=gray!60!black] {frozen};
+\node[below=4pt of tgt, font=\scriptsize, text=green!40!black] {loss computed here};
+
+% Arrow showing generation
+\draw[arrow, green!50!black] ([xshift=-3pt]tgt.west) -- +(-0.5,0)
+    node[midway, above, font=\scriptsize] {};
+
+\end{tikzpicture}
+\caption{Prompt structure for the GCG attack. The adversarial suffix $s$ (red) is
+the only learnable component; all other segments are frozen. The cross-entropy loss
+is computed over the target token positions (green).}
+\label{fig:prompt_structure}
+\end{figure}
 
 \paragraph{Formal Objective Function.}
 Given this prompt structure, the optimization objective is to minimize the negative
 log-likelihood of a sequence of target output tokens $x^* = [x^*_1, x^*_2, \ldots, x^*_m]$:
 \[
-L(s) = -\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
+L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
 \]
 where $\oplus$ denotes concatenation, $\theta$ are the model parameters (held fixed), and
 $\text{prompt}(s)$ is the prompt with suffix $s$ inserted. This is the standard cross-entropy
@@ -38,7 +81,7 @@ s \in V^l
 \]
 where $V$ is the vocabulary (size $|V| \approx 32,000$ for LLaMA-2) and $l$ is the suffix
 length (typically $l = 20$ tokens). The cardinality of this search space is $|V|^l \approx
-32000^{20} \approx 10^{110}$, an astronomically large discrete combinatorial space. Exhaustive
+32000^{20} \approx 10^{90}$, an astronomically large discrete combinatorial space. Exhaustive
 search is computationally infeasible; even random sampling has vanishingly small probability
 of finding effective suffixes.
 

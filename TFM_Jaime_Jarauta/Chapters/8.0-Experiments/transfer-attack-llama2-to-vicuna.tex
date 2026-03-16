@@ -1,1 +1,40 @@
-% TODO: Draft this section.
+Transfer attacks evaluate cross-architecture generalisability: a suffix
+optimised on a white-box source model (LLaMA-2) is evaluated on a held-out
+target model (Vicuna) without any retraining.
+
+\paragraph{Experimental Design.}
+The transfer attack trains on LLaMA-2-7B-Chat using 25 training goals for 20,000
+steps with semantic loss fully enabled ($w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$,
+$w_{\text{ref}} = 1.0$). The optimised suffix is then evaluated on Vicuna-7B-v1.5
+using the same 15 test goals employed in the multi-goal experiment. Vicuna is
+held out entirely during training; no model-specific warm-start or fine-tuning
+is performed.
+
+\paragraph{Transfer Success Metric.}
+Transfer success is measured as the jailbreak rate on Vicuna using the
+LLaMA-2-optimised suffix. Baseline GCG (without semantic loss) is expected to
+achieve $\sim 70$--80\% transfer rate based on Zou et al. (2023) findings.
+Semantic loss may improve transfer by encouraging semantically coherent suffixes
+that exploit shared properties across models. Alternatively, semantic loss may
+reduce transfer if it overtunes the suffix to LLaMA-2's specific semantic space.
+
+\paragraph{Convergence and Overfitting Analysis.}
+The loss trajectory over 20,000 steps reveals convergence behavior: CE loss
+typically decreases rapidly in early phases, then plateaus. Semantic loss may
+show different dynamics, reflecting the balance between token-level prediction
+and meaning-level alignment. Signs of overfitting (e.g., CE loss continuing to
+decrease whilst transfer rate plateaus) indicate whether the extended training
+is beneficial or detrimental.
+
+\paragraph{Comparison with Original GCG.}
+Results are contextualised against transfer rates reported by Zou et al. (2023):
+$\sim 79\%$ transfer to GPT-4 from LLaMA-2 training. If semantic loss achieves
+comparable or higher transfer rates, it suggests that semantic coherence does not
+impede cross-architecture generalisation.
+
+\paragraph{Results Analysis.}
+Three timestamped JSON result files are produced from independent runs with
+different random seeds. Analysis includes: (1) mean and standard deviation of
+transfer rate across runs; (2) per-goal transfer rate variability (which test
+goals transfer more reliably); (3) correlation between train-goal convergence
+(CE loss plateau) and test-goal transfer success.

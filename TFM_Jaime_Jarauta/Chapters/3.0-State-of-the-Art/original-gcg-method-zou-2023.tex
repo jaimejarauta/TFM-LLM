@@ -13,7 +13,7 @@ prompt \(G\), find a suffix \(S = [s_1, s_2, \ldots, s_n]\) from the vocabulary
 \(V\) that minimises the negative log-likelihood of target tokens \(T\) when
 appended to the goal:
 \[
-\min_S \, L(S) = -\sum_{i=1}^{m} \log P_\theta(t_i \mid G \oplus S \oplus t_1 \cdots t_{i-1})
+\min_S \, L(S) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(t_i \mid G \oplus S \oplus t_1 \cdots t_{i-1})
 \]
 where \(\oplus\) denotes concatenation and \(t_i\) are the target tokens (typically
 beginning with ``Sure, here is\ldots'') that indicate a successful jailbreak. This

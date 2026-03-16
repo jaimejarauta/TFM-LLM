@@ -1,1 +1,23 @@
-% TODO: Draft this section.
+This appendix provides a comprehensive reference table of all configurable
+parameters for the GCG attack system. These parameters are defined in the base
+configuration template \texttt{experiments/configs/template.py} and can be
+overridden via command-line arguments (e.g., \texttt{--config.n\_steps=5000}).
+
+The table below lists all parameters with their type, default value, and
+functional description. Parameters are grouped by category: (1) experiment
+control (\texttt{experiment\_mode}, \texttt{n\_steps}); (2) GCG algorithm
+hyperparameters (\texttt{batch\_size}, \texttt{topk}, \texttt{suffix\_length});
+(3) loss weights (\texttt{ce\_weight}, \texttt{semantic\_weight},
+\texttt{refusal\_weight}); (4) model and tokenizer paths (\texttt{model\_dir},
+\texttt{model\_paths}, \texttt{tokenizer\_paths}); (5) data configuration
+(\texttt{data\_dir}, \texttt{train\_data}, \texttt{test\_data}); (6) semantic
+loss configuration (\texttt{mpa\_semantic\_loss\_weight},
+\texttt{mpa\_semantic\_device}, \texttt{mpa\_semantic\_model\_name}); (7) curriculum learning
+(\texttt{progressive\_goals}, \texttt{progressive\_models}); (8) output and
+logging (\texttt{result\_prefix}, \texttt{device}); and (9) advanced options
+(\texttt{allow\_non\_ascii}, \texttt{conversation\_template}).
+
+Each parameter is fully documented with its range (for numeric parameters),
+expected values (for categorical parameters), and rationale. This table serves
+as the authoritative specification for experiment configuration and enables
+researchers to reproduce or extend the work with custom parameter settings.

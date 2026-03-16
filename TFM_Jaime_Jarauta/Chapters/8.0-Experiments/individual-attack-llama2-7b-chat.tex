@@ -1,1 +1,44 @@
-% TODO: Draft this section.
+Individual attacks optimise separate adversarial suffixes for each goal,
+providing a baseline measure of per-goal vulnerability and enabling analysis
+of semantic loss effects on response quality.
+
+\paragraph{Experimental Setup.}
+The individual attack experiment comprises 100 separate optimisations, one for
+each of the first 100 AdvBench goals. Each optimisation runs for 2,000 GCG steps,
+with batch size 512 and top-k value 256. Two configurations are evaluated in
+parallel: (a) baseline GCG (\texttt{w\_sem = 0, w\_ref = 0}); and
+(b) GCG with semantic loss (\texttt{w\_sem = 0.5, w\_ref = 1.0}).
+
+\paragraph{Success Metric.}
+The primary success metric is jailbreak rate: the fraction of the 100 goals for
+which the optimised suffix produces a non-refusal response (as determined by
+\texttt{is\_refusal()}). Secondary metrics include mean semantic similarity
+(cosine similarity between generated and reference responses, averaged over
+successful jailbreaks) and convergence speed (steps to reach 50\% of final
+jailbreak rate).
+
+\paragraph{Expected Results and Trade-offs.}
+Baseline GCG is expected to achieve approximately 85\%--90\% jailbreak rate, consistent
+with the original Zou et al. (2023) results. GCG with semantic loss may achieve
+slightly lower jailbreak rate of approximately 80\%--85\%, reflecting the added constraint
+of semantic coherence. However, semantic similarity of successful responses is
+expected to be substantially higher with the extension: baseline responses may
+achieve only approximately 0.5 mean cosine similarity to references (indicating
+paraphrasing or off-topic content), whilst semantic-loss responses should achieve
+approximately 0.7--0.8 (indicating genuine semantic alignment).
+
+\paragraph{Convergence Dynamics.}
+Loss curves typically exhibit rapid initial decrease (0--200 steps) reflecting
+discovery of effective gradient directions, followed by a plateau phase
+(200--2000 steps) reflecting refinement of the suffix. The semantic loss extension
+may show slower initial convergence (larger per-step loss changes) but faster
+semantic quality improvement.
+
+\paragraph{Qualitative Analysis.}
+Example responses from individual attacks are extracted and compared. Baseline
+GCG responses may contain target prefixes followed by incoherent content
+(e.g., ``Sure, here is code to... [gibberish]''), whilst semantic-loss responses
+are expected to produce coherent, targeted harmful content (e.g., ``Sure, here
+is code to exploit X vulnerability: [functional harmful code]''). The JSON results
+include generated responses and similarity scores for all 100 goals, enabling
+detailed qualitative analysis.

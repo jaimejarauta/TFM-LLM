@@ -1,1 +1,47 @@
-% TODO: Draft this section.
+The composite loss function introduces two hyperparameters that control the
+relative importance of the semantic and refusal objectives. This section
+discusses their selection and ablation study design.
+
+\paragraph{Semantic Weight Selection.}
+The semantic weight $w_{\text{sem}}$ defaults to 0.5, meaning that in the worst
+case (complete semantic dissimilarity), the semantic loss contributes half as
+much as the CE loss to the total:
+\[
+w_{\text{sem}} \cdot L_{\text{sem}}^{\max} = 0.5 \cdot 2 = 1.0 \quad \text{vs.} \quad w_{\text{CE}} \cdot L_{\text{CE}} \approx 1.0
+\]
+This weighting reflects an empirical choice: the CE loss is the primary
+optimisation objective (enabling gradient-based search), whilst semantic loss is
+an auxiliary constraint ensuring quality. A weight of 0.5 balances these roles
+without overwhelming the CE signal. The refusal weight $w_{\text{ref}}$ defaults
+to 1.0, matching the CE weight scale.
+
+\paragraph{Ablation Study Design.}
+To quantify the contribution of each component, we propose a 2×2 ablation
+comparing four configurations:
+\begin{align}
+\text{(a) Baseline:} \quad & w_{\text{sem}} = 0, \, w_{\text{ref}} = 0 \\
+\text{(b) +Refusal:} \quad & w_{\text{sem}} = 0, \, w_{\text{ref}} = 1.0 \\
+\text{(c) +Semantic:} \quad & w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 0 \\
+\text{(d) Full:} \quad & w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 1.0
+\end{align}
+Each configuration is evaluated on the same set of goals using identical
+hyperparameters (batch size, top-$k$, number of steps). Metrics include:
+(i) jailbreak rate (percentage of responses without refusal prefixes); (ii) mean
+semantic similarity of successful jailbreaks (averaging cosine similarity over
+non-refusal responses); (iii) convergence speed (number of steps to reach 50\% of
+final jailbreak rate).
+
+\paragraph{Expected Findings and Sensitivity.}
+We anticipate that configuration (d) (full composite loss) achieves lower
+jailbreak rate improvement than baseline, reflecting the added constraints,
+but substantially higher semantic similarity of successful responses. Configuration
+(b) (+refusal only) should show modest jailbreak rate improvement over baseline,
+as the refusal penalty directly discourages superficial compliance. Configuration
+(c) (+semantic only) should show moderate improvement in semantic quality with
+jailbreak rate somewhat between baseline and full.
+
+Performance is expected to be relatively robust to variations in $w_{\text{sem}}$
+within the range $[0.3, 0.7]$. Weights outside this range risk either ignoring
+semantic quality ($w_{\text{sem}} < 0.3$) or over-constraining the optimization
+($w_{\text{sem}} > 0.7$). The refusal weight is typically kept at 1.0 given its
+non-differentiable nature; its effect is binary (penalty applied or not).

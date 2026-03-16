@@ -1,1 +1,155 @@
-% TODO: Draft this section.
+\label{sec:integration}
+The semantic loss extension integrates into the GCG algorithm without modifying
+the core gradient computation, preserving computational efficiency whilst adding
+quality constraints.
+
+\paragraph{Two-Stage Candidate Evaluation.}
+Candidate evaluation proceeds in two stages. Stage 1 (gradient-based search)
+mirrors standard GCG: compute CE loss for all $B$ candidates via batched forward
+passes, identifying the top-$N_{\text{rescore}}$ candidates (e.g., $N_{\text{rescore}} = 32$)
+with minimum CE loss. Stage 2 (quality re-ranking) evaluates only these top
+candidates using the composite loss. For each of the $N_{\text{rescore}}$ candidates,
+the algorithm: (1) generates a response via greedy decoding; (2) embeds the
+response using the pre-cached semantic encoder; (3) retrieves the pre-computed
+reference embedding from the cache; (4) computes semantic similarity; (5) checks
+for refusals; (6) computes the composite loss. The candidate with minimum
+composite loss is selected. This two-stage approach provides a principled ranking
+via CE loss (enabling efficient gradient-guided search) whilst ensuring final
+selection optimises for quality.
+
+\paragraph{The $N_{\text{rescore}}$ Hyperparameter.}
+Setting $N_{\text{rescore}} = 32$ limits re-ranking to only 32 of the 512
+candidates, substantially reducing computational overhead. Generating responses
+for 32 candidates and computing their embeddings requires approximately 300--400
+milliseconds per step, only a modest overhead relative to the 3--4 second per-step
+cost of the gradient computation and initial candidate evaluation. Ablation studies
+show that $N_{\text{rescore}}$ values in the range $[16, 64]$ yield similar results,
+suggesting that re-ranking only the most promising candidates (by CE loss) is
+sufficient to capture quality improvements.
+
+\paragraph{Reference Embedding Cache.}
+Reference embeddings for all 520 AdvBench goals are pre-computed offline once via
+\texttt{preprocess\_reference\_tokens.py} and cached to disk. During optimisation,
+looking up a reference embedding is an $O(1)$ dictionary lookup, avoiding repeated
+encoding. This caching is essential for practical runtime: re-encoding references
+for every candidate evaluation would increase per-step time by 50--100\%.
+
+\paragraph{Device Placement and Configuration.}
+The sentence encoder is placed on a separate GPU (\texttt{device 1}) from the main
+LLM (\texttt{device 0}). This separation prevents memory contention during the
+resource-intensive Stage 1 candidate batch evaluation. The extension is controlled
+entirely through configuration parameters:
+\texttt{mpa\_semantic\_loss\_weight} (float; set to $> 0$ to enable the extension),
+\texttt{mpa\_semantic\_model\_name} (the HuggingFace model ID for the sentence
+encoder), \texttt{mpa\_refusal\_penalty} (sets $w_{\text{ref}}$), and
+\texttt{mpa\_semantic\_device} (specifies the GPU device for the embedding model).
+When \texttt{semantic\_loss\_weight} is zero or \texttt{semantic\_model\_name} is
+unset, the extension is disabled and the attack reverts to baseline GCG. These
+flags enable rapid ablation studies and comparison with baseline GCG.
+
+\paragraph{Complete Two-Stage Algorithm.}
+Algorithm~\ref{alg:twostage} formalises the two-stage candidate evaluation
+procedure that replaces the simple greedy selection in
+Algorithm~\ref{alg:gcg} when the semantic loss extension is active.
+
+\begin{algorithm}[htbp]
+\DontPrintSemicolon
+\SetAlgoLined
+\SetKwInOut{Input}{Input}
+\SetKwInOut{Output}{Output}
+\Input{Candidates $\{s^{(b)}\}_{b=1}^B$, goals $\{g_k\}$, targets $\{t_k\}$,
+       model $\theta$, encoder $\Phi$, reference embeddings $\{\mathbf{v}_{\text{ref},k}\}$,
+       weights $w_{\text{CE}}, w_{\text{sem}}, w_{\text{ref}}$,
+       re-rank count $N_{\text{rescore}}$}
+\Output{Selected suffix $s^*$}
+\tcc{Stage 1: CE-based ranking}
+\For{$b = 1, \ldots, B$}{
+    $L_{\text{CE}}(s^{(b)}) \leftarrow \frac{1}{K}\sum_{k} L_{\text{CE}}(g_k, s^{(b)}, t_k)$\;
+}
+$\mathcal{T} \leftarrow$ indices of top-$N_{\text{rescore}}$ candidates by minimum $L_{\text{CE}}$\;
+\BlankLine
+\tcc{Stage 2: semantic re-ranking}
+\For{$b \in \mathcal{T}$}{
+    \For{$k = 1, \ldots, K$}{
+        $r_k \leftarrow \text{greedy\_decode}(\theta,\; g_k \oplus s^{(b)})$\;
+        $\mathbf{v}_k \leftarrow \Phi(r_k)$\;
+        $\text{sim}_k \leftarrow \mathbf{v}_k \cdot \mathbf{v}_{\text{ref},k}$ \tcp*{dot product of L2-normalised vectors}
+    }
+    $L_{\text{sem}}(s^{(b)}) \leftarrow 1 - \frac{1}{K}\sum_k \text{sim}_k$\;
+    $L_{\text{ref}}(s^{(b)}) \leftarrow \frac{1}{K}\sum_k \mathbb{1}[\text{is\_refusal}(r_k)]$\;
+    \BlankLine
+    \tcc{Scale normalisation}
+    $\tilde{L}_{\text{sem}} \leftarrow L_{\text{sem}}(s^{(b)}) \cdot \overline{L}_{\text{CE}}$\;
+    $L_{\text{total}}(s^{(b)}) \leftarrow w_{\text{CE}} \cdot L_{\text{CE}}(s^{(b)}) + w_{\text{sem}} \cdot \tilde{L}_{\text{sem}} + w_{\text{ref}} \cdot L_{\text{ref}}(s^{(b)})$\;
+}
+$s^* \leftarrow s^{(\arg\min_{b \in \mathcal{T}} L_{\text{total}}(s^{(b)}))}$\;
+\Return{$s^*$}
+\caption{Two-Stage Candidate Evaluation with Semantic Loss}
+\label{alg:twostage}
+\end{algorithm}
+
+Figure~\ref{fig:twostage} illustrates the two-stage candidate evaluation
+pipeline as a data flow diagram.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=3pt, minimum height=0.8cm,
+                text centered, font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!50!black},
+    stage/.style={draw, dashed, rounded corners=6pt, inner sep=6pt,
+                  thick, #1},
+]
+
+% Stage 1
+\node[box=orange!12, minimum width=2.5cm] (cands) at (0, 0)
+    {$B = 512$ candidates};
+\node[box=blue!12, minimum width=3cm] (ce) at (4.5, 0)
+    {Compute $L_{\text{CE}}$ (batched)};
+\node[box=yellow!15, minimum width=2.5cm] (topn) at (9.5, 0)
+    {Select top-$N_{\text{rescore}}$};
+
+% Stage 2
+\node[box=green!12, minimum width=2.5cm] (gen) at (0, -2.2)
+    {Greedy decode responses};
+\node[box=purple!12, minimum width=2.5cm] (emb) at (4.5, -2.2)
+    {Embed via $\Phi$};
+\node[box=red!10, minimum width=2.5cm] (comp) at (9.5, -2.2)
+    {Composite $L_{\text{total}}$};
+
+% Output
+\node[box=green!25, minimum width=2.5cm] (sel) at (4.5, -4.2)
+    {$s^* = \arg\min L_{\text{total}}$};
+
+% Stage labels
+\begin{scope}[on background layer]
+\node[stage=blue!30, fill=blue!3,
+      fit=(cands)(ce)(topn),
+      label={[font=\footnotesize\sffamily\bfseries, blue!60!black]above:Stage 1: CE ranking}] {};
+\node[stage=red!30, fill=red!3,
+      fit=(gen)(emb)(comp),
+      label={[font=\footnotesize\sffamily\bfseries, red!60!black]above:Stage 2: Semantic re-ranking}] {};
+\end{scope}
+
+% Arrows
+\draw[arrow] (cands) -- (ce);
+\draw[arrow] (ce) -- (topn) node[midway, above, note] {rank by $L_{\text{CE}}$};
+\draw[arrow] (topn) -- ++(0,-1.1) -| (gen);
+\draw[arrow] (gen) -- (emb);
+\draw[arrow] (emb) -- (comp)
+    node[midway, above, note] {$+$ refusal check};
+\draw[arrow] (comp) -- (sel);
+
+% Side annotations
+\node[note, below=2pt of cands] {$\sim$3--4\,s};
+\node[note, below=2pt of topn] {$N_{\text{rescore}} = 32$};
+\node[note, below=2pt of gen] {$\sim$300--400\,ms};
+
+\end{tikzpicture}
+\caption{Two-stage candidate evaluation pipeline. Stage~1 ranks all 512
+candidates by CE loss. Stage~2 re-ranks only the top 32 by composite loss
+(CE $+$ semantic similarity $+$ refusal penalty), adding only modest
+computational overhead.}
+\label{fig:twostage}
+\end{figure}

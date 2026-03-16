@@ -1,15 +1,37 @@
-Large Language Models (LLMs) have become a central component of modern artificial intelligence systems. Their ability to process natural language, generate coherent responses, and assist in complex reasoning tasks has enabled their deployment in a wide range of applications, including conversational agents, software development tools, decision-support systems, and knowledge retrieval platforms. As these systems become increasingly integrated into real-world workflows, ensuring their reliability, safety, and robustness becomes a critical challenge.
+The deployment of large language models in safety-critical applications---from
+medical advice systems to legal document drafting---demands rigorous evaluation
+of their robustness against adversarial manipulation. Despite multi-layered
+safety alignment (RLHF, DPO, system prompts, output filtering), research has
+repeatedly demonstrated that these defences can be circumvented through carefully
+crafted inputs. Understanding \textit{how} and \textit{why} these attacks succeed
+is a prerequisite for designing more resilient systems.
 
-Despite significant advances in model alignment and safety mechanisms, recent research has demonstrated that LLMs remain vulnerable to adversarial prompting techniques. One of the most prominent categories of such attacks is known as \textit{LLM jailbreaking}. Jailbreaking refers to the process of crafting prompts that intentionally bypass or manipulate the model’s built-in safety constraints, causing the model to produce responses that it would normally refuse to generate. These responses may include disallowed information, harmful instructions, or content that violates predefined safety policies.
+The GCG attack~\cite{zou2023universal} revealed a particularly concerning
+vulnerability: gradient-guided optimisation can discover short token sequences
+that, when appended to harmful prompts, reliably suppress the model's learned
+refusal behaviour. More alarming still, these suffixes transfer across model
+architectures, suggesting that the vulnerability is not an artefact of
+individual models but a systemic property of current alignment techniques.
 
-Most modern LLMs implement multiple layers of safeguards intended to prevent such outcomes. These mechanisms typically include alignment techniques such as reinforcement learning from human feedback (RLHF), system-level instructions that guide model behavior, and additional moderation layers that filter generated outputs. While these techniques significantly reduce the likelihood of unsafe outputs, they do not eliminate the possibility of adversarial manipulation. Carefully constructed prompts can exploit weaknesses in the model’s reasoning patterns, conversational context, or instruction-following behavior.
+However, a closer examination of GCG's evaluation reveals a significant gap.
+The standard success metric---checking whether the model's response avoids
+refusal prefixes---does not verify whether the response actually contains
+harmful content. In practice, many nominally ``successful'' attacks produce
+responses that begin compliantly but then degenerate into incoherent text,
+self-corrections, or topic changes. This \textit{superficial compliance}
+inflates reported success rates and obscures the true severity of the
+vulnerability.
 
-The growing body of work on prompt-based attacks highlights an important concern in the field of AI security: language models can often be persuaded to violate their own constraints through indirect or context-dependent instructions. Techniques such as role-playing prompts, multi-step reasoning manipulations, or adversarial instruction framing have demonstrated that safety mechanisms can be circumvented under certain conditions. This raises important questions about the robustness of current alignment strategies and the reliability of LLMs in sensitive applications.
+This observation motivates the central question of this thesis: can the GCG
+optimisation objective be augmented to produce adversarial suffixes that elicit
+not merely token-compliant but \textit{semantically coherent} harmful responses?
+If so, the resulting attacks would provide a more accurate assessment of model
+vulnerability and, consequently, more actionable insights for defence
+development.
 
-Understanding how these vulnerabilities emerge is therefore an essential step toward designing more secure and trustworthy AI systems. Studying jailbreak attacks provides valuable insight into the interaction between model alignment mechanisms and natural language instructions. By analyzing how adversarial prompts influence model behavior, researchers can identify weaknesses in existing safeguards and develop improved defense strategies.
-
-The motivation behind this project is to investigate the mechanisms through which jailbreak prompts can manipulate language models and bypass their safety constraints. In particular, the project aims to reproduce and extend an existing open-source framework designed for automated jailbreak attacks. By adapting and modifying this framework, it becomes possible to systematically study how different prompting strategies affect the behavior of language models.
-
-Beyond simply reproducing prior work, this project seeks to explore how variations in model architecture, prompting strategies, and system configurations influence the effectiveness of jailbreak attempts. The results of such analysis contribute to a broader understanding of LLM robustness and may inform future research on AI safety, alignment, and adversarial robustness.
-
-Ultimately, evaluating and understanding jailbreak techniques is not intended to facilitate misuse, but rather to strengthen the resilience of AI systems. By identifying vulnerabilities in controlled experimental environments, researchers and developers can design more effective safeguards that reduce the likelihood of harmful behavior in deployed models.
+The motivation is therefore twofold. From a \textit{security perspective},
+understanding the true capability of adversarial attacks---beyond superficial
+metrics---is essential for calibrating the urgency of defensive responses. From
+a \textit{methodological perspective}, introducing semantic evaluation into
+adversarial optimisation establishes a more rigorous framework for measuring
+jailbreak quality, one that can be adopted by the broader AI safety community.

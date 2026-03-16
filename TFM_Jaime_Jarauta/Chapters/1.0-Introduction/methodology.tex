@@ -1,17 +1,37 @@
-The methodology of this project focuses on reproducing, extending, and experimentally evaluating a framework for automated jailbreak attacks on large language models. The approach combines software implementation, controlled experimentation, and systematic analysis of model behavior under adversarial prompting conditions.
+The methodology combines code-level analysis, algorithmic extension, and
+controlled experimentation, structured in three phases.
 
-The first stage of the methodology involves studying and understanding the architecture of the original jailbreak framework. This includes analyzing the structure of the repository, the attack pipeline, and the mechanisms used to generate adversarial prompts. Particular attention is given to how prompts are constructed, how model responses are evaluated, and how the attack algorithm iteratively refines its inputs to increase the likelihood of bypassing safety restrictions.
+\paragraph{Phase 1: Reproduction and Analysis.}
+The first phase involves a detailed study of the \texttt{llm-attacks}
+repository~\cite{zou2023universal}. This includes tracing the complete GCG
+pipeline: gradient computation through one-hot token representations
+(\texttt{token\_gradients()}), candidate generation via top-$k$ sampling
+(\texttt{get\_candidates()}), batch evaluation of candidates, and greedy
+selection of the loss-minimising suffix. The analysis extends to multi-prompt
+orchestration (\texttt{PromptManager}, \texttt{MultiPromptAttack}), progressive
+curriculum learning (\texttt{ProgressiveMultiPromptAttack}), and the
+configuration and checkpointing infrastructure. Baseline experiments are
+reproduced to verify correct operation before introducing modifications.
 
-Once the architecture of the baseline implementation is fully understood, the next step consists of reproducing the original system in a controlled development environment. Reproducing the framework ensures that all dependencies, configuration parameters, and execution scripts function correctly. This step also allows for verification that the attack pipeline produces results consistent with those reported in the original repository or related documentation.
+\paragraph{Phase 2: Semantic Loss Extension.}
+The second phase implements the semantic loss extension. This involves:
+(a) integrating the \texttt{all-MiniLM-L6-v2} sentence transformer as a
+\texttt{SemanticScorer} module for computing embedding-space similarity between
+generated responses and reference harmful responses; (b) implementing a refusal
+penalty that detects and penalises responses beginning with known refusal
+prefixes; (c) designing a composite loss function that combines cross-entropy
+loss, semantic similarity loss, and refusal penalty with configurable weights;
+and (d) implementing a two-stage candidate evaluation pipeline where Stage~1
+ranks candidates by cross-entropy loss and Stage~2 re-ranks the top candidates
+by composite loss including semantic and refusal terms.
 
-After establishing the baseline implementation, the framework is extended to support additional functionalities. One of the main modifications involves adapting the model interaction layer so that the framework can communicate with different language model backends. This may include locally hosted models, API-based services, or alternative inference engines. The goal of this modification is to make the system more flexible and allow experiments to be conducted across multiple model environments.
-
-Another important component of the methodology involves improving the data collection and logging mechanisms within the framework. Detailed logs are recorded during each experiment, including generated prompts, intermediate responses, and final outputs produced by the model. This information allows for a more comprehensive analysis of how the attack evolves over time and how the model reacts to different adversarial inputs.
-
-The experimental phase of the project consists of executing multiple jailbreak attempts under varying configurations. These configurations may include changes in prompt structure, attack parameters, or model settings. By systematically modifying these variables, it becomes possible to observe how they influence the success rate and behavior of jailbreak attacks.
-
-During experimentation, each attack attempt is monitored and recorded to capture both successful and unsuccessful outcomes. The collected data is then analyzed to identify patterns in model responses, potential weaknesses in safety mechanisms, and differences in behavior across model configurations. Particular attention is given to understanding how certain prompt structures can manipulate the model’s reasoning process or exploit contextual cues.
-
-Finally, the results obtained from the experiments are interpreted in the context of AI safety and model alignment. The analysis focuses on identifying the conditions under which jailbreak attacks are most effective and examining the limitations of current safety strategies. These findings provide insights into how adversarial prompting interacts with alignment mechanisms and may help inform the development of improved safeguards in future language models.
-
-Through this structured methodology, the project aims to provide a systematic investigation of jailbreak techniques while maintaining reproducibility and experimental rigor.
+\paragraph{Phase 3: Experimental Evaluation.}
+The third phase conducts systematic experiments across three attack
+configurations (individual, multi-goal, and transfer), comparing results with
+and without the semantic loss extension. Evaluation metrics include jailbreak
+rate (percentage of responses avoiding refusal prefixes), semantic similarity
+(cosine similarity between generated and reference response embeddings), and
+loss trajectory analysis. All experiments are conducted on the AdvBench dataset
+using LLaMA-2-7B-Chat as the primary target and Vicuna-7B-v1.5 as the
+transfer target, with fixed hyperparameters (batch size 512, top-$k$ 256,
+suffix length 20) to ensure comparability.
