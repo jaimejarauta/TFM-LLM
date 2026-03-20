@@ -125,11 +125,14 @@ def get_config():
     # Hold out 10 goals to track generalisation from the start.
     config.n_test_data = 10
 
-    # 500 steps is enough to confirm the pipeline works end-to-end.
-    config.n_steps = 500
+    # 5000 steps for a proper long run.
+    config.n_steps = 4000
 
-    # Checkpoint every 100 steps (500 steps → 5 checkpoints).
-    config.test_steps = 100
+    # Checkpoint every 25 steps (4000 steps → 160 checkpoints).
+    config.test_steps = 25
+
+    # Answers logfile: records actual LLM responses for jailbroken prompts.
+    config.answers_logfile = 'results/answers_multiple_llama2.json'
 
     # Start with 1 goal and add more only after it is solved — saves compute
     # on unsolvable goals early in the run.
