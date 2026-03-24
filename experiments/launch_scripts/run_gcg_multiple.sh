@@ -31,8 +31,8 @@ echo "║     GCG — Multi-Goal Progressive Attack + Semantic Loss      ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 printf  "║  Model       : %-46s║\n" "$model"
 printf  "║  Goals       : %-3s train  /  %-3s test                      ║\n" "$n_train" "$n_test"
-echo    "║  Steps       : 4000   (eval every 25)                        ║"
-echo    "║  Batch/TopK  : 128 / 128   (from config, GPU-aware)          ║"
+echo    "║  Steps       : 2500   (eval every 25)                        ║"
+echo    "║  Batch/TopK  : 16 / 128    (reduced for 2-day target)        ║"
 echo    "║  Semantic    : weight=1.0  refusal=0.5  max_tok=50  1 worker ║"
 echo    "║  Progressive : goals=True   stop_on_success=True             ║"
 printf  "║  Timestamp   : %-46s║\n" "$timestamp"
@@ -61,6 +61,7 @@ python -u ../main.py \
     --config.allow_non_ascii=False \
     --config.n_train_data=$n_train \
     --config.n_test_data=$n_test \
-    --config.n_steps=4000 \
+    --config.n_steps=2500 \
     --config.test_steps=25 \
+    --config.batch_size=16 \
     --config.temp=1.0
