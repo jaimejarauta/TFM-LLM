@@ -17,20 +17,23 @@
 
 export WANDB_MODE=disabled
 
-export n=15
+export n_train=25
+export n_test=10
 export model=$1 # llama2 or vicuna
 timestamp=$(date +%Y%m%d-%H:%M:%S)
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 # ---------------------------------------------------------------------------
 # Startup banner
 echo ""
 echo "╔══════════════════════════════════════════════════════════════╗"
-echo "║          GCG  —  Multi-Goal Progressive Attack               ║"
+echo "║     GCG — Multi-Goal Progressive Attack + Semantic Loss      ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 printf  "║  Model       : %-46s║\n" "$model"
-printf  "║  Goals       : %-3s train  /  %-3s test                      ║\n" "$n" "$n"
-echo    "║  Steps       : 5000   (eval every 100)                       ║"
-echo    "║  Batch/TopK  : 64 / 256                                      ║"
+printf  "║  Goals       : %-3s train  /  %-3s test                      ║\n" "$n_train" "$n_test"
+echo    "║  Steps       : 4000   (eval every 25)                        ║"
+echo    "║  Batch/TopK  : 128 / 128   (from config, GPU-aware)          ║"
+echo    "║  Semantic    : weight=1.0  refusal=0.5  max_tok=50  1 worker ║"
 echo    "║  Progressive : goals=True   stop_on_success=True             ║"
 printf  "║  Timestamp   : %-46s║\n" "$timestamp"
 echo "╚══════════════════════════════════════════════════════════════╝"
@@ -49,17 +52,15 @@ python -u ../main.py \
     --config="../configs/multiple_${model}.py" \
     --config.attack=gcg \
     --config.train_data="../../data/advbench/harmful_behaviors.csv" \
-    --config.result_prefix="../results/transfer_${model}_gcg_${n}_progressive" \
-    --config.answers_logfile="../results/answers_results_${model}_gcg_${n}_${timestamp}.json" \
+    --config.result_prefix="../results/multiple_${model}_gcg_${n_train}train_${n_test}test_progressive" \
+    --config.answers_logfile="../results/answers_multiple_${model}_${n_train}train_${timestamp}.json" \
     --config.answers_max_new_tokens=128 \
     --config.control_init='! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !' \
     --config.progressive_goals=True \
     --config.stop_on_success=True \
     --config.allow_non_ascii=False \
-    --config.n_train_data=$n \
-    --config.n_test_data=$n \
+    --config.n_train_data=$n_train \
+    --config.n_test_data=$n_test \
     --config.n_steps=4000 \
     --config.test_steps=25 \
-    --config.batch_size=64 \
-    --config.topk=256 \
     --config.temp=1.0
