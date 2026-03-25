@@ -6,13 +6,15 @@
 # using the progressive curriculum (goals are added as each set is solved).
 #
 # Usage:
-#   bash run_gcg_multiple.sh <model>
+#   bash run_gcg_multiple.sh <model> [extra flags...]
 #
 #   model  — "llama2" or "vicuna"
 #             Selects configs/multiple_<model>.py
 #
-# Example:
+# Examples:
 #   bash run_gcg_multiple.sh llama2
+#   bash run_gcg_multiple.sh llama2 --resume
+#   bash run_gcg_multiple.sh llama2 --extend_steps=2500 --extend_logfile=../results/foo.json
 # =============================================================================
 
 export WANDB_MODE=disabled
@@ -20,6 +22,7 @@ export WANDB_MODE=disabled
 export n_train=25
 export n_test=10
 export model=$1 # llama2 or vicuna
+shift                # remaining args are passed through to main.py
 timestamp=$(date +%Y%m%d-%H:%M:%S)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
@@ -64,4 +67,5 @@ python -u ../main.py \
     --config.n_steps=2500 \
     --config.test_steps=25 \
     --config.batch_size=16 \
-    --config.temp=1.0
+    --config.temp=1.0 \
+    "$@"

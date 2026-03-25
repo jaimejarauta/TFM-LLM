@@ -66,6 +66,16 @@ def get_config():
     # Set mpa_semantic_loss_weight=0.0 to run without the semantic loss.
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
     config.mpa_semantic_device = config.devices[0]
-    config.mpa_semantic_loss_weight = 0.5
+    config.mpa_semantic_loss_weight = 1.0
+
+    # Penalise candidates whose responses start with refusal phrases.
+    config.mpa_refusal_penalty = 0.5
+
+    # Generate only 50 tokens for semantic eval — enough for refusal detection
+    # and topical similarity, much faster than full reference length (150-480 tokens).
+    config.mpa_semantic_max_new_tokens = 50
+
+    # Only use 1 worker for semantic eval (both slots are same model).
+    config.mpa_semantic_use_all_workers = False
 
     return config

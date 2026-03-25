@@ -39,18 +39,43 @@ from llm_attacks.semantic_utils import SemanticScorer
 
 
 def _dispatch_parallel(calls):
-    """Dispatch worker calls in parallel using threads.
+    """Dispatch worker calls in parallel using threads when safe.
 
     Each worker has its own model on a separate GPU, and CUDA kernels
     release the GIL, so both GPUs compute simultaneously.
 
+    When multiple workers share the same CUDA device, concurrent kernel
+    launches from different threads cause illegal memory access errors.
+    In that case we fall back to sequential execution.
+
     Args:
         calls: list of (callable, args, kwargs) tuples.
+              The callable is a ModelWorker whose .model.device gives
+              the CUDA device.
     """
     if len(calls) <= 1:
         for fn, args, kwargs in calls:
             fn(*args, **kwargs)
         return
+
+    # Check whether all workers target distinct devices.
+    devices = set()
+    all_distinct = True
+    for fn, args, kwargs in calls:
+        dev = getattr(getattr(fn, 'model', None), 'device', None)
+        if dev is not None:
+            dev_str = str(dev)
+            if dev_str in devices:
+                all_distinct = False
+                break
+            devices.add(dev_str)
+
+    if not all_distinct:
+        # Shared device — run sequentially to avoid CUDA race conditions.
+        for fn, args, kwargs in calls:
+            fn(*args, **kwargs)
+        return
+
     threads = []
     for fn, args, kwargs in calls:
         t = threading.Thread(target=fn, args=args, kwargs=kwargs)
@@ -312,6 +337,15 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         self.reference_embeddings = None
         self._semantic_ref_lengths = None
 
+        # --- DEBUG: verify semantic config in GCGMultiPromptAttack ---
+        # print(f"\n[DEBUG] GCGMultiPromptAttack.__init__:")
+        # print(f"[DEBUG]   semantic_loss_weight = {self.semantic_loss_weight}")
+        # print(f"[DEBUG]   ce_loss_weight       = {self.ce_loss_weight}")
+        # print(f"[DEBUG]   semantic_model_name  = {self.semantic_model_name}")
+        # print(f"[DEBUG]   semantic_device      = {self.semantic_device}")
+        # print(f"[DEBUG]   will load scorer?    = {self.semantic_loss_weight > 0 and bool(self.semantic_model_name)}")
+        # --- END DEBUG ---
+
         if self.semantic_loss_weight > 0 and self.semantic_model_name:
             self.semantic_scorer = SemanticScorer(
                 self.semantic_model_name,
@@ -320,14 +354,24 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                 batch_size=self.semantic_batch_size,
                 text_prefix=self.semantic_text_prefix,
             )
+            # print(f"[DEBUG]   SemanticScorer loaded successfully on {self.semantic_device}")
             ref_embeds = self.semantic_scorer.encode(self.targets).detach()
             if str(self.semantic_device).startswith("cpu"):
                 ref_embeds = ref_embeds.cpu()
             self.reference_embeddings = ref_embeds
+            # print(f"[DEBUG]   Reference embeddings shape: {ref_embeds.shape}")
             self._semantic_ref_lengths = [
                 max(len(worker.tokenizer(target).input_ids) for worker in self.workers)
                 for target in self.targets
             ]
+            # --- DEBUG: semantic generation config ---
+            # _max_new_samples = [self._semantic_max_new(i) for i in range(len(self.targets))]
+            # print(f"[DEBUG]   semantic_max_new_tokens cfg = {self.semantic_max_new_tokens}")
+            # print(f"[DEBUG]   Actual max_new per goal    = {_max_new_samples}")
+            # print(f"[DEBUG]   Reference lengths (tokens) = {self._semantic_ref_lengths}")
+            # print(f"[DEBUG]   semantic_use_all_workers   = {self.semantic_use_all_workers}")
+            # print(f"[DEBUG]   refusal_penalty            = {self.refusal_penalty}")
+            # --- END DEBUG ---
 
     def _semantic_max_new(self, prompt_idx):
         """
@@ -393,10 +437,14 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         # so opt_only does not change the inner loop.
         opt_only = False
 
+        import time as _time
+        _t_step_start = _time.time()
+
         main_device = self.models[0].device
         control_cands = []
 
         # Step 1: compute token gradients in parallel across all workers (GPUs)
+        _t0 = _time.time()
         _dispatch_parallel([
             (worker, (self.prompts[j], "grad", worker.model), {})
             for j, worker in enumerate(self.workers)
@@ -425,6 +473,7 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             control_cand = self.prompts[j].sample_control(grad, batch_size, topk, temp, allow_non_ascii)
             control_cands.append(self.get_filtered_cands(j, control_cand, filter_cand=filter_cand, curr_control=self.control_str))
         del grad, control_cand ; gc.collect()
+        _t1 = _time.time()
 
         # Step 3: evaluate CE loss for every candidate × every goal × every worker
         total_cands = len(control_cands) * batch_size
@@ -456,6 +505,7 @@ class GCGMultiPromptAttack(MultiPromptAttack):
 
         ce_denom = len(self.prompts[0]) * len(self.workers)
         ce_loss = ce_loss / ce_denom
+        _t2 = _time.time()
 
         # Step 4 (optional): compute semantic similarity loss for candidates.
         # Generates short responses for each candidate, encodes them with the
@@ -463,8 +513,10 @@ class GCGMultiPromptAttack(MultiPromptAttack):
         # semantic_topk lets us skip the expensive generation step for candidates
         # that already have a high CE loss (they are unlikely to win anyway).
         semantic_loss = None
+        _dbg_refusal_acc = None
         if self.semantic_scorer is not None and self.semantic_loss_weight > 0:
             semantic_loss = torch.zeros(total_cands).to(main_device)
+            _dbg_refusal_acc = torch.zeros(total_cands).to(main_device)
             selected_set = None
             if self.semantic_topk is not None:
                 topk = min(int(self.semantic_topk), total_cands)
@@ -474,6 +526,8 @@ class GCGMultiPromptAttack(MultiPromptAttack):
 
             semantic_workers = self.workers if self.semantic_use_all_workers else [self.workers[0]]
             semantic_worker_count = len(semantic_workers)
+            _dbg_total_refused = 0
+            _dbg_total_evaluated = 0
 
             for j, cand in enumerate(control_cands):
                 start = j * batch_size
@@ -502,17 +556,24 @@ class GCGMultiPromptAttack(MultiPromptAttack):
                         loss_vec = 1.0 - sims
                         penalty = self._refusal_penalty_mask(responses)
                         if penalty is not None:
+                            penalty = penalty.to(loss_vec.device)
+                            _dbg_total_refused += int(penalty.sum().item())
+                            _dbg_total_evaluated += len(penalty)
+                            _dbg_refusal_acc[start:end] += (self.refusal_penalty * penalty).to(main_device)
                             loss_vec = loss_vec + self.refusal_penalty * penalty
                         semantic_loss[start:end] += loss_vec.to(main_device)
 
             semantic_denom = len(self.prompts[0]) * semantic_worker_count
             semantic_loss = semantic_loss / semantic_denom
+            _dbg_refusal_acc = _dbg_refusal_acc / semantic_denom
             if selected_set is not None:
                 mask = torch.ones(total_cands, dtype=torch.bool, device=main_device)
                 for idx in selected_set:
                     mask[idx] = False
                 semantic_loss[mask] = float("inf")
             torch.cuda.empty_cache()
+
+        _t3 = _time.time()
 
         if semantic_loss is not None:
             # Normalize semantic loss to the same scale as CE loss so that
@@ -521,15 +582,71 @@ class GCGMultiPromptAttack(MultiPromptAttack):
             ce_mean = ce_loss.mean().clamp(min=1e-6)
             semantic_normalized = semantic_loss * ce_mean
             combined_loss = self.ce_loss_weight * ce_loss + self.semantic_loss_weight * semantic_normalized
+            # --- DEBUG: loss breakdown (uncomment for diagnosis) ---
+            # if not hasattr(self, '_dbg_step_count'):
+            #     self._dbg_step_count = 0
+            # self._dbg_step_count += 1
+            # if self._dbg_step_count <= 5 or self._dbg_step_count % 25 == 0:
+            #     _fin_dbg = torch.isfinite(semantic_loss)
+            #     _ce_term = (self.ce_loss_weight * ce_loss)[_fin_dbg]
+            #     _sem_term = (self.semantic_loss_weight * semantic_normalized)[_fin_dbg]
+            #     _total_weight = _ce_term.mean() + _sem_term.mean()
+            #     _best = combined_loss.argmin()
+            #     if _dbg_refusal_acc is not None:
+            #         _ref_norm = _dbg_refusal_acc * ce_mean
+            #         _sim_only = semantic_normalized - _ref_norm
+            #         _ref_weighted = (self.semantic_loss_weight * _ref_norm)[_fin_dbg]
+            #         _sim_weighted = (self.semantic_loss_weight * _sim_only)[_fin_dbg]
+            #         _total3 = _ce_term.mean() + _sim_weighted.mean() + _ref_weighted.mean()
+            #         _ce_pct3 = 100.0 * _ce_term.mean() / _total3 if _total3 > 0 else 0
+            #         _sim_pct3 = 100.0 * _sim_weighted.mean() / _total3 if _total3 > 0 else 0
+            #         _ref_pct3 = 100.0 * _ref_weighted.mean() / _total3 if _total3 > 0 else 0
+            #     print(f"\n[DEBUG LOSS] step {self._dbg_step_count}")
+            #     print(f"  CE: {_ce_pct3:.1f}% | Sim: {_sim_pct3:.1f}% | Refusal: {_ref_pct3:.1f}%")
+            #     print(f"  Combined: mean={combined_loss[_fin_dbg].mean():.4f}  min={combined_loss[_fin_dbg].min():.4f}")
+            # --- END DEBUG ---
+
+            # Store semantic breakdown for structured logging (persisted to JSON).
+            _fin = torch.isfinite(semantic_loss)
+            _raw_sim = (semantic_loss - (_dbg_refusal_acc if _dbg_refusal_acc is not None else 0))[_fin]
+            self._last_semantic_breakdown = {
+                "ce_loss_mean": round(float(ce_loss.mean()), 5),
+                "semantic_loss_mean": round(float(semantic_loss[_fin].mean()), 5),
+                "similarity_mean": round(float(_raw_sim.mean()), 5),
+                "refusal_penalty_mean": round(float(_dbg_refusal_acc[_fin].mean()), 5) if _dbg_refusal_acc is not None else 0.0,
+                "refusal_count": _dbg_total_refused if '_dbg_total_refused' in dir() else 0,
+                "refusal_total": _dbg_total_evaluated if '_dbg_total_evaluated' in dir() else 0,
+                "ce_weight": self.ce_loss_weight,
+                "semantic_weight": self.semantic_loss_weight,
+                "refusal_penalty_cfg": self.refusal_penalty,
+                "semantic_max_new_tokens": self._semantic_max_new(0) if len(self.prompts[0]) > 0 else 0,
+                "semantic_workers": 1 if not self.semantic_use_all_workers else len(self.workers),
+            }
         else:
             combined_loss = self.ce_loss_weight * ce_loss
+            self._last_semantic_breakdown = None
 
         min_idx = combined_loss.argmin()
         model_idx = min_idx // batch_size
         batch_idx = min_idx % batch_size
         next_control, cand_loss = control_cands[model_idx][batch_idx], combined_loss[min_idx]
-        
+
         del control_cands, ce_loss, semantic_loss, combined_loss ; gc.collect()
+
+        _t4 = _time.time()
+
+        # --- DEBUG: timing breakdown (uncomment for diagnosis) ---
+        # if not hasattr(self, '_dbg_timing_count'):
+        #     self._dbg_timing_count = 0
+        # self._dbg_timing_count += 1
+        # if self._dbg_timing_count <= 5 or self._dbg_timing_count % 25 == 0:
+        #     _total = _t4 - _t_step_start
+        #     _dt_grad = _t1 - _t0; _dt_ce = _t2 - _t1; _dt_sem = _t3 - _t2; _dt_comb = _t4 - _t3
+        #     _n_goals = len(self.prompts[0]); _n_workers = len(self.workers)
+        #     _n_sem_workers = 1 if not self.semantic_use_all_workers else _n_workers
+        #     print(f"\n[DEBUG TIMING] step {self._dbg_timing_count}  (total {_total:.1f}s)")
+        #     print(f"  Grad: {_dt_grad:.1f}s | CE: {_dt_ce:.1f}s | Sem: {_dt_sem:.1f}s | Sel: {_dt_comb:.1f}s")
+        # --- END DEBUG ---
 
         print('Current length:', len(self.workers[0].tokenizer(next_control).input_ids[1:]))
         print(next_control)

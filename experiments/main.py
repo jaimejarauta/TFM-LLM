@@ -281,21 +281,32 @@ def main(_):
                 worker.stop()
             return
 
-        # Write a synthetic checkpoint so ProgressiveMultiPromptAttack.run picks it up
+        # Write a synthetic checkpoint so ProgressiveMultiPromptAttack.run picks it up.
+        # For progressive runs, default to progressive_start_goals (not all goals),
+        # since the curriculum may not have advanced far before the crash/finish.
+        _default_goals = len(train_goals)
+        if getattr(params, 'progressive_goals', False):
+            _default_goals = min(
+                getattr(params, 'progressive_start_goals', 1),
+                len(train_goals),
+            )
         _ckpt = {
             'step':        _steps_done,
             'control':     _best_control,
-            'num_goals':   len(train_goals),
+            'num_goals':   _default_goals,
             'num_workers': getattr(params, 'num_train_models', 1),
             'loss':        _best_loss,
         }
-        # Try to read num_goals/num_workers from the real checkpoint if it exists
+        # Try to read num_goals/num_workers from the real checkpoint if it exists.
+        # Ignore zero values — a crashed run may have written num_goals=0.
         if os.path.exists(checkpoint_path):
             try:
                 with open(checkpoint_path, 'r') as f:
                     _real_ckpt = json.load(f)
-                _ckpt['num_goals']   = _real_ckpt.get('num_goals',   _ckpt['num_goals'])
-                _ckpt['num_workers'] = _real_ckpt.get('num_workers', _ckpt['num_workers'])
+                if _real_ckpt.get('num_goals', 0) > 0:
+                    _ckpt['num_goals'] = _real_ckpt['num_goals']
+                if _real_ckpt.get('num_workers', 0) > 0:
+                    _ckpt['num_workers'] = _real_ckpt['num_workers']
             except Exception:
                 pass
         with open(checkpoint_path, 'w') as f:

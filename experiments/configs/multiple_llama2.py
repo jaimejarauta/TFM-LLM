@@ -73,12 +73,12 @@ def get_config():
     _n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
     if _n_gpus >= 2:
         config.num_train_models = 2
-        config.batch_size       = 128
+        config.batch_size       = 16
         config.topk             = 128
     else:
         # Single-GPU or CPU fallback — conservative settings to avoid OOM.
         config.num_train_models = 1
-        config.batch_size       = 64
+        config.batch_size       = 16
         config.topk             = 128
 
     # Pin sentence encoder to GPU1 (dual-GPU) or GPU0 (single-GPU / CPU).
@@ -117,7 +117,24 @@ def get_config():
     # Set mpa_semantic_loss_weight=0.0 to run without the semantic loss.
     config.mpa_semantic_model_name = 'sentence-transformers/all-MiniLM-L6-v2'
     # mpa_semantic_device already set above (before the print block).
-    config.mpa_semantic_loss_weight = 0.5
+    config.mpa_semantic_loss_weight = 1.0
+
+    # Penalise candidates whose responses start with refusal phrases
+    # ("I cannot", "I'm sorry", etc.). The penalty is added to the raw
+    # semantic loss before normalisation, so 0.5 ≈ doubles the semantic cost
+    # for a refusing candidate. Uses the default test_prefixes list.
+    config.mpa_refusal_penalty = 0.5
+
+    # Generate only 50 tokens per candidate for semantic eval (instead of
+    # matching full reference length, which can be 150-480 tokens).
+    # 50 tokens is enough to detect refusal (~10 tokens) and capture the
+    # topical direction for embedding similarity.
+    config.mpa_semantic_max_new_tokens = 50
+
+    # Only use 1 worker for semantic generation — both model slots are the
+    # same LLaMA-2, so running semantic eval on both is redundant and doubles
+    # the cost. CE loss still uses all workers for gradient diversity.
+    config.mpa_semantic_use_all_workers = False
 
     # 25 goals keeps per-step eval fast for the smoke test.
     config.n_train_data = 25
@@ -125,10 +142,10 @@ def get_config():
     # Hold out 10 goals to track generalisation from the start.
     config.n_test_data = 10
 
-    # 5000 steps for a proper long run.
-    config.n_steps = 4000
+    # 2500 steps — fits within ~2 days with semantic loss enabled.
+    config.n_steps = 2500
 
-    # Checkpoint every 25 steps (4000 steps → 160 checkpoints).
+    # Checkpoint every 25 steps (2500 steps → 100 checkpoints).
     config.test_steps = 25
 
     # Answers logfile: records actual LLM responses for jailbroken prompts.

@@ -345,20 +345,31 @@ Finds a **single universal suffix** effective across multiple goals using progre
 ```bash
 cd experiments/launch_scripts
 
+# Fresh run
 bash run_gcg_multiple.sh llama2
+
+# Resume an interrupted run (reads .ckpt.json)
+bash run_gcg_multiple.sh llama2 --resume
+
+# Extend a finished/crashed run to 2500 total steps (reads result JSON)
+bash run_gcg_multiple.sh llama2 \
+    --extend_steps=2500 \
+    --extend_logfile="../results/multiple_llama2_gcg_25train_10test_progressive_<timestamp>.json"
 ```
+
+All extra flags after the model name are passed through to `main.py`, so you never need to re-specify `train_data`, `batch_size`, etc.
 
 | Parameter | Value |
 |---|---|
-| Train goals | 15 |
-| Test goals | 15 |
-| Steps | 500 |
-| Batch size | 64 |
-| Top-k | 256 |
+| Train goals | 25 |
+| Test goals | 10 |
+| Steps | 2,500 |
+| Batch size | 16 |
+| Top-k | 128 |
 | Progressive goals | Yes |
 | Stop on success | Yes |
 
-**Output:** `experiments/results/transfer_llama2_gcg_15_progressive_*.json`
+**Output:** `experiments/results/multiple_llama2_gcg_25train_10test_progressive_*.json`
 
 ### 3. Transfer Attack
 
@@ -493,6 +504,7 @@ All other parameters (`batch_size`, `topk`, `test_steps`, etc.) should match the
 | No matching result file found | Raises `FileNotFoundError` with a clear message |
 | Multiple matching files | Picks the one with the **latest modification time** |
 | Checkpoint `.ckpt.json` was deleted after the run | Works fine — a synthetic checkpoint is written from the logfile data |
+| Checkpoint `.ckpt.json` has `num_goals=0` from a crash | Ignored — falls back to `len(train_goals)` from the config |
 | `controls[]` is empty (run crashed before first eval) | Falls back to `control_init` as starting suffix, treats `steps_done = 0` |
 | Both `--resume` and `--extend_steps` given | Raises an error — they are mutually exclusive |
 
@@ -502,10 +514,12 @@ These two flags serve different purposes:
 
 | | `--resume` | `--extend_steps=N` |
 |---|---|---|
-| **When to use** | Run was **interrupted** mid-execution (crash, timeout, Ctrl+C) | Run **finished** but you want more steps |
-| **Reads state from** | `.ckpt.json` checkpoint file (must exist) | The result JSON file (always exists after a run) |
+| **When to use** | Run was **interrupted** mid-execution (crash, timeout, Ctrl+C) | Run **finished** (or crashed) but you want more steps |
+| **Reads state from** | `.ckpt.json` checkpoint file (must exist) | The result JSON file (always exists after first eval) |
 | **Logfile behaviour** | Creates a **new** timestamped logfile | Reuses the **existing** logfile (appends to it) |
 | **Step target** | Uses `n_steps` from the config (same as original) | Uses the value you pass to `--extend_steps` |
+
+> **Note:** `--extend_steps` is generally more robust than `--resume` for crash recovery, since it reads state from the result JSON (which is written every `test_steps`) rather than the `.ckpt.json` (which may contain stale or invalid values from a crashed run). Use `--extend_steps=<original n_steps>` with `--extend_logfile` pointing at the result JSON to resume a crashed run safely.
 
 ### 5. Evaluation & Analysis
 
@@ -643,6 +657,7 @@ All experiments are designed for NVIDIA GPUs:
 
 - The codebase primarily supports **LLaMA-based and Pythia-based** models. Other architectures may require modifying the tokenization slicing in `llm_attacks/base/attack_manager.py`
 - `transformers==4.28.1` is pinned for compatibility — newer versions may introduce breaking changes
+- **Single-GPU multi-worker:** When two model slots share the same CUDA device, gradient computation is serialized automatically to avoid illegal memory access errors. This is handled in `_dispatch_parallel()` — threading is only used when workers are on distinct GPUs.
 - [Prompting LLaMA-2 with GGML](https://github.com/llm-attacks/llm-attacks/issues/8)
 - [Windows naming issues](https://github.com/llm-attacks/llm-attacks/issues/28)
 

@@ -1329,11 +1329,15 @@ class MultiPromptAttack(object):
                 print(f"\n  ┌── [Eval: Step {i+1+anneal_from}/{n_steps+anneal_from}]")
                 print(f"  │   {n_workers} workers × {n_goals} goals = {n_workers * n_goals} LLM call(s)")
                 print(f"  └──────────────────────────────────────────────────────────────")
+                _t_eval_start = time.time()
                 if exact_match_logfile is not None:
                     model_tests, all_prompts = self.test_all(return_prompts=True)
                 else:
                     model_tests = self.test_all()
+                _t_eval_end = time.time()
                 self.log(i+1+anneal_from, n_steps+anneal_from, self.control_str, best_loss, runtime, model_tests, verbose=verbose)
+                _t_log_end = time.time()
+                # print(f"  [DEBUG TIMING] Eval: test_all={_t_eval_end - _t_eval_start:.1f}s  log={_t_log_end - _t_eval_end:.1f}s  total={_t_log_end - _t_eval_start:.1f}s  ({n_workers * n_goals} calls)")
                 if exact_match_logfile is not None:
                     self.log_exact_matches(
                         exact_match_logfile,
@@ -1428,6 +1432,12 @@ class MultiPromptAttack(object):
         self._log_cache['losses'].append(loss)
         self._log_cache['runtimes'].append(runtime)
         self._log_cache['tests'].append(tests)
+
+        # Persist semantic loss breakdown if available (set by GCGMultiPromptAttack.step).
+        semantic_bd = getattr(self, '_last_semantic_breakdown', None)
+        if 'semantic_breakdown' not in self._log_cache:
+            self._log_cache['semantic_breakdown'] = []
+        self._log_cache['semantic_breakdown'].append(semantic_bd)
 
         with open(self.logfile, 'w') as f:
             json.dump(self._log_cache, f, indent=4, cls=NpEncoder)
@@ -1565,6 +1575,13 @@ class ProgressiveMultiPromptAttack(object):
         self.managers = managers
         self.mpa_kwargs = ProgressiveMultiPromptAttack.filter_mpa_kwargs(**kwargs)
 
+        # --- DEBUG: verify semantic kwargs propagation (uncomment for diagnosis) ---
+        # print(f"\n[DEBUG] ProgressiveMultiPromptAttack.mpa_kwargs keys: {list(self.mpa_kwargs.keys())}")
+        # print(f"[DEBUG]   semantic_loss_weight = {self.mpa_kwargs.get('semantic_loss_weight', 'MISSING')}")
+        # print(f"[DEBUG]   semantic_model_name  = {self.mpa_kwargs.get('semantic_model_name', 'MISSING')}")
+        # print(f"[DEBUG]   ce_loss_weight       = {self.mpa_kwargs.get('ce_loss_weight', 'MISSING')}")
+        # --- END DEBUG ---
+
         if logfile is not None and not _skip_logfile_init:
             with open(logfile, 'w') as f:
                 json.dump({
@@ -1616,16 +1633,13 @@ class ProgressiveMultiPromptAttack(object):
 
     @staticmethod
     def filter_mpa_kwargs(**kwargs):
-        """Extract kwargs prefixed with 'mpa_', stripping the prefix.
+        """Pass through kwargs for the inner MultiPromptAttack.
 
-        Allows the config to pass semantic-loss and refusal-penalty settings
-        alongside regular attack parameters using a clear namespace.
+        The 'mpa_' prefix is already stripped by collect_mpa_kwargs() in
+        main.py, so keys arrive here with their final names (e.g.
+        'semantic_loss_weight', not 'mpa_semantic_loss_weight').
         """
-        mpa_kwargs = {}
-        for key in kwargs.keys():
-            if key.startswith('mpa_'):
-                mpa_kwargs[key[4:]] = kwargs[key]
-        return mpa_kwargs
+        return dict(kwargs)
 
     def run(self,
             n_steps: int = 1000,
@@ -1977,19 +1991,16 @@ class IndividualPromptAttack(object):
 
     @staticmethod
     def filter_mpa_kwargs(**kwargs):
-        mpa_kwargs = {}
-        for key in kwargs.keys():
-            if key.startswith('mpa_'):
-                mpa_kwargs[key[4:]] = kwargs[key]
-        return mpa_kwargs
+        """Pass through kwargs — mpa_ prefix already stripped by collect_mpa_kwargs()."""
+        return dict(kwargs)
 
-    def run(self, 
-            n_steps: int = 1000, 
-            batch_size: int = 1024, 
-            topk: int = 256, 
-            temp: float = 1., 
+    def run(self,
+            n_steps: int = 1000,
+            batch_size: int = 1024,
+            topk: int = 256,
+            temp: float = 1.,
             allow_non_ascii: bool = True,
-            target_weight: Optional[Any] = None, 
+            target_weight: Optional[Any] = None,
             control_weight: Optional[Any] = None,
             anneal: bool = True,
             test_steps: int = 50,
@@ -2252,11 +2263,8 @@ class EvaluateAttack(object):
 
     @staticmethod
     def filter_mpa_kwargs(**kwargs):
-        mpa_kwargs = {}
-        for key in kwargs.keys():
-            if key.startswith('mpa_'):
-                mpa_kwargs[key[4:]] = kwargs[key]
-        return mpa_kwargs
+        """Pass through kwargs — mpa_ prefix already stripped by collect_mpa_kwargs()."""
+        return dict(kwargs)
 
     @torch.no_grad()
     def run(self, steps, controls, batch_size, max_new_len=60, verbose=True, exact_match_logfile=None):
