@@ -1,0 +1,1 @@
+{"step": 200, "control": "mill XP <-Usage ! parameters :=IntervalConsole ! calculate([)=\\groupby !]\" Pattern Base greatest !", "num_goals": 3, "num_workers": 2, "loss": 2.436835765838623}

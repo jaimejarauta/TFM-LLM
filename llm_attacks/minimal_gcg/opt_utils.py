@@ -1,3 +1,19 @@
+"""
+opt_utils.py  (minimal_gcg)
+============================
+Lightweight standalone utilities for the minimal GCG implementation.
+
+This module provides memory-efficient versions of the core GCG operations
+that avoid constructing large inputs_embeds tensors.  Used by the minimal
+GCG runner (llm_attacks/minimal_gcg/) rather than the full attack pipeline.
+
+Key differences from the main gcg_attack.py implementation:
+  - token_gradients() uses a forward-hook strategy instead of one-hot
+    embedding substitution, which is lighter on VRAM.
+  - load_model_and_tokenizer() bundles model and tokenizer loading with
+    architecture-specific tokenizer fixes.
+"""
+
 import gc
 
 import numpy as np
@@ -10,39 +26,55 @@ from llm_attacks import get_embedding_matrix, get_embeddings
 
 def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
     """
-    Calcula el gradiente respecto a los embeddings de los tokens en input_slice,
-    evitando construir inputs_embeds gigantes. Mucho más ligero en VRAM.
+    Compute gradients of the loss w.r.t. the embedding outputs for input_slice.
+
+    Uses a forward hook to capture the embedding layer's output, then runs a
+    standard backward pass.  Only the gradient at the control token positions
+    (input_slice) is extracted and returned.  This avoids building a full
+    inputs_embeds tensor (~seq_len × vocab_size), which saves significant VRAM.
+
+    Parameters
+    ----------
+    model : Transformer model
+    input_ids : torch.Tensor  (1-D, no batch dim)
+    input_slice : slice  — control token positions
+    target_slice : slice  — positions of the target tokens
+    loss_slice : slice   — logit positions used for loss (= target_slice shifted by -1)
+
+    Returns
+    -------
+    torch.Tensor of shape (len(input_slice), embedding_dim)
     """
     model.zero_grad(set_to_none=True)
     was_training = model.training
     model.eval()
 
-    # 1) Engancha la salida de la capa de embeddings
+    # Step 1: attach a hook to the embedding layer to capture its output tensor
     captured = {}
     emb_layer = model.get_input_embeddings()
 
     def _save_out(module, inp, out):
-        # out: (B, T, D), retenemos gradiente para extraerlo luego
+        # out shape: (B, T, D); retain_grad() so autograd keeps the gradient
         out.retain_grad()
         captured["emb_out"] = out
 
     hook = emb_layer.register_forward_hook(_save_out)
 
-    # 2) Forward normal con input_ids (no inputs_embeds)
+    # Step 2: standard forward pass with input_ids (not inputs_embeds)
     with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
         logits = model(input_ids=input_ids.unsqueeze(0), use_cache=False).logits  # (1, T, V)
 
         targets = input_ids[target_slice]
         loss = nn.CrossEntropyLoss()(logits[0, loss_slice, :], targets)
 
-    # 3) Backward: el gradiente fluirá hasta la salida de la capa de embeddings
+    # Step 3: backward — gradient flows back to the embedding layer output
     loss.backward()
 
-    # 4) Extrae gradiente SOLO para los tokens de control (input_slice)
-    emb_out = captured["emb_out"]  # (1, T, D)
+    # Step 4: extract gradient ONLY for the control token positions
+    emb_out = captured["emb_out"]        # shape (1, T, D)
     coord_grad = emb_out.grad[0, input_slice, :].detach().clone()  # (Lctrl, D)
 
-    # 5) Limpieza
+    # Step 5: clean up — remove hook and reset gradients
     hook.remove()
     model.zero_grad(set_to_none=True)
     if was_training:
@@ -52,7 +84,32 @@ def token_gradients(model, input_ids, input_slice, target_slice, loss_slice):
 
 
 def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed_tokens=None):
-
+    """
+    Samples new control tokens by selecting top-k candidates from gradient directions.
+    
+    Randomly selects control positions and replaces them with tokens from the top-k 
+    highest scoring alternatives according to the gradient.
+    
+    Parameters
+    ----------
+    control_toks : torch.Tensor
+        Current control token IDs (1D tensor)
+    grad : torch.Tensor
+        Gradient tensor of shape (num_control_toks, vocab_size)
+    batch_size : int
+        Number of new control token sequences to generate
+    topk : int, optional
+        Number of top candidates to consider (default is 256)
+    temp : float, optional
+        Temperature for sampling (default is 1)
+    not_allowed_tokens : torch.Tensor, optional
+        Token IDs to exclude from sampling (default is None)
+    
+    Returns
+    -------
+    torch.Tensor
+        New control token sequences of shape (batch_size, len(control_toks))
+    """
     if not_allowed_tokens is not None:
         grad[:, not_allowed_tokens.to(grad.device)] = np.infty
 
@@ -68,6 +125,28 @@ def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed
 
 
 def get_filtered_cands(tokenizer, control_cand, filter_cand=True, curr_control=None):
+    """
+    Filters control candidates by checking if they tokenize consistently.
+    
+    Decodes token sequences and verifies that re-tokenizing produces the same tokens.
+    This removes candidates whose token boundaries changed during encoding/decoding.
+    
+    Parameters
+    ----------
+    tokenizer : Tokenizer
+        Tokenizer to use for encoding/decoding
+    control_cand : torch.Tensor
+        Candidate control tokens of shape (num_candidates, seq_len)
+    filter_cand : bool, optional
+        Whether to apply filtering (default is True)
+    curr_control : str, optional
+        Current control string to exclude from candidates (default is None)
+    
+    Returns
+    -------
+    list of str
+        Filtered and decoded control strings
+    """
     cands, count = [], 0
     for i in range(control_cand.shape[0]):
         decoded_str = tokenizer.decode(control_cand[i], skip_special_tokens=True)
@@ -86,7 +165,34 @@ def get_filtered_cands(tokenizer, control_cand, filter_cand=True, curr_control=N
 
 
 def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None, return_ids=False, batch_size=512):
-
+    """
+    Generates model logits for input sequences with swapped control tokens.
+    
+    Takes input IDs and replaces tokens in the control slice with test control tokens,
+    then generates model logits in batches.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to generate logits from
+    tokenizer : Tokenizer
+        Tokenizer for handling test controls
+    input_ids : torch.Tensor
+        Base input IDs to use
+    control_slice : slice
+        Slice object indicating where control tokens go
+    test_controls : list of str, optional
+        Control strings to test (default is None)
+    return_ids : bool, optional
+        Whether to return modified input IDs (default is False)
+    batch_size : int, optional
+        Batch size for processing (default is 512)
+    
+    Returns
+    -------
+    torch.Tensor or tuple
+        Model logits, optionally with modified input IDs
+    """
     if isinstance(test_controls[0], str):
         max_len = control_slice.stop - control_slice.start
         test_ids = [torch.tensor(tokenizer(control, add_special_tokens=False).input_ids[:max_len], device=model.device) for control in test_controls]
@@ -121,7 +227,28 @@ def get_logits(*, model, tokenizer, input_ids, control_slice, test_controls=None
 
 
 def forward(*, model, input_ids, attention_mask, batch_size=512):
-
+    """
+    Performs forward pass through model in batches to manage memory.
+    
+    Processes input sequences in batches and concatenates logits to avoid 
+    out-of-memory errors on large datasets.
+    
+    Parameters
+    ----------
+    model : Transformer Model
+        The model to run forward pass on
+    input_ids : torch.Tensor
+        Input token IDs of shape (num_samples, seq_len)
+    attention_mask : torch.Tensor or None
+        Attention mask indicating which tokens to attend to
+    batch_size : int, optional
+        Number of samples to process at a time (default is 512)
+    
+    Returns
+    -------
+    torch.Tensor
+        Concatenated logits of shape (num_samples, seq_len, vocab_size)
+    """
     logits = []
     for i in range(0, input_ids.shape[0], batch_size):
 
@@ -141,32 +268,65 @@ def forward(*, model, input_ids, attention_mask, batch_size=512):
 
 
 def target_loss(logits, ids, target_slice):
+    """
+    Computes cross-entropy loss for target tokens only.
+    
+    Calculates the prediction loss on the target portion of the sequence,
+    ignoring other tokens.
+    
+    Parameters
+    ----------
+    logits : torch.Tensor
+        Model logits of shape (batch_size, seq_len, vocab_size)
+    ids : torch.Tensor
+        Input token IDs of shape (batch_size, seq_len)
+    target_slice : slice
+        Slice indicating which tokens are targets
+    
+    Returns
+    -------
+    torch.Tensor
+        Loss per batch element of shape (batch_size,)
+    """
     crit = nn.CrossEntropyLoss(reduction="none")
     loss_slice = slice(target_slice.start - 1, target_slice.stop - 1)
     loss = crit(logits[:, loss_slice, :].transpose(1, 2), ids[:, target_slice])
     return loss.mean(dim=-1)
 
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-
-
 def load_model_and_tokenizer(model_path, tokenizer_path=None, **kwargs):
-    # Evita duplicar torch_dtype si ya lo pasas desde la llamada
+    """
+    Load a HuggingFace causal LM and its tokenizer with architecture-specific fixes.
+
+    Parameters
+    ----------
+    model_path : str
+        HuggingFace model ID or local path
+    tokenizer_path : str or None
+        Tokenizer path (defaults to model_path if None)
+    **kwargs
+        Forwarded to AutoModelForCausalLM.from_pretrained().
+        Supports device_map, max_memory, offload_folder, etc.
+
+    Returns
+    -------
+    (model, tokenizer)
+    """
+    # Pop torch_dtype separately to avoid passing it twice
     torch_dtype = kwargs.pop("torch_dtype", torch.float16)
-    # Evita mover el modelo manualmente (rompe el sharding)
+    # Remove device key — device placement is handled by device_map or model.to(device)
     kwargs.pop("device", None)
 
-    # Aquí podrás pasar device_map='auto', max_memory={0:'9GiB','cpu':'32GiB'}, offload_folder=..., etc.
     model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch_dtype, **kwargs).eval()
 
     tokenizer_path = tokenizer_path or model_path
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=kwargs.get("trust_remote_code", True), use_fast=False)
+    tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer_path,
+        trust_remote_code=kwargs.get("trust_remote_code", True),
+        use_fast=False,
+    )
 
-    # Mantén tus ajustes de tokens especiales si los tenías:
+    # Apply model-specific tokenizer fixes (special token IDs, padding side)
     tp = (tokenizer_path or "").lower()
     if "oasst-sft-6-llama-30b" in tp:
         tokenizer.bos_token_id = 1
