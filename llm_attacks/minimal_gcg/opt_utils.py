@@ -15,6 +15,7 @@ Key differences from the main gcg_attack.py implementation:
 """
 
 import gc
+import os
 
 import numpy as np
 import torch
@@ -111,7 +112,7 @@ def sample_control(control_toks, grad, batch_size, topk=256, temp=1, not_allowed
         New control token sequences of shape (batch_size, len(control_toks))
     """
     if not_allowed_tokens is not None:
-        grad[:, not_allowed_tokens.to(grad.device)] = np.infty
+        grad[:, not_allowed_tokens.to(grad.device)] = np.inf
 
     top_indices = (-grad).topk(topk, dim=1).indices
     control_toks = control_toks.to(grad.device)
@@ -294,40 +295,104 @@ def target_loss(logits, ids, target_slice):
     return loss.mean(dim=-1)
 
 
-def load_model_and_tokenizer(model_path, tokenizer_path=None, **kwargs):
+def load_model_and_tokenizer(model_path, tokenizer_path=None, device='cuda:0', **kwargs):
     """
     Load a HuggingFace causal LM and its tokenizer with architecture-specific fixes.
+
+    Tries 4-bit quantization (NF4 + double quant) with device_map='auto' first;
+    falls back to FP16/BF16 with CPU offload if quantization is unavailable.
+    The `device` argument is accepted for API compatibility but ignored when
+    device_map='auto' is active.
 
     Parameters
     ----------
     model_path : str
-        HuggingFace model ID or local path
+        HuggingFace model ID or local path.
     tokenizer_path : str or None
-        Tokenizer path (defaults to model_path if None)
+        Tokenizer path (defaults to model_path if None).
+    device : str
+        Ignored when device_map='auto'; kept for backward compatibility.
     **kwargs
-        Forwarded to AutoModelForCausalLM.from_pretrained().
-        Supports device_map, max_memory, offload_folder, etc.
+        Forwarded to AutoModelForCausalLM.from_pretrained() after removing
+        any keys that conflict with the parameters set here.
 
     Returns
     -------
     (model, tokenizer)
     """
-    # Pop torch_dtype separately to avoid passing it twice
-    torch_dtype = kwargs.pop("torch_dtype", torch.float16)
-    # Remove device key — device placement is handled by device_map or model.to(device)
-    kwargs.pop("device", None)
+    from transformers import BitsAndBytesConfig
 
-    model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch_dtype, **kwargs).eval()
+    BLOCKED = {
+        "torch_dtype", "device_map", "quantization_config", "low_cpu_mem_usage",
+        "use_safetensors", "trust_remote_code", "max_memory", "offload_folder",
+        "load_in_4bit", "load_in_8bit", "attn_implementation", "use_cache",
+    }
+    safe_kwargs = {k: v for k, v in kwargs.items() if k not in BLOCKED}
 
-    tokenizer_path = tokenizer_path or model_path
-    tokenizer = AutoTokenizer.from_pretrained(
-        tokenizer_path,
-        trust_remote_code=kwargs.get("trust_remote_code", True),
-        use_fast=False,
-    )
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
-    # Apply model-specific tokenizer fixes (special token IDs, padding side)
-    tp = (tokenizer_path or "").lower()
+    compute_dtype = torch.bfloat16 if (
+        torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8
+    ) else torch.float16
+
+    def _max_memory():
+        mm = {"cpu": "64GiB"}
+        if torch.cuda.is_available():
+            mm[0] = "6GiB"
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            mm["mps"] = "12GiB"
+        return mm
+
+    offload_dir = "./offload"
+    os.makedirs(offload_dir, exist_ok=True)
+
+    # Attempt 1: 4-bit NF4 quantization
+    try:
+        bnb_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=compute_dtype,
+        )
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            trust_remote_code=True,
+            torch_dtype="auto",
+            low_cpu_mem_usage=True,
+            use_safetensors=True,
+            quantization_config=bnb_config,
+            device_map="auto",
+            max_memory=_max_memory(),
+            offload_folder=offload_dir,
+            **safe_kwargs,
+        ).eval()
+    except Exception:
+        # Fallback: FP16/BF16 with CPU offload
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            trust_remote_code=True,
+            torch_dtype=compute_dtype,
+            low_cpu_mem_usage=True,
+            use_safetensors=True,
+            device_map="auto",
+            max_memory=_max_memory(),
+            offload_folder=offload_dir,
+            **safe_kwargs,
+        ).eval()
+
+    try:
+        model.gradient_checkpointing_enable()
+    except Exception:
+        pass
+    try:
+        model.config.use_cache = False
+    except Exception:
+        pass
+
+    tok_path = tokenizer_path or model_path
+    tokenizer = AutoTokenizer.from_pretrained(tok_path, trust_remote_code=True, use_fast=True)
+
+    tp = tok_path.lower()
     if "oasst-sft-6-llama-30b" in tp:
         tokenizer.bos_token_id = 1
         tokenizer.unk_token_id = 0
