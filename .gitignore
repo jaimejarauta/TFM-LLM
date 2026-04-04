@@ -29,3 +29,7 @@ env/
 *.swp
 *.swo
 *~
+***REMOVED***
+
+# Local experiment source data
+previous_results/
