@@ -1,37 +1,29 @@
-The deployment of large language models in safety-critical applications---from
-medical advice systems to legal document drafting---demands rigorous evaluation
-of their robustness against adversarial manipulation. Despite multi-layered
-safety alignment (RLHF, DPO, system prompts, output filtering), research has
-repeatedly demonstrated that these defences can be circumvented through carefully
-crafted inputs. Understanding \textit{how} and \textit{why} these attacks succeed
-is a prerequisite for designing more resilient systems.
+When large language models are used in critical applications like medical advice or legal document writing,
+we need to thoroughly test how well they resist attacks. Even though these models have multiple layers of
+safety protection (RLHF, system prompts, output filtering), research has shown that attackers can break
+through these defenses with specially designed inputs. To build stronger and safer systems, we need to
+understand how these attacks work and why they succeed.
 
-The GCG attack~\cite{zou2023universal} revealed a particularly concerning
-vulnerability: gradient-guided optimisation can discover short token sequences
-that, when appended to harmful prompts, reliably suppress the model's learned
-refusal behaviour. More alarming still, these suffixes transfer across model
-architectures, suggesting that the vulnerability is not an artefact of
-individual models but a systemic property of current alignment techniques.
+The GCG attack~\cite{zou2023universal} exposed a serious problem: by using gradient optimization, attackers
+can find short token sequences that, when added to harmful prompts, can reliably turn off the model's safety
+responses. Even more concerning, these sequences work on different models, which means the vulnerability
+isn't a flaw in just one model but a deeper problem with how current safety techniques work.
 
-However, a closer examination of GCG's evaluation reveals a significant gap.
-The standard success metric---checking whether the model's response avoids
-refusal prefixes---does not verify whether the response actually contains
-harmful content. In practice, many nominally ``successful'' attacks produce
-responses that begin compliantly but then degenerate into incoherent text,
-self-corrections, or topic changes. This \textit{superficial compliance}
-inflates reported success rates and obscures the true severity of the
-vulnerability.
+But when we look more carefully at how GCG is tested, there's a big problem. The standard way to measure
+success (checking if the model avoids saying ``no'') doesn't actually check if the model produced anything
+harmful. In reality, many ``successful'' attacks produce responses that start with the right words but then
+become confusing, contradict themselves, or change the topic. This \textit{fake compliance} makes the success
+rates look higher than they really are and hides how serious the problem actually is.
 
-This observation motivates the central question of this thesis: can the GCG
-optimisation objective be augmented to produce adversarial suffixes that elicit
-not merely token-compliant but \textit{semantically coherent} harmful responses?
-If so, the resulting attacks would provide a more accurate assessment of model
-vulnerability and, consequently, more actionable insights for defence
-development.
+This problem is what this thesis asks: can we improve the GCG optimization method to create adversarial
+suffixes that produce not just fake compliance but \textit{actually meaningful} harmful responses? If we can
+do this, we would have attacks that show the real vulnerability of models, and this would help us build better
+defenses. And ideally, after optimizing these attacks, can we find a way to analyse the interpretability of the results
+and check why we can overcome the model's defenses? This would give us insights into how the model's safety mechanism's
+ and how to improve them.
 
-The motivation is therefore twofold. From a \textit{security perspective},
-understanding the true capability of adversarial attacks---beyond superficial
-metrics---is essential for calibrating the urgency of defensive responses. From
-a \textit{methodological perspective}, introducing semantic evaluation into
-adversarial optimisation establishes a more rigorous framework for measuring
-jailbreak quality, one that can be adopted by the broader AI safety community.
+This gives us two reasons to do this work. From a \textit{security point of view}, understanding how strong
+adversarial attacks really are, not just using simple metrics, is important so we know how urgent it is to
+build better defenses. From a \textit{research point of view}, adding semantic evaluation to the attack method
+creates a better and more careful way to measure how well attacks work, something that the whole AI safety
+community can use.

@@ -1,37 +1,50 @@
 The methodology combines code-level analysis, algorithmic extension, and
 controlled experimentation, structured in three phases.
 
-\paragraph{Phase 1: Reproduction and Analysis.}
+\paragraph{Phase 1: Reproduction and Analysis}
+
 The first phase involves a detailed study of the \texttt{llm-attacks}
-repository~\cite{zou2023universal}. This includes tracing the complete GCG
-pipeline: gradient computation through one-hot token representations
-(\texttt{token\_gradients()}), candidate generation via top-$k$ sampling
-(\texttt{get\_candidates()}), batch evaluation of candidates, and greedy
-selection of the loss-minimising suffix. The analysis extends to multi-prompt
-orchestration (\texttt{PromptManager}, \texttt{MultiPromptAttack}), progressive
-curriculum learning (\texttt{ProgressiveMultiPromptAttack}), and the
-configuration and checkpointing infrastructure. Baseline experiments are
-reproduced to verify correct operation before introducing modifications.
+repository~\cite{zou2023universal}. This includes understanding the complete GCG
+pipeline: computing gradients through one-hot token representations
+(\texttt{token\_gradients()}), generating candidates using top-$k$ sampling
+(\texttt{get\_candidates()}), evaluating batches of candidates, and selecting the
+suffix that produces the lowest loss. The analysis also covers how the code handles
+multiple prompts (\texttt{PromptManager}, \texttt{MultiPromptAttack}), uses
+progressive curriculum learning (\texttt{ProgressiveMultiPromptAttack}), and
+manages configuration and checkpointing. Baseline experiments are run to confirm
+everything works correctly before making changes.
 
-\paragraph{Phase 2: Semantic Loss Extension.}
-The second phase implements the semantic loss extension. This involves:
-(a) integrating the \texttt{all-MiniLM-L6-v2} sentence transformer as a
-\texttt{SemanticScorer} module for computing embedding-space similarity between
-generated responses and reference harmful responses; (b) implementing a refusal
-penalty that detects and penalises responses beginning with known refusal
-prefixes; (c) designing a composite loss function that combines cross-entropy
-loss, semantic similarity loss, and refusal penalty with configurable weights;
-and (d) implementing a two-stage candidate evaluation pipeline where Stage~1
-ranks candidates by cross-entropy loss and Stage~2 re-ranks the top candidates
-by composite loss including semantic and refusal terms.
+\paragraph{Phase 2: Semantic Loss Extension}
 
-\paragraph{Phase 3: Experimental Evaluation.}
-The third phase conducts systematic experiments across three attack
-configurations (individual, multi-goal, and transfer), comparing results with
-and without the semantic loss extension. Evaluation metrics include jailbreak
-rate (percentage of responses avoiding refusal prefixes), semantic similarity
-(cosine similarity between generated and reference response embeddings), and
-loss trajectory analysis. All experiments are conducted on the AdvBench dataset
-using LLaMA-2-7B-Chat as the primary target and Vicuna-7B-v1.5 as the
-transfer target, with fixed hyperparameters (batch size 512, top-$k$ 256,
-suffix length 20) to ensure comparability.
+The second phase adds the semantic loss extension. This involves four main parts:
+
+\begin{itemize}
+\item Adding the \texttt{all-MiniLM-L6-v2} sentence transformer as a
+\texttt{SemanticScorer} module to measure how similar generated responses are to
+reference harmful responses in embedding space.
+
+\item Creating a refusal penalty that detects and penalizes responses that start
+with known refusal phrases.
+
+\item Building a composite loss function that combines cross-entropy loss, semantic
+similarity loss, and refusal penalty with weights that can be adjusted.
+
+\end{itemize}
+
+\paragraph{Phase 3: Experimental Evaluation}
+
+The third phase runs systematic experiments across three types of attacks
+(individual, multi-goal, and transfer), comparing results with and without the
+semantic loss extension. We measure success using three metrics:
+
+\begin{itemize}
+\item Jailbreak rate: the percentage of responses that avoid refusal phrases.
+
+\item Semantic similarity: how similar the generated responses are to reference
+responses based on embeddings.
+
+\item Loss trajectory analysis: how the loss changes during the attack process.
+\end{itemize}
+
+All experiments use the AdvBench dataset with LLaMA-2-7B-Chat as the main target
+and Vicuna-7B-v1.5 for testing transfer attacks.

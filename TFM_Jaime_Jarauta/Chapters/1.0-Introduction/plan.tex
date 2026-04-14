@@ -1,48 +1,54 @@
-The development of this project follows a structured timeline organised in
+The development of this project follows a structured timeline organized in
 monthly milestones.
 
 \begin{itemize}
 
-\item \textbf{March 2026: Literature Review and Repository Analysis.}
-Study the GCG paper~\cite{zou2023universal} and related work on adversarial
-attacks, LLM alignment, and sentence embeddings. Analyse the
-\texttt{llm-attacks} repository architecture, tracing the full attack pipeline
-from configuration to result output. Set up the development environment,
-install dependencies, and configure GPU access.
+\item \textbf{November 2025: Literature Review and Repository Analysis}
 
-\item \textbf{April 2026: Baseline Reproduction.}
-Reproduce baseline GCG attack results on the AdvBench dataset using
-LLaMA-2-7B-Chat. Verify that individual, multi-goal, and transfer attack
-modes produce results consistent with the original paper. Document any
-discrepancies and establish reference benchmarks for comparison.
+Read the GCG paper~\cite{zou2023universal} and other research on adversarial
+attacks, LLM safety, and sentence embeddings. Understand the structure of the
+\texttt{llm-attacks} repository by studying the attack pipeline from start to
+finish. Set up the development environment, install all needed packages, and
+configure access to GPU resources.
 
-\item \textbf{May 2026: Semantic Loss Extension Implementation.}
-Implement the \texttt{SemanticScorer} module, refusal penalty term, and
-composite loss function. Design and implement the two-stage candidate
-evaluation pipeline. Integrate all components into the existing GCG
-optimisation loop with configurable parameters.
+\item \textbf{December 2026: Baseline Reproduction}
 
-\item \textbf{June 2026: Experimentation Infrastructure.}
-Develop experiment configuration templates, launch scripts for parallel
-execution, and structured logging. Implement checkpoint and resume
-functionality for long-running transfer attacks. Create evaluation scripts
-for computing metrics and generating visualisations.
+Run the GCG attack on the AdvBench dataset using LLaMA-2-7B-Chat to reproduce
+the original results. Check that individual attacks, multi-goal attacks, and
+transfer attacks produce similar results to the original paper. Document any
+differences and establish baseline results for comparison.
 
-\item \textbf{July 2026: Experimental Campaign.}
-Execute the full experimental campaign: individual attacks (100 goals,
-2{,}000 steps each), multi-goal progressive attacks (25 training goals,
-5{,}000 steps), and transfer attacks (LLaMA-2 to Vicuna, 20{,}000 steps).
-Run ablation studies varying semantic loss weight and refusal penalty weight.
+\item \textbf{January 2026: Semantic Loss Extension Implementation}
 
-\item \textbf{August 2026: Analysis and Interpretation.}
-Analyse experimental results: compute jailbreak rates, semantic similarity
-distributions, and loss trajectories. Generate embedding visualisations
-(UMAP plots) and qualitative examples. Compare results across attack modes
-and with/without semantic loss extension.
+Build the \texttt{SemanticScorer} module, the refusal penalty, and the composite
+loss function. Integrate all these new components into the existing GCG attack code with
+adjustable parameters.
 
-\item \textbf{September 2026: Documentation and Final Report.}
-Write the thesis document, including all chapters from introduction through
-conclusions. Review for technical accuracy, consistency, and completeness.
-Prepare the final defence presentation.
+\item \textbf{February 2026: Experimentation Infrastructure}
+
+Create configuration templates for experiments, launch scripts that can run
+multiple experiments in parallel, and logging systems. Add the ability to save
+and restart long-running transfer attacks. Build scripts to compute metrics and
+create visualizations.
+
+\item \textbf{March 2026: Experimental Campaign}
+
+Run all the experiments: individual attacks (100 goals, 2{,}000 steps each),
+multi-goal attacks (25 goals, 5{,}000 steps), and transfer attacks (LLaMA-2 to
+Vicuna, 20{,}000 steps). Test different values for the semantic loss weight and
+refusal penalty weight. Do it on IIT's Rudger GPUs
+
+\item \textbf{April 2026: Analysis and Interpretation}
+
+Analyze the experimental results by computing jailbreak rates, semantic similarity
+distributions, and loss trajectories. Create visualizations like plots and
+show example outputs. Compare results across different attack modes and with
+versus without the semantic loss extension.
+
+\item \textbf{May 2026: Documentation and Final Report}
+
+Write the complete thesis document, including all chapters from introduction to
+conclusions. Check for technical accuracy, consistency, and completeness.
+Prepare the presentation for the final defense.
 
 \end{itemize}

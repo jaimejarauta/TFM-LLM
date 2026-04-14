@@ -1,67 +1,137 @@
-Safety alignment training has emerged as the primary method for steering
-pre-trained language models toward outputs that are helpful, harmless,
-and honest. While the objectives of such training are straightforward,
-the technical implementations have evolved considerably over the past
-two years, each new approach offering different trade-offs between
-alignment quality, training stability, and computational cost. A comprehensive
-understanding of these techniques is essential for interpreting both the
-robustness and the vulnerabilities of the models that form the targets of this
-work.
+Safety alignment training is now the main way to make language models produce
+helpful, safe, and honest outputs. The goal is straightforward, but the ways to
+achieve it have changed a lot over recent years. Each new method has different
+advantages and disadvantages in terms of how well it works, how stable the
+training is, and how much computing power it needs. Understanding these different
+techniques is important for knowing both how safe and how vulnerable the models
+are in this research.
 
-The foundational alignment approach, established at scale by \citeauthor{ouyang2022training}
-in the InstructGPT work~\cite{ouyang2022training}, combines supervised fine-tuning
-(SFT) with reinforcement learning from human feedback (RLHF). The process
-unfolds in three stages. First, a curated dataset of human-written
-instruction-response pairs is collected, and the base model is fine-tuned
-via standard cross-entropy loss to imitate this behavior, producing an SFT
-model. Second, a separate reward model is trained on a dataset of pairwise
-comparisons between model-generated responses, where human annotators indicate
-which output better aligns with the alignment objectives. This reward model
-learns to assign scalar scores reflecting human preferences. Third, the
-language model is optimised using Proximal Policy Optimisation (PPO)~\cite{schulman2017proximal},
-an on-policy reinforcement learning algorithm, to
-maximise the reward signal whilst maintaining parameter proximity to the SFT
-model via a Kullback-Leibler divergence penalty. This three-stage pipeline has
-proven highly effective and has become the de facto standard for deploying
-large-scale language models.
+The original alignment method, introduced by \citeauthor{ouyang2022training} in the
+InstructGPT work~\cite{ouyang2022training}, combines supervised fine-tuning (SFT)
+with learning from human feedback (RLHF). This process has three stages:
 
-An alternative approach, Constitutional AI~\cite{bai2022constitutional}, reduces
-the dependence on human preference annotations by leveraging language models
-themselves to provide alignment feedback. In this framework, a model is provided
-with a set of natural-language principles---a ``constitution''---that define
-the desired behaviour (e.g., ``The model should be helpful and harmless'').
-The model is then prompted to critique its own outputs according to these
-principles and to revise them accordingly. This self-critique loop is performed
-at scale with minimal human involvement, and the resulting critiques and revisions
-serve as synthetic preference data. Subsequent fine-tuning on this data yields
-a model aligned with the constitutional principles, substantially reducing annotation
-burden whilst maintaining competitive alignment quality.
+\begin{itemize}
+\item A dataset of instruction-response pairs written by humans is collected. The
+base model is then fine-tuned on this data to learn to copy this behavior,
+creating an initial model.
 
-More recently, Direct Preference Optimisation (DPO)~\cite{rafailov2023direct}
-has simplified the RLHF pipeline by deriving a closed-form objective that directly
-optimises the language model on preference pairs without requiring an explicit
-reward model or reinforcement learning loop. DPO reframes preference learning as
-a supervised classification problem in which the model is optimised to assign
-higher likelihood to preferred completions and lower likelihood to dispreferred
-ones, subject to an implicit reward regularisation term. Empirically, DPO achieves
-alignment quality comparable to or exceeding RLHF with reduced computational cost
-and improved training stability.
+\item A separate reward model is trained to learn human preferences. This is done
+by showing the reward model pairs of responses and having humans say which one is
+better. The reward model learns to give scores that match human preferences.
 
-Orthogonal to these parameter-level alignment techniques, deployed systems typically
-incorporate system prompts as an additional layer of behavioural control. A system
-prompt is a privileged text prepended to every user interaction that instructs the
-model to adopt a specific persona, respect content boundaries, or refuse requests
-outside a defined scope. This mechanism provides an operator-facing guardrail that
-complements weight-level alignment and is a standard feature of commercial deployments.
+\item The language model is updated using PPO (Proximal Policy Optimization)~\cite{schulman2017proximal},
+a reinforcement learning method that adjusts the model step by step to improve based on the reward scores.
+PPO prevents the model from changing too much in each update, keeping it close to the original SFT model
+while still improving to match human preferences better.
+\end{itemize}
 
-Despite these diverse technical approaches, a crucial empirical observation unifies
-them: aligned models reliably refuse harmful requests when posed in standard natural-language
-form. This behaviour is not, however, a structural invariant enforced by an external
-mechanism. Rather, it emerges from a learned statistical bias in the conditional probability
-distribution: given an input classified as harmful, the model assigns substantially higher
-probability to refusal-indicating tokens than to compliant ones. Critically, this probability
-redistribution is context-dependent and soft. It is not a hard constraint, but a learned prior
-that can in principle be shifted by altering the input context. This property---that alignment
-exists as a learned probability bias rather than a structural gate---creates a vulnerability
-that adversarial suffix attacks exploit by constructing prompts that shift the conditional
-distribution away from the refusal prior toward compliance.
+This three-stage process has worked very well and is now the standard method for
+training large language models.
+
+Another approach is Constitutional AI~\cite{bai2022constitutional}, which reduces
+the need for human feedback by using the model itself to provide alignment
+guidance. In this method, the model is given a set of natural language rules,
+called a ``constitution'', that describe the desired behavior (like ``Be helpful
+and harmless''). The model is then asked to evaluate its own outputs based on
+these rules and to fix them if needed. This self-evaluation process happens at
+large scale with very little human help. The corrected outputs are then used as
+training data to further improve the model. This approach reduces the amount of
+human work needed while still achieving good alignment results.
+
+More recently, Direct Preference Optimization (DPO)~\cite{rafailov2023direct} has
+made the training process simpler. Instead of using a separate reward model and
+reinforcement learning, DPO directly trains the language model to prefer good
+outputs over bad ones. It treats this as a classification problem where the model
+learns to give higher scores to preferred completions and lower scores to
+worse ones. DPO produces similar or better results than RLHF but uses less
+computation and is more stable to train.
+
+In addition to these alignment methods, deployed systems also use system prompts as
+an extra layer of control. A system prompt is a hidden instruction added to the
+beginning of every conversation. It tells the model what role to play, what topics
+to avoid, and what requests to refuse. This system prompt works together with the
+alignment training to create multiple layers of safety and is used by all major
+commercial models.
+
+Even though these methods are different, they all share one important property:
+aligned models consistently refuse harmful requests when asked directly. However,
+this refusal is not a hard rule built into the model; instead, it is a learned
+behavior based on probability distributions. When the model sees a harmful request,
+it is more likely to output refusal words like ``I cannot'' than to comply. The key
+insight is that this is not a permanent rule; it depends on the input context. By
+changing the input in the right way, it is possible to shift what the model is likely
+to output from refusing to complying. This is exactly what adversarial suffix attacks
+do: they modify the input in a way that pushes the model away from refusing and
+toward complying.
+
+Figure~\ref{fig:alignment_methods} provides a visual overview of the three main
+alignment approaches and their key characteristics.
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.95\textwidth}{!}{
+\begin{tikzpicture}[
+    method/.style={draw, rounded corners=5pt, minimum height=1.5cm,
+                   minimum width=2.8cm, text centered,
+                   font=\small\sffamily, thick, fill=#1},
+    step/.style={draw, rounded corners=3pt, minimum height=0.5cm,
+                 minimum width=2.3cm, text centered,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    label/.style={font=\footnotesize\sffamily},
+]
+
+% Title
+\node[font=\large\sffamily\bfseries] at (6, 5.5) {Alignment Training Methods};
+
+% RLHF Method
+\node[method=blue!15] (rlhf) at (1.5, 3.5) {RLHF};
+\node[step=blue!8] (rlhf1) at (1.5, 2.3) {SFT};
+\node[step=blue!8] (rlhf2) at (1.5, 1.3) {Reward Model};
+\node[step=blue!8] (rlhf3) at (1.5, 0.3) {PPO};
+\draw[arrow] (rlhf) -- (rlhf1);
+\draw[arrow] (rlhf1) -- (rlhf2);
+\draw[arrow] (rlhf2) -- (rlhf3);
+
+\node[label, align=center] at (1.5, -0.7) {\textbf{Standard}\\
+Uses human feedback\\
+More steps};
+
+% Constitutional AI Method
+\node[method=orange!15] (const) at (6, 3.5) {Constitutional AI};
+\node[step=orange!8] (const1) at (6, 2.3) {Set Rules};
+\node[step=orange!8] (const2) at (6, 1.3) {Self-Critique};
+\node[step=orange!8] (const3) at (6, 0.3) {Fine-tune};
+\draw[arrow] (const) -- (const1);
+\draw[arrow] (const1) -- (const2);
+\draw[arrow] (const2) -- (const3);
+
+\node[label, align=center] at (6, -0.7) {\textbf{Self-Guided}\\
+Model critiques itself\\
+Less human work};
+
+% DPO Method
+\node[method=green!15] (dpo) at (10.5, 3.5) {DPO};
+\node[step=green!8] (dpo1) at (10.5, 2.3) {Preference Data};
+\node[step=green!8] (dpo2) at (10.5, 1.3) {Direct Training};
+\draw[arrow] (dpo) -- (dpo1);
+\draw[arrow] (dpo1) -- (dpo2);
+
+\node[label, align=center] at (10.5, -0.7) {\textbf{Simplified}\\
+No reward model\\
+Faster to train};
+
+% System Prompts box
+\node[draw, rounded corners=5pt, minimum height=1cm, minimum width=11cm,
+      fill=gray!10, thick] at (6, -2.2) {\textbf{System Prompts:} An additional safety layer added to every conversation};
+
+\end{tikzpicture}
+}
+
+\caption{Overview of alignment training methods.}
+\label{fig:alignment_methods}
+\end{figure}
+
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{\Large CHECK THIS}}}
+\end{center}

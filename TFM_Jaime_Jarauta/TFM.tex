@@ -61,7 +61,7 @@
 }
 
 \usepackage[final]{pdfpages} % Includes pdfs directly, not as images
-\usepackage{lipsum} % Dummy text to test the design
+%\usepackage{lipsum} % Dummy text to test the design (unused - commented for faster builds)
 \usepackage[backend=biber,
             style=numeric,
             citestyle=numeric,
@@ -80,12 +80,15 @@
 \usepackage{anysize}
 \usepackage{ragged2e}
 
+% Dark mode (temporary - remove lines below to disable)
+\pagecolor[rgb]{0.15,0.15,0.15}
+\color[rgb]{0.9,0.9,0.9}
 
 % Specialised packages
 \usepackage{algorithm2e} % To write beautiful algorithms
 \usepackage{tikz} % Diagrams and figures
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc, backgrounds, decorations.pathreplacing}
-\usepackage{pgfplots} % Create native LaTeX looking plots (other backends are available)
+\usepackage{pgfplots} % Create native LaTeX plotting
 \pgfplotsset{compat=1.18}
 \usepackage{todonotes} % Graphically create TODO entries
 \usepackage{siunitx} % Write Units in accordance with the SI organization
@@ -277,20 +280,7 @@
         \section{Safety Alignment Techniques}
         \input{Chapters/2.0-Tools/safety-alignment-techniques}
 
-        \section{PyTorch and the HuggingFace Ecosystem}
-        \input{Chapters/2.0-Tools/pytorch-huggingface-ecosystem}
-
-        \section{Sentence Transformers}
-        \input{Chapters/2.0-Tools/sentence-transformers}
-
-        \section{FastChat and Conversation Templates}
-        \input{Chapters/2.0-Tools/fastchat-conversation-templates}
-
-        \section{AdvBench Dataset}
-        \input{Chapters/2.0-Tools/advbench-dataset}
-
-        \section{Development Environment (Git, Python, SLURM/GPU Cluster)}
-        \input{Chapters/2.0-Tools/development-environment}
+        \input{Chapters/2.0-Tools/tools}
 
     % Chapter 3 - State of the Art
     \chapter{State of the Art}\label{chap:Ch3}
