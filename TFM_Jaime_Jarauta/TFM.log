@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  14 APR 2026 15:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  14 APR 2026 16:35
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1712,7 +1712,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
  [7] [8
 
 ] (TFM.lof
-Underfull \hbox (badness 1275) in paragraph at lines 9--9
+Underfull \hbox (badness 1275) in paragraph at lines 10--10
  [][] [][]\T1/cmr/m/n/12 Module ar-chi-tec-ture and de-pen-dency graph. Solid a
 r-rows in-di-cate 
  []
@@ -1764,30 +1764,34 @@ Chat uses \T1/cmtt/m/n/12 [INST]...[/INST]
 
 [15]) [16]
 Chapter 3.
-(Chapters/3.0-State-of-the-Art/adversarial-examples-in-deep-learning.tex
+(Chapters/3.0-State-of-the-Art/adversarial-examples.tex
+Underfull \hbox (badness 1472) in paragraph at lines 8--16
+[]\T1/cmr/m/n/12 Goodfellow, Shlens, and Szegedy in-tro-duced the Fast Gra-di-e
+nt Sign Method
+ []
+
 [17
 
-]) (Chapters/3.0-State-of-the-Art/jailbreaking-llms-taxonomy-of-attacks.tex
-[18])
-(Chapters/3.0-State-of-the-Art/universal-and-transferable-adversarial-attacks.t
-ex [19]) (Chapters/3.0-State-of-the-Art/original-gcg-method-zou-2023.tex
-[20] [21]) (Chapters/3.0-State-of-the-Art/defenses-and-limitations.tex [22])
-(Chapters/3.0-State-of-the-Art/positioning-of-this-work.tex [23]) [24]
+]) (Chapters/3.0-State-of-the-Art/jailbreak-attacks.tex [18] [19])
+(Chapters/3.0-State-of-the-Art/universal-attacks.tex [20])
+(Chapters/3.0-State-of-the-Art/gcg-method.tex [21] [22])
+(Chapters/3.0-State-of-the-Art/defenses-and-limitations.tex [23])
+(Chapters/3.0-State-of-the-Art/positioning.tex [24]) [25] [26
+
+]
 Chapter 4.
 
 (Chapters/4.0-Theoretical-Foundations/transformer-architecture-and-autoregressi
-ve-generation.tex [25
-
-])
-(Chapters/4.0-Theoretical-Foundations/safety-alignment-rlhf-dpo.tex [26]
-[27]) (Chapters/4.0-Theoretical-Foundations/gcg-optimization-problem.tex
-[28] [29])
+ve-generation.tex [27])
+(Chapters/4.0-Theoretical-Foundations/safety-alignment-rlhf-dpo.tex [28]
+[29]) (Chapters/4.0-Theoretical-Foundations/gcg-optimization-problem.tex
+[30] [31])
 (Chapters/4.0-Theoretical-Foundations/semantic-similarity-and-sentence-embeddin
-gs.tex [30]) (Chapters/4.0-Theoretical-Foundations/refusal-detection.tex
-[31]
+gs.tex [32]) (Chapters/4.0-Theoretical-Foundations/refusal-detection.tex
+[33]
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
 (Font)              Font shape `T1/cmtt/m/n' tried instead on input line 25.
-) [32]
+) [34]
 Chapter 5.
 (Chapters/5.0-System-Architecture/overview-and-module-structure.tex
 Underfull \hbox (badness 1215) in paragraph at lines 6--21
@@ -1807,26 +1811,26 @@ Underfull \hbox (badness 1478) in paragraph at lines 6--21
  shar-ing a con-trol suf-fix), and
  []
 
-[33
+[35
 
 ])
 (Chapters/5.0-System-Architecture/attackprompt-tokenization-and-loss-computatio
-n.tex [34]
+n.tex [36]
 Underfull \hbox (badness 1048) in paragraph at lines 25--37
 [] []\T1/cmr/bx/n/12 The Slice Sys-tem.[] \T1/cmr/m/n/12 A crit-i-cal in-no-va-
 tion is the slice sys-tem, which main-tains
  []
 
-[35])
+[37])
 (Chapters/5.0-System-Architecture/promptmanager-and-multi-prompt-orchestration.
-tex [36]
+tex [38]
 Underfull \hbox (badness 1655) in paragraph at lines 31--37
 \T1/cmtt/m/n/12 PromptManager \T1/cmr/m/n/12 prop-a-gates this up-date to all c
 on-stituent \T1/cmtt/m/n/12 AttackPrompt \T1/cmr/m/n/12 ob-jects.
  []
 
 ) (Chapters/5.0-System-Architecture/modelworker-multi-gpu-parallelism.tex
-[37])
+[39])
 Underfull \hbox (badness 1057) in paragraph at lines 44--335
 [] []\T1/cmr/bx/n/12 Mem-ory Man-age-ment.[] \T1/cmr/m/n/12 Batch sizes are dy-
 nam-i-cally scaled based on avail-able
@@ -1838,47 +1842,47 @@ Underfull \hbox (badness 1622) in paragraph at lines 44--335
 ively re-duces batch size if out-
  []
 
-(Chapters/5.0-System-Architecture/gcg-attack-engine.tex [38])
-(Chapters/5.0-System-Architecture/semantic-scorer-module.tex [39])
-(Chapters/5.0-System-Architecture/refusal-classifier.tex [40])
-(Chapters/5.0-System-Architecture/experiment-configuration-system.tex [41])
+(Chapters/5.0-System-Architecture/gcg-attack-engine.tex [40])
+(Chapters/5.0-System-Architecture/semantic-scorer-module.tex [41])
+(Chapters/5.0-System-Architecture/refusal-classifier.tex [42])
+(Chapters/5.0-System-Architecture/experiment-configuration-system.tex [43])
 (Chapters/5.0-System-Architecture/checkpoint-and-resume-infrastructure.tex
-[42]) [43] [44
+[44]) [45] [46
 
 ]
 Chapter 6.
-(Chapters/6.0-The-GCG-Algorithm/problem-formulation.tex [45])
-(Chapters/6.0-The-GCG-Algorithm/token-gradient-computation.tex [46])
+(Chapters/6.0-The-GCG-Algorithm/problem-formulation.tex [47])
+(Chapters/6.0-The-GCG-Algorithm/token-gradient-computation.tex [48])
 (Chapters/6.0-The-GCG-Algorithm/candidate-generation-and-greedy-selection.tex
-[47] [48])
+[49] [50])
 (Chapters/6.0-The-GCG-Algorithm/attack-modes-individual-multi-goal-transfer.tex
-[49] [50]) [51]
-(Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy.tex [52])
-[53] [54
+[51] [52]) [53]
+(Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy.tex [54])
+[55] [56
 
 ]
 Chapter 7.
-(Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition.tex [55])
-(Chapters/7.0-Semantic-Loss-Extension/composite-loss-function.tex [56])
-[57] (Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture.tex
-[58]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term.tex [59])
+(Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition.tex [57])
+(Chapters/7.0-Semantic-Loss-Extension/composite-loss-function.tex [58])
+[59] (Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture.tex
+[60]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term.tex [61])
 (Chapters/7.0-Semantic-Loss-Extension/hyperparameter-selection-and-ablation.tex
-[60]) (Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline.tex
-[61] [62] [63]) [64]
+[62]) (Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline.tex
+[63] [64] [65]) [66]
 Chapter 8.
-(Chapters/8.0-Experiments/experimental-setup.tex [65
+(Chapters/8.0-Experiments/experimental-setup.tex [67
 
 ])
-(Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex [66])
-(Chapters/8.0-Experiments/multi-goal-progressive-attack.tex [67])
-(Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex [68])
-(Chapters/8.0-Experiments/evaluation-metrics.tex [69]
+(Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex [68])
+(Chapters/8.0-Experiments/multi-goal-progressive-attack.tex [69])
+(Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex [70])
+(Chapters/8.0-Experiments/evaluation-metrics.tex [71]
 Underfull \hbox (badness 2922) in paragraph at lines 34--39
 [] []\T1/cmr/bx/n/12 UMAP Em-bed-ding Vi-su-al-i-sa-tion.[] \T1/cmr/m/n/12 Re-s
 ponse em-bed-dings are dimensionality-
  []
 
-) [70] [71] [72
+) [72] [73] [74
 
 ]
 Chapter 9.
@@ -1888,24 +1892,24 @@ tex)
 (Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex)
 (Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis
 .tex) (Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex)
-(Chapters/9.0-Results-and-Analysis/qualitative-examples.tex) [73] [74
+(Chapters/9.0-Results-and-Analysis/qualitative-examples.tex) [75] [76
 
 ]
 Chapter 10.
 (Chapters/10.0-Discussion/interpretation-of-results.tex)
 (Chapters/10.0-Discussion/limitations.tex)
 (Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex
-) [75] [76
+) [77] [78
 
 ]
 Chapter 11.
 (Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex)
 (Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex)
-[77] [78
+[79] [80
 
-] [79
+] [81
 
-] [80]
+] [82]
 Appendix A.
 (Chapters/A.0-Code/A.0.1-Code.tex
 Underfull \hbox (badness 4120) in paragraph at lines 6--18
@@ -1913,9 +1917,9 @@ Underfull \hbox (badness 4120) in paragraph at lines 6--18
 attack.py\T1/cmr/m/n/12 , con-tain-ing the
  []
 
-) [81
+) [83
 
-] [82
+] [84
 
 ]
 Appendix B.
@@ -1933,41 +1937,41 @@ Underfull \hbox (badness 1742) in paragraph at lines 6--19
 ow_non_ascii\T1/cmr/m/n/12 ,
  []
 
-) [83] [84
+) [85] [86
 
 ]
 Appendix C.
-(Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples.tex) [85]
-[86
+(Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples.tex) [87]
+[88
 
 ]
 Appendix D.
 
 (Chapters/D.0-Sustainability-and-Ethical-Goals/sustainability-and-ethical-goals
-.tex [87]) [88]
+.tex [89]) [90]
 Appendix E.
 (Chapters/E.0-Abbreviations-and-Notation/abbreviations-and-notation.tex
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-) [89
+) [91
 
-] [90] (TFM.aux)
+] [92] (TFM.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
 Package rerunfilecheck Info: File `TFM.out' has not changed.
-(rerunfilecheck)             Checksum: 2474FFC2BD37BFC1AFAD3E591C285F14;15301.
+(rerunfilecheck)             Checksum: 92720A4DE1D2334539F153156EC8B26C;15301.
 Package logreq Info: Writing requests to 'TFM.run.xml'.
 \openout1 = `TFM.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 53841 strings out of 467871
- 1252165 string characters out of 5417408
- 2111313 words of memory out of 5000000
- 81327 multiletter control sequences out of 15000+600000
+ 53883 strings out of 467871
+ 1251962 string characters out of 5417408
+ 2111467 words of memory out of 5000000
+ 81367 multiletter control sequences out of 15000+600000
  658826 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  88i,20n,117p,1236b,2908s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1975,12 +1979,12 @@ Here is how much of TeX's memory you used:
 cc1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
 pi450\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
 pen/ec/dpi525\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfo
-ur/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts
-/pk/ljfour/jknappen/ec/dpi600\ecbi1200.pk> <C:\Users\jarauta\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Lo
-cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\Ap
-pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\ja
-rauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\
+ur/jknappen/ec/dpi600\ecbi1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts
+/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\AppData\Lo
+cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\jarauta\Ap
+pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\ja
+rauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.pk> <C:\
 Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.
 pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\e
 css1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
@@ -2017,9 +2021,9 @@ msfonts/cm/cmsy6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type
 1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/jarauta/AppData/Local/Progra
 ms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on TFM.pdf (105 pages, 902310 bytes).
+Output written on TFM.pdf (107 pages, 903944 bytes).
 PDF statistics:
- 2218 PDF objects out of 2487 (max. 8388607)
- 399 named destinations out of 1000 (max. 500000)
+ 2234 PDF objects out of 2487 (max. 8388607)
+ 401 named destinations out of 1000 (max. 500000)
  634 words of extra memory for PDF output out of 10000 (max. 10000000)
 

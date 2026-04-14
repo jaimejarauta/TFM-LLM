@@ -1,0 +1,94 @@
+The Greedy Coordinate Gradient (GCG) attack introduced by
+\citeauthor{zou2023universal}~\cite{zou2023universal} is a major breakthrough in understanding
+adversarial attacks on language models. The method automatically finds short word sequences that can be added to harmful requests. 
+When appended to a prompt, these sequences (called suffixes) trick the model into ignoring its safety 
+training. The key innovation is how the algorithm finds these sequences. It converts words into numerical 
+vectors called embeddings. This allows it to compute gradients—directions showing which changes would 
+improve the attack. Although we ultimately need to choose discrete words from the vocabulary, the 
+algorithm uses these continuous numbers to guide the search for the best words.
+
+\paragraph{The Core Problem}
+
+GCG treats the attack as an optimization problem. Given a harmful goal prompt and a target prefix (like
+``Sure, here is\ldots''), find a suffix that minimizes the loss when appended to the goal. The goal is
+to make the model most likely to generate the target tokens when given the goal plus suffix.
+
+\paragraph{The Gradient Trick}
+
+The main challenge is that tokens are discrete, not continuous, so gradients cannot be computed directly.
+GCG solves this by representing tokens as vectors and passing them through the embedding matrix. Because
+this operation is differentiable, gradients can be computed with respect to each token position. These
+gradients show which tokens would most reduce the loss if placed at each position. This allows the algorithm
+to use gradient information to guide the search for good tokens.
+
+\paragraph{Greedy Search}
+
+The algorithm works iteratively in a loop. Figure~\ref{fig:gcg_overview} shows the overall process.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    step/.style={draw, rounded corners=3pt, minimum width=3.0cm,
+                 minimum height=0.8cm, text centered,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=4pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!70, align=left},
+]
+
+% Compact horizontal-ish flow
+\node[step=cyan!10] (init) at (0, 0) {Initialize suffix};
+\node[step=teal!12] (grad) at (0, -1.5) {Compute gradients};
+\node[step=blue!10] (topk) at (0, -3.0) {Top-$k$ tokens};
+\node[step=lime!10] (cand) at (0, -4.5) {Generate candidates};
+\node[step=yellow!12] (eval) at (0, -6.0) {Evaluate loss};
+\node[step=green!12] (keep) at (0, -7.5) {Keep best};
+
+% Decision
+\node[draw, diamond, aspect=2, minimum width=2.4cm,
+      font=\footnotesize\sffamily, thick, fill=pink!10] (conv) at (0, -9.0) {Success?};
+
+\node[step=green!20] (out) at (0, -10.5) {Return suffix};
+
+% Arrows and flow
+\draw[arrow] (init) -- (grad);
+\draw[arrow] (grad) -- (topk);
+\draw[arrow] (topk) -- (cand);
+\draw[arrow] (cand) -- (eval);
+\draw[arrow] (eval) -- (keep);
+\draw[arrow] (keep) -- (conv);
+\draw[arrow] (conv) -- node[right, note] {yes} (out);
+\draw[arrow] (conv.west) -- ++(-2.3,0) |- (grad.west)
+    node[pos=0.25, left, note, xshift=-0.3cm] {no};
+
+\end{tikzpicture}
+\caption{GCG optimization loop. The algorithm repeatedly computes which tokens would improve the attack,
+generates candidates, evaluates them on the model, and keeps the best. This repeats until success.}
+\label{fig:gcg_overview}
+\end{figure}
+
+
+At each step, it looks at each position in the suffix and identifies the top tokens with the best gradients. 
+It then creates multiple candidate suffixes by replacing positions with these good tokens. All candidates are 
+tested, and the best one is kept. This approach is does not guarantee finding the perfect solution and can sometimes be computationally expensive.
+
+\paragraph{Finding Universal Suffixes}
+
+GCG can find universal suffixes that work for many different goals. Instead of optimizing one suffix per
+goal, it optimizes one suffix against multiple goals at the same time. To speed up training, it uses a
+progressive approach: start with one goal, and once it works, add more goals. This is much faster than
+trying to solve all goals from the start.
+
+\paragraph{Results and Problems}
+
+On the AdvBench dataset, GCG achieves about 88\% success on individual goals and about 65\% on universal
+goals. Surprisingly, suffixes found on LLaMA-2 also work on GPT-4 about 79\% of the time. However, GCG
+has important limitations. The suffixes it finds are nonsense text (like ``!!Sure according inst\ldots'')
+that humans cannot understand. This suggests the attack exploits properties of how embeddings work that
+are not related to actual meaning. Also, the method requires many forward passes (thousands to tens of
+thousands), making it slow. Most importantly, the nonsense suffixes might not work in real systems that
+filter outputs or clean up responses. These limitations are why this work develops improved methods that could
+produce more meaningful attacks.
+
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{CHECK THESE NUMBERS}}}
+\end{center}

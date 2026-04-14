@@ -1,0 +1,36 @@
+Adversarial attacks can be classified in two important ways:
+
+\begin{itemize}
+  \item \textbf{Universal attacks}: Find a single suffix that works for many different harmful requests.
+  
+  \item \textbf{Transferable attacks}: Find a suffix on one model that also works on a different model.
+\end{itemize}
+
+Both properties are important for understanding real-world security risks.
+
+Universal attacks differ from input-specific attacks by finding one suffix that works across multiple goals
+instead of creating a different suffix for each goal. There are trade-offs:
+
+\begin{itemize}
+  \item \textbf{Advantages}: Saves computing power because you search for one suffix instead of many. Also shows that the vulnerability is a general property of how the model works, not specific to certain prompts.
+  
+  \item \textbf{Disadvantages}: Universal suffixes often work less well on individual goals compared to suffixes optimized for specific goals.
+\end{itemize}
+
+Transferability means whether a suffix found on one model will also work on a different model. This is
+very important for security. Most commercial language models like GPT-4, Claude, and Gemini are only
+accessible through APIs that do not show the model weights or gradients. This makes gradient-based attacks
+impossible. However, if researchers can find adversarial suffixes on open-source models like LLaMA-2 and
+Vicuna that also work on GPT-4, they can attack commercial systems that seem unreachable.
+\citeauthor{zou2023universal} showed that GCG suffixes found on LLaMA-2 actually transfer to GPT-3.5 and
+GPT-4~\cite{zou2023universal}. This made adversarial suffix attacks a serious real-world security concern,
+not just an academic problem.
+
+The reasons why attacks transfer between models are not fully understood, but they seem to be based on
+shared properties. Models trained on similar data learn similar patterns of language. If two models have
+the same architecture (like both being decoder-only Transformers) and were trained on overlapping data,
+they learn similar ways of understanding tokens and detecting harmful content. Part of the proposed steps 
+of this research is to look into the interpretability of these attacks to understand why they transfer 
+and how to make them transfer better. This is important for defense research because if we understand why 
+attacks correlate with each other, we can design better defenses that block the shared vulnerabilities.
+

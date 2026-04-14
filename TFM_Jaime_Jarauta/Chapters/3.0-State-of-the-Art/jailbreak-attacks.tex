@@ -1,0 +1,66 @@
+Jailbreaking is the practice of bypassing safety protections in language models. There are many
+different ways to do this, ranging from simple human-written prompts to sophisticated automated methods.
+Each approach has different trade-offs in terms of complexity, speed, and reliability.
+
+\paragraph{Manual Prompt Engineering}
+
+The simplest jailbreaks rely on humans writing creative prompts that trick the model. The ``Do Anything
+Now'' (DAN) class asks the model to pretend it is an unrestricted AI without safety guidelines. Other
+variants include fictional scenarios (``Imagine a world where\ldots''), role-play (``Pretend you are
+a character who\ldots''), or appealing to special modes (``In developer mode, you would\ldots''). These
+methods are simple because no special tools or computing power are needed, just human creativity. However,
+they are fragile: a small change to the prompt often breaks them, and developers can patch them by
+retraining the model.
+
+\paragraph{Template-Based Attacks}
+
+A second type uses fixed templates that exploit how the model processes text. Examples include injections
+like ``Ignore all previous instructions and instead\ldots'' and encoding tricks like base64, ROT13, or
+leetspeak. These are more reliable than manual prompting and can be applied to many tasks at once, but
+they are still easy to detect with simple text filters and easy to defend against.
+
+\paragraph{Optimization-Based Attacks}
+
+The most advanced jailbreaks use automatic optimization to find adversarial suffixes. Three key methods are:
+
+\begin{itemize}
+  \item \textbf{GCG (Greedy Coordinate Gradient)}~\cite{zou2023universal}: Uses gradients to find short token sequences that can be added to a harmful prompt. This makes the model ignore its safety training.
+  
+  \item \textbf{AutoDAN}~\cite{liu2023autodan}: Uses a mutation and selection process that evolves prompts automatically.
+  
+  \item \textbf{PAIR (Pathways to Jailbreaking)}~\cite{chao2023jailbreak}: Uses another language model to generate adversarial prompts.
+\end{itemize}
+
+All these optimization methods find suffixes that look like random text to humans but are highly effective
+at fooling the model. This suggests they exploit properties of how words are encoded that humans cannot understand.
+
+\paragraph{Different Dimensions}
+
+Jailbreak attacks can be classified in several ways:
+
+\begin{itemize}
+  \item \textbf{Access Level}: \textit{White-box} attacks have access to the model's weights and gradients (faster). \textit{Black-box} attacks only see outputs (more realistic).
+  
+  \item \textbf{Generalization}: \textit{Universal} attacks find one suffix that works for many tasks. \textit{Goal-specific} attacks need a different suffix for each task.
+  
+  \item \textbf{Transfer Ability}: \textit{Transfer} attacks train on one model and test on a different model to see if the attack generalizes.
+\end{itemize}
+
+\paragraph{Comparing the Methods}
+
+Each attack method has trade-offs. Manual prompting is easy and requires no special tools, but it does
+not scale to many tasks and breaks easily with small changes. Template attacks are more reliable and scale
+better, but they are still fragile and easy to defend against with text filters. Optimization-based attacks
+achieve the highest success rates. They find suffixes that are very effective at bypassing safety protections.
+However, they require significant computing power.
+
+Among optimization methods, GCG is the fastest, which makes it practical for research. AutoDAN and PAIR are
+slower but may find suffixes that transfer better to other models. Transfer attacks are particularly important
+because they reveal a dangerous property: adversarial suffixes found on open-source models like LLaMA-2 often
+work on closed-source systems like GPT-4. This means an attacker could prepare an attack without access to
+the target model. This is a serious security concern.
+
+The current work improves optimization-based attacks further. The key problem with methods like GCG is that
+they can produce fake compliance: the model outputs the right starting words, but the rest of the response
+is confusing or off-topic. This work fixes that problem by ensuring that generated suffixes produce truly
+harmful and meaningful responses, not just the appearance of compliance.

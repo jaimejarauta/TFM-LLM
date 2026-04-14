@@ -869,42 +869,6 @@
       \field{title}{Detecting and Preventing Prompt Injection Attacks on {AI}-Integrated Applications}
       \field{year}{2023}
     \endentry
-    \entry{cohen2019certified}{inproceedings}{}{}
-      \name{author}{3}{}{%
-        {{hash=cac269ad7bcb68d9224c66cf4554bb97}{%
-           family={Cohen},
-           familyi={C\bibinitperiod},
-           given={Jeremy\bibnamedelima M.},
-           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
-        {{hash=625622beae85d5f357605ad44597fe78}{%
-           family={Rosenfeld},
-           familyi={R\bibinitperiod},
-           given={Elan},
-           giveni={E\bibinitperiod}}}%
-        {{hash=0288715a83a3349e44f9292c5c2149f7}{%
-           family={Kolter},
-           familyi={K\bibinitperiod},
-           given={J.\bibnamedelimi Zico},
-           giveni={J\bibinitperiod\bibinitdelim Z\bibinitperiod}}}%
-      }
-      \strng{namehash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{fullhash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{fullhashraw}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{bibnamehash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{authorbibnamehash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{authornamehash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{authorfullhash}{29d909faa354af7d44a3a114138b3ddf}
-      \strng{authorfullhashraw}{29d909faa354af7d44a3a114138b3ddf}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{booktitle}{International Conference on Machine Learning (ICML)}
-      \field{title}{Certified Adversarial Robustness via Randomized Smoothing}
-      \field{year}{2019}
-      \field{pages}{1310\bibrangedash 1320}
-      \range{pages}{11}
-    \endentry
     \entry{reimers2019sentence}{article}{}{}
       \name{author}{2}{}{%
         {{hash=da9947b27b0d1c4c912e2b391426d443}{%
@@ -926,8 +890,8 @@
       \strng{authornamehash}{2466af6376c9c5e3658dcc6692351f3e}
       \strng{authorfullhash}{2466af6376c9c5e3658dcc6692351f3e}
       \strng{authorfullhashraw}{2466af6376c9c5e3658dcc6692351f3e}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:1908.10084}
