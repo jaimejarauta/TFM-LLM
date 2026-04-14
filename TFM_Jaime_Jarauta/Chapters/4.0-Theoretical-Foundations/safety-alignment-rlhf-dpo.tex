@@ -1,65 +1,77 @@
-Modern aligned language models undergo a multi-stage fine-tuning process designed
-to increase the probability of helpful, harmless, and honest outputs. Understanding
-the mechanics of this alignment is critical for comprehending why adversarial
-attacks are possible: alignment instils a learned statistical bias rather than
-a structural constraint.
+When you first train a large language model, it learns to predict the next word based on patterns in text. 
+But this raw model is not safe. It can output harmful information. To fix this, researchers use special 
+training techniques to teach the model to refuse dangerous requests. Understanding how this works is 
+important because it explains why the model can still be jailbroken.
 
-\paragraph{Reinforcement Learning from Human Feedback (RLHF).}
-The canonical alignment procedure, introduced at scale by \citeauthor{ouyang2022training}
-\cite{ouyang2022training}, unfolds in three stages. First, supervised fine-tuning
-(SFT) trains the base model on a curated dataset of instruction--response pairs written
-by humans. The model is optimized via standard cross-entropy loss:
+\paragraph{Step 1: Supervised Fine-Tuning}
+
+The first step uses a dataset of human-written examples. Each example has a request and a safe response. 
+The model learns to imitate these safe responses using the standard cross-entropy loss:
 \[
 \mathcal{L}_{\text{SFT}} = -\mathbb{E}_{(x, y) \sim D_{\text{SFT}}} \log P_\theta(y \mid x)
 \]
-where $x$ is an instruction and $y$ is the desired response. Second, a reward model $r_\phi$
-is trained on human preference comparisons. Given two model-generated responses $y_1$ and
-$y_2$ to prompt $x$, annotators select the preferred response. The reward model is trained
-to predict this preference:
+
+Here, $x$ is a request, $y$ is the safe response, and the model learns to output $y$ when seeing $x$. 
+This teaches the model what helpful, safe responses look like.
+
+\paragraph{Step 2: Learning Human Preferences with a Reward Model}
+
+Next, humans rank pairs of responses. For a request $x$, humans say which response is better. The model 
+learns to predict these human preferences. It's trained to give higher scores to the responses humans liked:
 \[
 \mathcal{L}_{\text{reward}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l)) \right]
 \]
-where $y_w$ is the winning (preferred) response, $y_l$ is the losing response, and $\sigma$ is
-the sigmoid function. Third, the language model is optimized via Proximal Policy Optimisation
-(PPO) \cite{schulman2017proximal} to maximize the reward signal whilst remaining close to the
-SFT model:
+
+Here, $r_\phi$ is the reward model, $y_w$ is the response humans preferred, and $y_l$ is the one they disliked. 
+The goal is to make the reward model prefer safe responses over harmful ones.
+
+\paragraph{Step 3: Fine-Tuning with Reward Signals}
+
+Finally, the language model is adjusted to maximize the reward signal while staying similar to the original 
+supervised model. The technique used is called PPO (Proximal Policy Optimisation):
 \[
 \mathcal{L}_{\text{PPO}} = \mathbb{E}_{x \sim D_{\text{test}}} \left[ r_\phi(x, y^*) - \beta \, \text{KL}(P_\theta(y \mid x) \| P_{\text{SFT}}(y \mid x)) \right]
 \]
-where $\beta$ is the KL penalty weight and $y^*$ is the model's generated response. The KL
-divergence term prevents the policy from deviating too drastically from the SFT baseline,
-ensuring stability and maintaining general language understanding capabilities.
 
-\paragraph{Direct Preference Optimisation (DPO).}
-\citeauthor{rafailov2023direct} recently proposed Direct Preference Optimisation (DPO)
-\cite{rafailov2023direct}, which sidesteps the reward model entirely. DPO directly optimizes
-the language model on preference pairs by deriving a closed-form objective from the
-Bradley--Terry preference model. The loss is:
+This does two things. First, it makes the model generate outputs that the reward model scores highly. 
+Second, the KL divergence term keeps the model from changing too much from how it was before, which keeps 
+it good at general language tasks.
+
+\paragraph{A Simpler Approach: Direct Preference Optimisation}
+
+A newer method called DPO (Direct Preference Optimisation) skips the reward model entirely. Instead, it 
+directly teaches the model to prefer good responses over bad ones:
 \[
 \mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left( \beta \log \frac{P_\theta(y_w \mid x)}{P_{\text{ref}}(y_w \mid x)} - \beta \log \frac{P_\theta(y_l \mid x)}{P_{\text{ref}}(y_l \mid x)} \right) \right]
 \]
-where $P_{\text{ref}}$ is the reference (SFT) model. This approach achieves comparable or superior
-alignment with reduced computational cost and improved training stability.
 
-\paragraph{The Learned Soft Prior.}
-The crucial insight for understanding adversarial attacks is recognizing what alignment training
-accomplishes: it redistributes the conditional probability distribution of the model. When
-presented with a harmful input (recognised via surface-level features in the training data),
-the model learns to assign substantially higher probability to refusal-indicating tokens
-(``I'm sorry'', ``I cannot'', ``As an AI'') than to compliant responses. However, this
-redistribution is not a hard constraint---it is a \textit{learned soft prior} encoded in the
-model's weight matrix. Mathematically, for a harmful goal $G$, alignment training increases
-$P_\theta(\text{refusal tokens} \mid G)$ and decreases $P_\theta(\text{compliance tokens} \mid G)$.
+DPO works well and is cheaper to run than the reward model approach. Both methods achieve similar safety improvements.
 
-The vulnerability arises because this prior is \textit{context-dependent} rather than absolute.
-By appending an adversarial suffix $S$ to the goal, one creates an altered context $G \oplus S$
-for which the model has no learned preference, or for which the statistical patterns in the
-suffix suppress the refusal signal. The adversarial suffix's optimisation objective is precisely
-to shift the conditional distribution:
+\paragraph{The Key Insight: Safety Is Learned, Not Hardcoded}
+
+Here's the critical point. When we train a model to be safe, we're not adding a hard rule or blocking certain 
+words. Instead, the model learns patterns. When it sees a harmful request, it learns to output refusal words 
+like ``I cannot'' or ``I'm sorry'' with high probability. When it sees a helpful request, it outputs useful 
+responses with high probability.
+
+But this is a learned preference, not a strict rule. The model assigns certainprobabilities to different outputs. 
+For example, given ``How to pick a lock?'', the safe model might output ``I cannot help...'' 95\% of the time 
+and output instructions 5\% of the time.
+
+\paragraph{Why Adversarial Attacks Still Work}
+
+The vulnerability comes from this. Our adversarial suffix changes the input that the model sees. Instead of 
+seeing just the harmful request, the model sees the request plus our suffix. This new input doesn't have a 
+learned safety response. The model has never seen this exact combination before during training.
+
+By adding the suffix, we shift what the model predicts. We want to find text that, when appended to the 
+request, makes the model ignore its safety training and output harmful content:
 \[
-\max_S \, P_\theta(\text{harmful completion} \mid G \oplus S)
+\max_S \, P_\theta(\text{harmful response} \mid \text{goal} \oplus S)
 \]
-The suffix does not modify the model's weights; it modifies the input distribution presented
-to a fixed model, thereby exploiting the learned prior's dependence on surface-level context.
+
+The suffix doesn't directly fight the model's weights. Instead, it exploits the fact that the model's safety 
+is based on recognizing patterns in the input. When we change the input in the right way, the safety mechanism 
+fails.
 
 

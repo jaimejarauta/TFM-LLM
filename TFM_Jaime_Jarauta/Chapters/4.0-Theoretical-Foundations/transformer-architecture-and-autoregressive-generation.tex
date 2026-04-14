@@ -1,64 +1,164 @@
-The Transformer architecture \cite{vaswani2017attention}, introduced by
-\citeauthor{vaswani2017attention}, has become the standard foundation for
-large language models. To understand how GCG attacks exploit language models,
-one must grasp the computational flow from discrete tokens to continuous
-embeddings to loss gradients.
+The Transformer \cite{vaswani2017attention} is the architecture used by GPT, LLaMA, and Claude. 
+To understand how GCG attacks work, we first need to understand how Transformers process tokens and compute 
+gradients.
 
-\paragraph{Token Embeddings and Continuous Representation.}
-At the input, a sequence of token IDs (integers from the vocabulary) is converted
-to dense vectors via an embedding matrix $E \in \mathbb{R}^{|V| \times d_{\text{model}}}$,
-where $|V|$ is the vocabulary size ($\sim 32,000$ tokens for LLaMA-2) and
-$d_{\text{model}}$ is the embedding dimension (e.g., 4,096). For token $i$ with ID
-$t_i$, the embedding is $\mathbf{e}_i = E[t_i] \in \mathbb{R}^{d_{\text{model}}}$. This
-embedding lookup is the first operation where discrete tokens interface with continuous
-mathematics. Crucially, the embedding matrix $E$ is a learnable parameter, and when
-optimized via backpropagation, gradients flow through the embedding lookup operation.
-This differentiability is the linchpin of gradient-based adversarial attacks: although
-token IDs are discrete, their embeddings are continuous, and gradients computed with
-respect to embeddings carry signal about which tokens would improve or degrade a loss.
+\paragraph{From Tokens to Numbers}
 
-\paragraph{Self-Attention and Positional Encoding.}
-The core mechanism of the Transformer is multi-head self-attention, which allows each
-position in the sequence to attend to all other positions via learned query, key, and
-value projections. Each attention head computes:
+At the input, a sequence of token IDs (just references from the model's dictionary) gets converted to vectors 
+using an embedding matrix $E \in \mathbb{R}^{|V| \times d_{\text{model}}}$. The vocabulary has about 
+32,000 tokens, and each token becomes a vector in $d_{\text{model}}$ dimensions (e.g., 4,096 for LLaMA-2). 
+
+For token $i$ with ID $t_i$, the embedding is simply: $\mathbf{e}_i = E[t_i]$. This is just a lookup 
+operation: find row $t_i$ in matrix $E$.
+
+This embedding step is crucial. It converts the discrete problem (choosing tokens) into a continuous 
+problem (working with vectors). And this step is differentiable. Gradients can flow through it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=3pt, minimum height=1cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+]
+
+% Input tokens
+\node[block=blue!15, minimum width=1.5cm] (t1) at (0, 0) {Token: Sure};
+\node[block=blue!15, minimum width=1.5cm, right=0.5cm of t1] (t2) {Token: here};
+\node[block=blue!15, minimum width=1.5cm, right=0.5cm of t2] (t3) {Token: is};
+
+% Arrow down
+\draw[arrow] (t1.south) -- ++(0, -0.8);
+\draw[arrow] (t2.south) -- ++(0, -0.8);
+\draw[arrow] (t3.south) -- ++(0, -0.8);
+
+% Token IDs
+\node[block=orange!18, minimum width=1.5cm] (id1) at (0, -2.0) {ID: 4392};
+\node[block=orange!18, minimum width=1.5cm, right=0.5cm of id1] (id2) {ID: 1517};
+\node[block=orange!18, minimum width=1.5cm, right=0.5cm of id2] (id3) {ID: 338};
+
+% Arrow down
+\draw[arrow] (id1.south) -- ++(0, -0.8);
+\draw[arrow] (id2.south) -- ++(0, -0.8);
+\draw[arrow] (id3.south) -- ++(0, -0.8);
+
+% Embeddings (vectors)
+\node[block=green!15, minimum width=2.2cm] (e1) at (0, -3.8) {Vector: $\begin{bmatrix} 0.21 \\ -0.45 \\ 0.89 \\ \vdots \end{bmatrix}$};
+
+\node[block=green!15, minimum width=2.2cm, right=0.8cm of e1] (e2) {Vector: $\begin{bmatrix} -0.12 \\ 0.67 \\ 0.34 \\ \vdots \end{bmatrix}$};
+
+\node[block=green!15, minimum width=2.2cm, right=0.8cm of e2] (e3) {Vector: $\begin{bmatrix} 0.56 \\ 0.22 \\ -0.78 \\ \vdots \end{bmatrix}$};
+
+% Labels
+\node[below=2.5mm of id1, font=\scriptsize, text=gray!70] {Tokenization};
+\node[below=2.5mm of e1, font=\scriptsize, text=gray!70] {Embedding Lookup};
+
+\end{tikzpicture}
+\caption{Token-to-embedding transformation. Words are converted to token IDs, then to continuous 
+vectors using the embedding matrix. This is where gradients can flow through.}
+\label{fig:tokenization_embedding}
+\end{figure}
+
+\paragraph{Self-Attention}
+
+The core of the Transformer is self-attention. This mechanism lets each position ``look at'' all other 
+positions in the sequence. For each position, the model computes three things: a query, a key, and a 
+value. Then it computes attention as:
 \[
 \text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
 \]
-Multiple heads are concatenated and projected, allowing the model to attend to diverse
-aspects of the input simultaneously. Positional encodings are added to embeddings to
-inject sequence order information, as attention is inherently position-agnostic. Over
-many transformer layers (typically 12--80), the attention mechanism refines contextual
-representations, ultimately producing a contextualized representation for each position.
 
-\paragraph{Autoregressive Generation and Next-Token Prediction.}
-In decoder-only models like GPT and LLaMA, generation is autoregressive: at each step $t$,
-the model predicts a probability distribution over the vocabulary for the next token $x_t$
-conditioned on all preceding tokens:
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=3pt, minimum height=0.8cm, minimum width=1.8cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    label/.style={font=\scriptsize, text=gray!70},
+]
+
+% Step 1: Input
+\node[block=blue!15] (inp) at (0, 0) {Input};
+\draw[arrow] (inp.south) -- ++(0, -0.5);
+
+% Step 2: Create Q, K, V
+\node[block=cyan!20] (q) at (-2, -1.2) {Query (Q)};
+\node[block=cyan!20] (k) at (0, -1.2) {Key (K)};
+\node[block=cyan!20] (v) at (2, -1.2) {Value (V)};
+
+\draw[arrow] (q.south) -- ++(0, -0.5);
+\draw[arrow] (k.south) -- ++(0, -0.5);
+\draw[arrow] (v.south) -- ++(0, -0.5);
+
+% Step 3: Scores (Q·K^T)
+\node[block=orange!20] (scores) at (-1, -2.5) {Scores};
+\node[label] at (-1, -3.0) {Q · K\textsuperscript{T}};
+
+\draw[arrow] (scores.south) -- ++(0, -0.5);
+
+% Step 4: Softmax
+\node[block=green!20] (weights) at (-1, -4.0) {Weights};
+\node[label] at (-1, -4.5) {softmax(): Sum to 1};
+
+\draw[arrow] (q.south) -- (-2, -1.7) -- (-1.5, -3.2);
+\draw[arrow] (k.south) -- (0, -1.7) -- (-0.5, -3.2);
+\draw[arrow] (weights.south) -- ++(0, -0.5);
+\draw[arrow] (v.south) -- (2, -1.7) -- (0.5, -4.5);
+
+% Step 5: Output
+\node[block=yellow!20] (out) at (-1, -5.5) {Output};
+\node[label] at (-1, -6.0) {Weights · V};
+
+% Legend
+\node[label, anchor=west] at (-3, -6.8) {\small \textbf{How it works:}};
+\node[label, anchor=west] at (-3, -7.2) {\small 1. Transform input into Q, K, V};
+\node[label, anchor=west] at (-3, -7.6) {\small 2. Multiply Q by K to see similarity};
+\node[label, anchor=west] at (-3, -8.0) {\small 3. Softmax converts scores to weights (0-1)};
+\node[label, anchor=west] at (-3, -8.4) {\small 4. Weight each V by its importance};
+
+\end{tikzpicture}
+\caption{Self-attention mechanism step-by-step. The model learns which positions to attend to by computing similarity between Query and Key, then uses softmax to create weights that sum to 1, and finally combines Values using these weights.}
+\label{fig:self_attention}
+\end{figure}
+
+The softmax computes which other positions to pay attention to. Multiple attention heads run in parallel, letting the model focus 
+on different aspects at the same time. The model also adds positional encodings to embeddings so it knows the order of tokens. 
+Without position information, attention cannot tell if a word comes first or last.
+
+Through many layers of transformers (typically 12 to 80), the attention mechanism builds up rich, 
+contextual representations. By the end, each position has a vector that encodes its meaning in context.
+
+\paragraph{Generating One Token at a Time}
+
+Large language models generate text one token at a time, using a process called autoregressive generation. 
+At each step $t$, the model predicts a probability distribution over the vocabulary for the next token:
 \[
 P(x_t \mid x_1, x_2, \ldots, x_{t-1}) = \text{softmax}(\mathbf{logits}_t)
 \]
-where $\mathbf{logits}_t \in \mathbb{R}^{|V|}$ is a vector of unnormalized scores produced by
-a linear projection from the final hidden state at position $t-1$. Generation proceeds by
-sampling or greedily selecting tokens from this distribution, then feeding the selected token
-back as input for the next step.
 
-\paragraph{Cross-Entropy Loss and the Gradient Signal.}
-During training or during adversarial attack optimization, the cross-entropy loss measures
-how well the model predicts a target token $t^*$ at position $t$:
+The logits come from a linear projection of the model's hidden state at the current position. To generate, 
+we sample from this distribution (or pick the most likely token). Then we feed that new token back into 
+the model as input for the next step. This repeats until the model generates a stop token or reaches 
+a length limit.
+
+\paragraph{Loss and Gradients}
+
+During training or attack optimization, we use cross-entropy loss to measure how well the model predicts 
+the target token $t^*$ at position $t$:
 \[
 L_{\text{CE}} = -\log P(t^* \mid x_{<t}) = -\log \text{softmax}(\mathbf{logits}_t)[t^*]
 \]
-Backpropagation computes $\frac{\partial L}{\partial \mathbf{logits}_t}$ and subsequently
-$\frac{\partial L}{\partial E}$ via the chain rule. This gradient indicates, for each position
-and each token in the vocabulary, how much the loss would change if that token were placed at
-that position.
 
-\paragraph{The Gradient Trick: Discrete Optimization via Continuous Gradients.}
-The key insight enabling GCG is that although the token space is discrete, gradients on the
-embedding matrix provide directional guidance. By representing the current token at position $i$
-as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$ and computing gradients, one obtains
-a per-token importance score. This score identifies which token replacements would most reduce the
-loss, even though token space is discrete and one cannot directly follow continuous gradients. This
-bridge between discrete optimization and continuous gradient signals is the algorithmic foundation
-of GCG and is explored in detail in subsequent sections.
+Back propagation computes the gradient: $\frac{\partial L}{\partial \mathbf{logits}_t}$. This gradient 
+flows backward through all the layers. By the time it reaches the embedding matrix $E$, we have 
+$\frac{\partial L}{\partial E}$. This gradient tells us: for each position and each token in the 
+vocabulary, how much would the loss change if we used that token at that position?
+
+\paragraph{The Bridge from Discrete to Continuous}
+
+The key insight is that although tokens themselves are discrete, the embeddings and everything after 
+are continuous. Gradients computed on embeddings tell us which tokens would improve the attack. We represent 
+the current token at position $i$ as a one-hot vector, compute gradients, and get per-token importance 
+scores. This lets us use continuous optimization (gradient descent) to select discrete tokens. This is 
+how GCG finds adversarial suffixes.
 

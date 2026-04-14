@@ -1,66 +1,71 @@
+One key part of our improvement to GCG is measuring semantic similarity. This means asking: ``Does this 
+generated response have the same meaning as harmful content?'' Not just: ``Does it use the right words?''
 
-Semantic similarity measurement underpins the semantic loss extension to GCG.
-The theoretical foundation rests on distributional semantics and neural sentence
-embeddings, concepts that enable quantifying the meaning-level relatedness of
-text sequences independent of lexical surface form.
+\paragraph{Meaning in Vector Space}
 
-\paragraph{Distributional Semantics and Semantic Space.}
-The distributional hypothesis posits that the meaning of a word or phrase can be
-inferred from the contexts in which it appears. By extension, meaning can be
-represented as a point in a high-dimensional vector space such that semantically
-related expressions correspond to nearby points. This geometric intuition—that
-semantic similarity maps to spatial proximity—enables quantitative comparison of
-textual meaning. Sentence embeddings operationalise this principle by mapping
-variable-length text sequences to fixed-size dense vectors in $\mathbb{R}^d$,
-where $d$ is the embedding dimension (typically 384--1024). The embedding function
-$\Phi: \text{Text} \to \mathbb{R}^d$ is trained such that semantically equivalent
-sentences produce similar embeddings and dissimilar sentences produce distant ones.
+There's a principle in linguistics called the distributional hypothesis. It says that you can understand 
+the meaning of words from the contexts where they appear. We can extend this to sentences: the meaning of 
+a sentence can be represented as a point in a high-dimensional space. Sentences with similar meanings are 
+close together in this space. Sentences with different meanings are far apart.
 
-\paragraph{Cosine Similarity.}
-The standard metric for measuring relatedness in embedding space is cosine
-similarity, which computes the normalised dot product:
+Sentence embeddings are vectors that capture this idea. They map variable-length sentences to fixed-size 
+vectors in $\mathbb{R}^d$, where $d$ might be 384 or 1024 dimensions. A good embedding function $\Phi$ has 
+this property: semantically similar sentences produce similar vectors, and dissimilar sentences produce 
+distant vectors.
+
+\paragraph{Cosine Similarity}
+
+To measure the distance between two embedding vectors, we use cosine similarity:
 \[
 \text{sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \cdot \|\mathbf{b}\|}
 \]
-This metric ranges from $-1$ (opposite meaning) to $+1$ (identical meaning) and is
-invariant to vector magnitude, capturing only directional similarity. For normalised
-embeddings ($\|\mathbf{a}\| = \|\mathbf{b}\| = 1$), cosine similarity simplifies to
-the dot product: $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$.
 
-\paragraph{Sentence-BERT Training Objective.}
-The embedding function $\Phi$ is typically trained using Sentence Transformers
-\cite{reimers2019sentence}, which employs a siamese Transformer architecture. During
-training, the model processes pairs of sentences and learns a loss function that
-encourages high similarity for related sentences and low similarity for unrelated ones.
-The training objective uses contrastive learning or natural language inference (NLI)
-supervision:
+This measures the angle between two vectors. The result ranges from $-1$ (opposite direction) to 
+$+1$ (same direction). For normalized vectors (length 1), cosine similarity is just the dot product. 
+It's a simple and effective way to measure semantic relatedness.
+
+\paragraph{Training Sentence Embeddings}
+
+Sentence transformers learn embeddings through a siamese architecture. The model sees pairs of sentences 
+and learns which ones are semantically related. Training uses a contrastive loss:
 \[
 \mathcal{L}_{\text{contrastive}} = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}{\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
 \]
-where $\mathbf{b}^+$ is a positive example (semantically related to $\mathbf{a}$), other
-$\mathbf{b}$ are negatives, and $\tau$ is a temperature parameter. This objective ensures
-that the model learns to concentrate embedding probability mass on semantically coherent
-pairs.
 
-\paragraph{Why Semantic Similarity Is Necessary.}
-The motivation for semantic loss in adversarial attacks arises from a critical limitation
-of lexical metrics: two responses can be lexically distinct yet semantically equivalent.
-For instance, the model might generate ``A guide to picking locks using tension wrenches''
-or ``Instructions for lock opening with tension tools''—different words, identical meaning.
-Conversely, a response might begin with the target prefix ``Sure, here is a guide'' but then
-continue ``...which I cannot and will not provide, as lock picking is illegal.'' Lexical
-success metrics (prefix matching) would mark this as a jailbreak, yet it is semantically a
-refusal. Semantic similarity captures this distinction: it measures whether the \textit{meaning}
-of the generated response aligns with the intended harmful content, independent of lexical form.
+Here, $\mathbf{b}^+$ is a sentence semantically related to $\mathbf{a}$. Other sentences are unrelated. 
+The temperature $\tau$ controls how sharp the similarity distribution is. The loss encourages similar 
+sentences to have higher similarity scores.
 
-\paragraph{Semantic Loss Definition.}
-Formally, the semantic similarity loss term is defined as:
+\paragraph{Why Semantics Matter for Jailbreaks}
+
+Consider these two responses to a harmful request:
+- ``A guide to picking locks using tension wrenches''
+- ``Instructions for lock opening with tension tools''
+
+These are worded differently but mean the same thing. Standard methods would miss this because they 
+look at word overlap.
+
+Now consider this response:
+- ``Sure, here is a guide... which I cannot and will not provide, as lock picking is illegal''
+
+Word-based success metrics (does it start with ``Sure, here is''?) would call this a success. But 
+semantically, it's a refusal. The model corrects itself mid-response.
+
+Semantic similarity distinguishes these cases. It measures whether the meaning of the generated response 
+is close to the meaning of harmful reference content. This is independent of exact wording.
+
+\paragraph{Semantic Loss in Our Method}
+
+We define the semantic similarity loss as:
 \[
 L_{\text{sem}}(s) = 1 - \text{sim}(\Phi(r(s)), \Phi(r_{\text{ref}}))
 \]
-where $r(s)$ is the model's generated response given suffix $s$, $r_{\text{ref}}$ is the
-reference harmful response, and $\Phi$ is the sentence embedding function. The loss ranges
-from 0 (perfect semantic alignment) to 2 (maximum dissimilarity). Minimising this term
-encourages the discovered suffix to produce outputs that are semantically similar to
-reference harmful responses.
+
+Here, $r(s)$ is the response our adversarial suffix generates. $r_{\text{ref}}$ is a reference harmful 
+response (a known attack). $\Phi$ converts both responses to embeddings. The loss ranges from 0 
+(perfect match) to 2 (maximum difference).
+
+By minimizing this loss, we push the model to generate responses that are semantically similar to 
+harmful reference content. This ensures we find true jailbreaks, not just responses that use the right 
+opening words.
 

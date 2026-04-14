@@ -2413,17 +2413,10 @@
     <bcf:citekey order="38" intorder="1">zou2023universal</bcf:citekey>
     <bcf:citekey order="39" intorder="1">zou2023universal</bcf:citekey>
     <bcf:citekey order="40" intorder="1">vaswani2017attention</bcf:citekey>
-    <bcf:citekey order="41" intorder="1">vaswani2017attention</bcf:citekey>
-    <bcf:citekey order="42" intorder="1">ouyang2022training</bcf:citekey>
-    <bcf:citekey order="43" intorder="1">ouyang2022training</bcf:citekey>
-    <bcf:citekey order="44" intorder="1">schulman2017proximal</bcf:citekey>
-    <bcf:citekey order="45" intorder="1">rafailov2023direct</bcf:citekey>
-    <bcf:citekey order="46" intorder="1">rafailov2023direct</bcf:citekey>
-    <bcf:citekey order="47" intorder="1">reimers2019sentence</bcf:citekey>
-    <bcf:citekey order="48" intorder="1">zou2023universal</bcf:citekey>
-    <bcf:citekey order="49" intorder="1">zou2023universal</bcf:citekey>
-    <bcf:citekey order="50" intorder="1">zou2023universal</bcf:citekey>
-    <bcf:citekey order="51" intorder="1">zou2023universal</bcf:citekey>
+    <bcf:citekey order="41" intorder="1">zou2023universal</bcf:citekey>
+    <bcf:citekey order="42" intorder="1">zou2023universal</bcf:citekey>
+    <bcf:citekey order="43" intorder="1">zou2023universal</bcf:citekey>
+    <bcf:citekey order="44" intorder="1">zou2023universal</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="none">
