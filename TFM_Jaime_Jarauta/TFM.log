@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  14 APR 2026 15:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  14 APR 2026 15:45
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1335,4 +1335,691 @@ Package: xkeyval 2022/06/16 v2.9 package option processing (HA)
 (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.te
 x
 \XKV@toks=\toks54
-\XKV@t
+\XKV@tempa@toks=\toks55
+)
+\XKV@depth=\count498
+File: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)
+))
+\c@@todonotes@numberoftodonotes=\count499
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/siunitx\siunitx.sty
+Package: siunitx 2026-03-26 v3.5.1 A comprehensive (SI) units package
+\l__siunitx_number_uncert_offset_int=\count500
+\l__siunitx_number_exponent_fixed_int=\count501
+\l__siunitx_number_min_decimal_int=\count502
+\l__siunitx_number_min_integer_int=\count503
+\l__siunitx_number_round_precision_int=\count504
+\l__siunitx_number_lower_threshold_int=\count505
+\l__siunitx_number_upper_threshold_int=\count506
+\l__siunitx_number_group_first_int=\count507
+\l__siunitx_number_group_size_int=\count508
+\l__siunitx_number_group_min_int=\count509
+\l__siunitx_number_group_minimum_int=\count510
+\l__siunitx_compound_count_int=\count511
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations\translat
+ions.sty
+Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages
+ (CN)
+)
+\l__siunitx_table_tmp_box=\box84
+\l__siunitx_table_tmp_dim=\dimen336
+\l__siunitx_table_column_width_dim=\dimen337
+\l__siunitx_table_integer_box=\box85
+\l__siunitx_table_decimal_box=\box86
+\l__siunitx_table_uncert_box=\box87
+\l__siunitx_table_before_box=\box88
+\l__siunitx_table_after_box=\box89
+\l__siunitx_table_before_dim=\dimen338
+\l__siunitx_table_carry_dim=\dimen339
+\l__siunitx_unit_tmp_int=\count512
+\l__siunitx_unit_position_int=\count513
+\l__siunitx_unit_total_int=\count514
+\l__siunitx_sexagesimal_tmp_dim=\dimen340
+\l__siunitx_sexagesimal_marker_box=\box90
+\l__siunitx_sexagesimal_unit_box=\box91
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen341
+\ar@mcellbox=\box92
+\extrarowheight=\dimen342
+\NC@list=\toks56
+\extratabsurround=\skip129
+\backup@length=\skip130
+\ar@cellbox=\box93
+))
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/eurosym\eurosym.sty
+Package: eurosym 1998/08/06 v1.1 European currency symbol ``Euro''
+\@eurobox=\box94
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen343
+\captionmargin=\dimen344
+\caption@leftmargin=\dimen345
+\caption@rightmargin=\dimen346
+\caption@width=\dimen347
+\caption@indent=\dimen348
+\caption@parindent=\dimen349
+\caption@hangindent=\dimen350
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count515
+\c@continuedfloat=\count516
+Package caption Info: hyperref package is loaded.
+Package caption Info: listings package is loaded.
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty
+Package: enumitem 2025/02/06 v3.11 Customized lists
+\labelindent=\skip131
+\enit@outerparindent=\dimen351
+\enit@toks=\toks57
+\enit@inbox=\box95
+\enit@count@id=\count517
+\enitdp@description=\count518
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/multirow\multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip132
+\multirow@cntb=\count519
+\multirow@dima=\skip133
+\bigstrutjot=\dimen352
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/tools\multicol.sty
+Package: multicol 2025/10/21 v2.0b multicolumn formatting (FMi)
+\c@tracingmulticols=\count520
+\mult@box=\box96
+\multicol@leftmargin=\dimen353
+\c@unbalance=\count521
+\c@collectmore=\count522
+\doublecol@number=\count523
+\multicoltolerance=\count524
+\multicolpretolerance=\count525
+\full@width=\dimen354
+\page@free=\dimen355
+\premulticols=\dimen356
+\postmulticols=\dimen357
+\multicolsep=\skip134
+\multicolbaselineskip=\skip135
+\partial@page=\box97
+\last@line=\box98
+\mc@boxedresult=\box99
+\maxbalancingoverflow=\dimen358
+\mult@rightbox=\box100
+\mult@grightbox=\box101
+\mult@firstbox=\box102
+\mult@gfirstbox=\box103
+\@tempa=\box104
+\@tempa=\box105
+\@tempa=\box106
+\@tempa=\box107
+\@tempa=\box108
+\@tempa=\box109
+\@tempa=\box110
+\@tempa=\box111
+\@tempa=\box112
+\@tempa=\box113
+\@tempa=\box114
+\@tempa=\box115
+\@tempa=\box116
+\@tempa=\box117
+\@tempa=\box118
+\@tempa=\box119
+\@tempa=\box120
+\@tempa=\box121
+\@tempa=\box122
+\@tempa=\box123
+\@tempa=\box124
+\@tempa=\box125
+\@tempa=\box126
+\@tempa=\box127
+\@tempa=\box128
+\@tempa=\box129
+\@tempa=\box130
+\@tempa=\box131
+\@tempa=\box132
+\@tempa=\box133
+\@tempa=\box134
+\@tempa=\box135
+\@tempa=\box136
+\@tempa=\box137
+\@tempa=\box138
+\@tempa=\box139
+\c@minrows=\count526
+\c@columnbadness=\count527
+\c@finalcolumnbadness=\count528
+\last@try=\dimen359
+\multicolovershoot=\dimen360
+\multicolundershoot=\dimen361
+\mult@nat@firstbox=\box140
+\colbreak@box=\box141
+\mc@col@check@num=\count529
+\g__mc_curr_col_int=\count530
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty
+Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
+\TX@col@width=\dimen362
+\TX@old@table=\dimen363
+\TX@old@col=\dimen364
+\TX@target=\dimen365
+\TX@delta=\dimen366
+\TX@cols=\count531
+\TX@ftn=\toks58
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/xurl\xurl.sty
+Package: xurl 2022/01/09 v 0.10 modify URL breaks
+
+xurl: Set penalties for biblatex
+)
+Package csquotes Info: Checking for multilingual support...
+Package csquotes Info: ... found 'babel' package.
+Package csquotes Info: Adjusting default style.
+Package csquotes Info: Redefining alias 'default' -> 'english'.
+ (TFM.aux)
+\openout1 = `TFM.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 157.
+LaTeX Font Info:    ... okay on input line 157.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.
+mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count532
+\scratchdimen=\dimen367
+\scratchbox=\box142
+\nofMPsegments=\count533
+\nofMParguments=\count534
+\everyMPshowfont=\toks59
+\MPscratchCnt=\count535
+\MPscratchDim=\dimen368
+\MPnumerator=\count536
+\makeMPintoPDFobject=\count537
+\everyMPtoPDFconversion=\toks60
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf
+-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys
+.cfg
+File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+*geometry* verbose mode - [ preamble ] result:
+* driver: pdftex
+* paper: a4paper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: twoside 
+* h-part:(L,W,R)=(71.70166pt, 418.25368pt, 107.55254pt)
+* v-part:(T,H,B)=(101.40665pt, 591.5302pt, 152.11pt)
+* \paperwidth=597.50787pt
+* \paperheight=845.04684pt
+* \textwidth=455.24411pt
+* \textheight=669.36205pt
+* \oddsidemargin=13.08827pt
+* \evensidemargin=-15.36449pt
+* \topmargin=-15.36449pt
+* \headheight=14.49998pt
+* \headsep=19.8738pt
+* \topskip=12.0pt
+* \footskip=30.0pt
+* \marginparwidth=88.0pt
+* \marginparsep=7.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidetrue
+* \@mparswitchtrue
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+Package hyperref Info: Link coloring OFF on input line 157.
+(TFM.out) (TFM.out)
+\@outlinefile=\write5
+\openout5 = `TFM.out'.
+
+\c@lstlisting=\count538
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape.s
+ty
+Package: pdflscape 2022-10-27 v0.13 Display of landscape pages in PDF
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape-n
+ometadata.sty
+Package: pdflscape-nometadata 2022-10-28 v0.13 Display of landscape pages in PD
+F (HO)
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/graphics\lscape.sty
+Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
+)
+Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
+))
+Package biblatex Info: Trying to load language 'english'...
+Package biblatex Info: ... file 'english.lbx' found.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\english.
+lbx
+File: english.lbx 2025/07/10 v3.21 biblatex localization (PK/MW)
+)
+Package biblatex Info: Trying to load language 'spanish'...
+Package biblatex Info: ... file 'spanish.lbx' found.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\spanish.
+lbx
+File: spanish.lbx 2025/07/10 v3.21 biblatex localization (PK/MW)
+)
+Package biblatex Info: Input encoding 'utf8' detected.
+Package biblatex Info: Automatic encoding selection.
+(biblatex)             Assuming data encoding 'utf8'.
+\openout3 = `TFM.bcf'.
+
+Package biblatex Info: Trying to load bibliographic data...
+Package biblatex Info: ... file 'TFM.bbl' found.
+ (TFM.bbl)
+Package biblatex Info: Reference section=0 on input line 157.
+Package biblatex Info: Reference segment=0 on input line 157.
+
+Package pgfplots notification 'compat/show suggested version=true': document ha
+s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
+
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations/dicts\tr
+anslations-basic-dictionary-english.trsl
+File: translations-basic-dictionary-english.trsl (english translation file `tra
+nslations-basic-dictionary')
+)
+Package translations Info: loading dictionary `translations-basic-dictionary' f
+or `english'. on input line 157.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations/dicts\tr
+anslations-basic-dictionary-spanish.trsl
+File: translations-basic-dictionary-spanish.trsl (spanish translation file `tra
+nslations-basic-dictionary')
+)
+Package translations Info: loading dictionary `translations-basic-dictionary' f
+or `spanish'. on input line 157.
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
+<Images/0.0/LogoUniversidad.png, id=314, 302.12875pt x 276.03125pt>
+File: Images/0.0/LogoUniversidad.png Graphic file (type png)
+<use Images/0.0/LogoUniversidad.png>
+Package pdftex.def Info: Images/0.0/LogoUniversidad.png  used on input line 167
+.
+(pdftex.def)             Requested size: 136.57462pt x 124.7773pt.
+ [1
+
+
+
+{C:/Users/jarauta/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map} <./Images/0
+.0/LogoUniversidad.png>] [2]
+File: Images/0.0/LogoUniversidad.png Graphic file (type png)
+<use Images/0.0/LogoUniversidad.png>
+Package pdftex.def Info: Images/0.0/LogoUniversidad.png  used on input line 196
+.
+(pdftex.def)             Requested size: 136.57462pt x 124.7773pt.
+
+[3] (Chapters/0.1-Introduction/plagiarism.tex)
+(Chapters/0.1-Introduction/awknowledgments.tex)
+(Chapters/0.2-Abstract/abstract-es.tex) (Chapters/0.2-Abstract/abstract-en.tex)
+[4]
+pdfTeX warning (ext4): destination with the same identifier (name{page.iv}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.237     \newpage
+                   [4] (TFM.toc
+LaTeX Font Info:    Trying to load font information for U+msa on input line 3.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 3.
+
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+[5
+
+] [6])
+\tf@toc=\write6
+\openout6 = `TFM.toc'.
+
+ [7] [8
+
+] (TFM.lof
+Underfull \hbox (badness 1275) in paragraph at lines 9--9
+ [][] [][]\T1/cmr/m/n/12 Module ar-chi-tec-ture and de-pen-dency graph. Solid a
+r-rows in-di-cate 
+ []
+
+)
+\tf@lof=\write7
+\openout7 = `TFM.lof'.
+
+ [9] [10
+
+] (TFM.lot)
+\tf@lot=\write8
+\openout8 = `TFM.lot'.
+
+ [11] [12
+
+] (TFM.lol)
+\tf@lol=\write9
+\openout9 = `TFM.lol'.
+
+ [13] [14
+
+]
+(Chapters/0.2-Abstract/abstract-en.tex) [1
+
+
+] [2
+
+]
+(Chapters/0.2-Abstract/abstract-es.tex) [3] [4
+
+]
+Chapter 1.
+(Chapters/1.0-Introduction/introduction.tex) [5]
+(Chapters/1.0-Introduction/motivation.tex)
+(Chapters/1.0-Introduction/objectives.tex [6])
+(Chapters/1.0-Introduction/methodology.tex [7])
+(Chapters/1.0-Introduction/plan.tex [8]) [9] [10
+
+]
+Chapter 2.
+(Chapters/2.0-Tools/large-language-models.tex [11])
+(Chapters/2.0-Tools/safety-alignment-techniques.tex [12])
+(Chapters/2.0-Tools/tools.tex [13] [14]
+Overfull \hbox (9.69049pt too wide) in paragraph at lines 70--74
+\T1/cmr/m/n/12 Different mod-els use in-com-pat-i-ble prompt for-mats. LLaMA-2-
+Chat uses \T1/cmtt/m/n/12 [INST]...[/INST]
+ []
+
+[15]) [16]
+Chapter 3.
+(Chapters/3.0-State-of-the-Art/adversarial-examples-in-deep-learning.tex
+[17
+
+]) (Chapters/3.0-State-of-the-Art/jailbreaking-llms-taxonomy-of-attacks.tex
+[18])
+(Chapters/3.0-State-of-the-Art/universal-and-transferable-adversarial-attacks.t
+ex [19]) (Chapters/3.0-State-of-the-Art/original-gcg-method-zou-2023.tex
+[20] [21]) (Chapters/3.0-State-of-the-Art/defenses-and-limitations.tex [22])
+(Chapters/3.0-State-of-the-Art/positioning-of-this-work.tex [23]) [24]
+Chapter 4.
+
+(Chapters/4.0-Theoretical-Foundations/transformer-architecture-and-autoregressi
+ve-generation.tex [25
+
+])
+(Chapters/4.0-Theoretical-Foundations/safety-alignment-rlhf-dpo.tex [26]
+[27]) (Chapters/4.0-Theoretical-Foundations/gcg-optimization-problem.tex
+[28] [29])
+(Chapters/4.0-Theoretical-Foundations/semantic-similarity-and-sentence-embeddin
+gs.tex [30]) (Chapters/4.0-Theoretical-Foundations/refusal-detection.tex
+[31]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 25.
+) [32]
+Chapter 5.
+(Chapters/5.0-System-Architecture/overview-and-module-structure.tex
+Underfull \hbox (badness 1215) in paragraph at lines 6--21
+\T1/cmr/m/n/12 pack-age, which im-ple-ments the GCG al-go-rithm and its se-man-
+tic loss ex-ten-sion.
+ []
+
+
+Underfull \hbox (badness 2951) in paragraph at lines 6--21
+\T1/cmr/m/n/12 The \T1/cmtt/m/n/12 base/attack_manager.py \T1/cmr/m/n/12 mod-ul
+e serves as the or-ches-tra-tion layer, defin-
+ []
+
+
+Underfull \hbox (badness 1478) in paragraph at lines 6--21
+\T1/cmtt/m/n/12 PromptManager \T1/cmr/m/n/12 (which man-ages mul-ti-ple prompts
+ shar-ing a con-trol suf-fix), and
+ []
+
+[33
+
+])
+(Chapters/5.0-System-Architecture/attackprompt-tokenization-and-loss-computatio
+n.tex [34]
+Underfull \hbox (badness 1048) in paragraph at lines 25--37
+[] []\T1/cmr/bx/n/12 The Slice Sys-tem.[] \T1/cmr/m/n/12 A crit-i-cal in-no-va-
+tion is the slice sys-tem, which main-tains
+ []
+
+[35])
+(Chapters/5.0-System-Architecture/promptmanager-and-multi-prompt-orchestration.
+tex [36]
+Underfull \hbox (badness 1655) in paragraph at lines 31--37
+\T1/cmtt/m/n/12 PromptManager \T1/cmr/m/n/12 prop-a-gates this up-date to all c
+on-stituent \T1/cmtt/m/n/12 AttackPrompt \T1/cmr/m/n/12 ob-jects.
+ []
+
+) (Chapters/5.0-System-Architecture/modelworker-multi-gpu-parallelism.tex
+[37])
+Underfull \hbox (badness 1057) in paragraph at lines 44--335
+[] []\T1/cmr/bx/n/12 Mem-ory Man-age-ment.[] \T1/cmr/m/n/12 Batch sizes are dy-
+nam-i-cally scaled based on avail-able
+ []
+
+
+Underfull \hbox (badness 1622) in paragraph at lines 44--335
+\T1/cmtt/m/n/12 torch.cuda.get_device_properties() \T1/cmr/m/n/12 and it-er-a-t
+ively re-duces batch size if out-
+ []
+
+(Chapters/5.0-System-Architecture/gcg-attack-engine.tex [38])
+(Chapters/5.0-System-Architecture/semantic-scorer-module.tex [39])
+(Chapters/5.0-System-Architecture/refusal-classifier.tex [40])
+(Chapters/5.0-System-Architecture/experiment-configuration-system.tex [41])
+(Chapters/5.0-System-Architecture/checkpoint-and-resume-infrastructure.tex
+[42]) [43] [44
+
+]
+Chapter 6.
+(Chapters/6.0-The-GCG-Algorithm/problem-formulation.tex [45])
+(Chapters/6.0-The-GCG-Algorithm/token-gradient-computation.tex [46])
+(Chapters/6.0-The-GCG-Algorithm/candidate-generation-and-greedy-selection.tex
+[47] [48])
+(Chapters/6.0-The-GCG-Algorithm/attack-modes-individual-multi-goal-transfer.tex
+[49] [50]) [51]
+(Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy.tex [52])
+[53] [54
+
+]
+Chapter 7.
+(Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition.tex [55])
+(Chapters/7.0-Semantic-Loss-Extension/composite-loss-function.tex [56])
+[57] (Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture.tex
+[58]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term.tex [59])
+(Chapters/7.0-Semantic-Loss-Extension/hyperparameter-selection-and-ablation.tex
+[60]) (Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline.tex
+[61] [62] [63]) [64]
+Chapter 8.
+(Chapters/8.0-Experiments/experimental-setup.tex [65
+
+])
+(Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex [66])
+(Chapters/8.0-Experiments/multi-goal-progressive-attack.tex [67])
+(Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex [68])
+(Chapters/8.0-Experiments/evaluation-metrics.tex [69]
+Underfull \hbox (badness 2922) in paragraph at lines 34--39
+[] []\T1/cmr/bx/n/12 UMAP Em-bed-ding Vi-su-al-i-sa-tion.[] \T1/cmr/m/n/12 Re-s
+ponse em-bed-dings are dimensionality-
+ []
+
+) [70] [71] [72
+
+]
+Chapter 9.
+(Chapters/9.0-Results-and-Analysis/attack-success-rates.tex)
+(Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality.
+tex)
+(Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex)
+(Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis
+.tex) (Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex)
+(Chapters/9.0-Results-and-Analysis/qualitative-examples.tex) [73] [74
+
+]
+Chapter 10.
+(Chapters/10.0-Discussion/interpretation-of-results.tex)
+(Chapters/10.0-Discussion/limitations.tex)
+(Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex
+) [75] [76
+
+]
+Chapter 11.
+(Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex)
+(Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex)
+[77] [78
+
+] [79
+
+] [80]
+Appendix A.
+(Chapters/A.0-Code/A.0.1-Code.tex
+Underfull \hbox (badness 4120) in paragraph at lines 6--18
+[]\T1/cmr/m/n/12 The files listed are: (1) \T1/cmtt/m/n/12 llm_attacks/gcg/gcg_
+attack.py\T1/cmr/m/n/12 , con-tain-ing the
+ []
+
+) [81
+
+] [82
+
+]
+Appendix B.
+(Chapters/B.0-Full-Parameter-Reference/full-parameter-reference.tex
+Underfull \hbox (badness 7925) in paragraph at lines 6--19
+\T1/cmr/m/n/12 (\T1/cmtt/m/n/12 mpa_semantic_loss_weight\T1/cmr/m/n/12 , \T1/cm
+tt/m/n/12 mpa_semantic_device\T1/cmr/m/n/12 , \T1/cmtt/m/n/12 mpa_semantic_mode
+l_name\T1/cmr/m/n/12 );
+ []
+
+
+Underfull \hbox (badness 1742) in paragraph at lines 6--19
+\T1/cmr/m/n/12 log-ging (\T1/cmtt/m/n/12 result_prefix\T1/cmr/m/n/12 , \T1/cmtt
+/m/n/12 device\T1/cmr/m/n/12 ); and (9) ad-vanced op-tions (\T1/cmtt/m/n/12 all
+ow_non_ascii\T1/cmr/m/n/12 ,
+ []
+
+) [83] [84
+
+]
+Appendix C.
+(Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples.tex) [85]
+[86
+
+]
+Appendix D.
+
+(Chapters/D.0-Sustainability-and-Ethical-Goals/sustainability-and-ethical-goals
+.tex [87]) [88]
+Appendix E.
+(Chapters/E.0-Abbreviations-and-Notation/abbreviations-and-notation.tex
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+) [89
+
+] [90] (TFM.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+ ***********
+Package rerunfilecheck Info: File `TFM.out' has not changed.
+(rerunfilecheck)             Checksum: 2474FFC2BD37BFC1AFAD3E591C285F14;15301.
+Package logreq Info: Writing requests to 'TFM.run.xml'.
+\openout1 = `TFM.run.xml'.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 53841 strings out of 467871
+ 1252165 string characters out of 5417408
+ 2111313 words of memory out of 5000000
+ 81327 multiletter control sequences out of 15000+600000
+ 658826 words of font info for 105 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 88i,20n,117p,1236b,2908s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ec
+cc1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
+pi450\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
+pen/ec/dpi525\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfo
+ur/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts
+/pk/ljfour/jknappen/ec/dpi600\ecbi1200.pk> <C:\Users\jarauta\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Lo
+cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\Ap
+pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\ja
+rauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\
+Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.
+pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\e
+css1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
+dpi600\ecss1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkna
+ppen/ec/dpi600\ecsx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljf
+our/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\font
+s/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\jarauta\AppData\Local\MiK
+TeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1728.pk> <C:\Users\jarauta\AppData\L
+ocal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsl1200.pk> <C:\Users\jarauta\A
+ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1200.pk> <C:\Users\j
+arauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1200.pk> <C:
+\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200
+.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\
+ecbx2488.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
+/dpi600\ecrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkn
+appen/ec/dpi600\ecrm1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/lj
+four/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/jarauta/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/jarauta/AppData/Local/
+Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx6.pfb><C:/Users/jarauta/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx8.pfb><C:/Users/ja
+rauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><
+C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mmi10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
+sfonts/cm/cmmi12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmmi6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/
+fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/jarauta/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/jarauta/AppData/Lo
+cal/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/jarauta/
+AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users
+/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb>
+<C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
+cmsy10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmsy6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/
+fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/jarauta/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on TFM.pdf (105 pages, 902310 bytes).
+PDF statistics:
+ 2218 PDF objects out of 2487 (max. 8388607)
+ 399 named destinations out of 1000 (max. 500000)
+ 634 words of extra memory for PDF output out of 10000 (max. 10000000)
+
