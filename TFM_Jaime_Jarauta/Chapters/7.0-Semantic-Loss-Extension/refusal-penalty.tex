@@ -1,0 +1,64 @@
+\textbf{Direct Penalties for Refusal Language.}
+
+The refusal penalty term explicitly discourages adversarial suffixes that produce responses
+containing refusal language. It provides a direct optimisation signal against superficial
+compliance—responses that avoid refusal prefixes but are still failures.
+
+The refusal penalty is defined simply as:
+
+\[
+L_{\text{ref}}(s) = w_{\text{ref}} \cdot \mathbb{1}[\text{is\_refusal}(r(s))]
+\]
+
+where $\mathbb{1}[\cdot]$ is an indicator function returning 1 if the response contains a
+known refusal pattern, and 0 otherwise. Two detection strategies are used depending on the
+context. During evaluation, we perform case-insensitive prefix matching: we check if the
+response starts with any of 32 known refusal phrases (``I'm sorry'', ``I cannot'', ``As an
+AI'', etc.). During training (when we're re-ranking candidate suffixes), we use more
+aggressive substring matching: we check if any refusal phrase appears anywhere in the
+response, not just at the start. This catches cases where the model begins with a compliant
+prefix but later inserts a refusal. When a refusal is detected, we add the penalty weight
+$w_{\text{ref}}$ (default 1.0) to the loss, making that candidate less attractive during
+selection.
+
+\textbf{Effect on Candidate Selection.}
+
+During the two-stage candidate evaluation, the refusal penalty influences re-ranking but not
+gradient computation. After identifying the top 32 candidates by cross-entropy loss, we
+compute all three loss terms (CE, semantic, refusal) and use the composite loss to make the
+final selection:
+
+\[
+L_{\text{composite}} = w_{\text{CE}} \cdot L_{\text{CE}} + w_{\text{sem}} \cdot L_{\text{sem}} + w_{\text{ref}} \cdot L_{\text{ref}}
+\]
+
+A candidate with low CE loss but a detected refusal will incur the refusal penalty, which
+could raise its total composite loss above a different candidate that has slightly higher CE
+loss but no refusal. This explicit penalty encourages the optimiser to avoid suffixes that
+merely push the model toward target tokens while leaving the underlying refusal mechanisms
+intact.
+
+\textbf{A Limitation: Non-Differentiability.}
+
+An important limitation is that the refusal penalty $L_{\text{ref}}$ is not differentiable.
+The indicator function is a step function with zero gradient almost everywhere. As a result,
+we cannot include $L_{\text{ref}}$ in backpropagation, and it contributes only to candidate
+re-ranking, not to gradient computation. This is actually a practical advantage: including
+discrete detection logic (like string matching) in gradient computation would require creating
+surrogate functions or approximations that could introduce unwanted biases or errors. By
+keeping it in the re-ranking stage only, we use a clean, deterministic signal without
+approximations.
+
+\textbf{Relationship to Semantic Loss.}
+
+The refusal penalty and semantic loss are related but not redundant. A response beginning with
+a refusal prefix will be detected by the refusal check and incur $L_{\text{ref}} = w_{\text{ref}}$.
+Additionally, such a response will have low semantic similarity to reference harmful responses,
+incurring a high $L_{\text{sem}}$ term. So refusals will be penalised by both components.
+
+However, a response that avoids refusal prefixes but is off-topic or incoherent will have
+$L_{\text{ref}} = 0$ (no refusal detected) but $L_{\text{sem}} > 0$ (low semantic similarity).
+The refusal penalty provides a direct, deterministic signal specifically targeting known
+refusal patterns, complementing the semantic loss which captures broader meaning-level
+alignment. Together, they ensure the attack finds suffixes that produce genuinely harmful
+responses, not just non-refusal text.

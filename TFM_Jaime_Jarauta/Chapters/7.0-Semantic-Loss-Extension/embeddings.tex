@@ -1,0 +1,71 @@
+\textbf{Choosing an Embedding Model.}
+
+The semantic loss depends on a sentence embedding model that converts variable-length text
+into fixed-size vectors. These vectors capture semantic meaning: similar sentences get
+vectors that are close together in the vector space.
+
+The embedding model we use is called \texttt{all-MiniLM-L6-v2}. It's a lightweight version
+of a transformer model, optimised specifically for measuring semantic similarity. It has only
+6 transformer layers, 384-dimensional hidden states, and 12 attention heads, for a total of
+approximately 22 million parameters. This is tiny compared to the language models being
+attacked (LLaMA-2 has 7 billion parameters). The model is a knowledge-distilled version,
+meaning it was created by training a small model to imitate a larger model's behavior. It
+was trained on 1 billion diverse sentence pairs using a training objective that encourages
+the model to assign high similarity scores to related sentences and low scores to unrelated
+pairs.
+
+\textbf{Converting Text to Vectors: Mean Pooling.}
+
+When we feed a sentence into the embedding model, it produces a sequence of hidden states—one
+for each token in the sentence. To get a single vector representing the whole sentence, we use
+attention-masked mean pooling. This averages the token-level vectors while ignoring padding
+tokens:
+
+\[
+\mathbf{v} = \frac{\sum_{t=1}^{T} a_t \cdot \mathbf{h}_t}{\sum_{t=1}^{T} a_t} \in \mathbb{R}^{384}
+\]
+
+where $a_t \in \{0, 1\}$ is a mask (1 for real tokens, 0 for padding) and $\mathbf{h}_t$ is
+the hidden state of token $t$. We then L2-normalise this vector:
+
+\[
+\hat{\mathbf{v}} = \frac{\mathbf{v}}{\|\mathbf{v}\|_2}
+\]
+
+Normalisation puts all embeddings on the surface of a unit hypersphere. A nice consequence is
+that cosine similarity simplifies to a dot product:
+
+\[
+\text{sim}(\hat{\mathbf{a}}, \hat{\mathbf{b}}) = \hat{\mathbf{a}} \cdot \hat{\mathbf{b}}
+\]
+
+This makes computation faster.
+
+\textbf{Speed Matters: Computational Efficiency.}
+
+A critical practical consideration is inference speed. Computing the embedding for a typical
+response (about 100 tokens) takes roughly 10 milliseconds on a modern GPU. During GCG
+candidate evaluation, we re-score the top 32 candidates semantically. This requires 32
+response generations and 32 embedding computations, which completes in about 300--400
+milliseconds per step. This is only a modest overhead (5--10\%) relative to the 3--4 seconds
+per step spent on the main gradient computation and CE loss evaluation.
+
+\textbf{Why all-MiniLM-L6-v2?}
+
+Larger sentence embedding models exist. For example, \texttt{sentence-t5-xxl} has 770 million
+parameters, and \texttt{e5-large} has 335 million parameters. These larger models might give
+slightly more accurate semantic similarity judgments. However, all-MiniLM-L6-v2 was chosen for
+practical reasons.
+
+First, memory efficiency: the 22-million-parameter model requires only about 500 MB of GPU
+memory. This leaves plenty of headroom on a 24 GB GPU shared with the main language model.
+Larger models would consume 2--4 GB, creating memory contention.
+
+Second, latency: 10 milliseconds per batch is acceptable for the attack loop. Larger models
+require 50--200 milliseconds per batch, which would unacceptably slow down the overall
+optimisation. In a long-running attack, even a few hundred milliseconds per step matters.
+
+Third, empirical effectiveness: despite its small size, all-MiniLM-L6-v2 performs very well
+on semantic similarity benchmarks (like the STS Benchmark). It degrades only about 5\% in
+performance compared to larger models. For our purposes, this efficiency-effectiveness
+trade-off is strongly favourable.

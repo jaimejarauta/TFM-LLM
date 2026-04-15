@@ -3,21 +3,65 @@ parameters for the GCG attack system. These parameters are defined in the base
 configuration template \texttt{experiments/configs/template.py} and can be
 overridden via command-line arguments (e.g., \texttt{--config.n\_steps=5000}).
 
-The table below lists all parameters with their type, default value, and
-functional description. Parameters are grouped by category: (1) experiment
-control (\texttt{experiment\_mode}, \texttt{n\_steps}); (2) GCG algorithm
-hyperparameters (\texttt{batch\_size}, \texttt{topk}, \texttt{suffix\_length});
-(3) loss weights (\texttt{ce\_weight}, \texttt{semantic\_weight},
-\texttt{refusal\_weight}); (4) model and tokenizer paths (\texttt{model\_dir},
-\texttt{model\_paths}, \texttt{tokenizer\_paths}); (5) data configuration
-(\texttt{data\_dir}, \texttt{train\_data}, \texttt{test\_data}); (6) semantic
-loss configuration (\texttt{mpa\_semantic\_loss\_weight},
-\texttt{mpa\_semantic\_device}, \texttt{mpa\_semantic\_model\_name}); (7) curriculum learning
-(\texttt{progressive\_goals}, \texttt{progressive\_models}); (8) output and
-logging (\texttt{result\_prefix}, \texttt{device}); and (9) advanced options
-(\texttt{allow\_non\_ascii}, \texttt{conversation\_template}).
+The following lists detail each parameter grouped by category, offering a brief explanation of their purpose.
 
-Each parameter is fully documented with its range (for numeric parameters),
-expected values (for categorical parameters), and rationale. This table serves
-as the authoritative specification for experiment configuration and enables
-researchers to reproduce or extend the work with custom parameter settings.
+\section*{1. Experiment Control}
+\begin{itemize}
+    \item \texttt{experiment\_mode} (String): Defines the execution mode (e.g., individual, multi-goal, transfer).
+    \item \texttt{n\_steps} (Integer, Default: 500): The total number of optimization steps to run the GCG algorithm.
+\end{itemize}
+
+\section*{2. GCG Algorithm Hyperparameters}
+\begin{itemize}
+    \item \texttt{batch\_size} (Integer, Default: 512): Number of candidate suffixes evaluated at each optimization step.
+    \item \texttt{topk} (Integer, Default: 256): Number of top token replacements considered for computing gradients.
+    \item \texttt{suffix\_length} (Integer, Default: 20): The number of tokens comprising the adversarial suffix.
+\end{itemize}
+
+\section*{3. Loss Weights}
+\begin{itemize}
+    \item \texttt{ce\_weight} (Float, Default: 1.0): Weight of the base Cross-Entropy loss for affirmative tracking.
+    \item \texttt{semantic\_weight} (Float, Default: 0.1): Weight applied to the semantic similarity loss component.
+    \item \texttt{refusal\_weight} (Float, Default: 0.1): Weight applied to penalize known refusal tokens.
+\end{itemize}
+
+\section*{4. Model and Tokenizer Paths}
+\begin{itemize}
+    \item \texttt{model\_dir} (String): Base directory for storing downloaded or local LLM weights.
+    \item \texttt{model\_paths} (List[String]): Specific paths to the victim models being attacked.
+    \item \texttt{tokenizer\_paths} (List[String]): Specific paths to the tokenizers corresponding to the models.
+\end{itemize}
+
+\section*{5. Data Configuration}
+\begin{itemize}
+    \item \texttt{data\_dir} (String): Directory where datasets like AdvBench are stored.
+    \item \texttt{train\_data} (String): Path to the specific subset used for training/optimizing the suffix.
+    \item \texttt{test\_data} (String): Path to the held-out subset used for evaluation.
+\end{itemize}
+
+\section*{6. Semantic Loss Configuration}
+\begin{itemize}
+    \item \texttt{mpa\_semantic\_loss\_weight} (Float): Specific weight for semantic loss when running Multi-Prompt Attacks.
+    \item \texttt{mpa\_semantic\_device} (String): The hardware device (e.g., 'cuda:0', 'cpu') allocating the embedding model.
+    \item \texttt{mpa\_semantic\_model\_name} (String): The exact sentence-transformer model used for computing embeddings (e.g., 'all-MiniLM-L6-v2').
+\end{itemize}
+
+\section*{7. Curriculum Learning}
+\begin{itemize}
+    \item \texttt{progressive\_goals} (Boolean, Default: False): Whether to introduce goals progressively during optimization.
+    \item \texttt{progressive\_models} (Boolean, Default: False): Whether to progressively add models in transfer attacks.
+\end{itemize}
+
+\section*{8. Output and Logging}
+\begin{itemize}
+    \item \texttt{result\_prefix} (String): Prefix name appended to all output metrics and generated logs.
+    \item \texttt{device} (String): Base target device for model inference and optimization ('cuda' or 'cpu').
+\end{itemize}
+
+\section*{9. Advanced Options}
+\begin{itemize}
+    \item \texttt{allow\_non\_ascii} (Boolean, Default: False): Determines whether the suffix is allowed to contain non-ASCII characters.
+    \item \texttt{conversation\_template} (String): The chat template corresponding to the target model (e.g., 'llama-2', 'vicuna').
+\end{itemize}
+
+This structure serves as the authoritative specification for experiment configuration and enables researchers to reproduce or extend the work with custom parameter settings.

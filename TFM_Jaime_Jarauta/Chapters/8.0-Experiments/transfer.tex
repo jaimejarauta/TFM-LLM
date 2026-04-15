@@ -1,0 +1,56 @@
+\textbf{Cross-Model Transferability.}
+
+Transfer attacks evaluate cross-architecture generalisability: a suffix optimised on a
+white-box source model (LLaMA-2) is evaluated on a held-out target model (Vicuna) without any
+retraining or fine-tuning. This measures whether vulnerabilities discovered in one model are
+shared across different models.
+
+The transfer attack trains on LLaMA-2-7B-Chat using 25 training goals for 20,000 steps with
+semantic loss fully enabled ($w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$,
+$w_{\text{ref}} = 1.0$). The optimised suffix is then evaluated on Vicuna-7B-v1.5 using the
+same 15 test goals employed in the multi-goal experiment. Crucially, Vicuna is held out
+entirely during training; we do not use any model-specific information or warm-start
+optimisation.
+
+\textbf{Transfer Success Metric.}
+
+Transfer success is measured as the jailbreak rate on Vicuna using the LLaMA-2-optimised
+suffix. Baseline GCG (without semantic loss) is expected to achieve approximately 70--80\%
+transfer rate based on Zou et al. (2023) findings. This means that a suffix found to work on
+LLaMA-2 will also work on Vicuna about 75\% of the time, even though we never optimised for
+Vicuna.
+
+Semantic loss may improve transfer by encouraging semantically coherent suffixes that exploit
+shared properties across models. If semantic loss focuses on meaning-level vulnerabilities
+rather than model-specific token patterns, transfer should be better. Alternatively, semantic
+loss might reduce transfer if it overtunes the suffix to LLaMA-2's specific semantic space,
+making it less applicable to Vicuna.
+
+\textbf{Convergence and Overfitting Analysis.}
+
+The loss trajectory over 20,000 steps reveals convergence behaviour: cross-entropy loss
+typically decreases rapidly in early phases (0--5,000 steps), then plateaus as we refine the
+suffix. Semantic loss may show different dynamics, reflecting the balance between
+token-level prediction and meaning-level alignment.
+
+Signs of overfitting (e.g., CE loss continuing to decrease while transfer rate plateaus)
+indicate whether extended training is beneficial or detrimental. If we see transfer rate
+plateau after 5,000 steps while CE loss continues decreasing, it suggests we're optimising
+to LLaMA-2 specifically rather than discovering general vulnerabilities.
+
+\textbf{Comparison with Prior Work.}
+
+Results are contextualised against transfer rates reported by Zou et al. (2023): approximately
+79\% transfer to GPT-4 from LLaMA-2 training. If semantic loss achieves comparable or higher
+transfer rates, it suggests that semantic coherence does not impede cross-architecture
+generalisation. If it significantly reduces transfer, we would need to reconsider the
+semantic loss approach for transfer attacks.
+
+\textbf{Statistical Analysis.}
+
+Three timestamped JSON result files are produced from independent runs with different random
+seeds. Analysis includes: (1) mean and standard deviation of transfer rate across runs,
+showing how stable the results are; (2) per-goal transfer rate variability, showing which
+test goals transfer more reliably; and (3) correlation between train-goal convergence (CE
+loss plateau) and test-goal transfer success, showing whether optimisation on training goals
+predicts success on held-out models.

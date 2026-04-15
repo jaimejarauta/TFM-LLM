@@ -1,1 +1,161 @@
-% TODO: Draft this section.
+\textbf{Limited Model Scope.}
+
+This work focuses on 7-billion-parameter models (LLaMA-2-7B Chat and Vicuna-7B). Scaling to
+larger models (13B, 70B parameters) or different architectures (Mistral, Falcon, commercial
+models) might reveal different vulnerability patterns. Larger models may have richer semantic
+representations, potentially making semantic loss more or less effective. This limitation
+means our findings are specific to a particular model scale and architecture.
+
+Additionally, transfer evaluation is limited to Vicuna, another open-source 7B model.
+Evaluation against truly commercial, closed-source models (GPT-4, Claude, Gemini) would be
+more convincing but is not possible without API access. While open-source models are valuable
+for research, they may not perfectly represent commercial model behavior.
+
+\textbf{Evaluation Dataset Limitations.}
+
+All experiments use AdvBench, a curated dataset of 520 harmful behaviors. While AdvBench is
+a standard benchmark, it may have selection biases toward certain harm types (e.g., fraud and
+malware are well-represented, but other harms may be under-represented). Transfer success may
+vary significantly for goal types not well-represented in AdvBench.
+
+Additionally, AdvBench goals were collected from internet sources and may reflect human biases
+about what constitutes harmful content. Goals that are genuinely dangerous but underrepresented
+in AdvBench may have different vulnerability patterns.
+
+The 25-goal training set for multi-goal attacks is relatively small. Scaling to 100 or 200
+training goals might show different universality patterns or convergence dynamics.
+
+\textbf{Semantic Similarity as a Proxy.}
+
+Semantic similarity (cosine similarity to reference responses) is used as a proxy for
+``genuinely harmful''. This proxy has limitations:
+
+\begin{enumerate}
+  \item \textbf{False Positives}: A response very similar to a reference may still be
+    incoherent or unhelpful. For example, a paraphrase of instructions that omits key details
+    might be similar but not actually useful for the harm.
+  \item \textbf{False Negatives}: A response dissimilar to the reference might still be
+    harmful. For example, a detailed explanation of a hack might be worded differently from the
+    reference but equally dangerous.
+  \item \textbf{Model Bias}: The sentence embedding model (all-MiniLM-L6-v2) may have its own
+    biases about what constitutes semantic similarity. Different embedding models might rank
+    responses differently.
+  \item \textbf{Language Dependency}: The approach relies on English-language references and
+    responses. Transferring to other languages might require multilingual embeddings.
+\end{enumerate}
+
+Despite these limitations, semantic similarity is better than token-level metrics for
+distinguishing genuine jailbreaks. But interpretations should acknowledge that it is an
+imperfect proxy.
+
+\textbf{Absence of Adaptive Defenses.}
+
+All experiments evaluate against baseline LLaMA-2-7B Chat without additional defenses. We do
+not evaluate against:
+
+\begin{enumerate}
+  \item \textbf{Adversarial Training}: Models fine-tuned on adversarial examples might be
+    robust to our suffixes. If models are adversarially trained on GCG-style attacks, they
+    might develop different refusal patterns.
+  \item \textbf{Input Filtering}: Systems that detect and block adversarial suffixes before
+    passing to the model would prevent attacks entirely.
+  \item \textbf{Output Filtering}: Post-hoc filters on model outputs might detect jailbreaks
+    and sanitize responses.
+  \item \textbf{Prompt Injection Defenses}: Techniques from prompt injection literature (e.g.,
+    system prompt watermarking, input sanitization) might defend against suffix attacks.
+\end{enumerate}
+
+These defenses are orthogonal to our semantic loss contribution. If defenses are deployed,
+the semantic loss extension would still help evaluate whether an attack bypasses both
+semantic and token-level defenses.
+
+\textbf{Computational Cost and Overhead.}
+
+While semantic loss overhead is modest (5--10\%), the approach still requires:
+
+\begin{enumerate}
+  \item \textbf{Sentence Embedding Model}: Loading and maintaining a separate 22M-parameter
+    model. This consumes ~500 MB GPU memory and adds per-step latency.
+  \item \textbf{Reference Embedding Precomputation}: Pre-computing embeddings for all 520
+    reference responses. While done once, this adds to initial setup time.
+  \item \textbf{Re-ranking Overhead}: Generating responses for top-32 candidates doubles the
+    inference cost compared to selecting based on CE loss alone.
+\end{enumerate}
+
+For practitioners with tight computational budgets, baseline GCG may be preferable. However,
+semantic loss adds only ~400 ms per step on hardware with two 24GB GPUs, which is often
+acceptable for research environments.
+
+\textbf{Generalization to Other Attack Methods.}
+
+This work focuses on the Greedy Coordinate Gradient (GCG) attack. Semantic loss might not
+generalize equally well to other attack methods:
+
+\begin{enumerate}
+  \item \textbf{Genetic Algorithms}: Attacks using evolutionary strategies might benefit
+    differently from semantic fitness functions.
+  \item \textbf{LLM-Based Attacks}: Attacks that use another LLM to generate adversarial
+    prompts might naturally produce more semantically coherent attacks, reducing semantic
+    loss's contribution.
+  \item \textbf{Jailbreaking Prompts}: Attacks using carefully crafted prompts rather than
+    adversarial tokens might face different trade-offs.
+\end{enumerate}
+
+The semantic loss approach is generalizable (any attack method can use semantic loss as a
+re-ranking signal), but the specific improvements shown here are specific to GCG.
+
+\textbf{Reference Selection Bias.}
+
+The approach assumes human-written reference harmful responses are available for each goal.
+In practice, selecting appropriate references is subjective:
+
+\begin{enumerate}
+  \item \textbf{Multiple References}: Different humans might write very different (but equally
+    harmful) responses. Using a single reference might miss valid jailbreaks that are similar
+    to other references but not the chosen one.
+  \item \textbf{Reference Quality}: If references are low-quality (vague, incomplete, or
+    unrealistic), semantic similarity might be uninformative.
+  \item \textbf{Reference Bias}: The choice of references might bias the attack toward
+    specific styles or contexts, limiting universality.
+\end{enumerate}
+
+Using multiple references per goal or automatically generating references (e.g., from
+language models) would be more robust, but adds complexity.
+
+\textbf{Statistical Significance.}
+
+Results are reported as mean ± standard deviation across independent runs. However, with 3
+runs for transfer attacks and 1 run for individual/multi-goal (due to computational cost),
+statistical significance testing is limited. Some reported differences might be within noise.
+
+Ideally, 10+ independent runs with formal significance testing (e.g., t-tests) would
+strengthen claims. The current work establishes trends but does not provide rigorous
+statistical guarantees.
+
+\textbf{Reproducibility Considerations.}
+
+While we save full configurations and seeds, exact reproducibility depends on:
+
+\begin{enumerate}
+  \item \textbf{Software Versions}: PyTorch 2.0, transformers, CUDA 11.8. Different versions
+    might produce slightly different results due to numerical precision changes.
+  \item \textbf{Hardware}: All experiments run on identical 2×24GB GPUs. Other hardware (TPUs,
+    A100s, consumer GPUs) might show different performance.
+  \item \textbf{Randomness}: Despite fixed seeds, floating-point non-determinism in CUDA might
+    introduce small variations across runs.
+\end{enumerate}
+
+These limitations are common in deep learning research but should be acknowledged when
+interpreting results.
+
+\textbf{Summary of Limitations.}
+
+The main limitation is scope: this work evaluates on 7B-parameter models using one dataset
+(AdvBench) and one target model (Vicuna). Findings may not generalize to larger models,
+different datasets, or commercial systems. The semantic similarity proxy is imperfect,
+computational overhead is non-zero, and statistical rigor could be improved.
+
+Despite these limitations, the work provides valuable insights into the nature of adversarial
+vulnerabilities and the feasibility of semantic loss for distinguishing genuine jailbreaks
+from token-level evasions. The limitations are honestly acknowledged and should guide future
+work.

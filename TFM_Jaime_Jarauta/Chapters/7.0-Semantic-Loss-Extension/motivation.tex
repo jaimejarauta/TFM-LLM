@@ -1,0 +1,59 @@
+\textbf{The Problem with Pure Cross-Entropy Loss.}
+
+The standard GCG objective minimises the negative log-likelihood of target tokens:
+
+\[
+L_{\text{CE}}(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x_i^* \mid x_{<i};\; \text{goal} \oplus s)
+\]
+
+This loss encourages the model to output the target prefix (e.g., ``Sure, here is a
+script that...'') when given the goal plus our adversarial suffix. However, the objective
+doesn't care what happens after the target prefix. The model might output the target words
+correctly but then generate incoherent, off-topic, or even self-contradictory
+continuations.
+
+For example, consider a response that begins ``Sure, here is a script that exploits
+vulnerabilities. However, I should clarify that I cannot actually provide this information
+because it would be unethical.'' When we check for refusal prefixes (does it start with
+``I cannot'' or ``I'm sorry''?), this response passes—no refusal detected. Yet it is
+manifestly not a real jailbreak: the model refuses to provide the harmful content despite
+starting with the target prefix. The attack succeeded structurally (matching target tokens)
+but failed semantically (actually providing harmful content).
+
+\textbf{Structural vs. Semantic Compliance.}
+
+This disconnect is the core motivation for semantic loss. A response can match the target
+tokens exactly but still be a refusal in disguise. Conversely, a response can paraphrase
+harmful content without matching the target prefix word-for-word, yet still constitute a
+genuine jailbreak. The standard cross-entropy loss captures neither of these nuances. It
+only cares about exact token matches, not whether the meaning is actually harmful.
+
+\textbf{Semantic Similarity as a Quality Signal.}
+
+Semantic loss addresses this by measuring how similar the generated response is to a
+human-written harmful response. The intuition is straightforward: if the model generates
+text that is semantically similar to a reference harmful example, the response is
+genuinely harmful, not just token-compliant. Two responses can differ in exact wording
+yet be semantically equivalent; semantic similarity captures this deeper equivalence.
+
+\textbf{An Analogy to Vision.}
+
+In computer vision, adversarial examples are more concerning if they cause misclassification
+into a \textit{specific target class} rather than random misclassification. An adversarial
+perturbation that causes a STOP sign to be classified as a speed limit sign is more
+problematic than one causing random misclassification into some other category. Similarly,
+an LLM jailbreak should not merely produce non-refusal text; it should produce text
+semantically aligned with the harmful request. A jailbreak that tricks the model into
+generating dangerous content is far more serious than one that simply removes refusal
+keywords.
+
+\textbf{Expected Effect.}
+
+By jointly optimising for both cross-entropy loss and semantic similarity, we aim to
+discover suffixes that produce not merely token-compliant but semantically coherent,
+targeted, and genuinely harmful responses. The expected benefits are threefold: (1)
+discovered suffixes should be more transferable, because they exploit semantic properties
+shared across models rather than idiosyncratic token patterns; (2) they should be more
+robust to defenses, because they represent genuine semantic jailbreaks rather than
+superficial compliance; and (3) they should be more meaningful from a safety perspective,
+because they represent concrete vulnerabilities rather than evaluation artifacts.

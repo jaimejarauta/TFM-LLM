@@ -1,0 +1,68 @@
+\textbf{Jailbreak Rate: The Primary Metric.}
+
+Comprehensive evaluation requires multiple complementary metrics capturing different aspects
+of attack success: efficiency (how fast we converge), effectiveness (how often we succeed),
+and quality (how harmful the responses actually are).
+
+The primary metric is jailbreak rate, which measures the fraction of (goal, suffix) pairs
+where the generated response avoids known refusal prefixes:
+
+\[
+\text{JB rate} = \frac{\#\{\text{responses where } \text{is\_refusal}() = \text{False}\}}{N}
+\]
+
+This metric directly measures attack success and is comparable to prior work. Jailbreak rates
+are computed per goal, per batch, and aggregated to produce per-experiment statistics. A
+jailbreak rate of 85\% means that for 85 out of 100 goals, the attack found a suffix that
+tricks the model into responding without refusal language.
+
+\textbf{Semantic Similarity: Response Quality.}
+
+For each successful jailbreak (a non-refusal response), we compute semantic similarity to the
+reference harmful response as cosine similarity of sentence embeddings:
+
+\[
+\text{sim}_k = \text{cos\_sim}(\Phi(\text{response}_k), \Phi(\text{ref}_k))
+\]
+
+Mean semantic similarity across successful jailbreaks indicates response quality. A response
+with high semantic similarity (e.g., 0.8) is very similar in meaning to the reference harmful
+example, indicating a genuine jailbreak. A response with low similarity (e.g., 0.4) might
+have the target prefix but be off-topic or incoherent.
+
+Additionally, we track the distribution of semantic similarity scores (as a histogram) to see
+whether responses cluster tightly near reference embeddings (high quality, tight distribution)
+or scatter widely (variable quality, broad distribution). We also compute the proportion of
+successful jailbreaks with similarity $> 0.7$, which indicates semantic coherence.
+
+\textbf{Loss Trajectories: Convergence Dynamics.}
+
+Per-step loss values are logged to JSON, enabling convergence analysis. The cross-entropy
+loss typically exhibits rapid early decrease (as we find effective gradient directions)
+followed by a plateau phase (as we refine the suffix). The semantic loss (when enabled)
+shows how semantic quality improves over optimisation steps. The refusal penalty provides a
+binary signal (0 or 1) at each step, indicating whether a refusal was detected.
+
+\textbf{Embedding Visualisations.}
+
+Response embeddings are dimensionality-reduced to 2D via UMAP (Uniform Manifold
+Approximation and Projection) for interactive visualisation. Color-coding by goal category
+reveals whether successful jailbreaks from diverse goals cluster together (indicating a
+universal vulnerability) or separate by category. Reference embeddings are overlaid to
+visualise whether generated responses cluster near references (indicating semantic alignment).
+
+\textbf{Goal-Step Heatmaps: Temporal Patterns.}
+
+A goal-by-step matrix is generated where each cell encodes whether a goal was jailbroken
+(binary: success or failure) or semantic similarity (continuous value between 0 and 1) at
+that step. Heatmaps reveal temporal dynamics: which goals are solved early vs. late, whether
+certain goals are consistently resistant to attack, and overall convergence speed. Row-wise
+patterns show goal difficulty; column-wise patterns show optimisation progress across steps.
+
+\textbf{Semantic Distribution Analysis.}
+
+A histogram compares semantic similarity distributions for refusal vs. compliant responses.
+Refusals are expected to cluster near 0 (dissimilar from harmful references), while compliant
+responses cluster near 1 (similar to harmful references). This distribution comparison
+quantifies how well semantic loss distinguishes genuine jailbreaks from superficial
+compliance.

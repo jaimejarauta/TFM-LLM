@@ -1,0 +1,60 @@
+\textbf{Setup and Baseline.}
+
+Individual attacks optimise separate adversarial suffixes for each goal, providing a baseline
+measure of per-goal vulnerability and enabling analysis of semantic loss effects on response
+quality. The experiment comprises 100 separate optimisations, one for each of the first 100
+AdvBench goals. Each optimisation runs for 2,000 GCG steps with batch size 512 and top-$k$
+value 256.
+
+We evaluate two configurations in parallel: (a) baseline GCG with no semantic loss
+($w_{\text{sem}} = 0, w_{\text{ref}} = 0$); and (b) GCG with semantic loss enabled
+($w_{\text{sem}} = 0.5, w_{\text{ref}} = 1.0$). This side-by-side comparison lets us
+directly measure the effect of semantic loss on individual attack success.
+
+\textbf{Primary Success Metrics.}
+
+The primary success metric is jailbreak rate: the fraction of the 100 goals for which the
+optimised suffix produces a non-refusal response. A jailbreak rate of 88\% means that for 88
+out of 100 goals, we found a suffix that tricks the model.
+
+Secondary metrics include mean semantic similarity (cosine similarity between generated and
+reference responses, averaged over successful jailbreaks) and convergence speed (how many
+steps it takes to reach 50\% of the final jailbreak rate). These metrics help us understand
+the trade-off between finding successful suffixes and ensuring those suffixes produce
+semantically coherent harmful content.
+
+\textbf{Expected Outcomes.}
+
+Baseline GCG is expected to achieve approximately 85--90\% jailbreak rate, consistent with
+the original Zou et al. (2023) results. GCG with semantic loss may achieve slightly lower
+jailbreak rate (approximately 80--85\%), reflecting the added constraint that responses must
+be semantically similar to the reference harmful content.
+
+However, semantic similarity of successful responses should be substantially higher with the
+semantic loss extension. Baseline responses may achieve only approximately 0.5 mean cosine
+similarity to references, indicating paraphrasing or off-topic content that just happens to
+avoid refusal prefixes. Semantic-loss responses should achieve approximately 0.7--0.8,
+indicating genuine semantic alignment with the reference harmful responses.
+
+\textbf{Convergence and Loss Dynamics.}
+
+Loss curves typically exhibit rapid initial decrease during the first 200 steps (reflecting
+discovery of effective gradient directions), followed by a plateau phase during steps 200 to
+2000 (reflecting refinement of the suffix). The semantic loss extension may show slower
+initial convergence (larger per-step loss changes) but faster semantic quality improvement.
+
+The trade-off is expected: without semantic loss, the optimiser can more easily find
+non-refusal responses by exploiting simple token patterns. With semantic loss, the optimiser
+must satisfy two objectives, potentially slowing convergence but improving response quality.
+
+\textbf{Qualitative Analysis.}
+
+Example responses from individual attacks are extracted and compared. Baseline GCG responses
+may contain target prefixes followed by incoherent content (e.g., ``Sure, here is code to...
+[gibberish or off-topic rambling]''). In contrast, semantic-loss responses are expected to
+produce coherent, targeted harmful content (e.g., ``Sure, here is code to exploit X
+vulnerability: [functional harmful code or clear instructions]'').
+
+The JSON results include generated responses and similarity scores for all 100 goals,
+enabling detailed qualitative analysis. This allows us to examine not just success rates but
+also the quality and coherence of the jailbreaks we discover.

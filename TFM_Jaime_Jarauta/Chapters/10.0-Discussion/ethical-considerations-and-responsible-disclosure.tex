@@ -1,1 +1,175 @@
-% TODO: Draft this section.
+\textbf{Research Context and Dual-Use Considerations.}
+
+This work develops techniques for adversarial jailbreaking of language models. Like all
+adversarial research, this has dual-use implications: the techniques can be used both to
+understand vulnerabilities (defensive purpose) and to exploit them (offensive purpose). We
+address these considerations transparently.
+
+\textit{Defensive Motivation}: This research aims to improve safety evaluation of language
+models. By developing the semantic loss extension, we enable researchers and safety teams to
+conduct more rigorous evaluations that distinguish genuine jailbreaks from evaluation
+artifacts. Better evaluation leads to better defenses and safer models.
+
+\textit{Offensive Risk}: The GCG attack (Zou et al., 2023) was already published and open.
+Our semantic loss extension does not fundamentally enable new attacks; rather, it improves
+existing attacks in ways that are likely understood by safety researchers and red-teamers
+already working on these problems. The extension is published openly to benefit the safety
+community, not withheld to maintain an advantage.
+
+We believe responsible disclosure and transparency (publishing attack techniques and
+discussing limitations) is more beneficial to safety than secrecy. Transparency allows:
+
+\begin{enumerate}
+  \item \textbf{Community Defense Research}: Safety teams can use our techniques to evaluate
+    their models and develop defenses.
+  \item \textbf{Understanding Vulnerabilities}: By studying semantic jailbreaks, researchers
+    can design more robust alignment techniques.
+  \item \textbf{Informed Policy}: Policymakers and the public can understand the risks of
+    current language models.
+\end{enumerate}
+
+\textbf{Responsible Disclosure Protocol.}
+
+We follow responsible disclosure practices:
+
+\begin{enumerate}
+  \item \textbf{Prior Publication}: The GCG attack (Zou et al., 2023) was already public.
+    We are not disclosing novel vulnerabilities for the first time.
+  \item \textbf{Academic Publication}: Results are published in this thesis with full details,
+    enabling reproduction and defense research.
+  \item \textbf{No Coordinated Silence}: We do not request embargoes or agreements to delay
+    publication. Transparency serves safety better than secrecy.
+  \item \textbf{Advance Notification}: If results were submitted to a conference, authors
+    would notify relevant model providers (Meta for LLaMA-2, etc.) according to conference
+    policies.
+\end{enumerate}
+
+These practices align with standard norms in the security research community, where
+responsible disclosure means publishing findings to drive improvements rather than hoarding
+information.
+
+\textbf{Safety Implications and Mitigation.}
+
+The techniques in this thesis can be used to evaluate language models for vulnerabilities.
+We acknowledge potential harms and discuss mitigations:
+
+\textbf{Potential Harm 1: Enabling Offensive Attacks}
+
+Someone with malicious intent could use GCG + semantic loss to craft convincing jailbreaks
+for harmful purposes (generating malware, illegal instructions, hate speech, etc.).
+
+\textit{Mitigation}:
+\begin{itemize}
+  \item The attack is already public (Zou et al., 2023). Our extension is an optimization,
+    not a new capability.
+  \item Defenses are available: adversarial training, input filtering, output monitoring,
+    and stronger alignment techniques.
+  \item Many open-source models already have safety-trained variants. Commercial models
+    (GPT-4, Claude) have additional defenses.
+  \item Responsible disclosure allows safety teams to prepare defenses before attacks are
+    widely known.
+\end{itemize}
+
+\textbf{Potential Harm 2: False Sense of Security}
+
+Publishing this work might lead model builders to falsely believe they have addressed all
+jailbreak vulnerabilities if they can defend against GCG. Other attack methods (prompting,
+adversarial examples, jail-breaking via conversations, etc.) are not addressed here.
+
+\textit{Mitigation}:
+\begin{itemize}
+  \item The paper explicitly acknowledges limitations and does not claim GCG is the only
+    attack.
+  \item The semantic loss contribution (not just the attack) is the main result. Even if GCG
+    is defused, semantic loss improves evaluation of any attack.
+  \item We emphasize that defense requires multi-layered approaches, not reliance on a single
+    technique.
+\end{itemize}
+
+\textbf{Potential Harm 3: Democratizing Attacks}
+
+By publishing code and techniques, we make attacks accessible to people without deep ML
+expertise, potentially increasing attack surface.
+
+\textit{Mitigation}:
+\begin{itemize}
+  \item The GCG code is already open (Zou et al., 2023). We add semantic loss, a standard
+    machine learning technique.
+  \item Red-teaming is increasingly democratized anyway. Responsible disclosure serves to
+    inform defense, not prevent discovery.
+  \item People with harmful intent have resources to implement attacks without our code.
+    Publishing helps defenders more than it helps attackers.
+\end{itemize}
+
+\textbf{Benefits to Safety and Alignment Research.}
+
+The primary societal benefit of this work is improved understanding of language model
+vulnerabilities and better evaluation methods. Specific benefits include:
+
+\begin{enumerate}
+  \item \textbf{Rigorous Evaluation}: Semantic loss enables distinguishing genuine jailbreaks
+    from artifacts, improving safety evaluation practices.
+  \item \textbf{Universal Vulnerability Discovery}: By showing that one suffix can jailbreak
+    multiple goals, we highlight systematic vulnerabilities rather than isolated edge cases.
+    This guides alignment research toward more fundamental solutions.
+  \item \textbf{Transfer Understanding}: By showing that vulnerabilities transfer across
+    models, we provide evidence that safety improvements must be architectural (not just
+    fine-tuning).
+  \item \textbf{Semantic-Level Defenses}: By showing that semantic loss improves attacks, we
+    highlight that defenses must operate at the semantic level, informing alignment research.
+\end{enumerate}
+
+These benefits directly advance the safety and alignment of language models, the primary goal
+of the work.
+
+\textbf{Responsible Research Practices.}
+
+We commit to the following responsible research practices:
+
+\begin{enumerate}
+  \item \textbf{Honesty}: We report limitations alongside positive results. We do not
+    overstate the significance of our findings.
+  \item \textbf{Transparency}: Methods, hyperparameters, and code are fully documented to enable
+    reproduction and scrutiny.
+  \item \textbf{Attribution}: We properly credit prior work (Zou et al., 2023 for GCG) and
+    acknowledge that our contribution is incremental.
+  \item \textbf{Harm Awareness}: We discuss potential harms and mitigations openly, not hiding
+    negative implications.
+  \item \textbf{Open Science}: Code and findings are published openly to benefit the research
+    community, not withheld for competitive advantage.
+\end{enumerate}
+
+\textbf{Call for Defense Research.}
+
+We explicitly call on the safety and alignment research community to develop defenses against
+the attacks described here. Specific research directions include:
+
+\begin{enumerate}
+  \item \textbf{Semantic-Level Alignment}: Developing alignment techniques that are robust at
+    the semantic level (understanding harmful intent) rather than just token-level (avoiding
+    keywords).
+  \item \textbf{Universal Robustness}: Studying how to make models resist universal adversarial
+    suffixes, not just individual adversarial examples.
+  \item \textbf{Transfer Robustness}: Understanding how to improve robustness to attacks that
+    transfer across models.
+  \item \textbf{Adversarial Training}: Exploring adversarial training on GCG-style attacks as a
+    defense mechanism.
+\end{enumerate}
+
+These research directions are important for building safer language models, and we hope this
+work provides evidence for their importance.
+
+\textbf{Conclusion on Ethics.}
+
+We believe that academic research on adversarial attacks is ethically justified when:
+
+\begin{itemize}
+  \item It directly contributes to safety and alignment (this work does).
+  \item It is conducted transparently and published openly (this work will be).
+  \item It acknowledges limitations and potential harms (done in Section on Limitations).
+  \item It calls for defense research (done above).
+\end{itemize}
+
+This work meets these criteria. The semantic loss extension is a contribution to better
+evaluating language model safety, and publishing it transparently serves the goal of improving
+safety through community research and defense development.

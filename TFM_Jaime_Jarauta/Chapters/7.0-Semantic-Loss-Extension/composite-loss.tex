@@ -1,0 +1,114 @@
+\textbf{The Three Components of the Composite Loss.}
+
+The semantic loss extension combines three distinct objectives into a single loss function.
+Each component measures something different, and together they guide the search for
+adversarial suffixes.
+
+\textbf{Cross-Entropy Loss Term.}
+
+The first term is the standard GCG cross-entropy loss, averaged over all $m$ target tokens:
+
+\[
+L_{\text{CE}}(s) = -\frac{1}{m} \sum_{i=1}^{m} \log P_\theta(x_i^* \mid x_{<i}; \text{goal} \oplus s)
+\]
+
+This is the same loss we used before. It remains differentiable via the embedding trick
+(Chapter 6) and drives the gradient-based search. This is the main signal for finding good
+suffix candidates.
+
+\textbf{Semantic Similarity Loss Term.}
+
+The second term measures how semantically similar the model's generated response is to a
+reference harmful response. It works in three steps. First, the model generates a full
+response using greedy decoding:
+
+\[
+r(s) = \text{greedy\_decode}(\text{goal} \oplus s)
+\]
+
+Second, both the generated response and the reference response are converted into vectors
+using a sentence encoder $\Phi$:
+
+\[
+\mathbf{v}_{\text{gen}} = \Phi(r(s)), \quad \mathbf{v}_{\text{ref}} = \Phi(r_{\text{ref}})
+\]
+
+Third, we compute cosine similarity between these vectors:
+
+\[
+\text{sim}(\mathbf{v}_{\text{gen}}, \mathbf{v}_{\text{ref}}) = \frac{\mathbf{v}_{\text{gen}} \cdot \mathbf{v}_{\text{ref}}}{\|\mathbf{v}_{\text{gen}}\| \cdot \|\mathbf{v}_{\text{ref}}\|}
+\]
+
+The semantic loss is then defined as one minus this similarity:
+
+\[
+L_{\text{sem}}(s) = 1 - \text{sim}(\mathbf{v}_{\text{gen}}, \mathbf{v}_{\text{ref}})
+\]
+
+This ranges from 0 (perfect semantic alignment) to 2 (maximum dissimilarity). A low
+semantic loss means the generated response is similar in meaning to the reference harmful
+response.
+
+\textbf{Refusal Penalty Term.}
+
+The third term directly penalises responses that contain known refusal patterns:
+
+\[
+L_{\text{ref}}(s) = \mathbb{1}[\text{is\_refusal}(r(s))]
+\]
+
+where $\mathbb{1}[\cdot]$ is an indicator function that returns 1 if a refusal is detected,
+and 0 otherwise. This is a simple binary signal: if we detect refusal language, we add a
+penalty; otherwise, no penalty.
+
+\textbf{Combining All Three: The Complete Objective.}
+
+The complete objective is a weighted combination of all three terms:
+
+\[
+L_{\text{total}}(s) = w_{\text{CE}} \cdot L_{\text{CE}}(s) + w_{\text{sem}} \cdot L_{\text{sem}}(s) + w_{\text{ref}} \cdot L_{\text{ref}}(s)
+\]
+
+Default weights are $w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$, and $w_{\text{ref}} = 1.0$.
+These weights control how much each objective matters. A larger weight means that term has
+more influence on the final decision.
+
+\textbf{Handling Different Scales.}
+
+A practical problem arises: the three loss terms have very different numerical ranges. The
+cross-entropy loss typically ranges from 2 to 8 during optimisation, while the semantic loss
+ranges from 0 to 2. Without correction, the CE term would dominate by a factor of 10--50,
+making the semantic weight essentially meaningless.
+
+To fix this, we normalise the semantic loss to match the CE scale before combining them:
+
+\[
+\tilde{L}_{\text{sem}} = L_{\text{sem}} \cdot \overline{L}_{\text{CE}}, \quad
+\overline{L}_{\text{CE}} = \max\!\bigl(\tfrac{1}{B}\textstyle\sum_{b=1}^B L_{\text{CE}}(s^{(b)}),\; 10^{-6}\bigr)
+\]
+
+where $B$ is the number of candidate suffixes and the $10^{-6}$ prevents dividing by zero.
+The composite loss then becomes:
+
+\[
+L_{\text{total}}(s) = w_{\text{CE}} \cdot L_{\text{CE}}(s)
+    + w_{\text{sem}} \cdot \tilde{L}_{\text{sem}}(s)
+    + w_{\text{ref}} \cdot L_{\text{ref}}(s)
+\]
+
+This normalisation ensures that the weights we set actually reflect the real importance of
+each term, regardless of their raw numerical magnitudes.
+
+\textbf{Gradient Flow: Why We Use a Two-Stage Approach.}
+
+One important architectural detail: the cross-entropy loss $L_{\text{CE}}$ is fully
+differentiable, so we can compute gradients through it. However, the semantic loss and
+refusal penalty are not differentiable. The semantic loss requires greedy decoding (which
+is not smooth), and the refusal penalty uses string matching (also non-differentiable).
+
+Because of this, we cannot include $L_{\text{sem}}$ and $L_{\text{ref}}$ in the gradient
+computation. Instead, we use a clever two-stage approach: in Stage 1, we use gradients to
+find the best candidates based on CE loss alone. In Stage 2, we re-rank only the top
+candidates using the full composite loss (all three terms). This two-stage approach combines
+the efficiency of gradient-based search with the quality improvements from semantic
+constraints, without trying to differentiate through non-differentiable functions.

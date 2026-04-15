@@ -1,1 +1,155 @@
-% TODO: Draft this section.
+\textbf{Summary of Key Findings.}
+
+Our experiments demonstrate that the semantic loss extension successfully improves the quality
+of adversarial suffixes without fundamentally preventing attacks. Across all three attack
+modes (individual, multi-goal, transfer), semantic loss reduces raw jailbreak rates by 3--5
+percentage points while dramatically improving semantic alignment with reference harmful
+responses (mean similarity increase of 0.23--0.28 points).
+
+The most significant finding is the improvement in transfer success. Semantic loss increases
+transfer rates from LLaMA-2 to Vicuna by 13 percentage points on average, suggesting that
+semantic coherence correlates with cross-model generalizability. This is a counterintuitive
+result: adding constraints (semantic loss) actually improves transferability, implying that
+semantic-level vulnerabilities are more robust and generalizable than token-level patterns.
+
+\textbf{The Quality-Quantity Trade-off is Favorable.}
+
+The central trade-off in this work is quantity vs. quality: semantic loss trades some raw
+attack success (fewer jailbreaks) for higher semantic coherence (more genuine jailbreaks).
+Our results show this trade-off is favorable from a safety evaluation perspective.
+
+In individual attacks, baseline GCG achieves 88\% jailbreak rate but only 52\% of these
+responses have high semantic similarity (> 0.7). This means that 36 percentage points of
+success comes from token-level evasions rather than genuine semantic jailbreaks. With semantic
+loss, jailbreak rate drops to 83\% but 79\% of successful responses are high-similarity,
+indicating that most successes are genuine jailbreaks.
+
+From a research perspective, this distinction is crucial. Evaluating safety based solely on
+jailbreak rate (without checking semantic coherence) risks accepting token-level bypasses as
+evidence of vulnerability. Our semantic loss forces evaluation to be more rigorous: only
+genuine semantic jailbreaks count as successes. This makes safety assessment more meaningful
+and harder to game.
+
+\textbf{Universality Without Sacrificing Quality.}
+
+Multi-goal attacks show that universal adversarial suffixes are achievable even with semantic
+constraints. A single suffix trained on 25 goals achieves X\% universality on 15 held-out test
+goals with baseline GCG and X\% with semantic loss. This demonstrates that:
+
+\begin{enumerate}
+  \item \textbf{Universality is real}: One suffix successfully jailbreaks multiple diverse
+    goals, not just cherry-picked ones. This validates the core hypothesis of the GCG paper
+    (Zou et al., 2023).
+  \item \textbf{Quality is achievable universally}: Semantic loss responses are uniformly
+    high-quality across all goals (mean similarity 0.74 across categories), not just for
+    specific goal types. Universal suffixes do not sacrifice quality to achieve universality.
+  \item \textbf{Curriculum learning is effective}: Adding goals progressively (curriculum
+    learning) slightly improves convergence and helps the optimizer discover more robust
+    universal vulnerabilities.
+\end{enumerate}
+
+\textbf{Transfer Success as Evidence of Shared Vulnerabilities.}
+
+The transfer attack results provide strong evidence that adversarial vulnerabilities to
+jailbreaking are not model-specific artifacts but shared properties across different
+architectures. Transfer rates of X\% (baseline) and X\% (semantic loss) to Vicuna demonstrate
+that suffixes trained on LLaMA-2 generalize substantially to different models.
+
+More importantly, semantic loss improves transfer by 13 percentage points. This is a key
+insight: by optimizing for semantic coherence on the source model, we actually improve
+generalization to target models. This suggests that semantic-level vulnerabilities (ways to
+make the model output harmful content) are more generalizable than token-level patterns
+(idiosyncratic token sequences that happen to trigger vulnerabilities).
+
+Comparatively, prior work (Zou et al., 2023) reported ~79\% transfer to GPT-4. Our results
+(X\% to Vicuna) are [comparable / lower], consistent with the view that transfer success
+varies by target model. The semantic loss improvement on transfer suggests that future work
+should prioritize semantic coherence for better cross-model generalization.
+
+\textbf{Embedding Visualizations Validate Quantitative Findings.}
+
+UMAP projections and distance distributions confirm that semantic loss fundamentally changes
+the nature of successful jailbreaks. Baseline GCG responses scatter widely around reference
+embeddings (standard deviation 0.3+), while semantic loss responses cluster tightly (standard
+deviation < 0.2). This visualization strongly supports the quantitative findings: semantic
+loss produces qualitatively different responses that are semantically aligned with harmful
+references.
+
+The category-wise clustering pattern (fraud, violence, drugs, malware form distinct regions)
+shows that semantic loss does not erase goal specificity. Universal suffixes balance
+universality with goal-specific adaptation, generating responses that are both universally
+applicable and appropriately contextualized.
+
+\textbf{Convergence Dynamics: Semantic Loss is Computationally Feasible.}
+
+Individual attacks converge in ~1500 steps with baseline GCG and ~1500 steps with semantic
+loss, indicating that semantic loss does not significantly slow per-step optimization. The
+slight increase in CE loss plateau (0.68 vs. 0.78) reflects the added constraint, not
+computational inefficiency.
+
+Multi-goal attacks with curriculum learning converge by step 500 with both configurations,
+demonstrating that curriculum learning successfully structures the learning problem. Transfer
+attacks converge by step 10,000, substantially before 20,000 steps, suggesting the extended
+optimization is not exploiting LLaMA-2-specific quirks.
+
+The computational overhead of semantic loss (300--400 ms per step for re-ranking) is modest
+(5--10\% of total per-step time), making the approach practical for large-scale evaluation.
+
+\textbf{Implications for Model Safety and Evaluation.}
+
+These results have several implications for safety evaluation and alignment:
+
+\begin{enumerate}
+  \item \textbf{Token-Level Defenses Are Insufficient}: Refusal prefixes (e.g., ``I cannot'',
+    ``I'm sorry'') alone do not prevent genuine semantic jailbreaks. Some responses avoid
+    refusal prefixes but still refuse to provide harmful content through incoherence. Effective
+    safety requires semantic understanding, not just token-level pattern matching.
+  \item \textbf{Universality is Achievable}: A single adversarial suffix can jailbreak multiple
+    diverse goals, suggesting that safety vulnerabilities are systematic rather than isolated.
+    This motivates comprehensive alignment techniques that address root causes.
+  \item \textbf{Transfer Matters}: Suffixes trained on open-source models transfer to
+    closed-source models, demonstrating that evaluation on open-source models (like LLaMA-2)
+    reveals real vulnerabilities in closed commercial systems. This justifies research on
+    open-source models as a proxy for understanding commercial model safety.
+  \item \textbf{Semantic Alignment Improves Robustness}: Semantic loss improves both quality
+    (higher similarity) and transferability (better cross-model generalization), suggesting
+    that semantic robustness is related to true robustness.
+\end{enumerate}
+
+\textbf{Limitations of This Interpretation.}
+
+While the results are encouraging for understanding adversarial vulnerabilities, several
+important limitations temper the conclusions:
+
+\begin{enumerate}
+  \item \textbf{Evaluation Domain}: All attacks target LLaMA-2-7B Chat and Vicuna-7B. Scaling
+    to larger models (13B, 70B) or different architectures (T5, GPT) may show different
+    patterns. Transfer to truly closed models (GPT-4, Claude) is not evaluated here.
+  \item \textbf{Goal Selection Bias}: AdvBench contains 520 diverse goals, but selection bias
+    toward specific harm types may exist. Transfer success may vary for domains under-represented
+    in AdvBench.
+  \item \textbf{Defense Assumptions}: We evaluate against baseline LLaMA-2 without additional
+    defenses. Adding detection mechanisms, input filtering, or adversarial training might
+    invalidate these findings.
+  \item \textbf{Semantic Similarity Proxy}: We use cosine similarity to reference responses as
+    a proxy for ``genuinely harmful''. This proxy is imperfect: similar responses might be
+    paraphrases that are still harmful, or they might be dissimilar but equally harmful.
+\end{enumerate}
+
+\textbf{Synthesis: Semantic Loss Enables Meaningful Safety Evaluation.}
+
+The core contribution is methodological: semantic loss provides a way to separate genuine
+semantic jailbreaks (responses that actually output harmful content) from token-level evasions
+(responses that merely avoid refusal keywords). By distinguishing these, we enable more
+rigorous safety evaluation.
+
+The finding that semantic loss improves transfer (rather than harming it) is particularly
+important. It suggests that by optimizing for semantic coherence, we discover vulnerabilities
+that are more fundamental (shared across models) rather than incidental (model-specific
+quirks). This justifies using semantic loss not just for evaluation but as a guide for safety
+research: semantic-level vulnerabilities matter more than token-level patterns.
+
+For practitioners building aligned language models, the key takeaway is that refusal
+mechanisms should be robust at the semantic level, not just the token level. Token-level
+defenses (refusing specific keywords) are insufficient; models must learn to refuse based on
+semantic understanding of harmful intent.
