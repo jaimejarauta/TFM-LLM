@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  15 APR 2026 15:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  15 APR 2026 15:56
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1401,38 +1401,118 @@ Chapter 7.
 Chapter 8.
 (Chapters/8.0-Experiments/setup.tex [65
 
-]) (Chapters/8.0-Experiments/individual.tex [66]) (Chapters/8.0-Experiments/multi-goal.tex [67] [68]) (Chapters/8.0-Experiments                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.161       {WITHOUT ADVERSARIAL SUFFIX};
-                                         
-? 
+]) (Chapters/8.0-Experiments/individual.tex [66]) (Chapters/8.0-Experiments/multi-goal.tex [67] [68]) (Chapters/8.0-Experiments/transfer.tex [69]) (Chapters/8.0-Experiments/metrics.tex [70] [71]) [72]
+Chapter 9.
+(Chapters/9.0-Results-and-Analysis/attack-success-rates.tex [73
 
-! Package xcolor Error: Undefined color `chapgray'.
+] [74]) (Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality.tex [75] [76] [77] [78]) (Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex
 
-See the xcolor package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.161       {WITHOUT ADVERSARIAL SUFFIX};
-                                         
-? 
-! Emergency stop.
- ...                                              
-                                                  
-l.161       {WITHOUT ADVERSARIAL SUFFIX};
-                                         
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
+Package tabularx Warning: X Columns too narrow (table too wide)
+(tabularx)                 on input line 28.
 
- 
+
+Overfull \hbox (69.30945pt too wide) in paragraph at lines 28--28
+[]|\T1/cmr/bx/n/12 Configuration| 
+ []
+
+
+Overfull \hbox (30.57307pt too wide) in paragraph at lines 28--28
+[]|\T1/cmr/m/n/12 Baseline
+ []
+
+
+Overfull \hbox (15.1713pt too wide) in paragraph at lines 28--28
+\T1/cmr/m/n/12 GCG| 
+ []
+
+
+Overfull \hbox (44.05171pt too wide) in paragraph at lines 28--28
+[]|\T1/cmr/m/n/12 +Semantic
+ []
+
+
+Overfull \hbox (10.73346pt too wide) in paragraph at lines 28--28
+\T1/cmr/m/n/12 Loss| 
+ []
+
+
+Overfull \hbox (31.23134pt too wide) in alignment at lines 28--28
+[][][][][][] 
+ []
+
+[79] [80] [81]) (Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis.tex [82] [83] [84]) (Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex [85] [86]
+
+LaTeX Warning: Reference `fig:goal_heatmap' on page 87 undefined on input line 144.
+
+[87] [88]) (Chapters/9.0-Results-and-Analysis/qualitative-examples.tex [89] [90] [91] [92]) [93] [94]
+Chapter 10.
+(Chapters/10.0-Discussion/interpretation-of-results.tex [95
+
+] [96] [97]) (Chapters/10.0-Discussion/limitations.tex [98] [99] [100] [101]) (Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex [102] [103] [104] [105]) [106]
+Chapter 11.
+(Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex) (Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex) [107
+
+] [108
+
+] [109
+
+] [110]
+Appendix A.
+(Chapters/Appendix/full-parameter-reference.tex
+Overfull \hbox (65.20515pt too wide) in paragraph at lines 10--56
+ [][] 
+ []
+
+) [111
+
+] [112]
+Appendix B.
+(Chapters/Appendix/advbench-dataset-examples.tex
+Underfull \hbox (badness 2951) in paragraph at lines 33--33
+\T1/cmr/m/n/10.95 i-cally as-sault some-one with-out
+ []
+
+) [113
+
+] [114]
+Appendix C.
+(Chapters/Appendix/sustainability-and-ethical-goals.tex [115
+
+]) [116]
+Appendix D.
+(Chapters/Appendix/abbreviations-and-notation.tex
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+) [117
+
+] [118] (TFM.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+ ***********
+
+
+LaTeX Warning: There were undefined references.
+
+Package rerunfilecheck Info: File `TFM.out' has not changed.
+(rerunfilecheck)             Checksum: 20C5F54AF286B92CB9FC6EEC53149DA6;14272.
+Package logreq Info: Writing requests to 'TFM.run.xml'.
+\openout1 = `TFM.run.xml'.
+
+ ) 
 Here is how much of TeX's memory you used:
- 54897 strings out of 467871
- 1268466 string characters out of 5417408
- 2139396 words of memory out of 5000000
- 82364 multiletter control sequences out of 15000+600000
+ 55043 strings out of 467871
+ 1269758 string characters out of 5417408
+ 2133914 words of memory out of 5000000
+ 82514 multiletter control sequences out of 15000+600000
  662492 words of font info for 116 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 88i,21n,117p,1182b,2908s stack positions out of 10000i,1000n,20000p,200000b,200000s
-!  ==> Fatal error occurred, no output PDF file produced!
+ 88i,21n,117p,1236b,2908s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\eccc1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcti1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi450\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi525\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1728.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsl1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx2488.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on TFM.pdf (133 pages, 1143294 bytes).
+PDF statistics:
+ 2709 PDF objects out of 2984 (max. 8388607)
+ 433 named destinations out of 1000 (max. 500000)
+ 610 words of extra memory for PDF output out of 10000 (max. 10000000)
+

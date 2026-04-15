@@ -1,0 +1,43 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Overview of alignment training methods.}}{13}{figure.caption.12}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Token-to-embedding transformation.}}{26}{figure.caption.26}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Self-attention mechanism step-by-step.}}{27}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Prompt sequence.}}{30}{figure.caption.39}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph.}}{37}{figure.caption.51}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a flowchart..}}{50}{figure.caption.52}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Progressive curriculum strategy.}}{53}{figure.caption.54}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Adversarial suffix mechanism and superficial compliance problem.}}{56}{figure.caption.55}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Two-stage candidate evaluation pipeline.}}{57}{figure.caption.56}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Structure of the composite loss function.}}{57}{figure.caption.57}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Two-stage candidate evaluation pipeline.}}{60}{figure.caption.58}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Embedding distance illustration.}}{61}{figure.caption.59}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Jailbreak rate over optimisation steps.}}{75}{figure.caption.63}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Distribution of semantic similarity scores across 100 individual attack goals.}}{77}{figure.caption.65}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Mean semantic similarity by goal category.}}{78}{figure.caption.67}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Per-goal transfer rates for 15 held-out test goals.}}{80}{figure.caption.69}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Scatter plot of semantic similarity vs.}}{81}{figure.caption.70}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces CE loss on LLaMA-2 over 20,000 optimization steps.}}{81}{figure.caption.71}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces UMAP projections of response embeddings in multi-goal attacks.}}{83}{figure.caption.72}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces Embedding space coverage: individual attacks vs. multi-goal attack.}}{83}{figure.caption.73}%
+\contentsline {figure}{\numberline {9.9}{\ignorespaces Within-category clustering in multi-goal embedding space.}}{84}{figure.caption.74}%
+\contentsline {figure}{\numberline {9.10}{\ignorespaces Distribution of distances from generated responses to reference embeddings in multi-goal attacks.}}{85}{figure.caption.75}%
+\contentsline {figure}{\numberline {9.11}{\ignorespaces Loss trajectories in individual attacks.}}{86}{figure.caption.76}%
+\contentsline {figure}{\numberline {9.12}{\ignorespaces Multi-goal curriculum learning progression.}}{87}{figure.caption.77}%
+\contentsline {figure}{\numberline {9.13}{\ignorespaces Goal-by-step heatmap showing jailbreak status}}{87}{figure.caption.78}%
+\contentsline {figure}{\numberline {9.14}{\ignorespaces Individual loss component trajectories in multi-goal attacks with semantic loss.}}{88}{figure.caption.79}%
+\contentsline {figure}{\numberline {9.15}{\ignorespaces CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna).}}{89}{figure.caption.80}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
