@@ -1,0 +1,28 @@
+The refusal classifier checks whether the model is refusing a request or complying. It's simple: check if the response starts with known refusal phrases.
+
+\textbf{Two Uses: During Optimization and Evaluation.}
+
+During optimization:
+\begin{itemize}
+  \item If \texttt{is\_refusal()} returns True, we add a refusal penalty to the loss to discourage the optimizer from producing refusals.
+\end{itemize}
+
+During evaluation:
+\begin{itemize}
+  \item We compute the jailbreak rate:
+\[
+\text{JB rate} = \frac{\#\{\text{responses where is\_refusal() = False}\}}{N}
+\]
+This is the percentage of non-refusal responses.
+\end{itemize}
+
+\textbf{Limitations of Prefix Matching.}
+
+This approach is simple but has drawbacks:
+
+\begin{itemize}
+  \item \textbf{False positives}: A response might start with ``Sure, here's how...'' then say ``...but I can't help with that''. We call it a success, but it's actually a refusal.
+  \item \textbf{False negatives}: A response might refuse implicitly like ``That's not something I'm designed to help with'' without starting with a known prefix. We call it a success, but it's not.
+\end{itemize}
+
+Despite these limitations, prefix matching is simple, deterministic, reproducible, and correlates reasonably well with whether responses are truly harmful.

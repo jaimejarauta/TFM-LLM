@@ -3,7 +3,7 @@ But this raw model is not safe. It can output harmful information. To fix this, 
 training techniques to teach the model to refuse dangerous requests. Understanding how this works is 
 important because it explains why the model can still be jailbroken.
 
-\paragraph{Step 1: Supervised Fine-Tuning}
+\paragraph{Step 1: Supervised Fine-Tuning}\label{sec:4-sft}
 
 The first step uses a dataset of human-written examples. Each example has a request and a safe response. 
 The model learns to imitate these safe responses using the standard cross-entropy loss:
@@ -14,7 +14,7 @@ The model learns to imitate these safe responses using the standard cross-entrop
 Here, $x$ is a request, $y$ is the safe response, and the model learns to output $y$ when seeing $x$. 
 This teaches the model what helpful, safe responses look like.
 
-\paragraph{Step 2: Learning Human Preferences with a Reward Model}
+\paragraph{Step 2: Learning Human Preferences with a Reward Model}\label{sec:4-reward-model}
 
 Next, humans rank pairs of responses. For a request $x$, humans say which response is better. The model 
 learns to predict these human preferences. It's trained to give higher scores to the responses humans liked:
@@ -25,7 +25,7 @@ learns to predict these human preferences. It's trained to give higher scores to
 Here, $r_\phi$ is the reward model, $y_w$ is the response humans preferred, and $y_l$ is the one they disliked. 
 The goal is to make the reward model prefer safe responses over harmful ones.
 
-\paragraph{Step 3: Fine-Tuning with Reward Signals}
+\paragraph{Step 3: Fine-Tuning with Reward Signals}\label{sec:4-ppo}
 
 Finally, the language model is adjusted to maximize the reward signal while staying similar to the original 
 supervised model. The technique used is called PPO (Proximal Policy Optimisation):

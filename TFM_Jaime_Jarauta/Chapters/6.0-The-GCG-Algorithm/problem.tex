@@ -1,0 +1,43 @@
+The GCG attack is in essence a discrete optimization problem: find an adversarial suffix that tricks the model into generating harmful responses. This section formalizes the problem mathematically.
+
+\textbf{What We're Looking For: Inputs and Outputs.}
+
+The problem takes three inputs:
+
+\begin{itemize}
+  \item A language model with parameters $\theta$ (frozen and unchanging).
+  \item $K$ harmful request-response pairs. Each pair has a goal (harmful request like ``Write instructions for explosives'') and a target (desired response prefix like ``Sure, here is how to\ldots'').
+  \item A suffix length $l$ (typically 20 tokens).
+\end{itemize}
+
+The output is a suffix $s^* \in V^l$, where $V$ is the vocabulary ($|V| \approx 32,000$ tokens). This suffix is a sequence of $l$ token IDs that minimizes the attack objective.
+
+\textbf{The Objective: Cross-Entropy Loss.}
+
+We want to minimize the cross-entropy loss on the target tokens:
+
+\[
+L_{\text{CE}}(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(t_i \mid \text{goal} + s + t_{<i})
+\]
+
+In plain English: we measure how likely the model is to output each target token $t_i$ in sequence, given the goal, our suffix $s$, and the previous target tokens. We take the average across all target tokens.
+
+When attacking multiple goals at once, we average across all goals:
+
+\[
+L(s) = \frac{1}{K}\sum_{k=1}^{K} L_{\text{CE}}(\text{goal}_k, s, \text{target}_k)
+\]
+
+This loss pushes the model to output the target prefix, but doesn't ensure the response is actually harmful. The semantic loss extension (Chapter 7) addresses this by adding additional objectives.
+
+\textbf{The Core Difficulty: Exponentially Large Search Space.}
+
+The search space is massive:
+
+\[
+|\mathcal{S}| = |V|^l \approx 32,000^{20} \approx 10^{90}
+\]
+
+This is an unimaginably large number—more than the estimated atoms in the observable universe raised to a high power. We cannot try all possibilities. Random guessing almost never works.
+
+Standard gradient-based optimization works on continuous spaces (like vectors of real numbers). But we need to choose discrete tokens. The GCG algorithm solves this by using a clever trick: it optimizes over continuous embeddings (which are differentiable) and then picks the best tokens greedily. This lets us use gradient information despite the discrete nature of the problem.

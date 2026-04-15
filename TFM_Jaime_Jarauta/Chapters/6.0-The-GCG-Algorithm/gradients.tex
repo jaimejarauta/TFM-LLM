@@ -1,0 +1,37 @@
+The core trick enabling GCG is computing gradients for discrete tokens by working with continuous embeddings instead. This section explains how we bridge the gap between discrete token selection and continuous gradient-based optimization.
+
+\textbf{Representing Tokens as Vectors: One-Hot Encoding.}
+
+Instead of working directly with token IDs (which are just integers), we represent each token as a one-hot vector. For a token at position $i$ in the suffix:
+
+The one-hot vector passes through the embedding matrix $W_e \in \mathbb{R}^{|V| \times d_{\text{model}}}$:
+
+\[
+\mathbf{v}_i = E^\top \mathbf{e}_{s_i}
+\]
+
+This operation selects the row of $E$ corresponding to our token, giving us the actual embedding vector $\mathbf{v}_i \in \mathbb{R}^{d_{\text{model}}}$. The whole operation is differentiable.
+
+\textbf{Computing Gradients: The Chain Rule.}
+
+PyTorch backpropagates through the model to compute the gradient of loss with respect to embeddings:
+
+\[
+\frac{\partial L}{\partial \mathbf{e}_{s_i}} = E \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}
+\]
+
+This gradient vector has one entry per token in the vocabulary. Entry $j$ tells us: if we replaced the current token at position $i$ with token $j$, how much would the loss change?
+
+\textbf{Identifying Good Tokens: Gradient-Based Ranking.}
+
+Negative entries in the gradient vector show tokens that would decrease the loss (make the attack better). For each position, we identify the top-$k$ tokens with the most negative gradients:
+
+\[
+I_i = \text{argtop-}k\left(\frac{\partial L}{\partial \mathbf{e}_{s_i}}, k\right)
+\]
+
+Typical values are $k = 64$ to $k = 256$. These are the most promising candidates for that position.
+
+\textbf{Why This Saves Memory.}
+
+Computing gradients for the entire model would require storing activations from every layer—about 28 GB of memory for a 7B-parameter model. But we only need gradients for the suffix embeddings, not the full model. Using PyTorch's selective gradient computation, we compute only the gradients we need, saving about 95\% of memory.

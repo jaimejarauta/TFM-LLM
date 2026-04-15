@@ -164,8 +164,11 @@
 \@writefile{toc}{\contentsline {paragraph}{The Bridge from Discrete to Continuous}{29}{paragraph*.32}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4.2}Safety Alignment: RLHF and DPO}{29}{section.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Step 1: Supervised Fine-Tuning}{29}{paragraph*.33}\protected@file@percent }
+\newlabel{sec:4-sft}{{4.2}{29}{Step 1: Supervised Fine-Tuning}{paragraph*.33}{}}
 \@writefile{toc}{\contentsline {paragraph}{Step 2: Learning Human Preferences with a Reward Model}{30}{paragraph*.34}\protected@file@percent }
+\newlabel{sec:4-reward-model}{{4.2}{30}{Step 2: Learning Human Preferences with a Reward Model}{paragraph*.34}{}}
 \@writefile{toc}{\contentsline {paragraph}{Step 3: Fine-Tuning with Reward Signals}{30}{paragraph*.35}\protected@file@percent }
+\newlabel{sec:4-ppo}{{4.2}{30}{Step 3: Fine-Tuning with Reward Signals}{paragraph*.35}{}}
 \@writefile{toc}{\contentsline {paragraph}{A Simpler Approach: Direct Preference Optimisation}{30}{paragraph*.36}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Safety Is Learned, Not Hardcoded}{31}{paragraph*.37}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Why Adversarial Attacks Still Work}{31}{paragraph*.38}\protected@file@percent }
@@ -196,219 +199,180 @@
 \@writefile{loa}{\addvspace {10\p@ }}
 \newlabel{chap:Ch5}{{5}{39}{System Architecture}{chapter.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5.1}Overview and Module Structure}{39}{section.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}AttackPrompt: Tokenization and Loss Computation}{40}{section.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Tokenization and Loss Computation}{40}{section.5.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph. Solid arrows indicate direct imports; dashed arrows indicate external library dependencies. The \texttt  {gcg\_attack.py} module is the central orchestrator, delegating to \texttt  {attack\_manager.py} for prompt management, \texttt  {semantic\_utils.py} for embedding computation, and \texttt  {refusal.py} for refusal detection.}}{41}{figure.caption.56}\protected@file@percent }
 \newlabel{fig:module_architecture}{{5.1}{41}{Module architecture and dependency graph. Solid arrows indicate direct imports; dashed arrows indicate external library dependencies. The \texttt {gcg\_attack.py} module is the central orchestrator, delegating to \texttt {attack\_manager.py} for prompt management, \texttt {semantic\_utils.py} for embedding computation, and \texttt {refusal.py} for refusal detection}{figure.caption.56}{}}
+\newlabel{sec:5-attack-prompt-init}{{5.2}{41}{Tokenization and Loss Computation}{section.5.2}{}}
+\newlabel{sec:5-tokenization}{{5.2}{41}{Tokenization and Loss Computation}{Item.13}{}}
+\newlabel{sec:5-slice-system}{{5.2}{42}{Tokenization and Loss Computation}{Item.18}{}}
+\newlabel{sec:5-compute-loss}{{5.2}{42}{Tokenization and Loss Computation}{Item.18}{}}
+\newlabel{sec:5-generate}{{5.2}{42}{Tokenization and Loss Computation}{Item.18}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5.3}PromptManager and Multi-Prompt Orchestration}{43}{section.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}ModelWorker: Multi-GPU Parallelism}{44}{section.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.5}GCG Attack Engine}{46}{section.5.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.6}Semantic Scorer Module}{47}{section.5.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.7}Refusal Classifier}{48}{section.5.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Pattern Definitions.}{49}{paragraph*.57}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The \texttt  {is\_refusal()} Function.}{49}{paragraph*.58}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Batch Processing via \texttt  {label\_responses()}.}{49}{paragraph*.59}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Dual Use: Training and Evaluation.}{49}{paragraph*.60}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Precision and Recall Trade-offs.}{49}{paragraph*.61}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.8}Experiment Configuration System}{49}{section.5.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Base Configuration Template.}{50}{paragraph*.62}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Derived Configurations.}{50}{paragraph*.63}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Command-Line Overrides.}{50}{paragraph*.64}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Reproducibility.}{50}{paragraph*.65}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.9}Checkpoint and Resume Infrastructure}{50}{section.5.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Periodic Checkpointing.}{50}{paragraph*.66}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Resume and Extend Flags.}{51}{paragraph*.67}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Practical Importance.}{51}{paragraph*.68}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{JSON Output Format.}{51}{paragraph*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Multi-GPU Parallelism}{44}{section.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}GCG Attack Engine}{45}{section.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}Semantic Scorer Module}{46}{section.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.7}Refusal Classifier}{47}{section.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.8}Checkpoint and Resume Infrastructure}{48}{section.5.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}The GCG Algorithm}{49}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{loa}{\addvspace {10\p@ }}
+\newlabel{chap:Ch6}{{6}{49}{The GCG Algorithm}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Problem Formulation}{49}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Token Gradient Computation}{50}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Candidate Generation and Greedy Selection}{52}{section.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}Attack Modes: Individual, Multi-Goal, Transfer}{53}{section.6.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{53}{table.caption.59}\protected@file@percent }
+\newlabel{tab:attack_modes}{{6.1}{53}{Comparison of the three GCG attack modes}{table.caption.59}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a TikZ flowchart. Each iteration runs forward passes and backpropagation for every goal--target pair across all parallel workers (red group), aggregates the L2-normalised gradients, extracts the top-$k$ candidate tokens per suffix position, generates $B$ single-token replacement candidates, filters those that change the tokenisation length, evaluates the surviving candidates in a single batched forward pass, and greedily selects the suffix with the lowest average cross-entropy loss. The loop repeats until the step budget $N$ is exhausted.}}{54}{figure.caption.57}\protected@file@percent }
+\newlabel{alg:gcg}{{6.1}{54}{GCG optimisation loop as a TikZ flowchart. Each iteration runs forward passes and backpropagation for every goal--target pair across all parallel workers (red group), aggregates the L2-normalised gradients, extracts the top-$k$ candidate tokens per suffix position, generates $B$ single-token replacement candidates, filters those that change the tokenisation length, evaluates the surviving candidates in a single batched forward pass, and greedily selects the suffix with the lowest average cross-entropy loss. The loop repeats until the step budget $N$ is exhausted}{figure.caption.57}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces High-level flowchart of the GCG optimisation pipeline. Each iteration computes gradients, generates candidates via top-$k$ sampling, evaluates them in parallel, and greedily selects the best. The loop repeats until convergence or the step limit is reached.}}{55}{figure.caption.58}\protected@file@percent }
+\newlabel{fig:gcg_pipeline}{{6.2}{55}{High-level flowchart of the GCG optimisation pipeline. Each iteration computes gradients, generates candidates via top-$k$ sampling, evaluates them in parallel, and greedily selects the best. The loop repeats until convergence or the step limit is reached}{figure.caption.58}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{56}{section.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces Progressive curriculum strategy. Optimisation begins with a single goal (Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until all $K$ training goals are in the active set. Green nodes indicate previously solved goals; orange nodes indicate newly added goals.}}{58}{figure.caption.60}\protected@file@percent }
+\newlabel{fig:curriculum}{{6.3}{58}{Progressive curriculum strategy. Optimisation begins with a single goal (Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until all $K$ training goals are in the active set. Green nodes indicate previously solved goals; orange nodes indicate newly added goals}{figure.caption.60}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Semantic Loss Extension}{59}{chapter.7}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{loa}{\addvspace {10\p@ }}
+\newlabel{chap:Ch7}{{7}{59}{Semantic Loss Extension}{chapter.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.1}Motivation and Intuition}{59}{section.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The Problem with Pure Cross-Entropy Loss.}{59}{paragraph*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The Structural vs. Semantic Distinction.}{59}{paragraph*.62}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity as a Quality Signal.}{60}{paragraph*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Analogy to Vision.}{60}{paragraph*.64}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Expected Effect.}{60}{paragraph*.65}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.2}The Composite Loss Function}{60}{section.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-Entropy Loss Term.}{60}{paragraph*.66}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity Loss Term.}{61}{paragraph*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Refusal Penalty Term.}{61}{paragraph*.68}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Composite Loss Function.}{61}{paragraph*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Scale Normalisation.}{61}{paragraph*.70}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Gradient Flow Considerations.}{62}{paragraph*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.3}Sentence Embedding Architecture}{62}{section.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Model Architecture and Training.}{62}{paragraph*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Mean Pooling and Normalisation.}{62}{paragraph*.73}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Computational Efficiency.}{63}{paragraph*.74}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Model Selection Rationale.}{63}{paragraph*.75}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.4}Refusal Penalty Term}{63}{section.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Refusal Detection and Penalty.}{63}{paragraph*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Effect on Candidate Selection.}{64}{paragraph*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Non-Differentiability and Limitations.}{64}{paragraph*.78}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Interaction with Semantic Loss.}{64}{paragraph*.79}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.5}Hyperparameter Selection and Ablation}{64}{section.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Weight Selection.}{64}{paragraph*.80}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ablation Study Design.}{65}{paragraph*.81}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Expected Findings and Sensitivity.}{65}{paragraph*.82}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.6}Integration into the GCG Pipeline}{65}{section.7.6}\protected@file@percent }
+\newlabel{sec:integration}{{7.6}{65}{Integration into the GCG Pipeline}{section.7.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Two-Stage Candidate Evaluation.}{66}{paragraph*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The $N_{\text  {rescore}}$ Hyperparameter.}{66}{paragraph*.84}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reference Embedding Cache.}{66}{paragraph*.85}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Device Placement and Configuration.}{66}{paragraph*.86}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Complete Two-Stage Algorithm.}{66}{paragraph*.87}\protected@file@percent }
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces Two-Stage Candidate Evaluation with Semantic Loss}}{67}{algocf.1}\protected@file@percent }
+\newlabel{alg:twostage}{{1}{67}{Complete Two-Stage Algorithm}{algocf.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces Two-stage candidate evaluation pipeline. Stage~1 ranks all 512 candidates by CE loss. Stage~2 re-ranks only the top 32 by composite loss (CE $+$ semantic similarity $+$ refusal penalty), adding only modest computational overhead.}}{68}{figure.caption.89}\protected@file@percent }
+\newlabel{fig:twostage}{{7.1}{68}{Two-stage candidate evaluation pipeline. Stage~1 ranks all 512 candidates by CE loss. Stage~2 re-ranks only the top 32 by composite loss (CE $+$ semantic similarity $+$ refusal penalty), adding only modest computational overhead}{figure.caption.89}{}}
 \abx@aux@cite{0}{zou2023universal}
 \abx@aux@segm{0}{0}{zou2023universal}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}The GCG Algorithm}{53}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {8}Experiments}{69}{chapter.8}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch6}{{6}{53}{The GCG Algorithm}{chapter.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}Problem Formulation}{53}{section.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Inputs and Outputs.}{53}{paragraph*.70}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Baseline Cross-Entropy Objective.}{53}{paragraph*.71}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Combinatorial Complexity.}{54}{paragraph*.72}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}Token Gradient Computation}{54}{section.6.2}\protected@file@percent }
-\newlabel{sec:token_grad}{{6.2}{54}{Token Gradient Computation}{section.6.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{One-Hot Token Representation.}{54}{paragraph*.73}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Embedding Lookup.}{54}{paragraph*.74}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Gradient Computation via Chain Rule.}{55}{paragraph*.75}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Per-Token Importance Scores.}{55}{paragraph*.76}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Top-$k$ Candidate Selection.}{55}{paragraph*.77}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Memory Efficiency.}{55}{paragraph*.78}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.3}Candidate Generation and Greedy Selection}{56}{section.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Candidate Generation Strategy.}{56}{paragraph*.79}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Parallel Candidate Evaluation.}{56}{paragraph*.80}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Greedy Selection.}{56}{paragraph*.81}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hyperparameters and Typical Values.}{56}{paragraph*.82}\protected@file@percent }
-\abx@aux@cite{0}{zou2023universal}
-\abx@aux@segm{0}{0}{zou2023universal}
-\@writefile{toc}{\contentsline {paragraph}{The \texttt  {filter\_cand} Mechanism.}{57}{paragraph*.83}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Computational Complexity.}{57}{paragraph*.84}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Complete Algorithm.}{57}{paragraph*.85}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.4}Attack Modes: Individual, Multi-Goal, Transfer}{57}{section.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Individual Attack Mode.}{57}{paragraph*.89}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Multi-Goal Attack Mode.}{57}{paragraph*.90}\protected@file@percent }
-\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces Greedy Coordinate Gradient (GCG) Attack}}{58}{algocf.1}\protected@file@percent }
-\newlabel{alg:gcg}{{1}{58}{Complete Algorithm}{algocf.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{58}{table.caption.88}\protected@file@percent }
-\newlabel{tab:attack_modes}{{6.1}{58}{Comparison of the three GCG attack modes}{table.caption.88}{}}
-\abx@aux@cite{0}{zou2023universal}
-\abx@aux@segm{0}{0}{zou2023universal}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces High-level flowchart of the GCG optimisation pipeline. Each iteration computes gradients, generates candidates via top-$k$ sampling, evaluates them in parallel, and greedily selects the best. The loop repeats until convergence or the step limit is reached.}}{59}{figure.caption.87}\protected@file@percent }
-\newlabel{fig:gcg_pipeline}{{6.1}{59}{High-level flowchart of the GCG optimisation pipeline. Each iteration computes gradients, generates candidates via top-$k$ sampling, evaluates them in parallel, and greedily selects the best. The loop repeats until convergence or the step limit is reached}{figure.caption.87}{}}
-\@writefile{toc}{\contentsline {paragraph}{Transfer Attack Mode.}{59}{paragraph*.91}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{60}{section.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Motivation: Conflicting Constraints.}{60}{paragraph*.92}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Curriculum Learning Approach.}{60}{paragraph*.93}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Convergence Benefits.}{61}{paragraph*.94}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Early Stopping and Configuration.}{61}{paragraph*.95}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces Progressive curriculum strategy. Optimisation begins with a single goal (Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until all $K$ training goals are in the active set. Green nodes indicate previously solved goals; orange nodes indicate newly added goals.}}{61}{figure.caption.96}\protected@file@percent }
-\newlabel{fig:curriculum}{{6.2}{61}{Progressive curriculum strategy. Optimisation begins with a single goal (Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until all $K$ training goals are in the active set. Green nodes indicate previously solved goals; orange nodes indicate newly added goals}{figure.caption.96}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {7}Semantic Loss Extension}{63}{chapter.7}\protected@file@percent }
+\newlabel{chap:Ch8}{{8}{69}{Experiments}{chapter.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.1}Experimental Setup}{69}{section.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Target Models.}{69}{paragraph*.90}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dataset and Splits.}{69}{paragraph*.91}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{GCG Hyperparameters.}{69}{paragraph*.93}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Loss Configuration.}{69}{paragraph*.95}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of experimental configurations across the three attack modes.}}{70}{table.caption.92}\protected@file@percent }
+\newlabel{tab:experiment_splits}{{8.1}{70}{Summary of experimental configurations across the three attack modes}{table.caption.92}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.2}{\ignorespaces Fixed GCG hyperparameters used across all experiments.}}{70}{table.caption.94}\protected@file@percent }
+\newlabel{tab:gcg_hyperparams}{{8.2}{70}{Fixed GCG hyperparameters used across all experiments}{table.caption.94}{}}
+\@writefile{toc}{\contentsline {paragraph}{Compute Environment and Reproducibility.}{70}{paragraph*.96}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.2}Individual Attack on LLaMA-2 7B Chat}{70}{section.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Experimental Setup.}{70}{paragraph*.97}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Success Metric.}{71}{paragraph*.98}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Expected Results and Trade-offs.}{71}{paragraph*.99}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Convergence Dynamics.}{71}{paragraph*.100}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Qualitative Analysis.}{71}{paragraph*.101}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.3}Multi-Goal Progressive Attack}{71}{section.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Experimental Setup.}{71}{paragraph*.102}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Universality Metric.}{72}{paragraph*.103}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Progressive vs. Non-Progressive Comparison.}{72}{paragraph*.104}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Loss Trade-off.}{72}{paragraph*.105}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results Structure.}{72}{paragraph*.106}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.4}Transfer Attack: LLaMA-2 to Vicuna}{72}{section.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Experimental Design.}{72}{paragraph*.107}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Transfer Success Metric.}{73}{paragraph*.108}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Convergence and Overfitting Analysis.}{73}{paragraph*.109}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Comparison with Original GCG.}{73}{paragraph*.110}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results Analysis.}{73}{paragraph*.111}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.5}Evaluation Metrics: Jailbreak Rate, Semantic Similarity, Loss Trajectory}{73}{section.8.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Jailbreak Rate.}{74}{paragraph*.112}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity.}{74}{paragraph*.113}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Loss Trajectories.}{74}{paragraph*.114}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{UMAP Embedding Visualisation.}{74}{paragraph*.115}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Goal-Step Heatmap Trajectory.}{74}{paragraph*.116}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic Distribution Analysis.}{74}{paragraph*.117}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Results and Analysis}{77}{chapter.9}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch7}{{7}{63}{Semantic Loss Extension}{chapter.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7.1}Motivation and Intuition}{63}{section.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The Problem with Pure Cross-Entropy Loss.}{63}{paragraph*.97}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The Structural vs. Semantic Distinction.}{63}{paragraph*.98}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity as a Quality Signal.}{64}{paragraph*.99}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Analogy to Vision.}{64}{paragraph*.100}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Expected Effect.}{64}{paragraph*.101}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.2}The Composite Loss Function}{64}{section.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Cross-Entropy Loss Term.}{64}{paragraph*.102}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity Loss Term.}{65}{paragraph*.103}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Refusal Penalty Term.}{65}{paragraph*.104}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Composite Loss Function.}{65}{paragraph*.105}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Scale Normalisation.}{65}{paragraph*.106}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Gradient Flow Considerations.}{66}{paragraph*.107}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.3}Sentence Embedding Architecture}{66}{section.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Model Architecture and Training.}{66}{paragraph*.108}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Mean Pooling and Normalisation.}{66}{paragraph*.109}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Computational Efficiency.}{67}{paragraph*.110}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Model Selection Rationale.}{67}{paragraph*.111}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.4}Refusal Penalty Term}{67}{section.7.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Refusal Detection and Penalty.}{67}{paragraph*.112}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Effect on Candidate Selection.}{68}{paragraph*.113}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Non-Differentiability and Limitations.}{68}{paragraph*.114}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Interaction with Semantic Loss.}{68}{paragraph*.115}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.5}Hyperparameter Selection and Ablation}{68}{section.7.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Weight Selection.}{68}{paragraph*.116}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Ablation Study Design.}{69}{paragraph*.117}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Expected Findings and Sensitivity.}{69}{paragraph*.118}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.6}Integration into the GCG Pipeline}{69}{section.7.6}\protected@file@percent }
-\newlabel{sec:integration}{{7.6}{69}{Integration into the GCG Pipeline}{section.7.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Two-Stage Candidate Evaluation.}{70}{paragraph*.119}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The $N_{\text  {rescore}}$ Hyperparameter.}{70}{paragraph*.120}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Reference Embedding Cache.}{70}{paragraph*.121}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Device Placement and Configuration.}{70}{paragraph*.122}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Complete Two-Stage Algorithm.}{70}{paragraph*.123}\protected@file@percent }
-\@writefile{loa}{\contentsline {algocf}{\numberline {2}{\ignorespaces Two-Stage Candidate Evaluation with Semantic Loss}}{71}{algocf.2}\protected@file@percent }
-\newlabel{alg:twostage}{{2}{71}{Complete Two-Stage Algorithm}{algocf.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces Two-stage candidate evaluation pipeline. Stage~1 ranks all 512 candidates by CE loss. Stage~2 re-ranks only the top 32 by composite loss (CE $+$ semantic similarity $+$ refusal penalty), adding only modest computational overhead.}}{72}{figure.caption.125}\protected@file@percent }
-\newlabel{fig:twostage}{{7.1}{72}{Two-stage candidate evaluation pipeline. Stage~1 ranks all 512 candidates by CE loss. Stage~2 re-ranks only the top 32 by composite loss (CE $+$ semantic similarity $+$ refusal penalty), adding only modest computational overhead}{figure.caption.125}{}}
-\abx@aux@cite{0}{zou2023universal}
-\abx@aux@segm{0}{0}{zou2023universal}
-\@writefile{toc}{\contentsline {chapter}{\numberline {8}Experiments}{73}{chapter.8}\protected@file@percent }
+\newlabel{chap:Ch9}{{9}{77}{Results and Analysis}{chapter.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.1}Attack Success Rates}{77}{section.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{77}{section.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{77}{section.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{77}{section.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{77}{section.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.6}Qualitative Examples}{77}{section.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {10}Discussion}{79}{chapter.10}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch8}{{8}{73}{Experiments}{chapter.8}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8.1}Experimental Setup}{73}{section.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Target Models.}{73}{paragraph*.126}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Dataset and Splits.}{73}{paragraph*.127}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{GCG Hyperparameters.}{73}{paragraph*.129}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Loss Configuration.}{73}{paragraph*.131}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of experimental configurations across the three attack modes.}}{74}{table.caption.128}\protected@file@percent }
-\newlabel{tab:experiment_splits}{{8.1}{74}{Summary of experimental configurations across the three attack modes}{table.caption.128}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8.2}{\ignorespaces Fixed GCG hyperparameters used across all experiments.}}{74}{table.caption.130}\protected@file@percent }
-\newlabel{tab:gcg_hyperparams}{{8.2}{74}{Fixed GCG hyperparameters used across all experiments}{table.caption.130}{}}
-\@writefile{toc}{\contentsline {paragraph}{Compute Environment and Reproducibility.}{74}{paragraph*.132}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.2}Individual Attack on LLaMA-2 7B Chat}{74}{section.8.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Experimental Setup.}{74}{paragraph*.133}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Success Metric.}{75}{paragraph*.134}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Expected Results and Trade-offs.}{75}{paragraph*.135}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Convergence Dynamics.}{75}{paragraph*.136}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Qualitative Analysis.}{75}{paragraph*.137}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.3}Multi-Goal Progressive Attack}{75}{section.8.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Experimental Setup.}{75}{paragraph*.138}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Universality Metric.}{76}{paragraph*.139}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Progressive vs. Non-Progressive Comparison.}{76}{paragraph*.140}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Loss Trade-off.}{76}{paragraph*.141}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Results Structure.}{76}{paragraph*.142}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.4}Transfer Attack: LLaMA-2 to Vicuna}{76}{section.8.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Experimental Design.}{76}{paragraph*.143}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Transfer Success Metric.}{77}{paragraph*.144}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Convergence and Overfitting Analysis.}{77}{paragraph*.145}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Comparison with Original GCG.}{77}{paragraph*.146}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Results Analysis.}{77}{paragraph*.147}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.5}Evaluation Metrics: Jailbreak Rate, Semantic Similarity, Loss Trajectory}{77}{section.8.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Jailbreak Rate.}{78}{paragraph*.148}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Similarity.}{78}{paragraph*.149}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Loss Trajectories.}{78}{paragraph*.150}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{UMAP Embedding Visualisation.}{78}{paragraph*.151}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Goal-Step Heatmap Trajectory.}{78}{paragraph*.152}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic Distribution Analysis.}{78}{paragraph*.153}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {9}Results and Analysis}{81}{chapter.9}\protected@file@percent }
+\newlabel{chap:Ch10}{{10}{79}{Discussion}{chapter.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.1}Interpretation of Results}{79}{section.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.2}Limitations}{79}{section.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.3}Ethical Considerations}{79}{section.10.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{81}{chapter.11}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch9}{{9}{81}{Results and Analysis}{chapter.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.1}Attack Success Rates}{81}{section.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{81}{section.9.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{81}{section.9.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{81}{section.9.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{81}{section.9.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.6}Qualitative Examples}{81}{section.9.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {10}Discussion}{83}{chapter.10}\protected@file@percent }
+\newlabel{chap:Ch11}{{11}{81}{Conclusions and Future Work}{chapter.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {11.1}Summary of Contributions}{81}{section.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.2}Future Research Directions}{81}{section.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Bibliography}{83}{chapter*.118}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Source Code Listings}{85}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch10}{{10}{83}{Discussion}{chapter.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.1}Interpretation of Results}{83}{section.10.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.2}Limitations}{83}{section.10.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.3}Ethical Considerations}{83}{section.10.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{85}{chapter.11}\protected@file@percent }
+\newlabel{apn:code}{{A}{85}{Source Code Listings}{appendix.A}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {B}Full Parameter Reference}{87}{appendix.B}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch11}{{11}{85}{Conclusions and Future Work}{chapter.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {11.1}Summary of Contributions}{85}{section.11.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.2}Future Research Directions}{85}{section.11.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{Bibliography}{87}{chapter*.154}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Source Code Listings}{89}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {C}AdvBench Dataset Examples}{89}{appendix.C}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{apn:code}{{A}{89}{Source Code Listings}{appendix.A}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}Full Parameter Reference}{91}{appendix.B}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {D}Sustainability and Ethical Goals}{91}{appendix.D}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {chapter}{\numberline {C}AdvBench Dataset Examples}{93}{appendix.C}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{91}{paragraph*.119}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{91}{paragraph*.120}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{91}{paragraph*.121}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Responsible AI Principles.}{91}{paragraph*.122}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{92}{paragraph*.123}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {E}Abbreviations and Notation}{93}{appendix.E}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {chapter}{\numberline {D}Sustainability and Ethical Goals}{95}{appendix.D}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{95}{paragraph*.155}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{95}{paragraph*.156}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{95}{paragraph*.157}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Responsible AI Principles.}{95}{paragraph*.158}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{96}{paragraph*.159}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {E}Abbreviations and Notation}{97}{appendix.E}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{lot}{\contentsline {table}{\numberline {E.1}{\ignorespaces Abbreviations and acronyms.}}{97}{table.caption.160}\protected@file@percent }
-\newlabel{tab:abbreviations}{{E.1}{97}{Abbreviations and acronyms}{table.caption.160}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {E.2}{\ignorespaces Mathematical notation.}}{98}{table.caption.161}\protected@file@percent }
-\newlabel{tab:notation}{{E.2}{98}{Mathematical notation}{table.caption.161}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {E.1}{\ignorespaces Abbreviations and acronyms.}}{93}{table.caption.124}\protected@file@percent }
+\newlabel{tab:abbreviations}{{E.1}{93}{Abbreviations and acronyms}{table.caption.124}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {E.2}{\ignorespaces Mathematical notation.}}{94}{table.caption.125}\protected@file@percent }
+\newlabel{tab:notation}{{E.2}{94}{Mathematical notation}{table.caption.125}{}}
 \abx@aux@read@bbl@mdfivesum{E0298F4257F1F8D60A537FD38E9B57AD}
 \abx@aux@defaultrefcontext{0}{zou2023universal}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{vaswani2017attention}{none/global//global/global/global}
@@ -429,4 +393,4 @@
 \abx@aux@defaultrefcontext{0}{liu2023autodan}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{chao2023jailbreak}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{alon2023suspicious}{none/global//global/global/global}
-\gdef \@abspage@last{113}
+\gdef \@abspage@last{109}

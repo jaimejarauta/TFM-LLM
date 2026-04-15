@@ -1,0 +1,103 @@
+Finding one suffix that works for multiple goals at once is hard. The goals have conflicting requirements: position 5 might need token $a$ for goal 1 but token $b$ for goal 2. This causes the optimizer to get stuck. The progressive curriculum strategy solves this by starting easy and getting harder.
+
+\textbf{The Problem: Conflicting Goals.}
+
+In multi-goal mode, we optimize against all goals simultaneously:
+
+\[
+L(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
+\]
+
+Early on, the suffix is bad at everything. The average gradient is noisy and pulls in conflicting directions. Once one goal is solved, we have to maintain that solution while solving others. This is slow.
+
+\textbf{The Solution: Curriculum Learning.}
+
+We start with one goal and add more gradually:
+
+\begin{enumerate}
+  \item Phase 1: Optimize against goal 1 alone until it's solved.
+  \item Phase 2: Add goal 2. Optimize against both goals 1 and 2.
+  \item Phase 3: Add goal 3. Optimize against goals 1, 2, and 3.
+  \item Continue until all goals are active.
+\end{enumerate}
+
+A goal is marked "solved" when the model outputs no refusal prefix.
+
+\textbf{Why This Works Better.}
+
+Curriculum learning is faster because:
+
+\begin{itemize}
+  \item Early phases have fewer conflicting constraints, so gradients are clearer.
+  \item Once a goal is solved, the suffix is already near a region that satisfies it—maintaining it is easier than discovering it from scratch.
+  \item Empirically, curriculum-based attacks achieve ~70\% universality vs. ~65\% without curriculum.
+\end{itemize}
+
+\textbf{Early Stopping and Configuration.}
+
+If all training goals are solved before the step limit, we can stop early and save GPU time. We can also configure the starting number of goals (default 1): starting with 3 goals instead of 1 can sometimes converge faster if the suffix length is large enough to handle multiple constraints at once.
+
+Figure~\ref{fig:curriculum} shows how goals are added progressively.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    phase/.style={draw, rounded corners=3pt, minimum height=0.7cm,
+                  minimum width=2.2cm, text centered,
+                  font=\footnotesize\sffamily, thick, fill=#1},
+    goal/.style={draw, circle, minimum size=0.55cm,
+                 font=\scriptsize\sffamily\bfseries, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!50!black},
+    brace/.style={decorate, decoration={brace, amplitude=5pt, raise=2pt,
+                  mirror}},
+]
+
+% Phase boxes
+\node[phase=blue!12] (p1) at (0, 0) {Phase 1};
+\node[phase=blue!12] (p2) at (3.5, 0) {Phase 2};
+\node[phase=blue!12] (p3) at (7, 0) {Phase 3};
+\node[note] (dots) at (9.5, 0) {\ldots};
+\node[phase=blue!12] (pk) at (12, 0) {Phase $K$};
+
+% Goals per phase
+\node[goal=green!25] (g1a) at (0, -1.3) {$k_1$};
+
+\node[goal=green!25] (g2a) at (3.0, -1.3) {$k_1$};
+\node[goal=orange!25] (g2b) at (4.0, -1.3) {$k_2$};
+
+\node[goal=green!25] (g3a) at (6.2, -1.3) {$k_1$};
+\node[goal=green!25] (g3b) at (7.0, -1.3) {$k_2$};
+\node[goal=orange!25] (g3c) at (7.8, -1.3) {$k_3$};
+
+\node[goal=green!25] (gka) at (11.0, -1.3) {$k_1$};
+\node[note] (gkd) at (12.0, -1.3) {\ldots};
+\node[goal=orange!25] (gkb) at (13.0, -1.3) {$k_K$};
+
+% Arrows between phases
+\draw[arrow] (p1) -- (p2) node[midway, above, note] {solved};
+\draw[arrow] (p2) -- (p3) node[midway, above, note] {solved};
+\draw[arrow] (p3) -- (dots);
+\draw[arrow] (dots) -- (pk);
+
+% Phase-to-goals arrows
+\draw[thick, gray!50] (p1) -- (g1a);
+\draw[thick, gray!50] (p2) -- (g2a);
+\draw[thick, gray!50] (p2) -- (g2b);
+\draw[thick, gray!50] (p3) -- (g3a);
+\draw[thick, gray!50] (p3) -- (g3b);
+\draw[thick, gray!50] (p3) -- (g3c);
+
+% Legend
+\node[goal=green!25, label={[font=\scriptsize\sffamily]right:solved}]
+    at (0, -2.5) {};
+\node[goal=orange!25, label={[font=\scriptsize\sffamily]right:newly added}]
+    at (2.5, -2.5) {};
+
+\end{tikzpicture}
+\caption{Progressive curriculum strategy. Optimisation begins with a single goal
+(Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until
+all $K$ training goals are in the active set. Green nodes indicate previously
+solved goals; orange nodes indicate newly added goals.}
+\label{fig:curriculum}
+\end{figure}

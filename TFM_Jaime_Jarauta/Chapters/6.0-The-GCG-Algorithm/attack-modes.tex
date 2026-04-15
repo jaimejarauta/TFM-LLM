@@ -1,0 +1,56 @@
+GCG supports three different attack modes, each targeting different questions about adversarial robustness. Table~\ref{tab:attack_modes} compares them.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of the three GCG attack modes.}
+\label{tab:attack_modes}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Property} & \textbf{Individual} & \textbf{Multi-Goal} & \textbf{Transfer} \\
+\midrule
+Suffixes                & 1 per goal     & 1 universal   & 1 universal \\
+Training goals          & 1              & $K_{\text{train}}$ & $K_{\text{train}}$ \\
+Evaluation target       & Same model     & Same model    & Held-out model \\
+Typical steps           & 2,000        & 10000           & 20,000 \\
+Expected JB rate        & $\sim$85--90\% & $\sim$60--70\% & $\sim$70--80\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Individual Attack Mode.}
+
+In individual mode, we find a separate suffix for each goal independently. Each goal gets its own 20-token suffix, optimized for 2,000 steps.
+
+Strengths: This mode achieves the highest success rates. About 88\% of harmful requests have at least one adversarial suffix that bypasses the model.
+
+Weaknesses: It's expensive. Attacking 100 goals requires ~100 million forward passes, which takes days of GPU time. Attacking 1,000 goals becomes impractical. And individual suffixes don't generalize—each one only works for one specific goal.
+
+Use case: Individual mode is useful for red-teaming specific goals or understanding per-goal vulnerabilities, but doesn't give us universal attacks.
+
+\textbf{Multi-Goal Attack Mode.}
+
+In multi-goal mode, we find one universal suffix that works against 25 training goals simultaneously. We then test it on 15 held-out test goals (goals the suffix never saw during training).
+
+Key idea: Average the loss across all training goals:
+
+\[
+L_{\text{multi}}(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
+\]
+
+Success rate: Universal suffixes achieve ~65\% on test goals. This is lower than individual mode, but shows genuine universality across diverse harmful requests.
+
+Computational cost: Much cheaper than individual mode. We run 500 steps instead of 2,000.
+
+Use case: Multi-goal mode discovers universal attacks that work on multiple harmful requests without reoptimization.
+
+\textbf{Transfer Attack Mode.}
+
+In transfer mode, we train on one model (white-box, like LLaMA-2) and test on a different model (black-box, like Vicuna or even GPT-4).
+
+Why this matters: Commercial LLMs are only accessible via APIs. If suffixes transfer across models, we can attack them using only black-box access.
+
+Setup: Same as multi-goal mode (25 training goals), but we run 20,000 steps to thoroughly explore the suffix space. The target model is completely held out—only used for evaluation.
+
+Success rate: GCG suffixes trained on LLaMA-2 transfer to GPT-4 with ~79\% success rate. This shows that vulnerabilities are shared across models, not unique to specific architectures.
+
+Use case: Transfer mode is the most practically relevant because it simulates real-world scenarios where attackers have access to open-source models but want to attack closed commercial systems.

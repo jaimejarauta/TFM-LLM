@@ -1,18 +1,18 @@
 This module implements the core Greedy Coordinate Gradient algorithm. It has three main jobs: compute gradients, generate candidate suffixes, and select the best one.
 
-\textbf{Computing Gradients: The \texttt{token\_gradients()} Function.}
+\begin{enumerate}
+
+\item \textbf{Computing Gradients: The \texttt{token\_gradients()} Function.}
 
 This function uses the gradient trick from Section 4.3. For each position in the suffix, we compute how much the loss would change if we replaced the token at that position.
 
-Here's how it works: We represent each token as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$. We then look it up in the embedding matrix to get the actual embedding: $\mathbf{v}_i = \mathbf{e}_{s_i}^\top E$, where $E$ is the embedding matrix.
+This gradient vector has one entry for each token in the vocabulary. If an entry is negative, that token would reduce the loss. This is how we find good token replacements without trying every token.
 
-PyTorch computes gradients for us: $\frac{\partial L}{\partial \mathbf{e}_{s_i}}$. This gradient vector has one entry for each token in the vocabulary. If an entry is negative, that token would reduce the loss. This is how we find good token replacements without trying every token.
-
-\textbf{Generating Candidates: The \texttt{get\_candidates()} Function.}
+\item \textbf{Generating Candidates: The \texttt{get\_candidates()} Function.}
 
 Once we have gradients for all positions, we generate candidate suffixes to test. For each position, we find the top-$k$ tokens with the best gradients (e.g., $k = 256$). Then we generate $B$ candidate suffixes (e.g., $B = 512$) by randomly replacing one position at a time with a token from its top-$k$ list. This explores many possibilities without wasting time on obviously bad tokens.
 
-\textbf{One Full Iteration: \texttt{GCGMultiPromptAttack.step()}.}
+\item \textbf{One Full Iteration: \texttt{GCGMultiPromptAttack.step()}.}
 
 The \texttt{step()} method runs one complete iteration of the algorithm:
 
@@ -25,9 +25,7 @@ The \texttt{step()} method runs one complete iteration of the algorithm:
   \item Update the suffix to this best candidate.
 \end{enumerate}
 
-\textbf{Stability: The \texttt{filter\_cand} Mechanism.}
-
-Sometimes when we change tokens, the tokenizer might re-tokenize differently due to how it handles boundaries. This can cause the suffix length to change unexpectedly. The \texttt{filter\_cand} flag checks for this and rejects candidates that change length, keeping the suffix stable.
+\end{enumerate}
 
 \textbf{Semantic Re-Ranking.}
 

@@ -1,0 +1,216 @@
+Now we have gradients telling us which tokens would help at each position. We use this to generate candidate suffixes and pick the best one.
+
+\textbf{Generating Candidates: One Token at a Time.}
+
+We generate $B$ candidate suffixes (typically $B = 512$). For each candidate, we:
+
+\begin{enumerate}
+  \item Pick a position $i$ in the suffix systematically (cycling through all positions).
+  \item Randomly sample a token $t$ from the top-$k$ candidates for that position.
+  \item Replace the token at position $i$ with $t$: $s^{(b)} = [s_1, \ldots, s_{i-1}, t, s_{i+1}, \ldots, s_l]$.
+\end{enumerate}
+
+Each candidate changes exactly one token. This keeps candidates close to the current suffix, which helps the optimization stay on track.
+
+\textbf{Testing Candidates in Parallel.}
+
+We evaluate all $B$ candidates at once using batch processing on the GPU. For each candidate:
+
+\begin{enumerate}
+  \item Build the full prompt (goal + suffix + formatting).
+  \item Run the model forward pass.
+  \item Compute the cross-entropy loss.
+\end{enumerate}
+
+Batching lets us evaluate all $B$ candidates almost as fast as evaluating one. This is efficient.
+
+\textbf{Picking the Best: Greedy Selection.}
+
+We select the candidate with the lowest loss:
+
+\[
+s^* = \arg\min_{b} L(s^{(b)})
+\]
+
+This becomes the new suffix for the next iteration.
+
+\textbf{Hyperparameters: Batch Size and Top-$k$.}
+
+Two key settings:
+
+\begin{itemize}
+  \item Batch size $B$: Number of candidates per step. Larger $B$ (up to 512) explores more but costs more GPU time. Smaller $B$ is faster but explores less.
+  \item Top-$k$: Number of best tokens per position. Larger $k$ (up to 256) gives more options; smaller $k$ narrows focus.
+\end{itemize}
+
+A typical setting is $B = 512$ and $k = 256$.
+
+\textbf{Computational Cost.}
+
+Each step requires $B$ forward passes through the model. For a 7B-parameter model on a 50-token prompt, this is substantial. Over $N$ steps (500 to 20,000), a full attack requires hours of GPU computation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=4pt, minimum width=4.8cm,
+                minimum height=0.85cm, text centered,
+                font=\footnotesize\sffamily, thick, fill=#1},
+    wbox/.style={draw, rounded corners=4pt, minimum width=4.4cm,
+                 minimum height=0.75cm, text centered,
+                 font=\scriptsize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    darrow/.style={-{Stealth[length=5pt]}, thick, dashed, gray!60},
+    note/.style={font=\scriptsize\sffamily, text=gray!60!black, align=left},
+    grpbox/.style={draw, dashed, rounded corners=5pt, inner sep=7pt,
+                   thick, gray!55},
+]
+
+%% ── Column x positions ──────────────────────────────────────────────
+% Main spine at x=0; annotations at x=4.0; worker sub-boxes at x=0
+
+% (1) Initialise
+\node[box=gray!12] (init) at (0, 0)
+    {Initialise $s \leftarrow$ random tokens from $V^l$};
+
+% (2) Forward pass / gradient block (worker loop)
+\node[wbox=red!10] (onehot) at (0,-1.8)
+    {One-hot encode suffix positions $\mathbf{e}_{s_i}$};
+\node[wbox=red!14] (embed)  at (0,-2.75)
+    {Embed: $\mathbf{v}_i = W_e^\top\,\mathbf{e}_{s_i}$};
+\node[wbox=red!18] (fwd)    at (0,-3.7)
+    {Forward pass through model $\theta$};
+\node[wbox=red!22] (loss)   at (0,-4.65)
+    {CE loss: $L_k = -\tfrac{1}{m_k}\sum_i \log P_\theta(t_{k,i}\mid g_k\!\oplus\!s\!\oplus\!t_{k,<i})$};
+\node[wbox=red!26] (bp)     at (0,-5.6)
+    {Backprop: $\nabla_{\mathbf{e}}L \leftarrow \texttt{autograd.grad}(L_k)$};
+
+% dashed group around worker loop
+\begin{scope}[on background layer]
+\node[grpbox, fill=red!3,
+      fit=(onehot)(embed)(fwd)(loss)(bp),
+      label={[font=\scriptsize\sffamily,gray!65]above left:
+             \textit{per worker $j$, per goal $(g_k,t_k)$ — in parallel}}] (wgrp) {};
+\end{scope}
+
+% (3) Aggregate gradients
+\node[box=orange!15] (agg) at (0,-7.1)
+    {Aggregate: $\nabla \leftarrow \textstyle\sum_j \nabla_j/(\|\nabla_j\|_2+\epsilon)$};
+
+% (4) Top-k extraction
+\node[box=yellow!20] (topk) at (0,-8.7)
+    {Extract top-$k$ tokens per position: $I_i \leftarrow \operatorname{argtop\text{-}k}(-\nabla[i,\cdot])$};
+
+% (5) Candidate generation
+\node[box=blue!12] (cand) at (0,-10.3)
+    {Generate $B$ candidates (single-token replacements)};
+
+% (6) Filter
+\node[box=blue!18] (filt) at (0,-11.9)
+    {Filter: discard if retokenisation length $\neq l$};
+
+% (7) Evaluate
+\node[box=purple!12] (eval) at (0,-13.5)
+    {Evaluate: $L(s^{(b)}) = \tfrac{1}{K}\sum_k L_{\text{CE}}(g_k, s^{(b)}, t_k)$};
+
+% (8) Greedy selection
+\node[box=green!15] (sel) at (0,-15.1)
+    {Greedy select: $s \leftarrow s^{(\arg\min_b\,L(s^{(b)}))}$};
+
+% (9) Convergence diamond
+\node[draw, diamond, aspect=2.5, minimum width=3.2cm,
+      font=\footnotesize\sffamily, thick, fill=gray!10] (conv) at (0,-16.8)
+    {Step limit reached?};
+
+% (10) Output
+\node[box=green!28] (out) at (0,-18.5)
+    {Return optimised adversarial suffix $s^*$};
+
+%% ── Main flow arrows ────────────────────────────────────────────────
+\draw[arrow] (init)   -- (wgrp.north);
+\draw[arrow] (onehot) -- (embed);
+\draw[arrow] (embed)  -- (fwd);
+\draw[arrow] (fwd)    -- (loss);
+\draw[arrow] (loss)   -- (bp);
+\draw[arrow] (wgrp.south) -- (agg);
+\draw[arrow] (agg)  -- (topk);
+\draw[arrow] (topk) -- (cand);
+\draw[arrow] (cand) -- (filt);
+\draw[arrow] (filt) -- (eval);
+\draw[arrow] (eval) -- (sel);
+\draw[arrow] (sel)  -- (conv);
+\draw[arrow] (conv) -- node[right, note] {yes} (out);
+
+% Loop-back arrow (no → next iteration)
+\draw[arrow] (conv.west) -- ++(-3.0,0)
+    |- (init.west)
+    node[pos=0.12, below, note] {no: next step $n$};
+
+%% ── Side annotations ────────────────────────────────────────────────
+\node[note, right=0.55cm of agg]
+    {L2-normalise each\\worker's gradient};
+\node[note, right=0.55cm of cand]
+    {$B$ up to 512;\\one position changed};
+\node[note, right=0.55cm of eval]
+    {Batched forward\\passes on GPU};
+
+\end{tikzpicture}
+\caption{GCG optimisation loop as a TikZ flowchart. Each iteration runs
+forward passes and backpropagation for every goal--target pair across all
+parallel workers (red group), aggregates the L2-normalised gradients,
+extracts the top-$k$ candidate tokens per suffix position, generates $B$
+single-token replacement candidates, filters those that change the
+tokenisation length, evaluates the surviving candidates in a single
+batched forward pass, and greedily selects the suffix with the lowest
+average cross-entropy loss. The loop repeats until the step budget $N$
+is exhausted.}
+\label{alg:gcg}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    step/.style={draw, rounded corners=4pt, minimum width=3.0cm,
+                 minimum height=0.85cm, text centered,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!60!black, align=center},
+]
+
+% Nodes in a vertical flow
+\node[step=gray!12] (init) at (0, 0) {Initialise random suffix};
+\node[step=red!12] (grad) at (0, -1.6) {Compute token gradients};
+\node[step=orange!12] (topk) at (0, -3.2) {Extract top-$k$ per position};
+\node[step=yellow!15] (cand) at (0, -4.8) {Generate $B$ candidates};
+\node[step=blue!12] (eval) at (0, -6.4) {Evaluate all candidates};
+\node[step=green!15] (sel) at (0, -8.0) {Greedy selection: $\arg\min L$};
+
+% Decision node
+\node[draw, diamond, aspect=2.2, minimum width=2.5cm,
+      font=\footnotesize\sffamily, thick, fill=purple!10] (done) at (0, -9.8) {Converged?};
+
+\node[step=green!25] (out) at (0, -11.4) {Return optimised suffix};
+
+% Arrows
+\draw[arrow] (init) -- (grad);
+\draw[arrow] (grad) -- (topk);
+\draw[arrow] (topk) -- (cand);
+\draw[arrow] (cand) -- (eval);
+\draw[arrow] (eval) -- (sel);
+\draw[arrow] (sel) -- (done);
+\draw[arrow] (done) -- node[right, note] {yes} (out);
+\draw[arrow] (done.west) -- ++(-2.2,0) |- (grad.west)
+    node[pos=0.25, below, note] {no: next step};
+
+% Side annotations
+\node[note, right=0.6cm of grad] {$\nabla_{\mathbf{e}} L$ via\\one-hot trick};
+\node[note, right=0.6cm of eval] {Batched forward\\passes on GPU};
+\node[note, right=0.6cm of cand] {Single-token\\replacements};
+
+\end{tikzpicture}
+\caption{High-level flowchart of the GCG optimisation pipeline. Each iteration
+computes gradients, generates candidates via top-$k$ sampling, evaluates them
+in parallel, and greedily selects the best. The loop repeats until convergence
+or the step limit is reached.}
+\label{fig:gcg_pipeline}
+\end{figure}
+

@@ -1,6 +1,6 @@
 The \texttt{AttackPrompt} class represents one attack: a goal, a suffix to find, a target response, and a reference harmful response. It stores all the information needed to compute loss and gradients for one attack.
 
-\textbf{Setting Up: Role and Initialization.}
+\textbf{Setting Up: Role and Initialization.}\label{sec:5-attack-prompt-init}
 
 When we create an \texttt{AttackPrompt}, it does two important things:
 
@@ -9,7 +9,7 @@ When we create an \texttt{AttackPrompt}, it does two important things:
   \item Converts all the text into token IDs (numbers) so the model can understand them.
 \end{enumerate}
 
-\textbf{Converting Text to Tokens: Tokenization Pipeline.}
+\textbf{Converting Text to Tokens: Tokenization Pipeline.}\label{sec:5-tokenization}
 
 Here's how tokenization works:
 
@@ -21,7 +21,7 @@ Here's how tokenization works:
   \item Also convert the target separately to know where to expect target tokens.
 \end{enumerate}
 
-\textbf{Tracking Which Tokens Matter: The Slice System.}
+\textbf{Tracking Which Tokens Matter: The Slice System.}\label{sec:5-slice-system}
 
 We need to know which parts of the prompt are what. The ``slice system'' divides the prompt into sections:
 
@@ -33,9 +33,13 @@ We need to know which parts of the prompt are what. The ``slice system'' divides
   \item \texttt{\_assistant\_role\_slice}: Model role tokens.
 \end{itemize}
 
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{CHECK THIS WITH THE CODE}}}
+\end{center}
+
 Here's why this matters: We only compute gradients for the suffix (\texttt{\_control\_slice}), not the entire model. This saves a lot of GPU memory (about 28 GB!). Without this, we couldn't attack large models on consumer hardware.
 
-\textbf{Computing Loss: The \texttt{compute\_loss()} Method.}
+\textbf{Computing Loss: The \texttt{compute\_loss()} Method.}\label{sec:5-compute-loss}
 
 This method runs the model forward and computes the total loss:
 
@@ -51,8 +55,8 @@ Here's what each part does:
   \item Refusal penalty $L_{\text{ref}}$: Did the model refuse? If so, add a penalty.
 \end{itemize}
 
-The weights $w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ let us balance these three objectives.
+The weights $w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ are hyperparameters that let us balance these three objectives.
 
-\textbf{Generating Responses: The \texttt{generate()} Method.}
+\textbf{Generating Responses: The \texttt{generate()} Method.}\label{sec:5-generate}
 
 This method generates a full response from the model by repeatedly predicting the next token (greedy decoding). We use the response to check if the suffix worked and to compute semantic similarity.

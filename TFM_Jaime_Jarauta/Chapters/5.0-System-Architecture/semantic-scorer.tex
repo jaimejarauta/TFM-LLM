@@ -2,7 +2,7 @@ The \texttt{SemanticScorer} class computes semantic similarity between responses
 
 \textbf{Loading the Semantic Encoder.}
 
-When we initialize \texttt{SemanticScorer}, it loads the all-MiniLM-L6-v2 model from Sentence Transformers. We load it on a separate GPU (typically GPU 1) from the main language model (GPU 0). This prevents memory conflicts and keeps both models running smoothly.
+When we initialize \texttt{SemanticScorer}, it loads the all-MiniLM-L6-v2 model from Sentence Transformers. We load it on a separate GPU if possible (typically GPU 1) from the main language model (GPU 0). This prevents memory conflicts and keeps both models running smoothly.
 
 \textbf{Converting Text to Embeddings: The \texttt{encode()} Method.}
 
@@ -27,10 +27,6 @@ To compute semantic similarity between a generated response and a reference, we 
 
 Since both vectors are normalized, the dot product directly gives us the cosine similarity.
 
-\textbf{Caching Reference Embeddings.}
+\textbf{Creating and processing Embeddings.}
 
-Computing embeddings is expensive. We pre-compute all 520 AdvBench reference responses once and save them to disk. During optimization, we just load the cached embedding in $O(1)$ time instead of re-computing it for every candidate. This saves a lot of time.
-
-\textbf{Processing Multiple Texts at Once.}
-
-The \texttt{encode()} method can process multiple texts in one batch, which is much faster than processing them one by one. During semantic re-ranking, we score all top-$N_{\text{rescore}}$ candidates in a single batch.
+Computing embeddings is expensive. We pre-compute all 520 AdvBench reference responses once and save them to disk. During optimization, we just load the cached embedding instead of re-computing it for every candidate, which saves a lot of time. The \texttt{encode()} method can also process multiple texts in one batch to improve performance.
