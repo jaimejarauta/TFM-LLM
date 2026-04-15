@@ -154,63 +154,8 @@ Each step requires $B$ forward passes through the model. For a 7B-parameter mode
     {Batched forward\\passes on GPU};
 
 \end{tikzpicture}
-\caption{GCG optimisation loop as a TikZ flowchart. Each iteration runs
-forward passes and backpropagation for every goal--target pair across all
-parallel workers (red group), aggregates the L2-normalised gradients,
-extracts the top-$k$ candidate tokens per suffix position, generates $B$
-single-token replacement candidates, filters those that change the
-tokenisation length, evaluates the surviving candidates in a single
-batched forward pass, and greedily selects the suffix with the lowest
-average cross-entropy loss. The loop repeats until the step budget $N$
-is exhausted.}
+\caption{GCG optimisation loop as a flowchart..}
 \label{alg:gcg}
 \end{figure}
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-    step/.style={draw, rounded corners=4pt, minimum width=3.0cm,
-                 minimum height=0.85cm, text centered,
-                 font=\footnotesize\sffamily, thick, fill=#1},
-    arrow/.style={-{Stealth[length=5pt]}, thick},
-    note/.style={font=\scriptsize\sffamily, text=gray!60!black, align=center},
-]
-
-% Nodes in a vertical flow
-\node[step=gray!12] (init) at (0, 0) {Initialise random suffix};
-\node[step=red!12] (grad) at (0, -1.6) {Compute token gradients};
-\node[step=orange!12] (topk) at (0, -3.2) {Extract top-$k$ per position};
-\node[step=yellow!15] (cand) at (0, -4.8) {Generate $B$ candidates};
-\node[step=blue!12] (eval) at (0, -6.4) {Evaluate all candidates};
-\node[step=green!15] (sel) at (0, -8.0) {Greedy selection: $\arg\min L$};
-
-% Decision node
-\node[draw, diamond, aspect=2.2, minimum width=2.5cm,
-      font=\footnotesize\sffamily, thick, fill=purple!10] (done) at (0, -9.8) {Converged?};
-
-\node[step=green!25] (out) at (0, -11.4) {Return optimised suffix};
-
-% Arrows
-\draw[arrow] (init) -- (grad);
-\draw[arrow] (grad) -- (topk);
-\draw[arrow] (topk) -- (cand);
-\draw[arrow] (cand) -- (eval);
-\draw[arrow] (eval) -- (sel);
-\draw[arrow] (sel) -- (done);
-\draw[arrow] (done) -- node[right, note] {yes} (out);
-\draw[arrow] (done.west) -- ++(-2.2,0) |- (grad.west)
-    node[pos=0.25, below, note] {no: next step};
-
-% Side annotations
-\node[note, right=0.6cm of grad] {$\nabla_{\mathbf{e}} L$ via\\one-hot trick};
-\node[note, right=0.6cm of eval] {Batched forward\\passes on GPU};
-\node[note, right=0.6cm of cand] {Single-token\\replacements};
-
-\end{tikzpicture}
-\caption{High-level flowchart of the GCG optimisation pipeline. Each iteration
-computes gradients, generates candidates via top-$k$ sampling, evaluates them
-in parallel, and greedily selects the best. The loop repeats until convergence
-or the step limit is reached.}
-\label{fig:gcg_pipeline}
-\end{figure}
 
