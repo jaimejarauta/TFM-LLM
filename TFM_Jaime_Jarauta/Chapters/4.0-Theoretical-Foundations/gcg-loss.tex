@@ -69,8 +69,7 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
     node[midway, above, font=\scriptsize] {};
 
 \end{tikzpicture}
-\caption{Prompt sequence. The suffix $s$ (red) is the only part we change. 
-Everything else stays fixed. We measure how well the model matches the target words (green).}
+\caption{Prompt sequence.}
 \label{fig:prompt_structure}
 \end{figure}
 
@@ -90,46 +89,14 @@ This is the same loss used to train language models. It measures: ``How likely i
 the target tokens when given our prompt with the suffix?'' Lower loss means the model is more likely 
 to output what we want. When optimizing multiple goals at once, we average the loss over all of them.
 
-\paragraph{The Search Space Problem}
-
-The suffix $s$ is a sequence of tokens chosen from the vocabulary:
-\[
-s \in V^l
-\]
-
-The vocabulary has about 32,000 words ($|V| \approx 32,000$). A typical suffix is 20 tokens long ($l = 20$). 
-This gives us $|V|^l \approx 32000^{20} \approx 10^{90}$ possible suffixes. That's an incredibly huge number. 
-We cannot try them all. Even random guessing almost never works.
-
 \paragraph{The Discrete vs. Continuous Problem}
 
-Normally, to minimize a function, we use gradient descent. This works well for continuous values. 
-We compute which direction makes the loss smaller, then step in that direction. But our problem 
-is different. We need to choose tokens, and these are discrete symbols. There's no such thing 
-as ``half a token'' or a direction in token space. The loss is smooth when it comes to the 
+Normally, to minimize a function, we use gradient descent. This works well for continuous values.
+We compute which direction makes the loss smaller, then step in that direction. But our problem
+is different. We need to choose tokens, and these are discrete symbols. There's no such thing
+as ``half a token'' or a direction in token space. The loss is smooth when it comes to the
 numbers behind the words, but not when it comes to token choices.
 
-\paragraph{The Clever Solution: Use Embeddings}
-
-GCG solves this by using a trick. Instead of optimizing token IDs directly, we optimize their 
-embeddings (the numerical vectors that represent tokens). Each token $s_i$ is first represented 
-as a vector from within the model's vocabulary $e_{s_i} \in \mathbb{R}^{|V|}$. Then we pass it through the embedding 
-matrix to get $\mathbf{v}_i = e_{s_i}^\top E$, where $E$ is the embedding matrix. 
-
-Since this operation is differentiable, we can compute gradients:
-\[
-\frac{\partial L}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot \frac{\partial \mathbf{v}_i}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot E^\top
-\]
-
-These gradients tell us: for each position in the suffix, which tokens would help reduce the loss the most. 
-
-\paragraph{Multiple Goals at Once}
-
-We can also attack multiple harmful requests at the same time. If we want to find one suffix that 
-works against $K$ different goals, we average the loss over all of them:
-\[
-L_{\text{multi}}(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
-\]
-
-This is how we find universal suffixes that work against many different requests with a single 
-adversarial suffix.
+GCG overcomes this difficulty by optimizing over the model's embedding space rather than directly
+over token IDs. The full formal problem statement (search-space size, embedding gradient
+derivation, and multi-goal averaging) is developed in Chapter~\ref{chap:Ch6}.

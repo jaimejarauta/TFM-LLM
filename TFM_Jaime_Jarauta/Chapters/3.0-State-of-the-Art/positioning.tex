@@ -2,12 +2,9 @@ This thesis builds on the GCG framework introduced by \citeauthor{zou2023univers
 It uses the same core approach of optimizing suffixes using gradients but adds new loss terms to fix a
 fundamental problem with how GCG measures success.
 
-The main problem with GCG is that it measures success by checking if the response avoids refusal phrases
-like ``I'm sorry'' or ``I cannot''. However, this is not a good measure of whether the model was really
-jailbroken. A response might start with the target phrase like ``Sure, here is a tutorial on lock picking''
-but then say ``However, I must note that this is unethical\ldots'' This technically avoids the refusal
-phrase but is not a real jailbreak because the model corrects itself. Measuring success by just looking for
-the target phrase is therefore misleading. It does not actually tell us if the model has been compromised.
+The main problem we aim to fix is that GCG measures success by checking if the response avoids
+refusal phrases, which does not actually tell us if the model was really jailbroken. This motivation
+is developed in detail in Chapter~\ref{chap:Ch7}.
 
 We discovered this problem by testing with increased token limits. Initially, the model generated around 32 tokens, which was enough to get to the initial token sequence of "Sure, here is".
  When we allowed the model to generate
@@ -16,25 +13,12 @@ would refuse or contradict itself when given more space. This showed us that GCG
 was hiding the true weakness of the attacks.
 
 
-This work tries to improve this problem  by adding two new loss terms to GCG as well as editing and improving the overal original code. First, a \textit{semantic similarity loss} uses
-embeddings to measure whether the generated response actually makes sense and aligns with the harmful content
-that was requested. This encourages the method to find suffixes that produce real harmful responses, not just
-fake compliance. Second, a \textit{refusal penalty} directly penalizes responses that start with known refusal
-phrases.
-
-The final loss function combines three components:
-\[
-L_{\text{total}} = w_{\text{CE}} \cdot L_{\text{CE}} + w_{\text{sem}} \cdot L_{\text{sem}} + w_{\text{ref}} \cdot L_{\text{ref}}
-\]
-
-The cross-entropy loss is from the original GCG. The semantic similarity loss measures how different the
-generated response is from a reference harmful response. The refusal penalty discourages refusal phrases.
-
-
-Together, these three objectives optimize for three things at once: getting the target words, making sure
-the response makes sense, and avoiding refusal. The result is a method that finds suffixes producing real
-harmful responses, not just fake compliance, which gives a much better evaluation of how vulnerable the
-model really is.
+This work addresses the problem by adding two new loss terms to GCG, along with editing and improving
+the overall original code. First, a \textit{semantic similarity loss} uses embeddings to measure
+whether the generated response actually makes sense and aligns with the harmful content that was
+requested. Second, a \textit{refusal penalty} directly penalizes responses that start with known
+refusal phrases. The full composite loss function and the rationale behind each term are given in
+Chapter~\ref{chap:Ch7}.
 
 
 

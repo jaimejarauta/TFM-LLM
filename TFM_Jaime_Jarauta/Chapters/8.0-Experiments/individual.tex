@@ -2,14 +2,7 @@
 
 Individual attacks optimise separate adversarial suffixes for each goal, providing a baseline
 measure of per-goal vulnerability and enabling analysis of semantic loss effects on response
-quality. The experiment comprises 100 separate optimisations, one for each of the first 100
-AdvBench goals. Each optimisation runs for 2,000 GCG steps with batch size 512 and top-$k$
-value 256.
-
-We evaluate two configurations in parallel: (a) baseline GCG with no semantic loss
-($w_{\text{sem}} = 0, w_{\text{ref}} = 0$); and (b) GCG with semantic loss enabled
-($w_{\text{sem}} = 0.5, w_{\text{ref}} = 1.0$). This side-by-side comparison lets us
-directly measure the effect of semantic loss on individual attack success.
+quality. 
 
 \textbf{Primary Success Metrics.}
 

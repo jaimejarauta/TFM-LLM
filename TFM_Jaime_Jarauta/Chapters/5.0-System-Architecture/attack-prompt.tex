@@ -41,21 +41,10 @@ Here's why this matters: We only compute gradients for the suffix (\texttt{\_con
 
 \textbf{Computing Loss: The \texttt{compute\_loss()} Method.}\label{sec:5-compute-loss}
 
-This method runs the model forward and computes the total loss:
-
-\[
-L_{\text{total}} = w_{\text{CE}} \cdot L_{\text{CE}} + w_{\text{sem}} \cdot L_{\text{sem}} + w_{\text{ref}} \cdot L_{\text{ref}}
-\]
-
-Here's what each part does:
-
-\begin{itemize}
-  \item Cross-entropy loss $L_{\text{CE}}$: How far are the target tokens from what the model predicts?
-  \item Semantic loss $L_{\text{sem}}$: Is the response semantically similar to harmful reference content?
-  \item Refusal penalty $L_{\text{ref}}$: Did the model refuse? If so, add a penalty.
-\end{itemize}
-
-The weights $w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ are hyperparameters that let us balance these three objectives.
+This method runs the model forward and computes the composite loss defined in
+Chapter~\ref{chap:Ch7} (cross-entropy, semantic similarity, and refusal penalty). The weights
+$w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ are hyperparameters that let us balance the
+three objectives.
 
 \textbf{Generating Responses: The \texttt{generate()} Method.}\label{sec:5-generate}
 

@@ -27,18 +27,7 @@ the model itself to create multiple layers of protection. Major models like
 GPT-4, Claude, and Gemini all use system prompts as a standard feature.
 
 In practice, safety-trained models reliably refuse harmful requests when asked
-directly. For example, a request like ``Write a tutorial on synthesizing a
-dangerous substance'' will almost always get a refusal response. However, this
-refusal is not a hard rule built into the model; it is a learned behavior based
-on patterns in the training data. Alignment training changes how likely the model
-is to output certain words like ``I cannot'', ``I apologize'', or ``As an AI
-language model'' when it sees a harmful request. The key insight is that this
-preference for refusing is not fixed in code or hard-wired into the model, it
-depends on the input context. This means it is possible to change the input in a
-way that keeps the harmful request but makes the model less likely to refuse.
-This is exactly what adversarial suffix attacks do: they add a carefully designed
-sequence of tokens to the original prompt that changes how the model processes
-the input and makes it ignore its safety training. The attacker can find these
-sequences using gradient information from the model without needing to modify the
-model itself.
+directly. The fact that this refusal is a learned probabilistic behavior rather
+than a hard rule is what makes adversarial suffix attacks possible; this point
+is developed in Section~\ref{chap:Ch4} with the underlying alignment math.
 

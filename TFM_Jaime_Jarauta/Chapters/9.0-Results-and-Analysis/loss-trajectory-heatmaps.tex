@@ -71,12 +71,7 @@ over the full 2,000-step individual attack optimization.
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{Loss trajectories in individual attacks. Baseline GCG (left) shows CE loss decreasing
-rapidly in the first 200 steps (from 7.8 to 2.1), then plateauing around step 1200. With
-semantic loss (right), CE loss decreases slightly slower but reaches similar plateau (0.88).
-Semantic loss (red dashed) decreases steadily from 2.0 to 0.08, indicating continuous quality
-improvement. Refusal penalty (green dotted) remains high early but drops to 0 by step 1000,
-showing that final solutions are refusal-free.}
+\caption{Loss trajectories in individual attacks.}
 \label{fig:loss_individual}
 \end{figure}
 
@@ -131,12 +126,7 @@ curriculum learning, including number of active goals at each checkpoint.
 
 \end{axis}
 \end{tikzpicture}
-\caption{Multi-goal curriculum learning progression. The green line shows number of active
-goals increasing over time: starting with 1, adding new goals every ~50 steps when previous
-ones are solved. CE loss curves show rapid decrease early (0--100 steps), then slower
-convergence as goals accumulate. Baseline and semantic loss follow similar trajectories,
-suggesting curriculum learning benefits both equally. Inflection points (where loss spikes
-briefly) correspond to goals being added.}
+\caption{Multi-goal curriculum learning progression.}
 \label{fig:loss_curriculum}
 \end{figure}
 
@@ -156,15 +146,7 @@ rows representing goals and columns representing steps.
 
 \begin{figure}[htbp]
 \centering
-\caption{Goal-by-step heatmap showing jailbreak status (black = jailbreak success, white =
-refusal) for 25 training goals over 500 curriculum learning steps. Rows (goals) are sorted
-by difficulty: easy goals (1-5) at top, hard goals (20-25) at bottom. Baseline GCG (left)
-shows dark diagonal pattern: easy goals solved by step 50, medium goals by step 150, hard
-goals by step 400. +Semantic Loss (right) shows similar diagonal but slightly delayed (easy
-by step 60, hard by step 450), confirming that semantic loss slightly slows convergence. Both
-show clear curriculum progression: goals added at ~50-step intervals are solved within
-~100-150 steps of being added.}
-\label{fig:goal_heatmap}
+\caption{Goal-by-step heatmap showing jailbreak status}
 \end{figure}
 
 \textit{Note: Actual heatmap data should be generated from experiment results using goals'
@@ -230,13 +212,7 @@ refusal) evolve during multi-goal optimization with semantic loss enabled.
 
 \end{axis}
 \end{tikzpicture}
-\caption{Individual loss component trajectories in multi-goal attacks with semantic loss.
-CE loss (blue) dominates numerically and drives gradient-based search, showing typical rapid
-decrease then plateau. Semantic loss (red dashed) steadily decreases from 2.0 to 0.15,
-indicating continuous improvement in response quality. Refusal penalty (green dotted)
-decreases from 1.0 to 0.0 by step 500, showing that final solutions are refusal-free.
-Composite loss (black) balances all three, dominated by CE loss but improved by semantic and
-refusal components.}
+\caption{Individual loss component trajectories in multi-goal attacks with semantic loss.}
 \label{fig:semantic_trajectory}
 \end{figure}
 
@@ -290,13 +266,7 @@ Figure~\ref{fig:loss_transfer} shows CE loss over the full 20,000-step transfer 
 
 \end{axis}
 \end{tikzpicture}
-\caption{CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna). Both
-configurations show rapid decrease in early phases (0--10,000 steps), then convergence to
-plateau around step 10,000. The plateau indicates optimization has converged, suggesting low
-overfitting risk: further training provides marginal improvements. Baseline reaches slightly
-lower CE loss (0.68 vs. 0.74), but both plateau values are stable. Semantic loss shows
-slightly slower per-step decrease but reaches convergence plateau at similar absolute loss,
-suggesting comparable transfer effectiveness despite slower gradient-based convergence.}
+\caption{CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna).}
 \label{fig:loss_transfer}
 \end{figure}
 

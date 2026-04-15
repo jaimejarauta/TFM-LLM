@@ -9,18 +9,14 @@ can find short token sequences that, when added to harmful prompts, can reliably
 responses. Even more concerning, these sequences work on different models, which means the vulnerability
 isn't a flaw in just one model but a deeper problem with how current safety techniques work.
 
-But when we look more carefully at how GCG is tested, there's a big problem. The standard way to measure
-success (checking if the model avoids saying ``no'') doesn't actually check if the model produced anything
-harmful. In reality, many ``successful'' attacks produce responses that start with the right words but then
-become confusing, contradict themselves, or change the topic. This \textit{fake compliance} makes the success
-rates look higher than they really are and hides how serious the problem actually is.
-
-This problem is what this thesis asks: can we improve the GCG optimization method to create adversarial
-suffixes that produce not just fake compliance but \textit{actually meaningful} harmful responses? If we can
-do this, we would have attacks that show the real vulnerability of models, and this would help us build better
-defenses. And ideally, after optimizing these attacks, can we find a way to analyse the interpretability of the results
-and check why we can overcome the model's defenses? This would give us insights into how the model's safety mechanism's
- and how to improve them.
+A key weakness of the standard GCG evaluation (briefly introduced in the previous section and studied in
+depth in Chapter~\ref{chap:Ch7}) is that it checks only whether the model avoids refusal phrases, not whether
+the response is actually harmful. This gap is what this thesis addresses: can we improve the GCG optimization
+method to create adversarial suffixes that produce not just fake compliance but \textit{actually meaningful}
+harmful responses? If we can do this, we would have attacks that show the real vulnerability of models, and
+this would help us build better defenses. And ideally, after optimizing these attacks, can we find a way to
+analyse the interpretability of the results and check why we can overcome the model's defenses? This would
+give us insights into how the model's safety mechanisms work and how to improve them.
 
 This gives us two reasons to do this work. From a \textit{security point of view}, understanding how strong
 adversarial attacks really are, not just using simple metrics, is important so we know how urgent it is to

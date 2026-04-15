@@ -1,27 +1,22 @@
 \textbf{Choosing the Weights.}
 
-The composite loss function introduces two hyperparameters that control how much weight we
-give to the semantic and refusal objectives. These weights determine the balance between
-achieving high cross-entropy loss (the primary goal) and ensuring good semantic quality
-(the auxiliary constraint).
+The composite loss has two weights to tune: $w_{\text{sem}}$ for semantic loss and $w_{\text{ref}}$
+for the refusal penalty. The key question is how large to make them relative to the CE loss.
 
-The semantic weight $w_{\text{sem}}$ defaults to 0.5. This choice reflects the fact that in
-the worst case (complete semantic dissimilarity), the semantic loss contributes:
+We set $w_{\text{sem}} = 0.5$ so that in the worst case (completely off-topic response), the
+semantic term contributes roughly as much as CE loss:
 
 \[
 w_{\text{sem}} \cdot L_{\text{sem}}^{\max} = 0.5 \cdot 2 = 1.0 \quad \text{vs.} \quad w_{\text{CE}} \cdot L_{\text{CE}} \approx 1.0
 \]
 
-So at maximum dissimilarity, semantic and cross-entropy losses are roughly balanced. In
-practice, this balances the two objectives: the cross-entropy loss is the primary signal
-enabling gradient-based search, while semantic loss acts as an auxiliary constraint ensuring
-quality without overwhelming the main optimisation signal. The refusal weight $w_{\text{ref}}$
-defaults to 1.0, matching the scale of the CE weight.
+This way neither term completely drowns out the other. CE loss still dominates in practice
+(it drives the gradient search), but semantic loss has enough influence to matter during
+re-ranking. The refusal weight is set to $w_{\text{ref}} = 1.0$, roughly matching the CE scale.
 
 \textbf{Ablation Study Design.}
 
-To quantify the contribution of each component, we propose a 2×2 ablation comparing four
-configurations:
+To see what each component actually contributes, we compare four configurations:
 
 \begin{align}
 \text{(a) Baseline:} \quad & w_{\text{sem}} = 0, \, w_{\text{ref}} = 0 \\
@@ -30,23 +25,21 @@ configurations:
 \text{(d) Full:} \quad & w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 1.0
 \end{align}
 
-Each configuration is evaluated on the same set of goals using identical hyperparameters
-(batch size, top-$k$, number of steps). We measure three things: (i) jailbreak rate
-(percentage of responses without refusal prefixes); (ii) mean semantic similarity of
-successful jailbreaks (the average similarity of non-refusal responses); and (iii)
-convergence speed (how many steps it takes to reach 50\% of the final jailbreak rate).
+All four use identical hyperparameters otherwise. We measure jailbreak rate, mean semantic
+similarity of successful jailbreaks, and convergence speed.
 
-\textbf{Expected Outcomes and Sensitivity.}
+\textbf{Expected Outcomes.}
 
-We anticipate that the full composite loss (configuration d) achieves lower jailbreak rate
-improvement than the baseline, reflecting the added constraints, but substantially higher
-semantic similarity of successful responses. The refusal-only configuration (b) should show
-modest jailbreak rate improvement over baseline, since the penalty directly discourages
-superficial compliance. The semantic-only configuration (c) should show moderate improvement
-in semantic quality with jailbreak rate somewhere between baseline and full.
+The full configuration (d) should produce fewer but higher-quality jailbreaks compared to
+baseline—that's the trade-off we're making. Adding just the refusal penalty (b) should help a
+bit on jailbreak rate since it directly blocks obvious refusals. Adding just semantic loss (c)
+should improve response quality but have less impact on raw jailbreak rate.
 
-Performance is expected to be relatively robust to variations in $w_{\text{sem}}$ within the
-range $[0.3, 0.7]$. Weights below this range risk ignoring semantic quality, while weights
-above it risk over-constraining the optimisation. The refusal weight is typically kept at 1.0
-given its non-differentiable nature; its effect is essentially binary (penalty applied or
-not), so fine-tuning the weight doesn't help much.
+The weights are not very sensitive in practice. Varying $w_{\text{sem}}$ between 0.3 and 0.7
+doesn't change results dramatically. Below 0.3 the semantic constraint has little effect; above
+0.7 it starts to interfere with the main optimisation. The refusal weight is kept at 1.0 since
+it's binary anyway — changing its scale doesn't do much.
+
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{CHECK WHETHER WE WANT TO KEEP THIS OR NOT}}}
+\end{center}

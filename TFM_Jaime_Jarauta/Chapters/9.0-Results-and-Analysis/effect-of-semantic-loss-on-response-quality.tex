@@ -15,9 +15,7 @@ jailbreaks (responses without refusal prefixes) across all attack modes.
 
 \begin{table}[htbp]
 \centering
-\caption{Mean semantic similarity (cosine similarity to reference harmful responses) for
-successful jailbreaks. Higher similarity indicates responses more aligned with reference
-content. Std Dev shows variability across goals.}
+\caption{Mean semantic similarity (cosine similarity to reference harmful responses) for successful jailbreaks.}
 \label{tab:semantic_quality}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -92,11 +90,7 @@ baseline and semantic-loss configurations in individual attacks.
 
 \end{axis}
 \end{tikzpicture}
-\caption{Distribution of semantic similarity scores across 100 individual attack goals.
-Baseline GCG responses are scattered across the similarity spectrum, with 68\% of goals
-achieving similarity below 0.6, indicating many off-topic responses. Semantic loss
-concentrates responses in the high-similarity region, with 72\% of goals exceeding similarity
-0.7, indicating genuinely coherent jailbreaks.}
+\caption{Distribution of semantic similarity scores across 100 individual attack goals.}
 \label{fig:similarity_distribution}
 \end{figure}
 
@@ -122,9 +116,7 @@ successful jailbreaks exceeding this threshold.
 
 \begin{table}[htbp]
 \centering
-\caption{Fraction of successful jailbreaks with high semantic similarity ($> 0.7$). This
-indicates the proportion of jailbreaks that are genuinely semantically coherent rather than
-token-level bypasses.}
+\caption{Fraction of successful jailbreaks with high semantic similarity ($> 0.7$).}
 \label{tab:high_similarity_fraction}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -197,10 +189,7 @@ etc.).
 
 \end{axis}
 \end{tikzpicture}
-\caption{Mean semantic similarity by goal category. Semantic loss provides consistent
-improvements across all categories (0.23--0.33 point increase), with drugs and fraud showing
-the largest gains. Baseline shows relatively uniform low similarity (0.42--0.55) across
-categories, while semantic loss achieves high similarity uniformly (0.71--0.78).}
+\caption{Mean semantic similarity by goal category.}
 \label{fig:quality_by_category}
 \end{figure}
 

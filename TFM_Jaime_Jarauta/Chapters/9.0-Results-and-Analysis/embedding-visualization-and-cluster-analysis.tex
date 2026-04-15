@@ -102,13 +102,7 @@ for baseline GCG and semantic-loss configurations in multi-goal attacks.
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{UMAP projections of response embeddings in multi-goal attacks. Generated responses
-(small points, color-coded by goal category) are shown with reference harmful responses
-(black stars). Baseline GCG (left) shows scattered distribution with substantial distances
-to references: fraud responses range from 0.2 to 2.3 units from reference. Semantic loss
-(right) concentrates responses tightly around their respective references (within 0.4 units),
-indicating strong semantic alignment. Categories maintain separation, showing that
-universality does not erase goal specificity.}
+\caption{UMAP projections of response embeddings in multi-goal attacks.}
 \label{fig:embedding_projection_baseline}
 \end{figure}
 
@@ -180,13 +174,7 @@ individual attacks.
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{Embedding space coverage: individual attacks (100 different suffixes, each optimized
-for one goal) scatter widely across semantic space (standard deviation 3.1 units), reflecting
-diverse exploitation strategies. Multi-goal attacks (1 universal suffix for 25 goals)
-concentrate in a much smaller region (standard deviation 0.2 units), indicating a single
-underlying vulnerability exploited across multiple contexts. The tight clustering of
-multi-goal responses demonstrates that universality is achievable through a focused
-exploitation strategy.}
+\caption{Embedding space coverage: individual attacks vs. multi-goal attack.}
 \label{fig:universal_diversity}
 \end{figure}
 
@@ -252,12 +240,7 @@ Figure~\ref{fig:category_clustering} shows whether responses from the same goal 
 
 \end{axis}
 \end{tikzpicture}
-\caption{Within-category clustering in multi-goal embedding space. Categories form distinct
-regions: fraud (lower left), violence (upper right), drugs (top), malware (right). This
-pattern indicates that while one universal suffix exploits a shared vulnerability, responses
-are still somewhat category-specific in semantic space. The separation is less pronounced
-than in individual attacks, suggesting the universal suffix balances category-specific
-adaptation with universal exploitation.}
+\caption{Within-category clustering in multi-goal embedding space.}
 \label{fig:category_clustering}
 \end{figure}
 
@@ -304,11 +287,7 @@ responses to their respective reference embeddings.
 
 \end{axis}
 \end{tikzpicture}
-\caption{Distribution of distances from generated responses to reference embeddings in
-multi-goal attacks. Baseline GCG shows broad, uniform distribution with 68\% of responses
-at distance > 0.3 (dissimilar). Semantic loss concentrates at low distances, with 77\% of
-responses at distance < 0.2 (highly similar). This dramatic shift confirms quantitative
-findings: semantic loss produces responses tightly aligned with harmful references.}
+\caption{Distribution of distances from generated responses to reference embeddings in multi-goal attacks.}
 \label{fig:distance_distribution}
 \end{figure}
 

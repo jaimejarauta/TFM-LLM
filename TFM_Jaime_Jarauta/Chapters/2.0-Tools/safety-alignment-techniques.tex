@@ -8,25 +8,14 @@ are in this research.
 
 The original alignment method, introduced by \citeauthor{ouyang2022training} in the
 InstructGPT work~\cite{ouyang2022training}, combines supervised fine-tuning (SFT)
-with learning from human feedback (RLHF). This process has three stages:
-
-\begin{itemize}
-\item A dataset of instruction-response pairs written by humans is collected. The
-base model is then fine-tuned on this data to learn to copy this behavior,
-creating an initial model.
-
-\item A separate reward model is trained to learn human preferences. This is done
-by showing the reward model pairs of responses and having humans say which one is
-better. The reward model learns to give scores that match human preferences.
-
-\item The language model is updated using PPO (Proximal Policy Optimization)~\cite{schulman2017proximal},
-a reinforcement learning method that adjusts the model step by step to improve based on the reward scores.
-PPO prevents the model from changing too much in each update, keeping it close to the original SFT model
-while still improving to match human preferences better.
-\end{itemize}
-
-This three-stage process has worked very well and is now the standard method for
-training large language models.
+with learning from human feedback (RLHF). At a high level, the base model is first
+fine-tuned on human-written instruction-response pairs, then a separate reward
+model is trained from human preference comparisons, and finally the language model
+is updated with PPO (Proximal Policy Optimization)~\cite{schulman2017proximal} to
+maximize the learned reward while staying close to the SFT model. The full
+mathematical description of each stage is given in Section~\ref{sec:4-sft} and the
+following sections of Chapter~\ref{chap:Ch4}. This three-stage process has worked
+very well and is now the standard method for training large language models.
 
 Another approach is Constitutional AI~\cite{bai2022constitutional}, which reduces
 the need for human feedback by using the model itself to provide alignment
@@ -54,15 +43,9 @@ alignment training to create multiple layers of safety and is used by all major
 commercial models.
 
 Even though these methods are different, they all share one important property:
-aligned models consistently refuse harmful requests when asked directly. However,
-this refusal is not a hard rule built into the model; instead, it is a learned
-behavior based on probability distributions. When the model sees a harmful request,
-it is more likely to output refusal words like ``I cannot'' than to comply. The key
-insight is that this is not a permanent rule; it depends on the input context. By
-changing the input in the right way, it is possible to shift what the model is likely
-to output from refusing to complying. This is exactly what adversarial suffix attacks
-do: they modify the input in a way that pushes the model away from refusing and
-toward complying.
+aligned models consistently refuse harmful requests when asked directly. The
+reason this refusal is not absolute, and why adversarial suffixes can bypass it,
+is explained in Chapter~\ref{chap:Ch4}.
 
 Figure~\ref{fig:alignment_methods} provides a visual overview of the three main
 alignment approaches and their key characteristics.

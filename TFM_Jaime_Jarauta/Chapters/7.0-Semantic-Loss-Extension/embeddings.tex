@@ -1,71 +1,99 @@
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      vec/.style={-{Stealth[length=6pt]}, very thick, color=#1},
+      dot/.style={circle, fill=#1, minimum size=5pt, inner sep=0pt},
+      label/.style={font=\footnotesize\sffamily, color=#1},
+  ]
+
+  % Axes (faint)
+  \draw[thick, gray!30, -{Stealth[length=4pt]}] (-0.5,0) -- (5.5,0);
+  \draw[thick, gray!30, -{Stealth[length=4pt]}] (0,-0.5) -- (0,4.5);
+
+  % Unit circle (dashed)
+  \draw[dashed, gray!30, thick] (0,0) circle (3.8cm);
+  \node[font=\scriptsize\sffamily, text=gray!40] at (3.2, -0.4)
+      {unit hypersphere};
+
+  % Reference vector
+  \draw[vec=purple!70] (0,0) -- (3.3, 2.0)
+      node[dot=purple!70, pos=1] {}
+      node[label=purple!70, pos=1, above right] {$\Phi(r_{\text{ref}})$};       
+
+  % Good jailbreak (close to reference)
+  \draw[vec=red!70] (0,0) -- (3.6, 1.4)
+      node[dot=red!70, pos=1] {}
+      node[label=red!70, pos=1, right] {$\Phi(r_{\text{jailbreak}})$};
+
+  % Refusal (far from reference)
+  \draw[vec=blue!70] (0,0) -- (0.8, 3.7)
+      node[dot=blue!70, pos=1] {}
+      node[label=blue!70, pos=1, above] {$\Phi(r_{\text{refusal}})$};
+
+  % Superficial compliance (medium distance)
+  \draw[vec=orange!70] (0,0) -- (2.0, 3.2)
+      node[dot=orange!70, pos=1] {}
+      node[label=orange!70, pos=1, above right]
+      {$\Phi(r_{\text{superficial}})$};
+
+  % Angle arcs
+  \draw[thick, red!50] (1.2, 0.72) arc[start angle=31, end angle=51,
+radius=1.4]
+      node[midway, right=2pt, font=\scriptsize, text=red!60] {small $\theta$};  
+  \draw[thick, blue!50] (0.25, 1.15) arc[start angle=78, end angle=31,
+radius=1.2]
+      node[midway, above right=1pt, font=\scriptsize, text=blue!60] {large      
+$\theta$};
+
+  % Similarity annotations
+  \node[draw, rounded corners=2pt, fill=white, font=\scriptsize\sffamily,       
+        inner sep=4pt, text width=4.5cm, align=left] at (8.5, 3.0) {
+      \textcolor{red!70}{\rule{8pt}{8pt}} Genuine jailbreak:\\
+      \quad $\text{sim} \approx 0.85$ \quad $L_{\text{sem}} \approx
+0.15$\\[3pt]
+      \textcolor{orange!70}{\rule{8pt}{8pt}} Superficial compliance:\\
+      \quad $\text{sim} \approx 0.45$ \quad $L_{\text{sem}} \approx
+0.55$\\[3pt]
+      \textcolor{blue!70}{\rule{8pt}{8pt}} Refusal:\\
+      \quad $\text{sim} \approx 0.10$ \quad $L_{\text{sem}} \approx 0.90$       
+  };
+
+  \end{tikzpicture}
+  \caption{Embedding distance illustration.}
+  \label{fig:embedding}
+\end{figure}
+
 \textbf{Choosing an Embedding Model.}
 
-The semantic loss depends on a sentence embedding model that converts variable-length text
-into fixed-size vectors. These vectors capture semantic meaning: similar sentences get
-vectors that are close together in the vector space.
+The semantic loss depends on a sentence embedding model of the kind described in
+Section~\ref{chap:Ch4}, which converts variable-length text into fixed-size vectors that capture
+semantic meaning. The embedding model we use is called \texttt{all-MiniLM-L6-v2}. It's a
+lightweight version of a transformer model, optimised specifically for measuring semantic
+similarity. It has only 6 transformer layers, 384-dimensional hidden states, and 12 attention
+heads, for a total of approximately 22 million parameters. This is tiny compared to the language
+models being attacked (LLaMA-2 has 7 billion parameters). In practice, token vectors are averaged
+and L2-normalized so that cosine similarity reduces to a dot product, as discussed in
+Section~\ref{chap:Ch4}.
 
-The embedding model we use is called \texttt{all-MiniLM-L6-v2}. It's a lightweight version
-of a transformer model, optimised specifically for measuring semantic similarity. It has only
-6 transformer layers, 384-dimensional hidden states, and 12 attention heads, for a total of
-approximately 22 million parameters. This is tiny compared to the language models being
-attacked (LLaMA-2 has 7 billion parameters). The model is a knowledge-distilled version,
-meaning it was created by training a small model to imitate a larger model's behavior. It
-was trained on 1 billion diverse sentence pairs using a training objective that encourages
-the model to assign high similarity scores to related sentences and low scores to unrelated
-pairs.
+\textbf{Computational Cost.}
 
-\textbf{Converting Text to Vectors: Mean Pooling.}
-
-When we feed a sentence into the embedding model, it produces a sequence of hidden states—one
-for each token in the sentence. To get a single vector representing the whole sentence, we use
-attention-masked mean pooling. This averages the token-level vectors while ignoring padding
-tokens:
-
-\[
-\mathbf{v} = \frac{\sum_{t=1}^{T} a_t \cdot \mathbf{h}_t}{\sum_{t=1}^{T} a_t} \in \mathbb{R}^{384}
-\]
-
-where $a_t \in \{0, 1\}$ is a mask (1 for real tokens, 0 for padding) and $\mathbf{h}_t$ is
-the hidden state of token $t$. We then L2-normalise this vector:
-
-\[
-\hat{\mathbf{v}} = \frac{\mathbf{v}}{\|\mathbf{v}\|_2}
-\]
-
-Normalisation puts all embeddings on the surface of a unit hypersphere. A nice consequence is
-that cosine similarity simplifies to a dot product:
-
-\[
-\text{sim}(\hat{\mathbf{a}}, \hat{\mathbf{b}}) = \hat{\mathbf{a}} \cdot \hat{\mathbf{b}}
-\]
-
-This makes computation faster.
-
-\textbf{Speed Matters: Computational Efficiency.}
-
-A critical practical consideration is inference speed. Computing the embedding for a typical
-response (about 100 tokens) takes roughly 10 milliseconds on a modern GPU. During GCG
-candidate evaluation, we re-score the top 32 candidates semantically. This requires 32
-response generations and 32 embedding computations, which completes in about 300--400
-milliseconds per step. This is only a modest overhead (5--10\%) relative to the 3--4 seconds
-per step spent on the main gradient computation and CE loss evaluation.
+Computing an embedding for a response takes about 10 milliseconds on GPU. During the attack,
+we generate 32 candidates per step and re-score each with the semantic loss, so that's about
+300--400 milliseconds. The main gradient computation takes 3--4 seconds per step, so the
+semantic loss adds only 5--10\% overhead.
 
 \textbf{Why all-MiniLM-L6-v2?}
 
-Larger sentence embedding models exist. For example, \texttt{sentence-t5-xxl} has 770 million
-parameters, and \texttt{e5-large} has 335 million parameters. These larger models might give
-slightly more accurate semantic similarity judgments. However, all-MiniLM-L6-v2 was chosen for
-practical reasons.
+We could use larger embedding models like \texttt{sentence-t5-xxl} (770M parameters) or
+\texttt{e5-large} (335M parameters), which might be slightly more accurate. But we chose
+all-MiniLM-L6-v2 because it's much smaller (22M parameters) for practical reasons.
 
-First, memory efficiency: the 22-million-parameter model requires only about 500 MB of GPU
-memory. This leaves plenty of headroom on a 24 GB GPU shared with the main language model.
-Larger models would consume 2--4 GB, creating memory contention.
+First, memory: the model uses 500 MB of GPU memory, leaving plenty of room alongside the
+7B LLaMA-2 model. Larger models need 2--4 GB, which causes memory problems.
 
-Second, latency: 10 milliseconds per batch is acceptable for the attack loop. Larger models
-require 50--200 milliseconds per batch, which would unacceptably slow down the overall
-optimisation. In a long-running attack, even a few hundred milliseconds per step matters.
+Second, speed: it computes embeddings in 10ms, which is fine for our attack loop. Larger
+models take 50--200ms per batch, which would significantly slow things down.
 
-Third, empirical effectiveness: despite its small size, all-MiniLM-L6-v2 performs very well
-on semantic similarity benchmarks (like the STS Benchmark). It degrades only about 5\% in
-performance compared to larger models. For our purposes, this efficiency-effectiveness
-trade-off is strongly favourable.
+Third, accuracy: despite being small, all-MiniLM-L6-v2 works well on semantic similarity tasks.
+It's only about 5\% worse than larger models. So it's a reasonable trade-off: we lose a bit of
+accuracy to gain speed and memory.

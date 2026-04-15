@@ -97,10 +97,8 @@ Figure~\ref{fig:module_architecture} shows how these modules connect and depend 
 \draw[darrow] (sem) -- (st);
 
 \end{tikzpicture}
-\caption{Module architecture and dependency graph. Solid arrows indicate direct
-imports; dashed arrows indicate external library dependencies. The
-\texttt{gcg\_attack.py} module is the central orchestrator, delegating to
+\caption{Module architecture and dependency graph.} module is the central orchestrator, delegating to
 \texttt{attack\_manager.py} for prompt management, \texttt{semantic\_utils.py}
-for embedding computation, and \texttt{refusal.py} for refusal detection.}
+for embedding computation, and \texttt{refusal.py} for refusal detection.
 \label{fig:module_architecture}
 \end{figure}

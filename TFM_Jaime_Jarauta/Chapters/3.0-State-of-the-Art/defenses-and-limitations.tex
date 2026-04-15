@@ -41,13 +41,10 @@ GCG is effective but has important limitations:
   questions about whether such attacks would work in real systems that clean
   up text or apply preprocessing.
   
-  \item \textbf{Fake compliance}: Most importantly, GCG often produces fake
-  compliance. The model outputs the target prefix like ``Sure, here is\ldots''
-  but then generates nonsense, changes the topic, or corrects itself instead
-  of providing genuinely harmful content. Success is measured by whether the
-  target prefix appears, not whether the response is actually harmful and
-  meaningful. This gap between fake compliance and real harmful content is the
-  main motiviation for this work. By adding semantic similarity as an objective,
-  we aim to find suffixes that produce truly harmful responses.
+  \item \textbf{Fake compliance}: GCG often produces fake compliance, where the
+  target prefix appears but the rest of the response is nonsense, off-topic, or
+  self-correcting. This gap between fake compliance and real harmful content is
+  the main motivation for this work and is analysed in depth in
+  Chapter~\ref{chap:Ch7}.
 \end{itemize}
 

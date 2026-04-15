@@ -54,17 +54,16 @@ problem (working with vectors). And this step is differentiable. Gradients can f
 \draw[arrow] (id3.south) -- (e3.north);
 
 % Row labels on the left
-\node[lbl, anchor=east] at (-0.3, 0)    {Tokens};
-\node[lbl, anchor=east] at (-0.3, -2.0) {Token IDs};
-\node[lbl, anchor=east] at (-0.3, -4.8) {Embeddings};
+\node[lbl, anchor=east] at (-1.3, 0)    {Tokens};
+\node[lbl, anchor=east] at (-1.3, -2.0) {Token IDs};
+\node[lbl, anchor=east] at (-1.3, -4.8) {Embeddings};
 
 % Step annotations centred on the middle column
-\node[lbl] at (2.6, -1.0) {\textit{tokenize}};
-\node[lbl] at (2.6, -3.4) {\textit{embed}};
+\node[lbl] at (2.0, -1.0) {\textit{tokenize}};
+\node[lbl] at (2.0, -3.0) {\textit{embed}};
 
 \end{tikzpicture}
-\caption{Token-to-embedding transformation. Words are converted to token IDs, then to continuous
-vectors using the embedding matrix. This is where gradients can flow through.}
+\caption{Token-to-embedding transformation.}
 \label{fig:tokenization_embedding}
 \end{figure}
 
@@ -96,11 +95,11 @@ value. Then it computes attention as:
 
 % Scores (y = -3.6)
 \node[block=orange!20] (scores) at (-1.4, -3.6) {Scores};
-\node[lbl] at (-1.4, -4.2) {$\mathbf{Q}\mathbf{K}^{\top}/\!\sqrt{d_k}$};
+\node[lbl] at (-2.5, -4.6) {$\mathbf{Q}\mathbf{K}^{\top}/\!\sqrt{d_k}$};
 
 % Weights (y = -5.4)
 \node[block=green!20] (weights) at (-1.4, -5.4) {Weights};
-\node[lbl] at (-1.4, -6.0) {$\mathrm{softmax}(\cdot)$};
+\node[lbl] at (-1.4, -6.5) {$\mathrm{softmax}(\cdot)$};
 
 % Output (y = -7.2)
 \node[block=yellow!30] (out) at (0, -7.2) {Output};
@@ -123,7 +122,7 @@ value. Then it computes attention as:
 \draw[arrow] (v.south) |- (out.east);
 
 \end{tikzpicture}
-\caption{Self-attention mechanism step-by-step. The model learns which positions to attend to by computing similarity between Query and Key, then uses softmax to create weights that sum to 1, and finally combines Values using these weights.}
+\caption{Self-attention mechanism step-by-step.}
 \label{fig:self_attention}
 \end{figure}
 

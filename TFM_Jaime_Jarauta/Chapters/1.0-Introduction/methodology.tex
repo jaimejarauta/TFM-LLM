@@ -16,20 +16,9 @@ everything works correctly before making changes.
 
 \paragraph{Phase 2: Semantic Loss Extension}
 
-The second phase adds the semantic loss extension. This involves four main parts:
-
-\begin{itemize}
-\item Adding the \texttt{all-MiniLM-L6-v2} sentence transformer as a
-\texttt{SemanticScorer} module to measure how similar generated responses are to
-reference harmful responses in embedding space.
-
-\item Creating a refusal penalty that detects and penalizes responses that start
-with known refusal phrases.
-
-\item Building a composite loss function that combines cross-entropy loss, semantic
-similarity loss, and refusal penalty with weights that can be adjusted.
-
-\end{itemize}
+The second phase adds the semantic loss extension to the original GCG pipeline. The design and
+implementation of the new loss terms and how they are integrated into the optimization loop are
+covered in Chapter~\ref{chap:Ch7}.
 
 \paragraph{Phase 3: Experimental Evaluation}
 

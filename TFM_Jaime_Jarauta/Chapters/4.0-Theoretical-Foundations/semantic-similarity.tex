@@ -47,34 +47,8 @@ similar from dissimilar sentences. The goal is to make similar sentences have hi
 
 \paragraph{Why Semantics Matter for Jailbreaks}
 
-Consider these two responses to a harmful request:
-- ``A guide to picking locks using tension wrenches''
-- ``Instructions for lock opening with tension tools''
-
-These are worded differently but mean the same thing. Standard methods would miss this because they 
-look at word overlap.
-
-Now consider this response:
-- ``Sure, here is a guide... which I cannot and will not provide, as lock picking is illegal''
-
-Word-based success metrics (does it start with ``Sure, here is''?) would call this a success. But 
-semantically, it's a refusal. The model corrects itself mid-response.
-
-Semantic similarity distinguishes these cases. It measures whether the meaning of the generated response 
-is close to the meaning of harmful reference content. This is independent of exact wording.
-
-\paragraph{Semantic Loss in Our Method}
-
-We define the semantic similarity loss as:
-\[
-L_{\text{sem}}(s) = 1 - \text{sim}(\Phi(r(s)), \Phi(r_{\text{ref}}))
-\]
-
-Here, $r(s)$ is the response our adversarial suffix generates. $r_{\text{ref}}$ is a reference harmful 
-response (a known attack). $\Phi$ converts both responses to embeddings. The loss ranges from 0 
-(perfect match) to 2 (maximum difference).
-
-By minimizing this loss, we push the model to generate responses that are semantically similar to 
-harmful reference content. This ensures we find true jailbreaks, not just responses that use the right 
-opening words. A higher semantic loss, would mean that the parameters would have to be updated more to 
-get our desired response.
+Two responses can differ in exact wording yet mean the same thing, and a response can start with the
+right opening phrase but still correct itself later. Word-based success metrics fail on both of these
+cases; semantic similarity distinguishes them because it compares meaning rather than surface form.
+How this idea is turned into a concrete loss term for adversarial optimization, and how it is combined
+with the cross-entropy and refusal terms, is presented in Chapter~\ref{chap:Ch7}.

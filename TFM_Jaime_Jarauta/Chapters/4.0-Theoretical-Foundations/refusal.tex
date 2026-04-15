@@ -45,18 +45,10 @@ semantic similarity to harmful content:
 
 \paragraph{Using Refusals in Both Evaluation and Training}
 
-We use the refusal detector two ways:
-
-For evaluation, we compute the jailbreak rate which is the percentage of responses where is\_refusal() returns False. 
-This shows us how successful the attack is.
-
-For optimization, the same classifier provides a signal to update the loss function. If is\_refusal() returns True for a 
-candidate suffix, we add a refusal penalty to the total loss:
-\[
-L_{\text{refusal penalty}} = w_{\text{ref}} \cdot \mathbb{I}[\text{is\_refusal}(r(s))]
-\]
-
-This explicitly discourages the algorithm from finding suffixes that produce refusals.
+The same detector is used in two ways. For evaluation, we compute the jailbreak rate, which is the
+percentage of responses where \texttt{is\_refusal()} returns False. For optimization, the detector
+feeds a penalty term into the loss function; the exact form of this term and how it enters the
+composite objective is described in Chapter~\ref{chap:Ch7}.
 
 \paragraph{Limitations of This Approach}
 

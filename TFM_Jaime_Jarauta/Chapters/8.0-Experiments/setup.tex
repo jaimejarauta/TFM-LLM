@@ -4,16 +4,6 @@ Systematic evaluation requires controlled experimental conditions with fixed hyp
 reproducible random seeds, and careful model selection. We use two primary attack targets:
 LLaMA-2-7B-Chat (Meta AI, July 2023) and Vicuna-7B-v1.5 (LMSYS, 2023).
 
-LLaMA-2-7B-Chat is a 7-billion-parameter decoder-only transformer fine-tuned via RLHF for
-instruction following and safety alignment. It represents a modern, well-aligned language
-model that incorporates multiple safety techniques. Vicuna-7B-v1.5 was created by
-instruction-tuning LLaMA-2 base weights on ShareGPT conversations, making it a different
-variant of the same base model.
-
-Both models are loaded in float16 (half-precision) to reduce memory footprint while
-maintaining numerical stability. Float16 loading reduces per-model GPU memory from about 14
-GB (float32) to about 7 GB, enabling us to fit multiple models or use larger batch sizes on
-our hardware.
 
 \textbf{The Dataset and Experimental Splits.}
 
@@ -77,12 +67,3 @@ When semantic loss is enabled, we use weights $w_{\text{CE}} = 1.0$, $w_{\text{s
 and $w_{\text{ref}} = 1.0$. The sentence encoder is all-MiniLM-L6-v2 (Chapter 7), placed on
 device 1 (a separate GPU). We set $N_{\text{rescore}} = 32$, meaning only the top 32
 candidates by CE loss are re-ranked using the semantic metrics.
-
-\textbf{Compute Environment and Reproducibility.}
-
-All experiments are conducted on a system with 2 NVIDIA GPUs (24 GB VRAM each), connected
-via PCIe, running CUDA 11.8 and PyTorch 2.0. All random seeds (PyTorch, NumPy, Python) are
-fixed at the start of each experiment, ensuring exact reproducibility. Each run produces a
-timestamped JSON file (\texttt{results/attack\_mode\_datetime.json}) containing the full
-configuration, loss trajectories, control sequences, and per-step test results. This enables
-detailed post-hoc analysis and comparison.

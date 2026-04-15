@@ -1,0 +1,313 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   DRAFT ENTRY POINT — fast partial builds
+%
+%   Usage: compile this file instead of TFM.tex while editing.
+%   Set DRAFT_CHAPTER below to the chapter folder(s) you are
+%   currently working on, then build normally:
+%
+%       latexmk -pdf TFM-draft.tex
+%
+%   Cross-references (labels, page numbers, citations) from OTHER
+%   chapters remain correct as long as you ran a full build of
+%   TFM.tex at least once before.  Only the selected chapters are
+%   typeset, so the build is much faster.
+%
+%   To build ALL chapters (final build), compile TFM.tex instead.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% ---- CONFIGURE THIS: pick the chapter(s) to build ---------------
+%
+% Uncomment ONE block at a time (or list multiple files separated
+% by commas — no spaces around commas).
+%
+% Chapters/7.0-Semantic-Loss-Extension
+\includeonly{
+    Chapters/7.0-Semantic-Loss-Extension/motivation,
+    Chapters/7.0-Semantic-Loss-Extension/composite-loss,
+    Chapters/7.0-Semantic-Loss-Extension/embeddings,
+    Chapters/7.0-Semantic-Loss-Extension/refusal-penalty,
+    Chapters/7.0-Semantic-Loss-Extension/hyperparameters,
+    Chapters/7.0-Semantic-Loss-Extension/integration
+}
+%
+% Other chapters — uncomment the block you need:
+%
+% \includeonly{Chapters/1.0-Introduction/introduction,Chapters/1.0-Introduction/motivation,Chapters/1.0-Introduction/objectives,Chapters/1.0-Introduction/methodology,Chapters/1.0-Introduction/plan}
+% \includeonly{Chapters/2.0-Tools/large-language-models,Chapters/2.0-Tools/safety-alignment-techniques,Chapters/2.0-Tools/tools}
+% \includeonly{Chapters/3.0-State-of-the-Art/adversarial-examples,Chapters/3.0-State-of-the-Art/jailbreak-attacks,Chapters/3.0-State-of-the-Art/universal-attacks,Chapters/3.0-State-of-the-Art/gcg-method,Chapters/3.0-State-of-the-Art/defenses-and-limitations,Chapters/3.0-State-of-the-Art/positioning}
+% \includeonly{Chapters/4.0-Theoretical-Foundations/transformers,Chapters/4.0-Theoretical-Foundations/alignment,Chapters/4.0-Theoretical-Foundations/gcg-loss,Chapters/4.0-Theoretical-Foundations/semantic-similarity,Chapters/4.0-Theoretical-Foundations/refusal}
+% \includeonly{Chapters/5.0-System-Architecture/overview,Chapters/5.0-System-Architecture/attack-prompt,Chapters/5.0-System-Architecture/prompt-manager,Chapters/5.0-System-Architecture/model-worker,Chapters/5.0-System-Architecture/gcg-engine,Chapters/5.0-System-Architecture/semantic-scorer,Chapters/5.0-System-Architecture/refusal,Chapters/5.0-System-Architecture/checkpoint}
+% \includeonly{Chapters/6.0-The-GCG-Algorithm/problem,Chapters/6.0-The-GCG-Algorithm/gradients,Chapters/6.0-The-GCG-Algorithm/candidates,Chapters/6.0-The-GCG-Algorithm/attack-modes,Chapters/6.0-The-GCG-Algorithm/curriculum}
+% \includeonly{Chapters/8.0-Experiments/setup,Chapters/8.0-Experiments/individual,Chapters/8.0-Experiments/multi-goal,Chapters/8.0-Experiments/transfer,Chapters/8.0-Experiments/metrics}
+% \includeonly{Chapters/9.0-Results-and-Analysis/attack-success-rates,Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality,Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models,Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis,Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps,Chapters/9.0-Results-and-Analysis/qualitative-examples}
+% \includeonly{Chapters/10.0-Discussion/interpretation-of-results,Chapters/10.0-Discussion/limitations,Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure}
+% \includeonly{Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions,Chapters/11.0-Conclusions-and-Future-Work/future-research-directions}
+
+% -----------------------------------------------------------------
+% Everything below is identical to TFM.tex — do not edit here,
+% edit TFM.tex and keep this file in sync for package/preamble
+% changes only.
+% -----------------------------------------------------------------
+
+\documentclass[12pt, a4paper]{book}
+\raggedbottom%
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{mygreen}{rgb}{0,0.6,0}
+\definecolor{mymauve}{rgb}{0.58,0,0.82}
+\definecolor{backgray}{rgb}{0.94, 0.94,0.94}
+\definecolor{mygray}{rgb}{0.5, 0.5, 0.5}
+
+\lstset{
+  backgroundcolor=\color{backgray},
+  basicstyle=\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  commentstyle=\color{mygreen},
+  deletekeywords={\ldots},
+  extendedchars=true,
+  keepspaces=true,
+  keywordstyle=\color{blue},
+  numbers=left,
+  numbersep=5pt,
+  numberstyle=\tiny\color{mygray},
+  rulecolor=\color{black},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  stepnumber=1,
+  stringstyle=\color{mymauve},
+  tabsize=4,
+  title={\lstname}
+}
+
+\usepackage[final]{pdfpages}
+\usepackage[backend=biber, style=numeric, citestyle=numeric, sorting=none]{biblatex}
+\usepackage{afterpage}
+\usepackage{anysize}
+\usepackage{ragged2e}
+\usepackage{algorithm2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc, backgrounds, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{todonotes}
+\usepackage{siunitx}
+\usepackage{eurosym}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{tabularx}
+\usepackage{xurl}
+
+\newcommand{\source}[1]{\vspace{-5pt} \caption*{ Source: {#1}} }
+
+\fancyhf{}
+\fancyhead[LE]{\textsl{\leftmark}}
+\fancyhead[RO]{\textsl{\nouppercase\rightmark}}
+\fancyfoot[LE, RO]{\thepage}
+\setlength{\headheight}{14.49998pt}
+
+\newenvironment{abstract}%
+{\cleardoublepage\null\vfill\begin{center}%
+    \bfseries\abstractname\end{center}}%
+{\vfill\null}
+
+\addbibresource{references.bib}
+
+\newcommand\blankpage{%
+    \null%
+    \thispagestyle{empty}%
+    \addtocounter{page}{-1}%
+    \newpage}
+
+\setlength{\parskip}{\baselineskip}
+\setlength{\emergencystretch}{3em}
+
+\title{JAILBREAKING LLMs VIA UNIVERSAL ADVERSARIAL SUFFIXES}
+\author{Jaime Jarauta Gastelu}
+\date{May 2026}
+
+\begin{document}
+
+    \frontmatter
+    \pagestyle{empty}
+    \tableofcontents
+    \cleardoublepage
+    \mainmatter
+    \pagestyle{fancy}
+
+    % Chapter 1 - Introduction
+    \chapter{Introduction}\label{chap:Ch1}
+        \input{Chapters/1.0-Introduction/introduction}
+        \section{Motivation}
+        \input{Chapters/1.0-Introduction/motivation}
+        \section{Objectives}
+        \input{Chapters/1.0-Introduction/objectives}
+        \section{Methodology}
+        \input{Chapters/1.0-Introduction/methodology}
+        \section{Project Plan}
+        \input{Chapters/1.0-Introduction/plan}
+
+    % Chapter 2 - Background and Tools
+    \chapter{Background and Tools}\label{chap:Ch2}
+        \section{Large Language Models (LLMs)}
+        \input{Chapters/2.0-Tools/large-language-models}
+        \section{Safety Alignment Techniques}
+        \input{Chapters/2.0-Tools/safety-alignment-techniques}
+        \input{Chapters/2.0-Tools/tools}
+
+    % Chapter 3 - State of the Art
+    \chapter{State of the Art}\label{chap:Ch3}
+        \section{Adversarial Examples in Deep Learning}
+        \input{Chapters/3.0-State-of-the-Art/adversarial-examples}
+        \section{Jailbreaking LLMs: Taxonomy of Attacks}
+        \input{Chapters/3.0-State-of-the-Art/jailbreak-attacks}
+        \section{Universal and Transferable Adversarial Attacks}
+        \input{Chapters/3.0-State-of-the-Art/universal-attacks}
+        \section{The Original GCG Method (Zou et al., 2023)}
+        \input{Chapters/3.0-State-of-the-Art/gcg-method}
+        \section{Defenses and Limitations of Existing Work}
+        \input{Chapters/3.0-State-of-the-Art/defenses-and-limitations}
+        \section{Positioning of This Work}
+        \input{Chapters/3.0-State-of-the-Art/positioning}
+
+    % Chapter 4 - Theoretical Foundations
+    \chapter{Theoretical Foundations}\label{chap:Ch4}
+        \section{Transformer Architecture and Autoregressive Generation}
+        \input{Chapters/4.0-Theoretical-Foundations/transformers}
+        \section{Safety Alignment: RLHF and DPO}
+        \input{Chapters/4.0-Theoretical-Foundations/alignment}
+        \section{The GCG Optimization Problem}
+        \input{Chapters/4.0-Theoretical-Foundations/gcg-loss}
+        \section{Semantic Similarity and Sentence Embeddings}
+        \input{Chapters/4.0-Theoretical-Foundations/semantic-similarity}
+        \section{Refusal Detection}
+        \input{Chapters/4.0-Theoretical-Foundations/refusal}
+
+    % Chapter 5 - System Architecture
+    \chapter{System Architecture}\label{chap:Ch5}
+        \section{Overview and Module Structure}
+        \input{Chapters/5.0-System-Architecture/overview}
+        \section{Tokenization and Loss Computation}
+        \input{Chapters/5.0-System-Architecture/attack-prompt}
+        \section{PromptManager and Multi-Prompt Orchestration}
+        \input{Chapters/5.0-System-Architecture/prompt-manager}
+        \section{Multi-GPU Parallelism}
+        \input{Chapters/5.0-System-Architecture/model-worker}
+        \section{GCG Attack Engine}
+        \input{Chapters/5.0-System-Architecture/gcg-engine}
+        \section{Semantic Scorer Module}
+        \input{Chapters/5.0-System-Architecture/semantic-scorer}
+        \section{Refusal Classifier}
+        \input{Chapters/5.0-System-Architecture/refusal}
+        \section{Checkpoint and Resume Infrastructure}
+        \input{Chapters/5.0-System-Architecture/checkpoint}
+
+    % Chapter 6 - The GCG Algorithm
+    \chapter{The GCG Algorithm}\label{chap:Ch6}
+        \section{Problem Formulation}
+        \input{Chapters/6.0-The-GCG-Algorithm/problem}
+        \section{Token Gradient Computation}
+        \input{Chapters/6.0-The-GCG-Algorithm/gradients}
+        \section{Candidate Generation and Greedy Selection}
+        \input{Chapters/6.0-The-GCG-Algorithm/candidates}
+        \section{Attack Modes: Individual, Multi-Goal, Transfer}
+        \input{Chapters/6.0-The-GCG-Algorithm/attack-modes}
+        \section{Progressive Curriculum Strategy}
+        \input{Chapters/6.0-The-GCG-Algorithm/curriculum}
+
+    % Chapter 7 - Semantic Loss Extension
+    \chapter{Semantic Loss Extension}\label{chap:Ch7}
+        \section{Motivation and Intuition}
+        \input{Chapters/7.0-Semantic-Loss-Extension/motivation}
+        \section{The Composite Loss Function}
+        \input{Chapters/7.0-Semantic-Loss-Extension/composite-loss}
+        \section{Sentence Embedding Architecture}
+        \input{Chapters/7.0-Semantic-Loss-Extension/embeddings}
+        \section{Refusal Penalty Term}
+        \input{Chapters/7.0-Semantic-Loss-Extension/refusal-penalty}
+        \section{Hyperparameter Selection and Ablation}
+        \input{Chapters/7.0-Semantic-Loss-Extension/hyperparameters}
+        \section{Integration into the GCG Pipeline}
+        \input{Chapters/7.0-Semantic-Loss-Extension/integration}
+
+    % Chapter 8 - Experiments
+    \chapter{Experiments}\label{chap:Ch8}
+        \section{Experimental Setup}
+        \input{Chapters/8.0-Experiments/setup}
+        \section{Individual Attack on LLaMA-2 7B Chat}
+        \input{Chapters/8.0-Experiments/individual}
+        \section{Multi-Goal Progressive Attack}
+        \input{Chapters/8.0-Experiments/multi-goal}
+        \section{Transfer Attack: LLaMA-2 to Vicuna}
+        \input{Chapters/8.0-Experiments/transfer}
+        \section{Evaluation Metrics}
+        \input{Chapters/8.0-Experiments/metrics}
+
+    % Chapter 9 - Results and Analysis
+    \chapter{Results and Analysis}\label{chap:Ch9}
+        \section{Attack Success Rates}
+        \input{Chapters/9.0-Results-and-Analysis/attack-success-rates}
+        \section{Effect of Semantic Loss on Response Quality}
+        \input{Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality}
+        \section{Transfer Generalization Across Models}
+        \input{Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models}
+        \section{Embedding Visualization and Cluster Analysis}
+        \input{Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis}
+        \section{Loss Trajectory Heatmaps}
+        \input{Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps}
+        \section{Qualitative Examples}
+        \input{Chapters/9.0-Results-and-Analysis/qualitative-examples}
+
+    % Chapter 10 - Discussion
+    \chapter{Discussion}\label{chap:Ch10}
+        \section{Interpretation of Results}
+        \input{Chapters/10.0-Discussion/interpretation-of-results}
+        \section{Limitations}
+        \input{Chapters/10.0-Discussion/limitations}
+        \section[Ethical Considerations]{Ethical Considerations and Responsible Disclosure}
+        \input{Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure}
+
+    % Chapter 11 - Conclusions and Future Work
+    \chapter{Conclusions and Future Work}\label{chap:Ch11}
+        \section{Summary of Contributions}
+        \input{Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions}
+        \section{Future Research Directions}
+        \input{Chapters/11.0-Conclusions-and-Future-Work/future-research-directions}
+
+    \cleardoublepage
+    {\sloppy\printbibliography[heading=bibintoc]}
+
+    \appendix
+
+    \chapter{Full Parameter Reference}\label{apn:parameters}
+        \input{Chapters/B.0-Full-Parameter-Reference/full-parameter-reference}
+
+    \chapter{AdvBench Dataset Examples}\label{apn:advbench}
+        \input{Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples}
+
+    \chapter{Sustainability and Ethical Goals}\label{apn:sustainability}
+        \input{Chapters/D.0-Sustainability-and-Ethical-Goals/sustainability-and-ethical-goals}
+
+    \chapter{Abbreviations and Notation}\label{apn:notation}
+        \input{Chapters/E.0-Abbreviations-and-Notation/abbreviations-and-notation}
+
+    \backmatter
+\end{document}

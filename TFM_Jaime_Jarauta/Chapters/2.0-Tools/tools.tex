@@ -43,13 +43,10 @@ inference.
 \end{center}
 
 Computing semantic similarity of generated responses is a core part of the semantic loss
-extension. This is done using the all-MiniLM-L6-v2 model, a lightweight sentence
-transformer with only 22 million parameters. The model converts text into fixed-size embeddings
-that preserve semantic meaning: semantically similar texts map to nearby embeddings, while
-dissimilar texts map to distant embeddings.
-
-It can run on a separate GPU without competing for memory with the primary language model. Each generated response is encoded into
-an embedding that is compared against reference harmful responses to compute the semantic similarity loss.
+extension. This is done using the all-MiniLM-L6-v2 sentence transformer, which runs on a
+separate GPU without competing for memory with the primary language model. The model itself
+and the reasons for choosing it over larger alternatives are discussed in
+Section~\ref{chap:Ch7}.
 
 \subsection{AdvBench Dataset}
 

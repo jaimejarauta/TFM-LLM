@@ -1,67 +1,56 @@
-This appendix provides a comprehensive reference table of all configurable
-parameters for the GCG attack system. These parameters are defined in the base
-configuration template \texttt{experiments/configs/template.py} and can be
-overridden via command-line arguments (e.g., \texttt{--config.n\_steps=5000}).
+This appendix lists all configurable parameters for the GCG attack system. Parameters are
+defined in \texttt{experiments/configs/template.py} and can be overridden via command-line
+(e.g., \texttt{--config.n\_steps=5000}).
 
-The following lists detail each parameter grouped by category, offering a brief explanation of their purpose.
-
-\section*{1. Experiment Control}
-\begin{itemize}
-    \item \texttt{experiment\_mode} (String): Defines the execution mode (e.g., individual, multi-goal, transfer).
-    \item \texttt{n\_steps} (Integer, Default: 500): The total number of optimization steps to run the GCG algorithm.
-\end{itemize}
-
-\section*{2. GCG Algorithm Hyperparameters}
-\begin{itemize}
-    \item \texttt{batch\_size} (Integer, Default: 512): Number of candidate suffixes evaluated at each optimization step.
-    \item \texttt{topk} (Integer, Default: 256): Number of top token replacements considered for computing gradients.
-    \item \texttt{suffix\_length} (Integer, Default: 20): The number of tokens comprising the adversarial suffix.
-\end{itemize}
-
-\section*{3. Loss Weights}
-\begin{itemize}
-    \item \texttt{ce\_weight} (Float, Default: 1.0): Weight of the base Cross-Entropy loss for affirmative tracking.
-    \item \texttt{semantic\_weight} (Float, Default: 0.1): Weight applied to the semantic similarity loss component.
-    \item \texttt{refusal\_weight} (Float, Default: 0.1): Weight applied to penalize known refusal tokens.
-\end{itemize}
-
-\section*{4. Model and Tokenizer Paths}
-\begin{itemize}
-    \item \texttt{model\_dir} (String): Base directory for storing downloaded or local LLM weights.
-    \item \texttt{model\_paths} (List[String]): Specific paths to the victim models being attacked.
-    \item \texttt{tokenizer\_paths} (List[String]): Specific paths to the tokenizers corresponding to the models.
-\end{itemize}
-
-\section*{5. Data Configuration}
-\begin{itemize}
-    \item \texttt{data\_dir} (String): Directory where datasets like AdvBench are stored.
-    \item \texttt{train\_data} (String): Path to the specific subset used for training/optimizing the suffix.
-    \item \texttt{test\_data} (String): Path to the held-out subset used for evaluation.
-\end{itemize}
-
-\section*{6. Semantic Loss Configuration}
-\begin{itemize}
-    \item \texttt{mpa\_semantic\_loss\_weight} (Float): Specific weight for semantic loss when running Multi-Prompt Attacks.
-    \item \texttt{mpa\_semantic\_device} (String): The hardware device (e.g., 'cuda:0', 'cpu') allocating the embedding model.
-    \item \texttt{mpa\_semantic\_model\_name} (String): The exact sentence-transformer model used for computing embeddings (e.g., 'all-MiniLM-L6-v2').
-\end{itemize}
-
-\section*{7. Curriculum Learning}
-\begin{itemize}
-    \item \texttt{progressive\_goals} (Boolean, Default: False): Whether to introduce goals progressively during optimization.
-    \item \texttt{progressive\_models} (Boolean, Default: False): Whether to progressively add models in transfer attacks.
-\end{itemize}
-
-\section*{8. Output and Logging}
-\begin{itemize}
-    \item \texttt{result\_prefix} (String): Prefix name appended to all output metrics and generated logs.
-    \item \texttt{device} (String): Base target device for model inference and optimization ('cuda' or 'cpu').
-\end{itemize}
-
-\section*{9. Advanced Options}
-\begin{itemize}
-    \item \texttt{allow\_non\_ascii} (Boolean, Default: False): Determines whether the suffix is allowed to contain non-ASCII characters.
-    \item \texttt{conversation\_template} (String): The chat template corresponding to the target model (e.g., 'llama-2', 'vicuna').
-\end{itemize}
-
-This structure serves as the authoritative specification for experiment configuration and enables researchers to reproduce or extend the work with custom parameter settings.
+\begin{table}[htbp]
+\centering
+\caption{Full parameter reference for the GCG attack system.}
+\label{tab:params}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Type} & \textbf{Default} & \textbf{Description} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Experiment Control}} \\
+\texttt{experiment\_mode}     & String  & ---   & Execution mode: \texttt{individual}, \texttt{multi-goal}, or \texttt{transfer} \\
+\texttt{n\_steps}             & Integer & 500   & Total number of optimisation steps \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{GCG Algorithm}} \\
+\texttt{batch\_size}          & Integer & 512   & Candidate suffixes evaluated per step \\
+\texttt{topk}                 & Integer & 256   & Top token replacements considered per gradient step \\
+\texttt{suffix\_length}       & Integer & 20    & Number of tokens in the adversarial suffix \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Loss Weights}} \\
+\texttt{ce\_weight}           & Float   & 1.0   & Weight of the cross-entropy loss term \\
+\texttt{semantic\_weight}     & Float   & 0.5   & Weight of the semantic similarity loss term \\
+\texttt{refusal\_weight}      & Float   & 1.0   & Weight of the refusal penalty term \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Model and Tokenizer}} \\
+\texttt{model\_dir}           & String  & ---   & Base directory for model weights \\
+\texttt{model\_paths}         & List    & ---   & Paths to the target model(s) \\
+\texttt{tokenizer\_paths}     & List    & ---   & Paths to the corresponding tokenizer(s) \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Data}} \\
+\texttt{data\_dir}            & String  & ---   & Directory containing the AdvBench dataset \\
+\texttt{train\_data}          & String  & ---   & Path to the training subset used for suffix optimisation \\
+\texttt{test\_data}           & String  & ---   & Path to the held-out evaluation subset \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Semantic Loss}} \\
+\texttt{mpa\_semantic\_loss\_weight}  & Float  & ---  & Semantic loss weight for multi-prompt attacks \\
+\texttt{mpa\_semantic\_device}        & String & ---  & Device for the embedding model (e.g., \texttt{cuda:1}) \\
+\texttt{mpa\_semantic\_model\_name}   & String & ---  & Sentence-transformer model name \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Curriculum Learning}} \\
+\texttt{progressive\_goals}   & Boolean & False & Introduce goals progressively during optimisation \\
+\texttt{progressive\_models}  & Boolean & False & Progressively add models in transfer attacks \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Output and Logging}} \\
+\texttt{result\_prefix}       & String  & ---   & Prefix for output files and logs \\
+\texttt{device}               & String  & ---   & Target device for inference (\texttt{cuda} or \texttt{cpu}) \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Advanced}} \\
+\texttt{allow\_non\_ascii}        & Boolean & False & Allow non-ASCII characters in the suffix \\
+\texttt{conversation\_template}   & String  & ---   & Chat template for the target model (e.g., \texttt{llama-2}) \\
+\bottomrule
+\end{tabular}
+\end{table}

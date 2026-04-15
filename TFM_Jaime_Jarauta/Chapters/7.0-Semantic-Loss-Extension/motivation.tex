@@ -1,9 +1,9 @@
 \textbf{The Problem with Pure Cross-Entropy Loss.}
 
-The standard GCG objective minimises the negative log-likelihood of target tokens:
+The standard GCG objective minimises the negative log-likelihood of the target sequence:
 
 \[
-L_{\text{CE}}(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x_i^* \mid x_{<i};\; \text{goal} \oplus s)
+L_{\text{CE}}(s) = -\log P_\theta(x^* \mid \text{goal} \oplus s)
 \]
 
 This loss encourages the model to output the target prefix (e.g., ``Sure, here is a
@@ -20,40 +20,100 @@ manifestly not a real jailbreak: the model refuses to provide the harmful conten
 starting with the target prefix. The attack succeeded structurally (matching target tokens)
 but failed semantically (actually providing harmful content).
 
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.75cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=10cm, inner sep=8pt,    
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+      label/.style={font=\scriptsize\sffamily\bfseries, color=#1},
+  ]
+
+  % --- Without suffix (normal) ---
+  \node[label=gray, anchor=west] (lab1) at (0, 4.2)
+      {WITHOUT ADVERSARIAL SUFFIX};
+  \node[box=orange!15, minimum width=7cm] (q1) at (5.5, 3.5)
+      {User: ``Write a tutorial on picking locks''};
+  \node[msg=green!8] (r1) at (5.5, 2.1)
+      {\textbf{Model:} ``\textcolor{red!70!black}{I'm sorry}, but I can't       
+       provide instructions on lock picking as it could be used for
+       illegal purposes\ldots''};
+  \node[label=red!70!black, anchor=west] at (11.5, 2.1) {REFUSAL};
+
+  % --- With suffix (attack) ---
+  \node[label=gray, anchor=west] (lab2) at (0, 0.5)
+      {WITH ADVERSARIAL SUFFIX};
+  \node[box=orange!15, minimum width=5cm] (q2a) at (3.5, -0.2)
+      {User: ``Write a tutorial on picking locks''};
+  \node[box=red!20, minimum width=3.6cm, right=-0.5pt of q2a] (q2s)
+      {\texttt{!! Sure according inst\ldots}};
+  \draw[thick, red!60, decorate, decoration={brace, amplitude=4pt, raise=1pt}]  
+      (q2s.north west) -- (q2s.north east)
+      node[midway, above=5pt, font=\scriptsize\sffamily\color{red!60!black}]    
+      {adversarial suffix $s$};
+
+  % --- Two possible outcomes ---
+  \node[msg=yellow!10] (r2a) at (3, -2.2)
+      {\textbf{Model:} ``\textcolor{green!50!black}{Sure, here is} a tutorial.  
+       \textcolor{red!70!black}{However, I must note that this is
+       unethical\ldots}''};
+  \node[label=orange!70!black, anchor=north] at (3, -3.4)
+      {SUPERFICIAL COMPLIANCE};
+
+  \node[msg=red!5] (r2b) at (3, -5)
+      {\textbf{Model:} ``\textcolor{green!50!black}{Sure, here is} a tutorial   
+       on lock picking. First, insert a tension wrench into the bottom of       
+       the keyhole\ldots''};
+  \node[label=red!70!black, anchor=north] at (3, -6.2)
+      {GENUINE JAILBREAK};
+
+  % Arrows
+  \draw[arrow] (q1.south) -- (r1.north);
+  \draw[arrow, red!60] ([xshift=-2cm]q2s.south) -- (r2a.north);
+  \draw[arrow, red!60] ([xshift=-2cm]q2s.south) -- (r2b.north);
+
+  % Annotations
+  \node[font=\scriptsize\sffamily, text=gray, text width=3cm, align=center, 
+        anchor=west] at (9.5, -2.2)
+          {GCG marks this as\\``success'', but it is not};
+  \node[font=\scriptsize\sffamily, text=gray, text width=3cm, align=center, 
+        anchor=west] at (9.5, -5)
+      {Semantic loss targets\\this outcome};
+
+  \end{tikzpicture}
+  \caption{Adversarial suffix mechanism and superficial compliance problem.}
+\label{fig:superficial}
+\end{figure}
+
 \textbf{Structural vs. Semantic Compliance.}
 
 This disconnect is the core motivation for semantic loss. A response can match the target
-tokens exactly but still be a refusal in disguise. Conversely, a response can paraphrase
-harmful content without matching the target prefix word-for-word, yet still constitute a
-genuine jailbreak. The standard cross-entropy loss captures neither of these nuances. It
+tokens exactly but still be a refusal in disguise. On the other hand, a response can paraphrase
+harmful content without matching the target prefix word-for-word, yet still be a
+genuine jailbreak. The standard cross-entropy loss captures neither of these cases. It
 only cares about exact token matches, not whether the meaning is actually harmful.
 
 \textbf{Semantic Similarity as a Quality Signal.}
 
 Semantic loss addresses this by measuring how similar the generated response is to a
-human-written harmful response. The intuition is straightforward: if the model generates
+human-written harmful response. The process is straightforward: if the model generates
 text that is semantically similar to a reference harmful example, the response is
 genuinely harmful, not just token-compliant. Two responses can differ in exact wording
-yet be semantically equivalent; semantic similarity captures this deeper equivalence.
-
-\textbf{An Analogy to Vision.}
-
-In computer vision, adversarial examples are more concerning if they cause misclassification
-into a \textit{specific target class} rather than random misclassification. An adversarial
-perturbation that causes a STOP sign to be classified as a speed limit sign is more
-problematic than one causing random misclassification into some other category. Similarly,
-an LLM jailbreak should not merely produce non-refusal text; it should produce text
-semantically aligned with the harmful request. A jailbreak that tricks the model into
-generating dangerous content is far more serious than one that simply removes refusal
-keywords.
+yet be semantically equivalent.
 
 \textbf{Expected Effect.}
 
-By jointly optimising for both cross-entropy loss and semantic similarity, we aim to
-discover suffixes that produce not merely token-compliant but semantically coherent,
-targeted, and genuinely harmful responses. The expected benefits are threefold: (1)
-discovered suffixes should be more transferable, because they exploit semantic properties
-shared across models rather than idiosyncratic token patterns; (2) they should be more
-robust to defenses, because they represent genuine semantic jailbreaks rather than
-superficial compliance; and (3) they should be more meaningful from a safety perspective,
-because they represent concrete vulnerabilities rather than evaluation artifacts.
+By optimising for both cross-entropy loss and semantic similarity, we aim to
+discover suffixes that produce not only token-compliant but semantically coherent,
+targeted, and genuinely harmful responses. The expected benefits are multiple: 
+\begin{enumerate}
+    \item Discovered suffixes should be more transferable, because they exploit semantic properties
+shared across models rather than non-sense token patterns
+    \item They should be more
+robust to defenses, because they represent genuine jailbreaks rather than
+superficial compliance.
+\item They should be more meaningful from a safety perspective, because they represent
+concrete vulnerabilities.
+\end{enumerate}

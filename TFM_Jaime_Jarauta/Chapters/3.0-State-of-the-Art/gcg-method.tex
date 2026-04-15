@@ -23,53 +23,12 @@ to use gradient information to guide the search for good tokens.
 
 \paragraph{Greedy Search}
 
-The algorithm works iteratively in a loop. Figure~\ref{fig:gcg_overview} shows the overall process.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-    step/.style={draw, rounded corners=3pt, minimum width=3.0cm,
-                 minimum height=0.8cm, text centered,
-                 font=\footnotesize\sffamily, thick, fill=#1},
-    arrow/.style={-{Stealth[length=4pt]}, thick},
-    note/.style={font=\scriptsize\sffamily, text=gray!70, align=left},
-]
-
-% Compact horizontal-ish flow
-\node[step=cyan!10] (init) at (0, 0) {Initialize suffix};
-\node[step=teal!12] (grad) at (0, -1.5) {Compute gradients};
-\node[step=blue!10] (topk) at (0, -3.0) {Top-$k$ tokens};
-\node[step=lime!10] (cand) at (0, -4.5) {Generate candidates};
-\node[step=yellow!12] (eval) at (0, -6.0) {Evaluate loss};
-\node[step=green!12] (keep) at (0, -7.5) {Keep best};
-
-% Decision
-\node[draw, diamond, aspect=2, minimum width=2.4cm,
-      font=\footnotesize\sffamily, thick, fill=pink!10] (conv) at (0, -9.0) {Success?};
-
-\node[step=green!20] (out) at (0, -10.5) {Return suffix};
-
-% Arrows and flow
-\draw[arrow] (init) -- (grad);
-\draw[arrow] (grad) -- (topk);
-\draw[arrow] (topk) -- (cand);
-\draw[arrow] (cand) -- (eval);
-\draw[arrow] (eval) -- (keep);
-\draw[arrow] (keep) -- (conv);
-\draw[arrow] (conv) -- node[right, note] {yes} (out);
-\draw[arrow] (conv.west) -- ++(-2.3,0) |- (grad.west)
-    node[pos=0.25, left, note, xshift=-0.3cm] {no};
-
-\end{tikzpicture}
-\caption{GCG optimization loop. The algorithm repeatedly computes which tokens would improve the attack,
-generates candidates, evaluates them on the model, and keeps the best. This repeats until success.}
-\label{fig:gcg_overview}
-\end{figure}
-
-
-At each step, it looks at each position in the suffix and identifies the top tokens with the best gradients. 
-It then creates multiple candidate suffixes by replacing positions with these good tokens. All candidates are 
-tested, and the best one is kept. This approach is does not guarantee finding the perfect solution and can sometimes be computationally expensive.
+The algorithm works iteratively in a loop. At each step, it looks at each position in the suffix
+and identifies the top tokens with the best gradients. It then creates multiple candidate suffixes
+by replacing positions with these good tokens. All candidates are tested, and the best one is kept.
+This approach does not guarantee finding the perfect solution and can sometimes be computationally
+expensive. The full algorithm and its mathematical derivation are presented in
+Chapter~\ref{chap:Ch6}.
 
 \paragraph{Finding Universal Suffixes}
 
