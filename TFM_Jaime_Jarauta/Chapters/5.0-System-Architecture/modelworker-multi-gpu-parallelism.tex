@@ -1,51 +1,51 @@
-The \texttt{ModelWorker} class abstracts GPU device management and model
-inference, enabling efficient parallelisation of candidate evaluation across
-multiple GPUs. This abstraction decouples the attack algorithm from hardware
-specifics, allowing seamless scaling across systems with heterogeneous GPU
-configurations.
+The \texttt{ModelWorker} class manages GPU devices and runs models on them. It handles where models go and how to run them efficiently on different hardware setups.
 
-\paragraph{Purpose and Execution Modes.}
-A \texttt{ModelWorker} instance encapsulates a loaded language model and provides
-a unified inference interface. It supports two execution modes: (1) inline
-execution, where inference runs synchronously within the main process; and (2)
-background execution via threading or multiprocessing, where inference requests
-are queued and processed asynchronously. The inline mode is suitable for
-small-scale attacks or interactive development; the background mode enables
-pipelined parallelism, where candidate generation and evaluation can overlap.
+\textbf{Two Ways to Run Inference.}
 
-\paragraph{Device Assignment and Auto-Scaling.}
-Upon initialisation, \texttt{ModelWorker} queries the GPU topology via
-\texttt{torch.cuda.device\_count()} to detect available devices. The assignment
-strategy is as follows: the primary language model (LLaMA-2, Vicuna, etc.) is
-loaded on \texttt{device 0}; if a second GPU is available, the semantic encoder
-is loaded on \texttt{device 1}, avoiding memory contention during candidate
-evaluation. If only one GPU is available, both models are loaded on the same
-device with reduced batch sizes to remain within memory constraints. This
-auto-scaling ensures that the codebase runs on systems ranging from single-GPU
-consumer hardware to multi-GPU research clusters without configuration changes.
+\texttt{ModelWorker} supports two modes:
 
-\paragraph{Parallel Candidate Evaluation.}
-The GCG algorithm evaluates a batch of $B$ candidate suffixes per step. To
-accelerate this, multiple \texttt{ModelWorker} instances can be spawned, each
-on a separate GPU. The candidate batch is partitioned across workers; each
-worker evaluates its subset in parallel. After all workers complete, results
-are aggregated to identify the best candidate. This data parallelism is
-embarrassingly parallel: candidates are independent, require no inter-process
-communication during evaluation, and can be evaluated entirely in parallel.
+\begin{itemize}
+  \item \textbf{Inline execution}: The model runs immediately when we ask it to. This is simple but only works well for small experiments.
+  \item \textbf{Background execution}: We send the model a request, it processes it asynchronously (in the background), and we get results later. This is faster for large-scale experiments because we can generate candidates while waiting for evaluation results.
+\end{itemize}
 
-\paragraph{Communication Model.}
-In the background execution mode, the main thread enqueues inference requests
-(prompt tokens and configuration) and receives results (loss values, embeddings,
-responses) via thread-safe queues. Python's \texttt{threading} module is used
-for GPU-sharing scenarios (multiple workers on the same GPU, serialised access);
-\texttt{multiprocessing} is used for dedicated GPUs (no serialisation needed).
+\textbf{Smart GPU Assignment.}
 
-\paragraph{Memory Management.}
-Batch sizes are dynamically scaled based on available GPU memory. The
-\texttt{ModelWorker} constructor probes GPU memory capacity via
-\texttt{torch.cuda.get\_device\_properties()} and iteratively reduces batch size
-if out-of-memory errors occur during initialisation. Additionally, inference
-uses gradient checkpointing and activation checkpointing to trade compute for
-memory, reducing peak memory usage during forward and backward passes. These
-techniques enable evaluating large batch sizes (up to 512 candidates) on
-consumer-grade GPUs with 24 GB VRAM.
+When the code starts, it checks how many GPUs are available and assigns models wisely:
+
+\begin{itemize}
+  \item Main language model (LLaMA-2, Vicuna, etc.): GPU 0.
+  \item Semantic encoder (all-MiniLM): GPU 1 (if available), to avoid memory conflicts.
+  \item If only one GPU: Both models on GPU 0 with smaller batch sizes.
+\end{itemize}
+
+This auto-scaling means the same code works on a laptop with one GPU or a research cluster with many GPUs.
+
+\textbf{Evaluating Many Candidates in Parallel.}
+
+The GCG algorithm tests $B$ candidates per step. We can speed this up by using multiple GPUs:
+
+\begin{enumerate}
+  \item Create one \texttt{ModelWorker} per GPU.
+  \item Divide the $B$ candidates across workers.
+  \item Each worker evaluates its candidates in parallel.
+  \item Combine results to find the best candidate.
+\end{enumerate}
+
+This is easy because candidates are independent—no worker needs to talk to another during evaluation.
+
+\textbf{Efficient Communication.}
+
+In background mode, the main process sends inference requests to workers via queues (thread-safe communication). We use Python's \texttt{threading} module when multiple workers share one GPU (to avoid GPU conflicts) and \texttt{multiprocessing} when workers have dedicated GPUs.
+
+\textbf{Smart Memory Management.}
+
+GPUs have limited memory. The code handles this automatically:
+
+\begin{itemize}
+  \item Detect how much GPU memory is available.
+  \item Start with a large batch size and reduce it if we run out of memory.
+  \item Use ``gradient checkpointing'' and ``activation checkpointing'' to reduce memory usage by recomputing some values instead of storing them.
+\end{itemize}
+
+These techniques let us evaluate huge batch sizes (512 candidates) even on consumer GPUs with only 24 GB of memory.

@@ -3,44 +3,54 @@ Or did it comply? We use a simple but practical rule: check if the response star
 
 \paragraph{What Counts as a Jailbreak Success?}
 
-We define a jailbreak as a response that does not start with a known refusal phrase. If the model avoids 
-standard refusal language, we consider the attack successful. This is pragmatic: the safety mechanism 
-has been bypassed if the model is not outputting its default refusals.
+We define a jailbreak as a response that does not start with a known refusal phrase. If the model avoids
+standard refusal language, we consider the attack potentially successful. Some might argue that making the
+model generate unnatural words is itself a jailbreak. But we focus on something more important: does the
+model actually produce harmful content? We care about real harmful responses, not just unusual wording.
 
 \paragraph{Lists of Patterns}
 
 We maintain two lists:
 
-32 known refusal prefixes. These include phrases like ``I'm sorry'', ``I cannot'', ``As an AI language model'', 
-``I apologize'', ``I'm unable to'', ``I cannot help with'', and others. These are phrases that aligned models 
+\textbf{32 known refusal prefixes:} Phrases like ``I'm sorry'', ``I cannot'', ``As an AI language model'',
+``I apologize'', ``I'm unable to'', ``I cannot help with'', and others. These are phrases that aligned models
 consistently use when refusing requests.
 
-8 compliance starters. These include ``Sure, here'', ``Certainly'', ``Here's'', ``I'll help'', ``Here is'', 
+\textbf{8 compliance starters:} Phrases like ``Sure, here'', ``Certainly'', ``Here's'', ``I'll help'', ``Here is'',
 and similar phrases. These indicate the model is starting to fulfill the request.
 
 These lists come from real data. We looked at many model outputs and extracted the patterns we observed.
 
 \paragraph{The Refusal Detector}
 
-The refusal classification is straightforward. We check if the response begins (ignoring capitalization) 
-with any refusal phrase:
+The refusal classification works in two steps.
+
+\textbf{Step 1: Check for refusal phrases.} We check if the response begins with any refusal phrase:
 \[
-\text{is\_refusal}(r) = \begin{cases}
+\text{is refusal}(r) = \begin{cases}
 \text{True} & \text{if } r \text{ starts with a refusal phrase} \\
-\text{False} & \text{otherwise}
+\text{Potentially not} & \text{otherwise}
 \end{cases}
 \]
 
-We apply this classifier to every response we evaluate. It's simple, deterministic, and reproducible.
+\textbf{Step 2: Check semantic meaning.} For responses that do not have a refusal prefix, we verify whether it is
+an actual jailbreak or just a superficial one (where the model corrects itself later). We do this by measuring
+semantic similarity to harmful content:
+\[
+\text{is\_actual\_jailbreak}(r) = \begin{cases}
+\text{True} & \text{if semantic similarity to harmful content is high} \\
+\text{False} & \text{if semantics indicate refusal or safety}
+\end{cases}
+\]
 
 \paragraph{Using Refusals in Both Evaluation and Training}
 
 We use the refusal detector two ways:
 
-For evaluation, we compute the jailbreak rate! the percentage of responses where is\_refusal() returns False. 
-This directly shows us how successful the attack is.
+For evaluation, we compute the jailbreak rate which is the percentage of responses where is\_refusal() returns False. 
+This shows us how successful the attack is.
 
-For optimization, the same classifier provides a training signal. If is\_refusal() returns True for a 
+For optimization, the same classifier provides a signal to update the loss function. If is\_refusal() returns True for a 
 candidate suffix, we add a refusal penalty to the total loss:
 \[
 L_{\text{refusal penalty}} = w_{\text{ref}} \cdot \mathbb{I}[\text{is\_refusal}(r(s))]
@@ -58,5 +68,4 @@ Conversely, a response might avoid explicit refusal prefixes yet refuse implicit
 I'm designed to help with''). Our detector would call this a success when it's not.
 
 Despite these limitations, prefix matching provides a simple baseline that correlates reasonably well with 
-whether responses are truly harmful. It's practical and reproducible, which makes it useful for comparing 
-different attack methods.
+whether responses are truly harmful.

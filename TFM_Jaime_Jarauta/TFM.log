@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  14 APR 2026 16:54
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  15 APR 2026 09:23
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1788,101 +1788,83 @@ ve-generation.tex [27] [28])
 [31] [32])
 (Chapters/4.0-Theoretical-Foundations/semantic-similarity-and-sentence-embeddin
 gs.tex [33] [34]) (Chapters/4.0-Theoretical-Foundations/refusal-detection.tex
-[35]) [36]
+[35] [36]) [37] [38
+
+]
 Chapter 5.
 (Chapters/5.0-System-Architecture/overview-and-module-structure.tex
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 5.
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 3.
 
-Underfull \hbox (badness 1215) in paragraph at lines 6--21
-\T1/cmr/m/n/12 pack-age, which im-ple-ments the GCG al-go-rithm and its se-man-
-tic loss ex-ten-sion.
+Overfull \hbox (9.72662pt too wide) in paragraph at lines 9--10
+[]\T1/cmtt/m/n/12 gcg_attack.py\T1/cmr/m/n/12 : The GCG al-go-rithm im-ple-men-
+ta-tion. It has the \T1/cmtt/m/n/12 token_gradients()
  []
 
 
-Underfull \hbox (badness 2951) in paragraph at lines 6--21
-\T1/cmr/m/n/12 The \T1/cmtt/m/n/12 base/attack_manager.py \T1/cmr/m/n/12 mod-ul
-e serves as the or-ches-tra-tion layer, defin-
+Overfull \hbox (15.13956pt too wide) in paragraph at lines 9--10
+\T1/cmr/m/n/12 func-tion that com-putes how each to-ken po-si-tion af-fects the
+ loss, and \T1/cmtt/m/n/12 get_candidates()
  []
 
-
-Underfull \hbox (badness 1478) in paragraph at lines 6--21
-\T1/cmtt/m/n/12 PromptManager \T1/cmr/m/n/12 (which man-ages mul-ti-ple prompts
- shar-ing a con-trol suf-fix), and
+[39]
+Overfull \hbox (44.84976pt too wide) in paragraph at lines 25--26
+[]\T1/cmtt/m/n/12 launch_scripts/\T1/cmr/m/n/12 : Shell scripts to sub-mit mul-
+ti-ple jobs in par-al-lel. \T1/cmtt/m/n/12 run_gcg_individual.sh
  []
 
-[37
-
-])
+)
 (Chapters/5.0-System-Architecture/attackprompt-tokenization-and-loss-computatio
-n.tex [38]
-Underfull \hbox (badness 1048) in paragraph at lines 25--37
-[] []\T1/cmr/bx/n/12 The Slice Sys-tem.[] \T1/cmr/m/n/12 A crit-i-cal in-no-va-
-tion is the slice sys-tem, which main-tains
- []
-
-[39])
+n.tex [40] [41])
 (Chapters/5.0-System-Architecture/promptmanager-and-multi-prompt-orchestration.
-tex [40]
-Underfull \hbox (badness 1655) in paragraph at lines 31--37
-\T1/cmtt/m/n/12 PromptManager \T1/cmr/m/n/12 prop-a-gates this up-date to all c
-on-stituent \T1/cmtt/m/n/12 AttackPrompt \T1/cmr/m/n/12 ob-jects.
+tex [42] [43]
+Overfull \hbox (19.66754pt too wide) in paragraph at lines 38--39
+[]\T1/cmr/bx/n/12 Easier Op-ti-miza-tion: Cur-ricu-lum Learn-ing with \T1/cmtt/
+m/n/12 ProgressiveMultiPromptAttack\T1/cmr/bx/n/12 . 
  []
 
 ) (Chapters/5.0-System-Architecture/modelworker-multi-gpu-parallelism.tex
-[41])
-Underfull \hbox (badness 1057) in paragraph at lines 44--335
-[] []\T1/cmr/bx/n/12 Mem-ory Man-age-ment.[] \T1/cmr/m/n/12 Batch sizes are dy-
-nam-i-cally scaled based on avail-able
- []
-
-
-Underfull \hbox (badness 1622) in paragraph at lines 44--335
-\T1/cmtt/m/n/12 torch.cuda.get_device_properties() \T1/cmr/m/n/12 and it-er-a-t
-ively re-duces batch size if out-
- []
-
-(Chapters/5.0-System-Architecture/gcg-attack-engine.tex [42])
-(Chapters/5.0-System-Architecture/semantic-scorer-module.tex [43])
-(Chapters/5.0-System-Architecture/refusal-classifier.tex [44])
-(Chapters/5.0-System-Architecture/experiment-configuration-system.tex [45])
+[44]) [45] (Chapters/5.0-System-Architecture/gcg-attack-engine.tex [46])
+(Chapters/5.0-System-Architecture/semantic-scorer-module.tex [47])
+(Chapters/5.0-System-Architecture/refusal-classifier.tex [48])
+(Chapters/5.0-System-Architecture/experiment-configuration-system.tex [49])
 (Chapters/5.0-System-Architecture/checkpoint-and-resume-infrastructure.tex
-[46]) [47] [48
+[50]) [51] [52
 
 ]
 Chapter 6.
-(Chapters/6.0-The-GCG-Algorithm/problem-formulation.tex [49])
-(Chapters/6.0-The-GCG-Algorithm/token-gradient-computation.tex [50])
+(Chapters/6.0-The-GCG-Algorithm/problem-formulation.tex [53])
+(Chapters/6.0-The-GCG-Algorithm/token-gradient-computation.tex [54])
 (Chapters/6.0-The-GCG-Algorithm/candidate-generation-and-greedy-selection.tex
-[51] [52])
+[55] [56])
 (Chapters/6.0-The-GCG-Algorithm/attack-modes-individual-multi-goal-transfer.tex
-[53] [54]) [55]
-(Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy.tex [56])
-[57] [58
+[57] [58]) [59]
+(Chapters/6.0-The-GCG-Algorithm/progressive-curriculum-strategy.tex [60])
+[61] [62
 
 ]
 Chapter 7.
-(Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition.tex [59])
-(Chapters/7.0-Semantic-Loss-Extension/composite-loss-function.tex [60])
-[61] (Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture.tex
-[62]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term.tex [63])
+(Chapters/7.0-Semantic-Loss-Extension/motivation-and-intuition.tex [63])
+(Chapters/7.0-Semantic-Loss-Extension/composite-loss-function.tex [64])
+[65] (Chapters/7.0-Semantic-Loss-Extension/sentence-embedding-architecture.tex
+[66]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty-term.tex [67])
 (Chapters/7.0-Semantic-Loss-Extension/hyperparameter-selection-and-ablation.tex
-[64]) (Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline.tex
-[65] [66] [67]) [68]
+[68]) (Chapters/7.0-Semantic-Loss-Extension/integration-into-gcg-pipeline.tex
+[69] [70] [71]) [72]
 Chapter 8.
-(Chapters/8.0-Experiments/experimental-setup.tex [69
+(Chapters/8.0-Experiments/experimental-setup.tex [73
 
 ])
-(Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex [70])
-(Chapters/8.0-Experiments/multi-goal-progressive-attack.tex [71])
-(Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex [72])
-(Chapters/8.0-Experiments/evaluation-metrics.tex [73]
+(Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex [74])
+(Chapters/8.0-Experiments/multi-goal-progressive-attack.tex [75])
+(Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex [76])
+(Chapters/8.0-Experiments/evaluation-metrics.tex [77]
 Underfull \hbox (badness 2922) in paragraph at lines 34--39
 [] []\T1/cmr/bx/n/12 UMAP Em-bed-ding Vi-su-al-i-sa-tion.[] \T1/cmr/m/n/12 Re-s
 ponse em-bed-dings are dimensionality-
  []
 
-) [74] [75] [76
+) [78] [79] [80
 
 ]
 Chapter 9.
@@ -1892,24 +1874,24 @@ tex)
 (Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex)
 (Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis
 .tex) (Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex)
-(Chapters/9.0-Results-and-Analysis/qualitative-examples.tex) [77] [78
+(Chapters/9.0-Results-and-Analysis/qualitative-examples.tex) [81] [82
 
 ]
 Chapter 10.
 (Chapters/10.0-Discussion/interpretation-of-results.tex)
 (Chapters/10.0-Discussion/limitations.tex)
 (Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex
-) [79] [80
+) [83] [84
 
 ]
 Chapter 11.
 (Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex)
 (Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex)
-[81] [82
+[85] [86
 
-] [83
+] [87
 
-] [84]
+] [88]
 Appendix A.
 (Chapters/A.0-Code/A.0.1-Code.tex
 Underfull \hbox (badness 4120) in paragraph at lines 6--18
@@ -1917,9 +1899,9 @@ Underfull \hbox (badness 4120) in paragraph at lines 6--18
 attack.py\T1/cmr/m/n/12 , con-tain-ing the
  []
 
-) [85
+) [89
 
-] [86
+] [90
 
 ]
 Appendix B.
@@ -1937,42 +1919,42 @@ Underfull \hbox (badness 1742) in paragraph at lines 6--19
 ow_non_ascii\T1/cmr/m/n/12 ,
  []
 
-) [87] [88
+) [91] [92
 
 ]
 Appendix C.
-(Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples.tex) [89]
-[90
+(Chapters/C.0-AdvBench-Dataset-Examples/advbench-dataset-examples.tex) [93]
+[94
 
 ]
 Appendix D.
 
 (Chapters/D.0-Sustainability-and-Ethical-Goals/sustainability-and-ethical-goals
-.tex [91]) [92]
+.tex [95]) [96]
 Appendix E.
 (Chapters/E.0-Abbreviations-and-Notation/abbreviations-and-notation.tex
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-) [93
+) [97
 
-] [94] (TFM.aux)
+] [98] (TFM.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
 Package rerunfilecheck Info: File `TFM.out' has not changed.
-(rerunfilecheck)             Checksum: 62AD27B99C5690512A15CB0360EDF131;15301.
+(rerunfilecheck)             Checksum: 4F89F370CCD3DA3FC8B220533E89C7B4;15301.
 Package logreq Info: Writing requests to 'TFM.run.xml'.
 \openout1 = `TFM.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 54024 strings out of 467871
- 1253856 string characters out of 5417408
- 2112668 words of memory out of 5000000
- 81500 multiletter control sequences out of 15000+600000
- 659946 words of font info for 107 fonts, out of 8000000 for 9000
+ 54041 strings out of 467871
+ 1253815 string characters out of 5417408
+ 2112657 words of memory out of 5000000
+ 81501 multiletter control sequences out of 15000+600000
+ 659640 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  88i,20n,117p,1236b,2908s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ec
@@ -1980,54 +1962,54 @@ cc1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
 pi450\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
 pen/ec/dpi525\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfo
 ur/jknappen/ec/dpi600\ecbi1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts
-/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\AppData\Lo
-cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\jarauta\Ap
-pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\ja
-rauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm0800.pk> <C:\
-Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.
+/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\jarauta\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Lo
+cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\Ap
+pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi0800.pk> <C:\Users\ja
+rauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\
+Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.
 pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\e
-crm0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
-dpi600\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkna
-ppen/ec/dpi600\ecsx1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljf
-our/jknappen/ec/dpi600\ecss1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\font
-s/pk/ljfour/jknappen/ec/dpi600\ecss1095.pk> <C:\Users\jarauta\AppData\Local\MiK
-TeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1440.pk> <C:\Users\jarauta\AppData\L
-ocal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\jarauta\A
-ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\j
-arauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1728.pk> <C:
-\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsl1200
+csx1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
+dpi600\ecss1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkna
+ppen/ec/dpi600\ecss1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljf
+our/jknappen/ec/dpi600\ecsx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\font
+s/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\jarauta\AppData\Local\MiK
+TeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\jarauta\AppData\L
+ocal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1728.pk> <C:\Users\jarauta\A
+ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsl1200.pk> <C:\Users\j
+arauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1200.pk> <C:
+\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1200
 .pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\
-ecti1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
-/dpi600\ectt1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkn
-appen/ec/dpi600\ecbx1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/lj
-four/jknappen/ec/dpi600\ecbx2488.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fon
-ts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\jarauta\AppData\Local\Mi
-KTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1440.pk> <C:\Users\jarauta\AppData\
-Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/jarauta/A
-ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/User
-s/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx6.pf
-b><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/c
-m/cmbx8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/
-amsfonts/cm/cmex10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/ty
-pe1/public/amsfonts/cm/cmmi10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKT
-eX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/jarauta/AppData/Local/Pr
-ograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/jarauta/AppDat
-a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/jara
-uta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/
+ecbx1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
+/dpi600\ecbx2488.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jkn
+appen/ec/dpi600\ecrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/lj
+four/jknappen/ec/dpi600\ecrm1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fon
+ts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/jarauta/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/jarauta/AppDat
+a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/jar
+auta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx6.pfb><C:
+/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmb
+x8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmex10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/p
+ublic/amsfonts/cmextra/cmex8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTe
+X/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/jarauta/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/jarauta/AppDat
+a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/jara
+uta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/
 Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr1
-2.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfon
-ts/cm/cmr6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/publ
-ic/amsfonts/cm/cmr8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmsy10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiK
-TeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/jarauta/AppData/Local/Pr
-ograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jarauta/AppDat
-a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/jara
-uta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pf
-b>
-Output written on TFM.pdf (109 pages, 932112 bytes).
+0.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfon
+ts/cm/cmr12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmr6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmr8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKT
+eX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/jarauta/AppData/Local/Pr
+ograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/jarauta/AppDat
+a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jara
+uta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/
+Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols
+/msbm10.pfb>
+Output written on TFM.pdf (113 pages, 935333 bytes).
 PDF statistics:
- 2334 PDF objects out of 2487 (max. 8388607)
- 407 named destinations out of 1000 (max. 500000)
+ 2318 PDF objects out of 2487 (max. 8388607)
+ 424 named destinations out of 1000 (max. 500000)
  634 words of extra memory for PDF output out of 10000 (max. 10000000)
 

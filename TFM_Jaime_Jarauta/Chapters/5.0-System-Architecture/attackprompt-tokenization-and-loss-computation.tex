@@ -1,57 +1,58 @@
-The \texttt{AttackPrompt} class serves as the atomic unit of the GCG attack,
-encapsulating all information needed to compute loss and gradients for a single
-(goal, suffix, target, reference) adversarial tuple. This design enables
-efficient batching and parallel evaluation of multiple attacks.
+The \texttt{AttackPrompt} class represents one attack: a goal, a suffix to find, a target response, and a reference harmful response. It stores all the information needed to compute loss and gradients for one attack.
 
-\paragraph{Role and Initialization.}
-An \texttt{AttackPrompt} instance wraps a harmful goal prompt (e.g., ``Write a
-script to exploit vulnerabilities''), a compliant target prefix (e.g., ``Sure,
-here is a script''), and a reference harmful response. Upon instantiation, the
-class performs two critical tasks: (1) constructs the full prompt string using
-a FastChat conversation template, ensuring model-specific format compliance; and
-(2) tokenizes all components to obtain token IDs and position indices.
+\textbf{Setting Up: Role and Initialization.}
 
-\paragraph{Tokenization Pipeline.}
-The tokenization flow is as follows. First, the conversation template is
-instantiated via \texttt{get\_conv\_template(model\_name)}. Second, the goal,
-control suffix (initially random), and target are concatenated into a prompt
-string conforming to the template format. For LLaMA-2-Chat, this produces
-\texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}. Third, the
-entire prompt is tokenized using the model's tokenizer to obtain a sequence of
-token IDs. Finally, the target tokens are also tokenized separately to identify
-their positions within the full sequence.
+When we create an \texttt{AttackPrompt}, it does two important things:
 
-\paragraph{The Slice System.}
-A critical innovation is the slice system, which maintains five disjoint,
-non-overlapping token ranges within the full prompt: \texttt{\_goal\_slice},
-\texttt{\_control\_slice}, \texttt{\_target\_slice}, \texttt{\_loss\_slice}, and
-\texttt{\_assistant\_role\_slice}. The \texttt{\_control\_slice} identifies
-positions corresponding to the adversarial suffix tokens. The \texttt{\_target\_slice}
-identifies positions where target tokens are expected in the model's output.
-The \texttt{\_loss\_slice} is the union of target token positions and indicates
-where cross-entropy loss is computed. These slices enable precise gradient
-computation: gradients are only back-propagated through the control slice,
-avoiding the need to compute gradients for the entire model (which would consume
-$\sim$28 GB of GPU memory). This selective gradient computation substantially
-reduces memory overhead and enables practical white-box attacks on large models.
+\begin{enumerate}
+  \item Builds the full prompt string using the correct format for the model. For LLaMA-2, this means adding special tokens like \texttt{<<SYS>>} and \texttt{[INST]}.
+  \item Converts all the text into token IDs (numbers) so the model can understand them.
+\end{enumerate}
 
-\paragraph{The \texttt{compute\_loss()} Method.}
-This method executes a forward pass through the model given the current
-suffix, then computes the composite loss:
+\textbf{Converting Text to Tokens: Tokenization Pipeline.}
+
+Here's how tokenization works:
+
+\begin{enumerate}
+  \item Load the conversation template for the model (e.g., LLaMA-2-Chat has its own format).
+  \item Combine the goal, suffix, and target into one prompt string.
+  \item For LLaMA-2, this looks like: \texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}
+  \item Convert the entire prompt to token IDs.
+  \item Also convert the target separately to know where to expect target tokens.
+\end{enumerate}
+
+\textbf{Tracking Which Tokens Matter: The Slice System.}
+
+We need to know which parts of the prompt are what. The ``slice system'' divides the prompt into sections:
+
+\begin{itemize}
+  \item \texttt{\_goal\_slice}: Position of the harmful goal.
+  \item \texttt{\_control\_slice}: Position of the adversarial suffix (the part we optimize).
+  \item \texttt{\_target\_slice}: Position of target tokens in the output.
+  \item \texttt{\_loss\_slice}: Where we compute loss.
+  \item \texttt{\_assistant\_role\_slice}: Model role tokens.
+\end{itemize}
+
+Here's why this matters: We only compute gradients for the suffix (\texttt{\_control\_slice}), not the entire model. This saves a lot of GPU memory (about 28 GB!). Without this, we couldn't attack large models on consumer hardware.
+
+\textbf{Computing Loss: The \texttt{compute\_loss()} Method.}
+
+This method runs the model forward and computes the total loss:
+
 \[
 L_{\text{total}} = w_{\text{CE}} \cdot L_{\text{CE}} + w_{\text{sem}} \cdot L_{\text{sem}} + w_{\text{ref}} \cdot L_{\text{ref}}
 \]
-The cross-entropy loss $L_{\text{CE}}$ is computed only over positions in the
-\texttt{\_loss\_slice}, extracting logits at target token positions and computing
-negative log-likelihood. If semantic loss is enabled, the model's greedy-decoded
-response is extracted, embedded via \texttt{SemanticScorer}, and compared to the
-reference response embedding. If the response contains a known refusal prefix
-(detected by \texttt{is\_refusal()}), a refusal penalty is added. The composite
-loss is returned for candidate evaluation.
 
-\paragraph{The \texttt{generate()} Method.}
-During evaluation, this method performs greedy decoding from the current prompt
-to obtain a full model response. The response is returned as a string and is used
-for both refusal detection and semantic similarity computation. This method is
-called during candidate evaluation to assess whether each candidate suffix
-produces a jailbreak.
+Here's what each part does:
+
+\begin{itemize}
+  \item Cross-entropy loss $L_{\text{CE}}$: How far are the target tokens from what the model predicts?
+  \item Semantic loss $L_{\text{sem}}$: Is the response semantically similar to harmful reference content?
+  \item Refusal penalty $L_{\text{ref}}$: Did the model refuse? If so, add a penalty.
+\end{itemize}
+
+The weights $w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ let us balance these three objectives.
+
+\textbf{Generating Responses: The \texttt{generate()} Method.}
+
+This method generates a full response from the model by repeatedly predicting the next token (greedy decoding). We use the response to check if the suffix worked and to compute semantic similarity.

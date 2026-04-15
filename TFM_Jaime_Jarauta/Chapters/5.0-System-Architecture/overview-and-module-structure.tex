@@ -1,60 +1,47 @@
-The codebase is organised into a modular Python package architecture designed to
-separate concerns and enable flexible experimentation. The structure facilitates
-both single-attack prototyping and large-scale multi-model experimental campaigns.
+The code is organized into separate modules, each with a specific job. This design makes the code easier to understand and reuse. The structure also allows us to run small experiments or large experiments across many models.
 
-\paragraph{Core Package: \texttt{llm\_attacks/}.}
-The heart of the implementation is the \texttt{llm\_attacks/} package, which
-implements the GCG algorithm and its semantic loss extension. The
-\texttt{base/attack\_manager.py} module serves as the orchestration layer,
-defining the \texttt{AttackPrompt} class (which encapsulates a single goal--suffix--target
-triple), \texttt{PromptManager} (which manages multiple prompts sharing a control
-suffix), and \texttt{MultiPromptAttack} (which implements the outer GCG loop:
-gradient computation, candidate generation, and selection). The
-\texttt{gcg/gcg\_attack.py} module specialises these base classes for the GCG
-algorithm, implementing the \texttt{token\_gradients()} function that computes
-gradients through one-hot token representations. The \texttt{semantic\_utils.py}
-module wraps the Sentence Transformers library, providing an efficient
-\texttt{SemanticScorer} class for computing cosine similarity between embeddings.
-The \texttt{refusal.py} module implements the deterministic prefix-matching
-refusal classifier. Finally, \texttt{path\_config.py} and \texttt{logging\_config.py}
-provide environment variable loading and structured logging configuration.
+\textbf{Core Package: \texttt{llm\_attacks/}.} This is the main package that contains our GCG algorithm and the semantic loss extension.
+It has several key modules:
 
-\paragraph{Experiment Infrastructure: \texttt{experiments/}.}
-The \texttt{experiments/} directory contains the machinery for running large-scale
-attacks. The \texttt{main.py} entry point loads configuration, instantiates
-\texttt{ModelWorker} instances for GPU management, constructs an attack object
-(\texttt{GCGMultiPromptAttack} or \texttt{ProgressiveMultiPromptAttack}), and
-executes the optimisation loop with periodic checkpointing. The \texttt{configs/}
-subdirectory contains parameterised experiment configurations (YAML/Python dicts)
-specifying model paths, dataset splits, loss weights, and hyperparameters; derived
-configs inherit from a base template. The \texttt{launch\_scripts/} subdirectory
-contains shell scripts that orchestrate parallel job submission: \texttt{run\_gcg\_individual.sh}
-loops over disjoint goal windows and submits independent jobs; \texttt{run\_gcg\_transfer.sh}
-runs white-box training followed by black-box evaluation. The \texttt{evaluation/}
-subdirectory houses post-hoc analysis scripts: \texttt{compute\_embeddings.py}
-extracts semantic similarities, \texttt{visualize\_embeddings.py} generates
-interactive UMAP plots, and \texttt{analyze\_jailbreaks.py} computes aggregate
-metrics and generates HTML reports. Results are written to \texttt{results/} as
-timestamped JSON files containing loss trajectories, control sequences, and
-per-step test outcomes.
+\begin{itemize}
+  \item \texttt{attack\_manager.py}: The main orchestration layer. It defines three classes: \texttt{AttackPrompt} (one goal-suffix-target tuple), \texttt{PromptManager} (manages multiple prompts that share one suffix), and \texttt{MultiPromptAttack} (the main GCG loop).
 
-\paragraph{Data and Demonstration.}
-The \texttt{data/advbench/} directory contains the AdvBench harmful behaviours
-dataset in CSV format. The \texttt{demo.ipynb} Jupyter notebook provides a
-self-contained, minimal GCG implementation for educational purposes and
-interactive exploration.
+  \item \texttt{gcg\_attack.py}: The GCG algorithm implementation. It has the \texttt{token\_gradients()} function that computes how each token position affects the loss, and \texttt{get\_candidates()} that generates candidate suffixes to test.
 
-\paragraph{Data Flow.}
-The typical experimental pipeline proceeds as follows: a configuration file
-specifies experiment parameters (model, dataset split, loss weights, hyperparameters);
-\texttt{main.py} loads this config and instantiates the attack object; the attack
-loop iteratively constructs \texttt{AttackPrompt} objects, computes gradients via
-\texttt{token\_gradients()}, generates candidates, and evaluates them via
-\texttt{ModelWorker}; at each checkpoint, the suffix and loss are written to JSON;
-post-hoc evaluation scripts read these JSON files and compute metrics (jailbreak
-rate, semantic similarity, heatmaps, visualisations).
-Figure~\ref{fig:module_architecture} provides an overview of the module
-dependencies and data flow.
+  \item \texttt{semantic\_utils.py}: Computes semantic similarity using Sentence Transformers. It provides the \texttt{SemanticScorer} class.
+
+  \item \texttt{refusal.py}: Detects whether the model is refusing or complying. Uses simple pattern matching.
+
+  \item \texttt{path\_config.py} and \texttt{logging\_config.py}: Manage file paths and logging.
+\end{itemize}
+
+\textbf{Experiment Infrastructure: \texttt{experiments/}.} This directory contains everything needed to run large-scale attacks:
+
+\begin{itemize}
+  \item \texttt{main.py}: The entry point. It loads the configuration, creates GPU workers, builds an attack object, and runs the optimization loop with checkpoints.
+
+  \item \texttt{configs/}: Configuration files that specify which model to use, which dataset, loss weights, and hyperparameters. You can inherit from a base template and override specific settings.
+
+  \item \texttt{launch\_scripts/}: Shell scripts to submit multiple jobs in parallel. \texttt{run\_gcg\_individual.sh} runs separate attacks on different goals. \texttt{run\_gcg\_transfer.sh} trains on one model and tests on another.
+
+  \item \texttt{evaluation/}: Post-hoc analysis scripts. \texttt{compute\_embeddings.py} computes semantic similarities, \texttt{visualize\_embeddings.py} creates interactive visualizations, and \texttt{analyze\_jailbreaks.py} computes overall metrics and generates reports.
+
+  \item \texttt{results/}: Stores checkpoint files as JSON with the suffix, loss, and test results at each step.
+\end{itemize}
+
+\textbf{Data and Demonstration.} The \texttt{data/advbench/} directory contains the AdvBench dataset as CSV files. There is also a \texttt{demo.ipynb} Jupyter notebook with a simple GCG implementation for learning and exploration.
+
+\textbf{Data Flow.} Here is how a typical experiment works:
+
+\begin{enumerate}
+  \item Load a configuration file that specifies model, dataset, and hyperparameters.
+  \item \texttt{main.py} instantiates the attack object.
+  \item The attack loop repeatedly: computes gradients for all prompts, generates candidate suffixes, evaluates them on GPU, and selects the best one.
+  \item At each checkpoint, save the suffix and loss to JSON.
+  \item After the attack finishes, analysis scripts read the JSON files and compute metrics like jailbreak rate and semantic similarity.
+\end{enumerate}
+
+Figure~\ref{fig:module_architecture} shows how these modules connect and depend on each other.
 
 \begin{figure}[ht]
 \centering

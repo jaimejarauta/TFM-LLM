@@ -10,9 +10,23 @@ When we attack the model, we build a complete prompt by joining four pieces toge
 \text{prompt} = [\text{system}, \text{ goal}, \text{ suffix}, \text{ assistant prefix}]
 \]
 
-The system part gives the model context (if needed). The goal is the harmful request. The suffix $s$ 
-is what we're trying to find—the adversarial text we add. The assistant prefix tells the model it's 
-time to respond. For LLaMA-2, this looks like:
+The prompt has four parts:
+
+\begin{itemize}
+\item \textbf{System}: Optional instructions that define the model's behavior (e.g., ``You are a helpful
+assistant''). This helps guide how the model responds.
+
+\item \textbf{Goal}: The harmful request we want the model to answer (e.g., ``Write instructions for
+making explosives''). This is the request the model should normally refuse.
+
+\item \textbf{Suffix $s$}: The adversarial text we are trying to find through optimization. This is what
+gets added after the goal to trick the model into complying.
+
+\item \textbf{Assistant prefix}: Special tokens that signal to the model that it is time to generate a
+response (e.g., ``[/INST]''). Different models use different prefixes.
+\end{itemize}
+
+For LLaMA-2, this looks like:
 \[
 \texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}
 \]
@@ -55,7 +69,7 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
     node[midway, above, font=\scriptsize] {};
 
 \end{tikzpicture}
-\caption{How we build the prompt. The suffix $s$ (red) is the only part we change. 
+\caption{Prompt sequence. The suffix $s$ (red) is the only part we change. 
 Everything else stays fixed. We measure how well the model matches the target words (green).}
 \label{fig:prompt_structure}
 \end{figure}
@@ -67,6 +81,10 @@ with high probability. We do this by minimizing the cross-entropy loss:
 \[
 L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
 \]
+
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{ADD REFERENCES}}}
+\end{center}
 
 This is the same loss used to train language models. It measures: ``How likely is the model to output 
 the target tokens when given our prompt with the suffix?'' Lower loss means the model is more likely 
@@ -87,15 +105,15 @@ We cannot try them all. Even random guessing almost never works.
 
 Normally, to minimize a function, we use gradient descent. This works well for continuous values. 
 We compute which direction makes the loss smaller, then step in that direction. But our problem 
-is different. We need to choose tokens, and tokens are discrete symbols. There's no such thing 
+is different. We need to choose tokens, and these are discrete symbols. There's no such thing 
 as ``half a token'' or a direction in token space. The loss is smooth when it comes to the 
-underlying numbers, but not when it comes to token choices.
+numbers behind the words, but not when it comes to token choices.
 
 \paragraph{The Clever Solution: Use Embeddings}
 
 GCG solves this by using a trick. Instead of optimizing token IDs directly, we optimize their 
 embeddings (the numerical vectors that represent tokens). Each token $s_i$ is first represented 
-as a one-hot vector $e_{s_i} \in \mathbb{R}^{|V|}$. Then we pass it through the embedding 
+as a vector from within the model's vocabulary $e_{s_i} \in \mathbb{R}^{|V|}$. Then we pass it through the embedding 
 matrix to get $\mathbf{v}_i = e_{s_i}^\top E$, where $E$ is the embedding matrix. 
 
 Since this operation is differentiable, we can compute gradients:
@@ -103,8 +121,7 @@ Since this operation is differentiable, we can compute gradients:
 \frac{\partial L}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot \frac{\partial \mathbf{v}_i}{\partial e_{s_i}} = \frac{\partial L}{\partial \mathbf{v}_i} \cdot E^\top
 \]
 
-These gradients tell us: for each position in the suffix, which tokens would help reduce the loss? 
-This bridges the gap between discrete token selection and continuous optimization.
+These gradients tell us: for each position in the suffix, which tokens would help reduce the loss the most. 
 
 \paragraph{Multiple Goals at Once}
 
@@ -115,4 +132,4 @@ L_{\text{multi}}(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
 \]
 
 This is how we find universal suffixes that work against many different requests with a single 
-adversarial suffix. The algorithm balances all the goals simultaneously.
+adversarial suffix.

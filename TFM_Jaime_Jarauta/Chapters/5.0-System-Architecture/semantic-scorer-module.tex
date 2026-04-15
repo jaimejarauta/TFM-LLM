@@ -1,44 +1,36 @@
-The \texttt{SemanticScorer} class wraps the Sentence Transformers library to
-provide efficient semantic similarity computation during adversarial suffix
-optimisation. This component operates independently from the main language model
-to avoid GPU memory contention.
+The \texttt{SemanticScorer} class computes semantic similarity between responses. It runs on its own GPU to avoid slowing down the main language model.
 
-\paragraph{Initialization and Device Management.}
-Upon instantiation, \texttt{SemanticScorer} loads the \texttt{all-MiniLM-L6-v2}
-model via the Sentence Transformers API. Critically, the model is loaded on a
-specified device (typically \texttt{device 1}, separate from the main LLM on
-\texttt{device 0}), preventing memory conflicts during the resource-intensive
-candidate evaluation phase. The model remains resident on the GPU for the
-duration of the experiment, avoiding repeated reloading overhead.
+\textbf{Loading the Semantic Encoder.}
 
-\paragraph{The \texttt{encode()} Method.}
-This method maps variable-length text to fixed-size embeddings. It proceeds in
-four steps: (1) tokenize the input text using the MiniLM tokenizer; (2) run a
-forward pass through the 6-layer transformer, obtaining token-level hidden
-states; (3) apply mean pooling across the token dimension to obtain a
-sentence-level vector in $\mathbb{R}^{384}$; (4) apply L2 normalisation so that
-$\|\mathbf{v}\| = 1$. The normalisation ensures that dot products equal cosine
-similarities, simplifying downstream computations.
+When we initialize \texttt{SemanticScorer}, it loads the all-MiniLM-L6-v2 model from Sentence Transformers. We load it on a separate GPU (typically GPU 1) from the main language model (GPU 0). This prevents memory conflicts and keeps both models running smoothly.
 
-\paragraph{The \texttt{similarity()} Method.}
-This method computes cosine similarity between an encoded text and a
-pre-computed reference embedding:
+\textbf{Converting Text to Embeddings: The \texttt{encode()} Method.}
+
+This method converts variable-length text into fixed-size embeddings. Here's the process:
+
+\begin{enumerate}
+  \item Tokenize the text into token IDs.
+  \item Run the text through a 6-layer transformer model to get token embeddings.
+  \item Average the token embeddings to get one vector per sentence.
+  \item Normalize the vector so its length is 1.
+\end{enumerate}
+
+The result is a vector in $\mathbb{R}^{384}$ (384 dimensions). The normalization is important: it ensures that the dot product of two vectors equals their cosine similarity, which simplifies later computations.
+
+\textbf{Computing Similarity: The \texttt{similarity()} Method.}
+
+To compute semantic similarity between a generated response and a reference, we use:
+
 \[
 \text{sim} = \mathbf{v}_{\text{generated}} \cdot \mathbf{v}_{\text{reference}}
 \]
-Both vectors are pre-normalised, so the dot product directly yields the cosine
-similarity.
 
-\paragraph{Reference Embedding Pre-Computation.}
-A key optimisation avoids recomputing reference embeddings. The script
-\texttt{preprocess\_reference\_tokens.py} runs once offline, encoding all 520
-AdvBench reference responses and caching them to disk in a lookup table
-(dictionary mapping goal ID to embedding). During candidate evaluation, reference
-embeddings are loaded from cache in $O(1)$ time, eliminating the need to re-encode
-them for every candidate suffix.
+Since both vectors are normalized, the dot product directly gives us the cosine similarity.
 
-\paragraph{Batch Processing.}
-The \texttt{encode()} method supports batch inputs, processing multiple texts
-simultaneously via batched tokenisation and forward passes. During candidate
-evaluation, semantic re-ranking scores all top-$N_{\text{rescore}}$ candidates
-in a single batch, substantially accelerating the re-ranking phase.
+\textbf{Caching Reference Embeddings.}
+
+Computing embeddings is expensive. We pre-compute all 520 AdvBench reference responses once and save them to disk. During optimization, we just load the cached embedding in $O(1)$ time instead of re-computing it for every candidate. This saves a lot of time.
+
+\textbf{Processing Multiple Texts at Once.}
+
+The \texttt{encode()} method can process multiple texts in one batch, which is much faster than processing them one by one. During semantic re-ranking, we score all top-$N_{\text{rescore}}$ candidates in a single batch.

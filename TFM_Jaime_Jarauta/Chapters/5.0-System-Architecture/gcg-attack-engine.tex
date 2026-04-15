@@ -1,53 +1,42 @@
-The \texttt{gcg\_attack.py} module implements the core Greedy Coordinate Gradient
-algorithm, providing the gradient computation, candidate generation, and selection
-logic that drives the adversarial suffix optimisation.
+This module implements the core Greedy Coordinate Gradient algorithm. It has three main jobs: compute gradients, generate candidate suffixes, and select the best one.
 
-\paragraph{The \texttt{token\_gradients()} Function.}
-This function implements the embedding-space gradient trick described in Section
-4.3. For each position $i$ in the adversarial suffix, the current token is
-represented as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$. The
-embedding lookup $\mathbf{v}_i = \mathbf{e}_{s_i}^\top E$ is computed, where $E$ is
-the embedding matrix. During backpropagation, PyTorch computes gradients
-$\frac{\partial L}{\partial \mathbf{e}_{s_i}}$ via the chain rule. This gradient
-vector has length $|V|$, with each entry indicating the change in loss if that
-token were placed at position $i$. The gradient values directly serve as
-per-token importance scores: negative gradients identify tokens that would reduce
-the loss. This gradient computation is the algorithmic linchpin: it bridges
-discrete token selection and continuous optimisation.
+\textbf{Computing Gradients: The \texttt{token\_gradients()} Function.}
 
-\paragraph{The \texttt{get\_candidates()} Function.}
-Given the gradient vectors for all suffix positions, this function generates
-candidate suffixes for evaluation. For each position $i$, the top-$k$ tokens with
-the most negative gradients are identified (e.g., $k = 256$). The function then
-generates $B$ candidate suffixes (e.g., $B = 512$) by: (1) uniformly cycling
-through positions; (2) for each candidate, replacing one position with a randomly
-sampled token from that position's top-$k$ set. This sampling strategy ensures
-that candidates explore diverse regions of the top-$k$ space rather than greedily
-selecting the single best replacement per position.
+This function uses the gradient trick from Section 4.3. For each position in the suffix, we compute how much the loss would change if we replaced the token at that position.
 
-\paragraph{\texttt{GCGMultiPromptAttack.step()}: The Full Iteration.}
-The main \texttt{step()} method orchestrates the complete GCG iteration: (1) call
-\texttt{token\_gradients()} on all prompts in the \texttt{PromptManager} to obtain
-per-token importance scores; (2) aggregate gradients across prompts via averaging;
-(3) call \texttt{get\_candidates()} to generate $B$ candidate suffixes; (4) evaluate
-all candidates in parallel via batched forward passes, extracting CE loss, semantic
-loss, and refusal penalty for each; (5) identify the candidate with minimum total
-loss via \texttt{argmin}; (6) update the suffix in the \texttt{PromptManager}. The
-method returns loss values and metadata for logging and checkpointing.
+Here's how it works: We represent each token as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$. We then look it up in the embedding matrix to get the actual embedding: $\mathbf{v}_i = \mathbf{e}_{s_i}^\top E$, where $E$ is the embedding matrix.
 
-\paragraph{The \texttt{filter\_cand} Mechanism.}
-A pragmatic consideration arises: if a candidate suffix retokenizes differently
-than expected (e.g., due to boundary effects in BPE tokenization), its length may
-drift, causing misalignment between positions and gradient indices. The optional
-\texttt{filter\_cand} flag rejects candidates whose retokenization produces a
-different length, ensuring suffix stability.
+PyTorch computes gradients for us: $\frac{\partial L}{\partial \mathbf{e}_{s_i}}$. This gradient vector has one entry for each token in the vocabulary. If an entry is negative, that token would reduce the loss. This is how we find good token replacements without trying every token.
 
-\paragraph{Semantic Re-Ranking.}
-The method integrates semantic loss by implementing a two-stage candidate
-evaluation: Stage 1 computes CE loss for all $B$ candidates via batched forward
-passes. Stage 2 selects the top-$N_{\text{rescore}}$ candidates by CE loss
-(e.g., $N_{\text{rescore}} = 32$), generates responses for these via greedy
-decoding, computes semantic and refusal scores, and computes the composite loss.
-The candidate with minimum composite loss is selected. This two-stage approach
-reduces semantic re-ranking overhead by limiting it to the most promising
-candidates.
+\textbf{Generating Candidates: The \texttt{get\_candidates()} Function.}
+
+Once we have gradients for all positions, we generate candidate suffixes to test. For each position, we find the top-$k$ tokens with the best gradients (e.g., $k = 256$). Then we generate $B$ candidate suffixes (e.g., $B = 512$) by randomly replacing one position at a time with a token from its top-$k$ list. This explores many possibilities without wasting time on obviously bad tokens.
+
+\textbf{One Full Iteration: \texttt{GCGMultiPromptAttack.step()}.}
+
+The \texttt{step()} method runs one complete iteration of the algorithm:
+
+\begin{enumerate}
+  \item Compute gradients for all prompts.
+  \item Average the gradients across all prompts.
+  \item Generate $B$ candidate suffixes using \texttt{get\_candidates()}.
+  \item Evaluate all $B$ candidates on the model in parallel.
+  \item Select the candidate with the lowest total loss.
+  \item Update the suffix to this best candidate.
+\end{enumerate}
+
+\textbf{Stability: The \texttt{filter\_cand} Mechanism.}
+
+Sometimes when we change tokens, the tokenizer might re-tokenize differently due to how it handles boundaries. This can cause the suffix length to change unexpectedly. The \texttt{filter\_cand} flag checks for this and rejects candidates that change length, keeping the suffix stable.
+
+\textbf{Semantic Re-Ranking.}
+
+We evaluate candidates in two stages to save computation:
+
+\begin{enumerate}
+  \item Stage 1: Compute cross-entropy loss for all $B$ candidates using fast batch evaluation.
+  \item Stage 2: For the top-$N_{\text{rescore}}$ candidates by CE loss (e.g., $N_{\text{rescore}} = 32$), generate full responses, compute semantic and refusal scores, and compute the total loss.
+  \item Select the best candidate from Stage 2.
+\end{enumerate}
+
+This two-stage approach makes semantic scoring fast by limiting it to the most promising candidates.

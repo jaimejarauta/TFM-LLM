@@ -1,11 +1,11 @@
 One key part of our improvement to GCG is measuring semantic similarity. This means asking: ``Does this 
-generated response have the same meaning as harmful content?'' Not just: ``Does it use the right words?''
+generated response have the same meaning as harmful content?'' Not just: ``Does it use the exact same words we are looking for?''
 
 \paragraph{Meaning in Vector Space}
 
-There's a principle in linguistics called the distributional hypothesis. It says that you can understand 
-the meaning of words from the contexts where they appear. We can extend this to sentences: the meaning of 
-a sentence can be represented as a point in a high-dimensional space. Sentences with similar meanings are 
+In linguistics, there's a principle called the distributional hypothesis which says that you can understand 
+the meaning of words from the contexts where they appear. We can extend this to the LLM context: the meaning of 
+a sentence can be represented as a point or a vector in a high-dimensional space. Sentences with similar meanings are 
 close together in this space. Sentences with different meanings are far apart.
 
 Sentence embeddings are vectors that capture this idea. They map variable-length sentences to fixed-size 
@@ -22,19 +22,28 @@ To measure the distance between two embedding vectors, we use cosine similarity:
 
 This measures the angle between two vectors. The result ranges from $-1$ (opposite direction) to 
 $+1$ (same direction). For normalized vectors (length 1), cosine similarity is just the dot product. 
-It's a simple and effective way to measure semantic relatedness.
+It's a simple and effective way to measure how similar are two sentences in meaning.
 
 \paragraph{Training Sentence Embeddings}
 
-Sentence transformers learn embeddings through a siamese architecture. The model sees pairs of sentences 
-and learns which ones are semantically related. Training uses a contrastive loss:
+Sentence transformers are models that convert sentences into vector embeddings like we saw in the previous versions. 
+
+During training, the model sees pairs of sentences. Some pairs are related (like ``I love pizza'' and
+``Pizza is my favorite food''). Other pairs are unrelated (like ``I love pizza'' and ``The sky is blue'').
+The model learns to give related sentences high similarity scores and unrelated sentences low similarity scores.
+It does this by minimizing a contrastive loss:
 \[
 \mathcal{L}_{\text{contrastive}} = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}{\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
 \]
 
-Here, $\mathbf{b}^+$ is a sentence semantically related to $\mathbf{a}$. Other sentences are unrelated. 
-The temperature $\tau$ controls how sharp the similarity distribution is. The loss encourages similar 
-sentences to have higher similarity scores.
+In this equation, $\mathbf{b}^+$ is a sentence that is related to sentence $\mathbf{a}$. The model
+pushes $\mathbf{a}$ and $\mathbf{b}^+$ to be more similar. The other sentences $\mathbf{b}$ are unrelated, so the model
+pushes them to be less similar. The temperature parameter $\tau$ controls how sharply the model separates
+similar from dissimilar sentences. The goal is to make similar sentences have higher similarity scores.
+
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{ADD REFERENCES}}}
+\end{center}
 
 \paragraph{Why Semantics Matter for Jailbreaks}
 
@@ -67,5 +76,5 @@ response (a known attack). $\Phi$ converts both responses to embeddings. The los
 
 By minimizing this loss, we push the model to generate responses that are semantically similar to 
 harmful reference content. This ensures we find true jailbreaks, not just responses that use the right 
-opening words.
-
+opening words. A higher semantic loss, would mean that the parameters would have to be updated more to 
+get our desired response.
