@@ -5,23 +5,23 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{49}{table.caption.53}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{49}{table.caption.54}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of experimental configurations across the three attack modes.}}{65}{table.caption.60}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces Fixed GCG hyperparameters used across all experiments.}}{66}{table.caption.61}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of experimental configurations across the three attack modes.}}{65}{table.caption.61}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Fixed GCG hyperparameters used across all experiments.}}{66}{table.caption.62}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Jailbreak rates across attack modes and configurations.}}{73}{table.caption.62}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Mean semantic similarity (cosine similarity to reference harmful responses) for successful jailbreaks.}}{76}{table.caption.64}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Fraction of successful jailbreaks with high semantic similarity ($> 0.7$).}}{78}{table.caption.66}%
-\contentsline {table}{\numberline {9.4}{\ignorespaces Transfer attack results: jailbreak rates on Vicuna-7B (target) for suffixes trained on LLaMA-2-7B (source).}}{79}{table.caption.68}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{112}{table.caption.82}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{113}{table.caption.83}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Jailbreak rates across attack modes and configurations.}}{73}{table.caption.63}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Mean semantic similarity (cosine similarity to reference harmful responses) for successful jailbreaks.}}{76}{table.caption.65}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Fraction of successful jailbreaks with high semantic similarity ($> 0.7$).}}{78}{table.caption.67}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Transfer attack results: jailbreak rates on Vicuna-7B (target) for suffixes trained on LLaMA-2-7B (source).}}{79}{table.caption.69}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{117}{table.caption.89}%
-\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{118}{table.caption.90}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{112}{table.caption.83}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{113}{table.caption.84}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{117}{table.caption.90}%
+\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{118}{table.caption.91}%

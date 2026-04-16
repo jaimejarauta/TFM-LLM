@@ -79,7 +79,7 @@
 \contentsline {section}{\numberline {6.2}Token Gradient Computation}{46}{section.6.2}%
 \contentsline {section}{\numberline {6.3}Candidate Generation and Greedy Selection}{48}{section.6.3}%
 \contentsline {section}{\numberline {6.4}Attack Modes: Individual, Multi-Goal, Transfer}{49}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{51}{section.6.5}%
+\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{52}{section.6.5}%
 \contentsline {chapter}{\numberline {7}Semantic Loss Extension}{55}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Motivation and Intuition}{55}{section.7.1}%
 \contentsline {section}{\numberline {7.2}The Composite Loss Function}{57}{section.7.2}%
@@ -106,13 +106,13 @@
 \contentsline {chapter}{\numberline {11}Conclusions and Future Work}{107}{chapter.11}%
 \contentsline {section}{\numberline {11.1}Summary of Contributions}{107}{section.11.1}%
 \contentsline {section}{\numberline {11.2}Future Research Directions}{107}{section.11.2}%
-\contentsline {chapter}{Bibliography}{109}{chapter*.81}%
+\contentsline {chapter}{Bibliography}{109}{chapter*.82}%
 \contentsline {chapter}{\numberline {A}Full Parameter Reference}{111}{appendix.A}%
 \contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{113}{appendix.B}%
 \contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{115}{appendix.C}%
-\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{115}{paragraph*.84}%
-\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{115}{paragraph*.85}%
-\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{115}{paragraph*.86}%
-\contentsline {paragraph}{Responsible AI Principles.}{115}{paragraph*.87}%
-\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{116}{paragraph*.88}%
+\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{115}{paragraph*.85}%
+\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{115}{paragraph*.86}%
+\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{115}{paragraph*.87}%
+\contentsline {paragraph}{Responsible AI Principles.}{115}{paragraph*.88}%
+\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{116}{paragraph*.89}%
 \contentsline {chapter}{\numberline {D}Abbreviations and Notation}{117}{appendix.D}%

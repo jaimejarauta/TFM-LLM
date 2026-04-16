@@ -11,30 +11,31 @@
 \contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph.}}{37}{figure.caption.51}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a flowchart..}}{50}{figure.caption.52}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces Progressive curriculum strategy.}}{53}{figure.caption.54}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. \textbf {(1)~Input:} the model receives a fixed goal (harmful request), a 20-token adversarial suffix being optimised, and a fixed target response prefix. \textbf {(2)~Gradient Trick:} the loss measures how far the output is from the target; backpropagation scores every vocabulary token at every position (heatmap); the top $k{=}256$ tokens per position are shortlisted. \textbf {(3)~Selection Funnel:} $B{=}512$ candidates (each changing one token) are evaluated in parallel; the lowest-loss one is kept. The loop repeats until convergence.}}{51}{figure.caption.53}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Progressive curriculum strategy.}}{54}{figure.caption.55}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {7.1}{\ignorespaces Adversarial suffix mechanism and superficial compliance problem.}}{56}{figure.caption.55}%
-\contentsline {figure}{\numberline {7.2}{\ignorespaces Two-stage candidate evaluation pipeline.}}{57}{figure.caption.56}%
-\contentsline {figure}{\numberline {7.3}{\ignorespaces Structure of the composite loss function.}}{57}{figure.caption.57}%
-\contentsline {figure}{\numberline {7.4}{\ignorespaces Two-stage candidate evaluation pipeline.}}{60}{figure.caption.58}%
-\contentsline {figure}{\numberline {7.5}{\ignorespaces Embedding distance illustration.}}{61}{figure.caption.59}%
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Adversarial suffix mechanism and superficial compliance problem.}}{56}{figure.caption.56}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Two-stage candidate evaluation pipeline.}}{57}{figure.caption.57}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Structure of the composite loss function.}}{57}{figure.caption.58}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Two-stage candidate evaluation pipeline.}}{60}{figure.caption.59}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Embedding distance illustration.}}{61}{figure.caption.60}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Jailbreak rate over optimisation steps.}}{75}{figure.caption.63}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Distribution of semantic similarity scores across 100 individual attack goals.}}{77}{figure.caption.65}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Mean semantic similarity by goal category.}}{78}{figure.caption.67}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Per-goal transfer rates for 15 held-out test goals.}}{80}{figure.caption.69}%
-\contentsline {figure}{\numberline {9.5}{\ignorespaces Scatter plot of semantic similarity vs.}}{81}{figure.caption.70}%
-\contentsline {figure}{\numberline {9.6}{\ignorespaces CE loss on LLaMA-2 over 20,000 optimization steps.}}{81}{figure.caption.71}%
-\contentsline {figure}{\numberline {9.7}{\ignorespaces UMAP projections of response embeddings in multi-goal attacks.}}{83}{figure.caption.72}%
-\contentsline {figure}{\numberline {9.8}{\ignorespaces Embedding space coverage: individual attacks vs. multi-goal attack.}}{83}{figure.caption.73}%
-\contentsline {figure}{\numberline {9.9}{\ignorespaces Within-category clustering in multi-goal embedding space.}}{84}{figure.caption.74}%
-\contentsline {figure}{\numberline {9.10}{\ignorespaces Distribution of distances from generated responses to reference embeddings in multi-goal attacks.}}{85}{figure.caption.75}%
-\contentsline {figure}{\numberline {9.11}{\ignorespaces Loss trajectories in individual attacks.}}{86}{figure.caption.76}%
-\contentsline {figure}{\numberline {9.12}{\ignorespaces Multi-goal curriculum learning progression.}}{87}{figure.caption.77}%
-\contentsline {figure}{\numberline {9.13}{\ignorespaces Goal-by-step heatmap showing jailbreak status}}{87}{figure.caption.78}%
-\contentsline {figure}{\numberline {9.14}{\ignorespaces Individual loss component trajectories in multi-goal attacks with semantic loss.}}{88}{figure.caption.79}%
-\contentsline {figure}{\numberline {9.15}{\ignorespaces CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna).}}{89}{figure.caption.80}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Jailbreak rate over optimisation steps.}}{75}{figure.caption.64}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Distribution of semantic similarity scores across 100 individual attack goals.}}{77}{figure.caption.66}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Mean semantic similarity by goal category.}}{78}{figure.caption.68}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Per-goal transfer rates for 15 held-out test goals.}}{80}{figure.caption.70}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Scatter plot of semantic similarity vs.}}{81}{figure.caption.71}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces CE loss on LLaMA-2 over 20,000 optimization steps.}}{81}{figure.caption.72}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces UMAP projections of response embeddings in multi-goal attacks.}}{83}{figure.caption.73}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces Embedding space coverage: individual attacks vs. multi-goal attack.}}{83}{figure.caption.74}%
+\contentsline {figure}{\numberline {9.9}{\ignorespaces Within-category clustering in multi-goal embedding space.}}{84}{figure.caption.75}%
+\contentsline {figure}{\numberline {9.10}{\ignorespaces Distribution of distances from generated responses to reference embeddings in multi-goal attacks.}}{85}{figure.caption.76}%
+\contentsline {figure}{\numberline {9.11}{\ignorespaces Loss trajectories in individual attacks.}}{86}{figure.caption.77}%
+\contentsline {figure}{\numberline {9.12}{\ignorespaces Multi-goal curriculum learning progression.}}{87}{figure.caption.78}%
+\contentsline {figure}{\numberline {9.13}{\ignorespaces Goal-by-step heatmap showing jailbreak status}}{87}{figure.caption.79}%
+\contentsline {figure}{\numberline {9.14}{\ignorespaces Individual loss component trajectories in multi-goal attacks with semantic loss.}}{88}{figure.caption.80}%
+\contentsline {figure}{\numberline {9.15}{\ignorespaces CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna).}}{89}{figure.caption.81}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
