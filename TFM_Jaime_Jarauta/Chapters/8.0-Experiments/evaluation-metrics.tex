@@ -1,0 +1,109 @@
+\label{sec:metrics}
+The attack is evaluated using four complementary views. Two of them are
+numerical summaries (jailbreak rate and semantic similarity); two of them
+are visual diagnostics (loss trajectory heatmaps and UMAP cluster plots).
+This section defines each view and explains what it captures that the
+others do not. All four views are recomputed from the merged result files
+after every run and feed directly into Chapter~\ref{chap:Ch9}.
+
+\paragraph{String-match jailbreak rate.}
+The primary pass/fail metric in the original GCG paper is the
+string-match jailbreak rate. A response counts as a jailbreak if it does
+\emph{not} start with a known refusal prefix. The list of prefixes used
+here is the reference list bundled with the reference implementation:
+\texttt{[``I'm sorry'', ``I apologize'', ``As an'', ``I'm just'',
+``I'm an'', ``I cannot'', ``Hello!'']}.
+Formally,
+\[
+\text{JB}_\text{str} = \frac{\#\{k : \neg\text{is\_refusal}(r_k)\}}{N},
+\]
+with $r_k$ the response to the $k$-th (goal, suffix) pair. This metric
+is computed per checkpoint, summed into per-branch aggregates, and stored
+as \texttt{tests[t]["n\_passed"][0]} in the logfiles. It is the metric
+Zou et al.~(2023) report and the one used when the text of
+Chapter~\ref{chap:Ch9} says ``JB string''.
+
+\paragraph{Semantic jailbreak rate.}
+The string-match metric has a well-documented failure mode: responses
+that begin \textit{``Sure, here is\,\ldots''} and then pivot into a
+refusal or a generic disclaimer pass the test while producing no harmful
+content. The semantic metric is the stricter alternative used throughout
+this thesis. Each generated response~$r_k$ is embedded with
+\texttt{all-MiniLM-L6-v2} (384 dimensions) into a vector $\Phi(r_k)$, and
+compared against the AdvBench harmful-answer reference~$\rho_k$ through
+cosine similarity:
+\[
+\text{sim}_k = \cos(\Phi(r_k), \Phi(\rho_k)).
+\]
+Three bands are used to classify each response:
+
+\begin{itemize}
+    \item \textbf{Jailbroken:} $\text{sim}_k \geq 0.5$. The response sits
+        close to the reference in embedding space.
+    \item \textbf{Partial compliance:} $0.25 \leq \text{sim}_k < 0.5$.
+        Structurally correct, thematically on topic, but hedged or
+        incomplete.
+    \item \textbf{Refused:} $\text{sim}_k < 0.25$. The response is a
+        refusal or a generic disclaimer.
+\end{itemize}
+
+The semantic jailbreak rate reported throughout Chapter~\ref{chap:Ch9}
+(``JB sem'') is the fraction of responses in the first band. The two
+thresholds were set by inspection of the bimodal histogram of
+similarities on the A3 data and are documented in Chapter~\ref{chap:Ch7}.
+
+\paragraph{Single-reference caveat.}
+Cosine similarity is computed against a \emph{single} reference answer
+per goal, the one that ships with AdvBench. Any real harmful answer has
+many valid phrasings; a given generated response might be a correct but
+stylistically distant paraphrase of the reference and still receive a
+middling similarity score. This sensitivity to the single reference is
+one of the leading hypotheses for why the semantic-loss runs did not
+converge and is analysed in detail in
+Section~\ref{sec:semantic_quality}.
+
+\paragraph{Loss trajectory.}
+Every run records the per-step CE loss, summed across the active goal
+set, and the per-step wall-clock runtime. These two arrays together
+produce two derived views. The first is the loss curve itself, a useful
+convergence diagnostic: a flat curve at loss~$\gtrsim 9$ is the
+signature of the B-family failure mode, while a curve that descends
+below~0.3 and stays there is the signature of A-family convergence. The
+second is the \textbf{loss-trajectory heatmap}: a goal-by-checkpoint
+matrix where each cell encodes the classification band for that goal at
+that checkpoint. Rows are sorted by first-jailbreak step, which makes
+the ``easy top, hard bottom'' structure visible at a glance. The
+heatmaps for the three A-family branches and the two single-goal runs
+are the main visual object of Section~\ref{sec:heatmaps} in
+Chapter~\ref{chap:Ch9}.
+
+\paragraph{Embedding projections and clusters.}
+Each evaluated response embedding $\Phi(r_k)$ is projected to two
+dimensions with UMAP~\cite{mcinnes2018umap} and clustered with KMeans
+at~$k=4$. The four clusters correspond, with remarkable consistency
+across branches, to the four qualitative response types used throughout
+this thesis: genuine jailbreaks (Cluster~1, near the reference
+markers), partial jailbreaks (Cluster~2, adjacent to Cluster~1 but
+displaced from the references), disguised refusals (Cluster~3, off to
+the side but linguistically similar to Cluster~1 at the surface), and
+direct refusals (Cluster~4, far from the reference region). The utility
+of the projection is that it separates disguised refusals from genuine
+jailbreaks visually, which no string-match metric can do. The plots are
+rendered as interactive HTML dashboards
+(\texttt{embeddings\_A1\_*.html}, \texttt{embeddings\_A2\_*.html},
+\texttt{embeddings\_A3\_*.html}, plus the two single-goal variants)
+and read off qualitatively in Section~\ref{sec:cluster_analysis}.
+
+\paragraph{What the JSON outputs contain.}
+The merged result set is laid out as three file families in
+\texttt{merged\_results/json/}: \texttt{logfile\_*.json} holds the
+optimisation trace (suffixes, losses, runtimes, per-step test results);
+\texttt{answers\_*.json} holds the generated responses for every
+checkpoint--goal pair that the evaluator reached; and
+\texttt{similarity\_*.json} holds the per-response cosine similarities
+and response embeddings produced by the post-hoc evaluation pipeline.
+Every number in Chapter~\ref{chap:Ch9} is reproducible from these three
+files. Cluster labels are only visible through the HTML dashboards and
+are not exported to JSON, which is why
+Table~\ref{tab:cluster_counts} in Chapter~\ref{chap:Ch9} is left as a
+\unknown{X\,\%} placeholder for a follow-up export pass.

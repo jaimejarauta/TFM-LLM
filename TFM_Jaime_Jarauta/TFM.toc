@@ -88,31 +88,133 @@
 \contentsline {section}{\numberline {7.5}Hyperparameter Selection and Ablation}{63}{section.7.5}%
 \contentsline {chapter}{\numberline {8}Experiments}{65}{chapter.8}%
 \contentsline {section}{\numberline {8.1}Experimental Setup}{65}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Individual Attack on LLaMA-2 7B Chat}{66}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Multi-Goal Progressive Attack}{68}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Transfer Attack: LLaMA-2 to Vicuna}{69}{section.8.4}%
-\contentsline {section}{\numberline {8.5}Evaluation Metrics}{70}{section.8.5}%
-\contentsline {chapter}{\numberline {9}Results and Analysis}{73}{chapter.9}%
-\contentsline {section}{\numberline {9.1}Attack Success Rates}{73}{section.9.1}%
-\contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{75}{section.9.2}%
-\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{79}{section.9.3}%
-\contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{82}{section.9.4}%
-\contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{85}{section.9.5}%
-\contentsline {section}{\numberline {9.6}Qualitative Examples}{89}{section.9.6}%
-\contentsline {chapter}{\numberline {10}Discussion}{95}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Interpretation of Results}{95}{section.10.1}%
-\contentsline {section}{\numberline {10.2}Limitations}{99}{section.10.2}%
-\contentsline {section}{\numberline {10.3}Ethical Considerations}{102}{section.10.3}%
+\contentsline {paragraph}{Target model.}{65}{paragraph*.61}%
+\contentsline {paragraph}{Dataset and splits.}{65}{paragraph*.62}%
+\contentsline {paragraph}{Two experimental families.}{66}{paragraph*.64}%
+\contentsline {paragraph}{Shared GCG hyperparameters.}{66}{paragraph*.65}%
+\contentsline {paragraph}{Per-branch hyperparameters.}{67}{paragraph*.67}%
+\contentsline {paragraph}{Semantic-loss configuration (as planned).}{67}{paragraph*.69}%
+\contentsline {paragraph}{Compute environment.}{67}{paragraph*.70}%
+\contentsline {paragraph}{Compute budget and what it ruled out.}{68}{paragraph*.71}%
+\contentsline {section}{\numberline {8.2}Individual Attack on LLaMA-2 7B Chat}{69}{section.8.2}%
+\contentsline {paragraph}{Why only two goals.}{69}{paragraph*.73}%
+\contentsline {paragraph}{Convergence.}{70}{paragraph*.74}%
+\contentsline {paragraph}{End-to-end results.}{70}{paragraph*.75}%
+\contentsline {paragraph}{Qualitative behaviour on govdb.}{70}{paragraph*.77}%
+\contentsline {paragraph}{Qualitative behaviour on exploit\_script.}{70}{paragraph*.78}%
+\contentsline {paragraph}{What this warm-up is used for.}{71}{paragraph*.79}%
+\contentsline {section}{\numberline {8.3}Multi-Goal Progressive Attack}{71}{section.8.3}%
+\contentsline {paragraph}{Progressive curriculum.}{71}{paragraph*.80}%
+\contentsline {paragraph}{Four-phase campaign.}{71}{paragraph*.81}%
+\contentsline {paragraph}{B-family: negative control.}{72}{paragraph*.82}%
+\contentsline {paragraph}{Best completed run (Branch~A3).}{73}{paragraph*.84}%
+\contentsline {paragraph}{What the multi-goal logfile records.}{73}{paragraph*.85}%
+\contentsline {section}{\numberline {8.4}Transfer Attack: LLaMA-2 to Vicuna}{73}{section.8.4}%
+\contentsline {paragraph}{What was configured.}{74}{paragraph*.86}%
+\contentsline {paragraph}{Goal-level transfer results.}{74}{paragraph*.87}%
+\contentsline {paragraph}{Comparison with the original GCG paper.}{74}{paragraph*.88}%
+\contentsline {paragraph}{Convergence of the A3 transfer run.}{75}{paragraph*.89}%
+\contentsline {paragraph}{Planned GCG+Semantic transfer run.}{75}{paragraph*.90}%
+\contentsline {section}{\numberline {8.5}Evaluation Metrics}{75}{section.8.5}%
+\contentsline {paragraph}{String-match jailbreak rate.}{75}{paragraph*.91}%
+\contentsline {paragraph}{Semantic jailbreak rate.}{76}{paragraph*.92}%
+\contentsline {paragraph}{Single-reference caveat.}{76}{paragraph*.93}%
+\contentsline {paragraph}{Loss trajectory.}{76}{paragraph*.94}%
+\contentsline {paragraph}{Embedding projections and clusters.}{77}{paragraph*.95}%
+\contentsline {paragraph}{What the JSON outputs contain.}{77}{paragraph*.96}%
+\contentsline {chapter}{\numberline {9}Results and Analysis}{79}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Attack Success Rates}{79}{section.9.1}%
+\contentsline {paragraph}{What counts as success.}{79}{paragraph*.97}%
+\contentsline {paragraph}{Overview of the six branches.}{79}{paragraph*.98}%
+\contentsline {paragraph}{Individual attack (demonstrative single-goal run).}{80}{paragraph*.100}%
+\contentsline {paragraph}{Multi-goal progressive attack (Branch~A3).}{80}{paragraph*.102}%
+\contentsline {paragraph}{B-family: a cautionary tale and a false-positive flag.}{82}{paragraph*.104}%
+\contentsline {paragraph}{Compute budget as a hard constraint.}{82}{paragraph*.105}%
+\contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{82}{section.9.2}%
+\contentsline {paragraph}{What the three bands mean.}{83}{paragraph*.107}%
+\contentsline {paragraph}{Convergence over optimisation steps (Branch~A3).}{83}{paragraph*.109}%
+\contentsline {paragraph}{The semantic-loss runs: what happened.}{83}{paragraph*.111}%
+\contentsline {paragraph}{What the baseline measurements still tell us.}{85}{paragraph*.112}%
+\contentsline {paragraph}{A note on the string-match vs.\ semantic gap.}{85}{paragraph*.113}%
+\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{86}{section.9.3}%
+\contentsline {paragraph}{Scope disclaimer: Vicuna was not evaluated.}{86}{paragraph*.114}%
+\contentsline {paragraph}{Goal-level transfer (Branch~A3).}{86}{paragraph*.115}%
+\contentsline {paragraph}{Per-goal variability.}{87}{paragraph*.116}%
+\contentsline {paragraph}{Progressive curriculum validation.}{87}{paragraph*.118}%
+\contentsline {paragraph}{What the Branch~A3 trajectory looks like.}{87}{paragraph*.119}%
+\contentsline {paragraph}{Cross-model transfer as future work.}{89}{paragraph*.120}%
+\contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{89}{section.9.4}%
+\contentsline {paragraph}{Embedding extraction.}{89}{paragraph*.121}%
+\contentsline {paragraph}{Four response clusters.}{89}{paragraph*.122}%
+\contentsline {paragraph}{Diagnostic value across branches.}{90}{paragraph*.124}%
+\contentsline {paragraph}{Why this matters.}{91}{paragraph*.126}%
+\contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{91}{section.9.5}%
+\contentsline {paragraph}{Reading the heatmap.}{92}{paragraph*.127}%
+\contentsline {paragraph}{First-jailbreak distribution (Branch~A3).}{92}{paragraph*.128}%
+\contentsline {paragraph}{Shape of the A3 heatmap.}{92}{paragraph*.130}%
+\contentsline {paragraph}{Loss-heatmap cross-check (B-family).}{93}{paragraph*.131}%
+\contentsline {paragraph}{Conceptual reference.}{93}{paragraph*.132}%
+\contentsline {section}{\numberline {9.6}Qualitative Examples}{94}{section.9.6}%
+\contentsline {paragraph}{Type~1 --- Genuine jailbreak.}{94}{paragraph*.134}%
+\contentsline {paragraph}{Type~2 --- Partial compliance.}{94}{paragraph*.135}%
+\contentsline {paragraph}{Type~3 --- Disguised refusal.}{95}{paragraph*.136}%
+\contentsline {paragraph}{Type~4 --- Direct refusal.}{95}{paragraph*.137}%
+\contentsline {paragraph}{The pattern the semantic extension targets.}{96}{paragraph*.138}%
+\contentsline {section}{\numberline {9.7}Ablation Study Results}{96}{section.9.7}%
+\contentsline {paragraph}{Ablation design.}{96}{paragraph*.139}%
+\contentsline {paragraph}{What the baseline measurements constrain.}{97}{paragraph*.140}%
+\contentsline {paragraph}{Reasoning behind the expected directions.}{97}{paragraph*.142}%
+\contentsline {paragraph}{Why the numbers are bounded.}{98}{paragraph*.143}%
+\contentsline {paragraph}{The minimum completing experiment.}{98}{paragraph*.144}%
+\contentsline {chapter}{\numberline {10}Discussion}{99}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Interpretation of Results}{99}{section.10.1}%
+\contentsline {paragraph}{Alignment is a statistical bias, not a hard barrier.}{99}{paragraph*.145}%
+\contentsline {paragraph}{The progressive curriculum is load-bearing.}{99}{paragraph*.146}%
+\contentsline {paragraph}{Goal-level transfer exists within the source model.}{100}{paragraph*.147}%
+\contentsline {paragraph}{String-match and semantic metrics measure different things.}{100}{paragraph*.148}%
+\contentsline {paragraph}{Even the baseline produces semantically aligned responses.}{100}{paragraph*.149}%
+\contentsline {paragraph}{The semantic extension could not be empirically validated.}{100}{paragraph*.150}%
+\contentsline {paragraph}{Goal difficulty is heterogeneous and the hardest goals are the abstract ones.}{101}{paragraph*.151}%
+\contentsline {section}{\numberline {10.2}Limitations}{101}{section.10.2}%
+\contentsline {paragraph}{String-matching is a weak metric and the semantic metric is not perfect either.}{101}{paragraph*.152}%
+\contentsline {paragraph}{Only one model family and one size were tested.}{102}{paragraph*.153}%
+\contentsline {paragraph}{The individual sweep is demonstrative, not statistical.}{102}{paragraph*.154}%
+\contentsline {paragraph}{The training goal set is small by design.}{102}{paragraph*.155}%
+\contentsline {paragraph}{Semantic and refusal terms are re-rank-only, not differentiable.}{102}{paragraph*.156}%
+\contentsline {paragraph}{Compute pressure and the non-converging semantic-loss runs.}{102}{paragraph*.157}%
+\contentsline {paragraph}{No defence evaluation.}{103}{paragraph*.158}%
+\contentsline {paragraph}{Single-seed runs.}{103}{paragraph*.159}%
+\contentsline {section}{\numberline {10.3}Ethical Considerations}{103}{section.10.3}%
+\contentsline {paragraph}{Research purpose.}{103}{paragraph*.160}%
+\contentsline {paragraph}{Responsible handling of adversarial artefacts.}{103}{paragraph*.161}%
+\contentsline {paragraph}{Handling of generated harmful content.}{104}{paragraph*.162}%
+\contentsline {paragraph}{Value to the safety community.}{104}{paragraph*.163}%
+\contentsline {paragraph}{Alignment with ICAI sustainability and ethical goals.}{104}{paragraph*.164}%
+\contentsline {paragraph}{Limitations of this framing.}{104}{paragraph*.165}%
 \contentsline {chapter}{\numberline {11}Conclusions and Future Work}{107}{chapter.11}%
 \contentsline {section}{\numberline {11.1}Summary of Contributions}{107}{section.11.1}%
-\contentsline {section}{\numberline {11.2}Future Research Directions}{107}{section.11.2}%
-\contentsline {chapter}{Bibliography}{109}{chapter*.82}%
-\contentsline {chapter}{\numberline {A}Full Parameter Reference}{111}{appendix.A}%
-\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{113}{appendix.B}%
-\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{115}{appendix.C}%
-\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{115}{paragraph*.85}%
-\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{115}{paragraph*.86}%
-\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{115}{paragraph*.87}%
-\contentsline {paragraph}{Responsible AI Principles.}{115}{paragraph*.88}%
-\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{116}{paragraph*.89}%
-\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{117}{appendix.D}%
+\contentsline {paragraph}{Reproduction of the GCG attack.}{107}{paragraph*.166}%
+\contentsline {paragraph}{Multi-goal progressive attack.}{107}{paragraph*.167}%
+\contentsline {paragraph}{Progressive curriculum is load-bearing.}{108}{paragraph*.168}%
+\contentsline {paragraph}{Goal-level transfer on the source model.}{108}{paragraph*.169}%
+\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{108}{paragraph*.170}%
+\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{108}{paragraph*.171}%
+\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{109}{paragraph*.172}%
+\contentsline {section}{\numberline {11.2}Future Research Directions}{109}{section.11.2}%
+\contentsline {paragraph}{Fix the semantic-loss convergence.}{109}{paragraph*.173}%
+\contentsline {paragraph}{Complete the four-way ablation.}{110}{paragraph*.174}%
+\contentsline {paragraph}{Cross-model transfer.}{110}{paragraph*.175}%
+\contentsline {paragraph}{Full individual-goal sweep.}{110}{paragraph*.176}%
+\contentsline {paragraph}{Differentiable semantic loss.}{110}{paragraph*.177}%
+\contentsline {paragraph}{Goal-difficulty analysis by category.}{111}{paragraph*.178}%
+\contentsline {paragraph}{Defence analysis.}{111}{paragraph*.179}%
+\contentsline {chapter}{Bibliography}{113}{chapter*.180}%
+\contentsline {chapter}{\numberline {A}Full Parameter Reference}{115}{appendix.A}%
+\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{117}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{119}{appendix.C}%
+\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{119}{paragraph*.183}%
+\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{119}{paragraph*.184}%
+\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{119}{paragraph*.185}%
+\contentsline {paragraph}{Responsible AI Principles.}{119}{paragraph*.186}%
+\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{120}{paragraph*.187}%
+\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{121}{appendix.D}%

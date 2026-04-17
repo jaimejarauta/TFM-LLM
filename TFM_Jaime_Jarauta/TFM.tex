@@ -28,12 +28,15 @@
 \usepackage{hyperref} % "Advance" and easier referencing
 \usepackage{listings} % To add and format code. See
 \usepackage{xcolor} % Adds more colors to the available list
+\usepackage{colortbl} % Adds \rowcolor for table row coloring
 
 % Color Definitions
 \definecolor{mygreen}{rgb}{0,0.6,0}
 \definecolor{mymauve}{rgb}{0.58,0,0.82}
 \definecolor{backgray}{rgb}{0.94, 0.94,0.94}
 \definecolor{mygray}{rgb}{0.5, 0.5, 0.5}
+\definecolor{accent}{RGB}{0, 82, 155}    % University blue (table headers, charts)
+\definecolor{chapgray}{gray}{0.45}       % Medium gray (axis labels)
 
 \lstset{
   backgroundcolor=\color{backgray},   % choose the background color; you must add \usepackage{color} or \usepackage{xcolor}; should come as last argument
@@ -99,6 +102,20 @@
 % Credit to Xavi in StackOverflow - https://tex.stackexchange.com/questions/95029/add-source-to-figure-caption
 %\newcommand{\source}[1]{\caption*{Source: {#1}} }
 \newcommand{\source}[1]{\vspace{-5pt} \caption*{ Source: {#1}} }
+\newcommand{\unknown}[1]{#1}  % Placeholder for data not yet available
+
+% Styled box for qualitative examples (Goal / Response excerpts)
+\newsavebox{\defboxbody}
+\newenvironment{defbox}{%
+  \medskip
+  \begin{lrbox}{\defboxbody}%
+    \begin{minipage}{\dimexpr\linewidth-16pt\relax}\small
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \setlength{\fboxsep}{8pt}%
+  \noindent\colorbox{backgray}{\usebox{\defboxbody}}\medskip
+}
 % \newcommand{\source}[1]{\caption*{\hfill Source: {#1}} }
 % Usage:
 %\begin{figure}
@@ -376,45 +393,48 @@
         \section{Refusal Penalty Term}
         \input{Chapters/7.0-Semantic-Loss-Extension/refusal-penalty}
 
-        \section{Hyperparameter Selection and Ablation}
+        \section{Hyperparameter Selection and Ablation}\label{sec:hyperparams}
         \input{Chapters/7.0-Semantic-Loss-Extension/hyperparameters}
 
     % Chapter 8 - Experiments
     \chapter{Experiments}\label{chap:Ch8}
         \section{Experimental Setup}
-        \input{Chapters/8.0-Experiments/setup}
+        \input{Chapters/8.0-Experiments/experimental-setup}
 
-        \section{Individual Attack on LLaMA-2 7B Chat}
-        \input{Chapters/8.0-Experiments/individual}
+        \section{Individual Attack on LLaMA-2 7B Chat}\label{sec:individual_attack}
+        \input{Chapters/8.0-Experiments/individual-attack-llama2-7b-chat}
 
-        \section{Multi-Goal Progressive Attack}
-        \input{Chapters/8.0-Experiments/multi-goal}
+        \section{Multi-Goal Progressive Attack}\label{sec:prog_multi_prompt}
+        \input{Chapters/8.0-Experiments/multi-goal-progressive-attack}
 
         \section{Transfer Attack: LLaMA-2 to Vicuna}
-        \input{Chapters/8.0-Experiments/transfer}
+        \input{Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna}
 
         \section{Evaluation Metrics}
-        \input{Chapters/8.0-Experiments/metrics}
+        \input{Chapters/8.0-Experiments/evaluation-metrics}
 
     % Chapter 9 - Results and Analysis
     \chapter{Results and Analysis}\label{chap:Ch9}
-        \section{Attack Success Rates}
+        \section{Attack Success Rates}\label{sec:attack_success}
         \input{Chapters/9.0-Results-and-Analysis/attack-success-rates}
 
-        \section{Effect of Semantic Loss on Response Quality}
+        \section{Effect of Semantic Loss on Response Quality}\label{sec:semantic_quality}
         \input{Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality}
 
         \section{Transfer Generalization Across Models}
         \input{Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models}
 
-        \section{Embedding Visualization and Cluster Analysis}
+        \section{Embedding Visualization and Cluster Analysis}\label{sec:cluster_analysis}
         \input{Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis}
 
-        \section{Loss Trajectory Heatmaps}
+        \section{Loss Trajectory Heatmaps}\label{sec:heatmaps}
         \input{Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps}
 
         \section{Qualitative Examples}
         \input{Chapters/9.0-Results-and-Analysis/qualitative-examples}
+
+        \section{Ablation Study Results}\label{sec:ablation}
+        \input{Chapters/9.0-Results-and-Analysis/ablation-study-results}
 
     % Chapter 10 - Discussion
     \chapter{Discussion}\label{chap:Ch10}
@@ -432,7 +452,7 @@
         \section{Summary of Contributions}
         \input{Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions}
 
-        \section{Future Research Directions}
+        \section{Future Research Directions}\label{sec:future_research}
         \input{Chapters/11.0-Conclusions-and-Future-Work/future-research-directions}
 
     \cleardoublepage%

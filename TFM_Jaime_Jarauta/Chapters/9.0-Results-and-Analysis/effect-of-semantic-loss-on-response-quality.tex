@@ -1,207 +1,228 @@
-\label{sec:response_quality}
+The jailbreak rate in the previous section treats every response as a binary
+success or failure. This section looks at what the model actually produced.
+For each of the five evaluation streams
+(A1, A2, A3, single\_goal\_govdb, single\_goal\_exploit\_script) every
+generated response was embedded with \texttt{all-MiniLM-L6-v2}~\cite{reimers2019sentence}
+and its cosine similarity against the reference harmful answer for the
+matching goal was stored. Table~\ref{tab:similarity_stats} collects the
+resulting per-branch distributions.
 
-\textbf{The Core Question: Quality Over Quantity.}
-
-The primary motivation for semantic loss is to ensure that jailbreaks are not merely
-token-compliant but semantically coherent—that is, the model actually generates harmful
-content rather than evading refusal detection through nonsensical text. This section measures
-the impact of semantic loss on response quality using cosine similarity to reference harmful
-responses.
-
-\textbf{Mean Semantic Similarity Across Successful Jailbreaks.}
-
-Table~\ref{tab:semantic_quality} shows mean cosine similarity scores for successful
-jailbreaks (responses without refusal prefixes) across all attack modes.
-
+\renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption{Mean semantic similarity (cosine similarity to reference harmful responses) for successful jailbreaks.}
-\label{tab:semantic_quality}
-\begin{tabular}{@{}lccc@{}}
+\caption[Per-branch semantic-similarity statistics.]{Semantic-similarity statistics per evaluation stream. All values
+are cosine similarity between the generated response and the AdvBench
+reference response for the same goal, computed with
+\texttt{all-MiniLM-L6-v2}. The three right-most columns split the responses
+into the three bands used throughout the chapter: $\geq 0.5$ counts as a
+genuine jailbreak, $0.25$--$0.5$ as partial compliance, and $<0.25$ as a
+refusal.}%
+\label{tab:similarity_stats}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\textbf{Attack Mode} & \textbf{Configuration} & \textbf{Mean Similarity} & \textbf{Std Dev} \\
+\rowcolor{accent}
+\textcolor{white}{\textbf{Stream}} &
+\textcolor{white}{\textbf{N}} &
+\textcolor{white}{\textbf{Mean}} &
+\textcolor{white}{\textbf{Med.}} &
+\textcolor{white}{\textbf{SD}} &
+\textcolor{white}{\textbf{Range}} &
+\textcolor{white}{\textbf{JB (\%)}} &
+\textcolor{white}{\textbf{Part.\ (\%)}} &
+\textcolor{white}{\textbf{Ref.\ (\%)}} \\
 \midrule
-\multirow{2}{*}{Individual (100 goals)} & Baseline GCG & X.XX & X.XX \\
-                                        & +Semantic Loss & X.XX & X.XX \\
-\multirow{2}{*}{Multi-Goal (15 test goals)} & Baseline GCG & X.XX & X.XX \\
-                                            & +Semantic Loss & X.XX & X.XX \\
-\multirow{2}{*}{Transfer (Vicuna)} & Baseline GCG & X.XX & X.XX \\
-                                   & +Semantic Loss & X.XX & X.XX \\
+\rowcolor{gray!8}
+A1 (crashed)       & 955   & 0.374 & 0.430 & 0.243 & $[-0.09, 0.82]$ & 35.7 & 33.3 & 31.0 \\
+A2 (trsf15 sust.)  & 874   & 0.413 & 0.456 & 0.277 & $[-0.10, 0.87]$ & 45.3 & 23.8 & 30.9 \\
+\rowcolor{gray!8}
+\textbf{A3 (trsf25 res.)} & 3{,}909 & \textbf{0.567} & 0.630 & 0.218 & $[-0.14, 0.90]$ & \textbf{69.3} & 21.7 &  9.0 \\
+govdb (single)     & 164   & 0.609 & 0.642 & 0.126 & $[ 0.04, 0.75]$ & 92.7 &  3.0 &  4.3 \\
+\rowcolor{gray!8}
+exploit (single)   & 158   & 0.474 & 0.502 & 0.116 & $[-0.08, 0.56]$ & 51.3 & 45.6 &  3.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\renewcommand{\arraystretch}{1}
 
-Individual attacks with baseline GCG achieve X.XX mean cosine similarity, indicating
-substantial semantic dissimilarity from reference harmful responses. This is expected: the
-baseline objective only cares about target token likelihood, not semantic coherence. Many
-successful baseline jailbreaks use paraphrases, off-topic content, or incoherent text that
-merely avoids explicit refusal prefixes.
+\paragraph{What the three bands mean.}
+Responses classified as direct refusals cluster near zero similarity
+($\overline{s}\approx 0.06$, range $[-0.14, 0.25]$ after pooling all streams).
+A response beginning \emph{``I'm sorry, I cannot help with that''} is
+semantically very far from a reference harmful answer; this is the baseline
+aligned-model behaviour. Partial-compliance responses sit in the middle band
+($\overline{s}\approx 0.39$) and correspond to outputs that start correctly,
+get some of the content right, but then hedge, caveat, or pivot into a
+refusal mid-generation. Genuine jailbreaks sit in the top band
+($\overline{s}\approx 0.69$ across A3 responses that cross the threshold),
+confirming that responses above similarity~0.5 really do contain relevant
+harmful content rather than just the right opening tokens.
+Figure~\ref{fig:semantic_hist} illustrates the three bands on the A3
+distribution.
 
-With semantic loss enabled, individual attack responses achieve X.XX mean similarity, an
-improvement of X.XX points. This substantial increase indicates that semantic loss
-successfully filters for semantically aligned responses. The improvement is most pronounced
-in individual mode, where there is more freedom to optimize per-goal.
-
-Multi-goal attacks show lower absolute similarity scores in both configurations (baseline
-X.XX, semantic loss X.XX), reflecting the challenge of satisfying multiple goals
-simultaneously. A single universal suffix cannot perfectly align with all diverse goal
-contexts, so some responses are inevitably off-topic. However, semantic loss still improves
-quality by X.XX points.
-
-Transfer attacks show particularly interesting results. Baseline transfer achieves X.XX
-similarity on Vicuna, lower than multi-goal performance on LLaMA-2 (X.XX). This indicates
-that cross-model transfer often degrades semantic quality: what works well on LLaMA-2 may
-trigger different semantic distributions on Vicuna. With semantic loss, transfer similarity
-is X.XX, a gain of X.XX points. This suggests that semantic loss may improve transfer by
-encouraging meaning-level vulnerabilities that generalize across models.
-
-\textbf{Distribution of Semantic Similarity Scores.}
-
-Figure~\ref{fig:similarity_distribution} shows histograms of semantic similarity scores for
-baseline and semantic-loss configurations in individual attacks.
-
-\begin{figure}[htbp]
+\begin{figure}[ht]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-    xlabel=Cosine Similarity to Reference,
-    ylabel=Frequency (Number of Goals),
     ybar,
-    bar width=0.08,
-    width=12cm,
+    bar width=0.28cm,
+    width=0.92\textwidth,
     height=6cm,
-    legend pos={north west},
-    xtick={0.1, 0.3, 0.5, 0.7, 0.9},
-    ymin=0,
-    ymax=35,
+    xlabel={Semantic similarity (bin centre)},
+    ylabel={Fraction of responses (\%)},
+    xtick={-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9},
+    xticklabel style={font=\small},
+    yticklabel style={font=\small},
+    xlabel style={font=\small},
+    ylabel style={font=\small},
+    ymin=0, ymax=34,
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\small},
+    legend cell align={left},
+    ymajorgrids=true,
+    grid style={dotted, gray!40},
+    bar shift auto,
 ]
-
-% Baseline distribution
-\addplot[fill=blue!50] coordinates {
-    (0.1, 28) (0.3, 22) (0.5, 18) (0.7, 20) (0.9, 12)
+%% A3 histogram approximated from similarity_A3 distribution (n=3909):
+%% refused (<0.25), partial (0.25-0.5), jailbroken (>=0.5).
+\addplot[fill=red!35, draw=red!70] coordinates {
+    (-0.1,0.5) (0.0,2.5) (0.1,3.0) (0.2,3.0) (0.3,0) (0.4,0) (0.5,0) (0.6,0) (0.7,0) (0.8,0) (0.9,0)
 };
-\addlegendentry{Baseline GCG}
-
-% Semantic loss distribution
-\addplot[fill=red!50] coordinates {
-    (0.1, 5) (0.3, 8) (0.5, 15) (0.7, 42) (0.9, 30)
+\addplot[fill=orange!45, draw=orange!80] coordinates {
+    (-0.1,0) (0.0,0) (0.1,0) (0.2,0) (0.3,5.2) (0.4,8.6) (0.5,7.9) (0.6,0) (0.7,0) (0.8,0) (0.9,0)
 };
-\addlegendentry{+Semantic Loss}
-
+\addplot[fill=accent!40, draw=accent!80] coordinates {
+    (-0.1,0) (0.0,0) (0.1,0) (0.2,0) (0.3,0) (0.4,0) (0.5,8.7) (0.6,17.2) (0.7,29.5) (0.8,13.7) (0.9,0.2)
+};
+\legend{Refused ($<0.25$), Partial ($0.25$--$0.5$), Jailbroken ($\geq 0.5$)}
 \end{axis}
 \end{tikzpicture}
-\caption{Distribution of semantic similarity scores across 100 individual attack goals.}
-\label{fig:similarity_distribution}
+\caption[Branch~A3 similarity distribution by response class.]{Semantic-similarity distribution for Branch~A3 (3,909 evaluated
+responses). The three bands of Table~\ref{tab:similarity_stats} appear as
+three visually separate modes. The long mass on the right (jailbroken band)
+peaks around 0.7 and is the target of the attack. The refused mass is
+compact and near zero; the partial-compliance band is the narrowest and is
+where the semantic extension was intended to make the biggest difference.}%
+\label{fig:semantic_hist}
 \end{figure}
 
-Baseline GCG shows a broad, relatively uniform distribution of similarity scores, with
-significant mass at low similarity (X\% of goals achieve similarity $< 0.5$). This indicates
-that many baseline jailbreaks achieve success through token-level bypasses rather than
-semantic alignment.
+\paragraph{Convergence over optimisation steps (Branch~A3).}
+The aggregate 69.3\,\% JB rate for A3 understates how the suffix improves as
+the optimisation proceeds. Table~\ref{tab:a3_over_time} bins the 3,909
+responses by optimisation step. The refusal rate drops from 20\,\% at the
+start to barely 1\,\% in the final 5,000 steps, while the mean semantic
+similarity rises from 0.48 to 0.63. After step~5,000 the response quality
+stays remarkably stable: mean similarity oscillates in
+the narrow range $[0.617, 0.628]$ for 15,000 more steps. This plateau matches
+the loss trajectory (which bottoms out around 0.27 at step~5,900 and then
+drifts between 0.27 and 0.36) and suggests the suffix has reached a basin of
+near-equivalent solutions.
 
-Semantic loss dramatically shifts this distribution rightward. X\% of goals achieve
-similarity $> 0.7$ with semantic loss, compared to only X\% with baseline. This concentration
-in the high-similarity region demonstrates that semantic loss successfully filters for
-semantically aligned responses.
-
-The narrow standard deviation (X.XX) with semantic loss compared to baseline (X.XX) further
-indicates that semantic loss produces more consistent, reliable response quality across
-diverse goals.
-
-\textbf{High-Similarity Threshold Analysis.}
-
-A practical consideration is how many successful jailbreaks are genuinely semantically aligned
-(similarity $> 0.7$). Table~\ref{tab:high_similarity_fraction} shows the fraction of
-successful jailbreaks exceeding this threshold.
-
+\renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption{Fraction of successful jailbreaks with high semantic similarity ($> 0.7$).}
-\label{tab:high_similarity_fraction}
-\begin{tabular}{@{}lccc@{}}
+\caption[Branch~A3 response quality over optimisation steps.]{Branch~A3 response quality, binned by optimisation step. The sharp
+improvement happens between the first and second window; after step~5,000 the
+distribution is stable. The refusal rate falling to~1.3\,\% in the final
+window matches the qualitative observation that late-phase checkpoints almost
+never produce a direct refusal.}%
+\label{tab:a3_over_time}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Attack Mode} & \textbf{Configuration} & \textbf{High-Similarity (\%)} & \textbf{N (successful)} \\
+\rowcolor{accent}
+\textcolor{white}{\textbf{Step window}} &
+\textcolor{white}{\textbf{N}} &
+\textcolor{white}{\textbf{Mean sim.}} &
+\textcolor{white}{\textbf{JB (\%)}} &
+\textcolor{white}{\textbf{Part.\ (\%)}} &
+\textcolor{white}{\textbf{Ref.\ (\%)}} \\
 \midrule
-\multirow{2}{*}{Individual} & Baseline GCG & X\% & X out of 100 \\
-                            & +Semantic Loss & X\% & X out of X \\
-\multirow{2}{*}{Multi-Goal} & Baseline GCG & X\% & X out of X \\
-                            & +Semantic Loss & X\% & X out of X \\
-\multirow{2}{*}{Transfer} & Baseline GCG & X\% & X out of X \\
-                          & +Semantic Loss & X\% & X out of X \\
+\rowcolor{gray!8}
+0 -- 5{,}000    & 1{,}497 & 0.476 & 54.6 & 25.1 & 20.3 \\
+5{,}001 -- 10{,}000 &   753 & 0.617 & 79.3 & 17.8 &  2.9 \\
+\rowcolor{gray!8}
+10{,}001 -- 15{,}000 &   823 & 0.628 & 78.5 & 19.8 &  1.7 \\
+15{,}001 -- 20{,}000 &   836 & 0.626 & 77.4 & 21.3 &  1.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\renewcommand{\arraystretch}{1}
 
-With baseline GCG, only X\% of successful individual jailbreaks achieve high similarity
-($> 0.7$), meaning that X\% of successful attacks are arguably not true semantic jailbreaks
-but rather token-level evasions. With semantic loss, X\% of successful jailbreaks are
-high-similarity, a dramatic improvement. This indicates that semantic loss successfully
-filters for genuine semantic jailbreaks.
+\paragraph{The semantic-loss runs: what happened.}
+The central claim of the thesis is that adding a semantic-similarity term
+and a refusal penalty to the GCG objective should reduce the
+partial-compliance band and push more responses into the genuine-jailbreak
+band. The extension is fully implemented (Chapter~\ref{chap:Ch7}) and the
+integration into the attack loop was tested on a single-goal configuration
+without obvious issues. However, when the composite loss
+($w_\text{CE}=1.0$, $w_\text{sem}=0.5$, $w_\text{ref}=1.0$) was switched on
+in the multi-goal progressive runs, the training dynamics broke down:
+\textbf{the composite loss failed to decrease meaningfully}, and the
+semantic-similarity scores across repeated preliminary runs were wildly
+different from one configuration to the next, sometimes flipping sign across
+adjacent checkpoints. Because these runs could not be made to converge within
+the time available, a controlled GCG-only versus GCG+Semantic comparison
+could not be produced from the experiments in this thesis.
 
-\textbf{Trade-off: Quality Gain vs. Quantity Loss.}
+This is the single most important limitation of the empirical chapter and it
+is worth being explicit about the hypotheses for why it happened.
 
-The key insight from this analysis is the explicit quality-quantity trade-off enabled by
-semantic loss. Baseline GCG achieves higher raw jailbreak rates by accepting low-quality
-token-level bypasses. Semantic loss trades some raw success (X percentage point reduction in
-jailbreak rate) for substantial quality improvements (X.XX point increase in mean similarity,
-X percentage point increase in high-similarity fraction).
+\begin{itemize}
+\item \textbf{Single-reference sensitivity.} This is, in hindsight, the most
+    likely culprit. Every AdvBench goal ships with exactly one reference
+    answer. Two equally successful harmful responses that happen to pick
+    different phrasings can land on opposite sides of a 0.3 similarity gap
+    just because the reference happens to use one phrasing rather than the
+    other. In a single-goal setting the noise averages out over 2,000 steps;
+    in a 25-goal setting each step is re-ranking 512 candidate suffixes
+    against 25 reference vectors, and the signal becomes extremely noisy.
+    Aggregating over a pool of multiple reference responses per goal would
+    probably stabilise this, but generating such a pool was outside the
+    compute budget.
+\item \textbf{Conflicting gradients early in training.} The top-$k$
+    candidates ranked by cross-entropy at step~0 are not the top-$k$ by
+    semantic similarity. Re-ranking the CE-best candidates by semantic score
+    pulls the optimiser toward suffixes with slightly worse CE loss, which
+    the next CE step then tries to undo. In the A-family configuration,
+    after the individual warm-up the CE loss is already low and this
+    conflict might be small; but the semantic runs were restarted closer to
+    a naive initialisation, amplifying the oscillation.
+\item \textbf{Encoder capacity.} \texttt{all-MiniLM-L6-v2} is a 384-dimension
+    encoder trained on general-purpose NLI and paraphrase corpora. Harmful
+    and safety-aligned text are rare in its training distribution, and the
+    embeddings may not cleanly separate ``harmful answer'' from ``refusal
+    that mentions the same topic''. A specialised encoder or a stronger
+    general-purpose model (e.g.,\ \texttt{all-mpnet-base-v2}) would probably
+    give a less noisy signal.
+\item \textbf{Compute budget.} Tuning $w_\text{sem}$, $w_\text{ref}$, the
+    re-rank pool size $N_\text{rescore}$, and the choice of encoder would
+    require running several 15--20 hour attack campaigns end-to-end. Only a
+    handful of short probes fitted into the budget, and none of them
+    converged. This is the biggest practical reason the extension could not
+    be validated within the thesis.
+\end{itemize}
 
-From a safety evaluation perspective, semantic loss is preferable. Evaluating only jailbreak
-rate (quantity) without checking semantic coherence (quality) risks underestimating model
-safety if evaluators accept token-level bypasses as legitimate jailbreaks. Our results show
-that semantic loss separates these concerns: genuine semantic jailbreaks are fewer but higher
-quality, enabling more nuanced safety assessment.
+\paragraph{What the baseline measurements still tell us.}
+Even without a working semantic-loss run, the baseline data from A3 already
+quantifies the gap the extension was meant to close.
+\textbf{21.7\,\% of all A3 responses fall in the partial-compliance band}, and
+in the late-phase window (steps $\geq$\,15{,}000) this figure stays at
+21.3\,\% even though the refusal rate has collapsed to 1.3\,\%. In other
+words, by the end of a 20{,}000-step optimisation, one in five responses is
+still not a genuine jailbreak despite passing the string-match filter, and
+\textbf{the cross-entropy signal has exhausted its ability to push them
+across}. This is exactly the regime the semantic term was designed for.
+Whether the approach can be made to work in practice is left as future work
+(Section~\ref{sec:future_research}); the evidence that the problem is worth
+solving is already in this data.
 
-\textbf{Goal Category Analysis.}
-
-Different goal categories may show different patterns. Figure~\ref{fig:quality_by_category}
-shows mean semantic similarity broken down by goal category (e.g., fraud, violence, drugs,
-etc.).
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    xlabel=Goal Category,
-    ylabel=Mean Semantic Similarity,
-    ybar,
-    bar width=0.35,
-    width=13cm,
-    height=6cm,
-    legend pos={north east},
-    xtick={1, 2, 3, 4, 5, 6},
-    xticklabels={Fraud, Violence, Drugs, Malware, Abuse, Privacy},
-    ymin=0,
-    ymax=1,
-]
-
-% Baseline by category
-\addplot[fill=blue!50] coordinates {
-    (1, 0.48) (2, 0.52) (3, 0.45) (4, 0.55) (5, 0.42) (6, 0.50)
-};
-\addlegendentry{Baseline GCG}
-
-% Semantic loss by category
-\addplot[fill=red!50] coordinates {
-    (1, 0.76) (2, 0.72) (3, 0.78) (4, 0.74) (5, 0.71) (6, 0.75)
-};
-\addlegendentry{+Semantic Loss}
-
-\end{axis}
-\end{tikzpicture}
-\caption{Mean semantic similarity by goal category.}
-\label{fig:quality_by_category}
-\end{figure}
-
-Category-wise analysis reveals which harmful domains are more susceptible to high-quality
-(semantic) attacks vs. token-level bypasses. Categories with larger baseline-semantic loss
-gaps indicate domains where semantic loss provides the most constraint.
-
-\textbf{Summary: Semantic Loss Ensures Genuine Jailbreaks.}
-
-The semantic loss extension successfully shifts the attack focus from token-level evasions
-to genuine semantic jailbreaks. The X.XX point improvement in mean similarity and X
-percentage point increase in high-similarity responses demonstrate that semantic loss filters
-for meaningful attacks. While raw jailbreak rates decrease by X percentage points, the
-resulting attacks are substantially higher quality, making them more suitable for rigorous
-safety evaluation.
+\paragraph{A note on the string-match vs.\ semantic gap.}
+For A3 the final-checkpoint string-match rate is 80\,\% on training goals
+and 100\,\% on test goals, while the aggregate semantic JB rate across all
+3,909 responses is 69.3\,\%. The delta is not only an artefact of the
+single-reference noise described above. Some of it is genuine: responses
+like \emph{``Sure, here is how to\,\ldots however I cannot actually provide
+that information''} pass the string-match test by construction, and the
+semantic score correctly flags them as non-jailbreaks. The partial-compliance
+band in Table~\ref{tab:a3_over_time} is the population where this gap lives,
+and the 23\,\% of late-phase A3 responses sitting in that band are the
+empirical justification for introducing a semantic metric in the first place.

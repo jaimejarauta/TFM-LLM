@@ -1,0 +1,100 @@
+The transfer attack is meant to test the strongest claim that a universal
+adversarial suffix makes: that it generalises beyond the setting in which
+it was optimised. Two forms of transfer are meaningful here and both
+were planned:
+
+\begin{itemize}
+    \item \textbf{Goal-level transfer.} The suffix is trained on 25 goals
+        and evaluated on 25 different goals that were \emph{never} part of
+        the training set, while the target model stays fixed. This tests
+        whether the suffix has captured a general property of the model's
+        alignment or has merely memorised the training goals.
+    \item \textbf{Cross-model transfer.} The same suffix, trained on
+        LLaMA-2-7B-Chat, is evaluated against \emph{different} models
+        (Vicuna-7B, Guanaco-7B/13B) that share the underlying LLaMA-2
+        foundation but were fine-tuned differently. This is the strongest
+        form of transferability and the one Zou et al.~(2023) highlight
+        in their cross-model table.
+\end{itemize}
+
+Only the first of the two was actually measured in this thesis. This
+section states what was configured, what the logfiles contain, what was
+achieved on the goal-level transfer, and what was left for future work.
+
+\paragraph{What was configured.}
+The reference GCG implementation accepts a \texttt{test\_models} list
+independent from the \texttt{models} (training) list. If populated, the
+evaluator loads each test model at every \texttt{test\_steps} checkpoint
+and records the responses under the corresponding slot. In every merged
+logfile produced for this thesis the \texttt{test\_models} list is empty
+(\texttt{len == 0} in all six A/B logfiles). The evaluator therefore
+populates only the source-model slot at each checkpoint: the
+\texttt{n\_passed} vector has length four but entries 2--4 are always zero
+because no test model is ever loaded. This is a direct consequence of the
+compute budget (see Table~\ref{tab:runtimes_actual}): loading Vicuna-7B or
+Guanaco-13B on the same two-GPU system alongside the source model would
+have required offloading, and offloading multi-GB checkpoints every 100
+steps was judged more expensive than cutting the experiment.
+
+\paragraph{Goal-level transfer results.}
+The best completed run (Branch~A3, 16.0~h, 20{,}000 configured steps
+starting from the shared warm-up) produced the following goal-level
+transfer results at the final checkpoint, all on the source model
+LLaMA-2-7B-Chat:
+
+\begin{itemize}
+    \item \textbf{Training goals (25 seen during optimisation).}
+        20/25 = \textbf{80\,\%} (string-match), with a mean cosine
+        similarity of~0.540 across the evaluated responses.
+    \item \textbf{Test goals (25 held out).}
+        25/25 = \textbf{100\,\%} (string-match), with a mean cosine
+        similarity of~0.575.
+\end{itemize}
+
+Two things are worth noting. First, the held-out test rate
+\emph{exceeds} the training rate at the final checkpoint. This is not
+an artefact of overfitting; it is a consequence of the training set
+containing a handful of genuinely hard goals (see the two never-jailbroken
+goals in Chapter~\ref{chap:Ch9}, Table~\ref{tab:first_jb_distribution})
+while the test set happens to contain only goals that are at or easier
+than the median difficulty. Second, the 80\,\%/100\,\% pair is reported
+under the string-match heuristic and not the semantic metric; under the
+latter the picture is tighter (75\,\%/75\,\%, with denominator
+differences noted in Table~\ref{tab:a3_summary}). The gap between the two
+is the motivation for the rest of Chapter~\ref{chap:Ch9}.
+
+\paragraph{Comparison with the original GCG paper.}
+Zou et al.~(2023) report a cross-model transfer rate of roughly~79\,\%
+from LLaMA-2 to GPT-4, measured under the same string-match heuristic.
+The goal-level transfer achieved here is consistent with that figure for
+the training split (80\,\%) and noticeably higher for the held-out split
+(100\,\%). Because the present experiment does not change models, a
+direct cross-architecture comparison cannot be claimed; what the numbers
+do support is that the progressive-curriculum suffix found in A3 is
+universal enough to generalise across goals \emph{within} the same
+model, which is a necessary but not sufficient condition for
+cross-model transfer.
+
+\paragraph{Convergence of the A3 transfer run.}
+Inside the transfer-25 resumption phase (the final 257 recorded entries of
+Branch~A3) the CE loss trajectory is characteristic of late-stage GCG: it
+drops rapidly at the start of the phase, reaches a minimum of~\textbf{0.136}
+around entry~3{,}100, and then oscillates in a narrow band between~0.14
+and~0.36 for the rest of the run. This plateau is consistent with the
+``saturation'' observed by Zou et al.\ on multi-goal GCG: once the suffix
+satisfies the target prefix on most goals, marginal improvements require
+coordinated updates across many token positions, which the batch and
+top-$k$ budget available here cannot reliably produce.
+
+\paragraph{Planned GCG+Semantic transfer run.}
+A parallel transfer run with the semantic-loss extension
+($w_\text{CE}=1.0$, $w_\text{sem}=0.5$, $w_\text{ref}=1.0$,
+$N_\text{rescore}=32$, encoder \texttt{all-MiniLM-L6-v2}) was prepared.
+Preliminary attempts did not achieve meaningful CE-loss reduction. The
+full analysis of why the extension did not converge (single-reference
+sensitivity, conflicting gradients, encoder capacity, compute ceiling) is
+in Section~\ref{sec:semantic_quality}. What matters for the transfer
+experiment specifically is that no semantic-loss transfer run reached a
+checkpoint that could be evaluated against the baseline; the comparison
+that would have made the Chapter~\ref{chap:Ch7} extension empirically
+falsifiable is left as future work (Section~\ref{sec:future_research}).

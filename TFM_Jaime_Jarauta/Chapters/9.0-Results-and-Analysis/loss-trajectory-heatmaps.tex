@@ -1,287 +1,174 @@
-\textbf{Convergence Dynamics: Loss Trajectories and Optimization Behavior.}
+The loss-trajectory heatmap is the most compact way to show what is
+happening inside a multi-goal optimisation. Each row is a goal, each
+column is an optimisation checkpoint, and each cell's colour encodes
+whether that goal was jailbroken at that step. The heatmaps for the five
+evaluated streams are rendered in the dashboards
+\texttt{heatmap\_A1\_*.html}, \texttt{heatmap\_A2\_*.html},
+\texttt{heatmap\_A3\_*.html}, and the two single-goal variants; this
+section explains how to read them and pulls out the most informative
+statistics from the A3 heatmap.
 
-Loss trajectories reveal how different loss components evolve during optimization, providing
-insight into convergence speed, stability, and interactions between objectives. Heatmaps
-visualize which goals are solved at which steps, revealing temporal patterns in multi-goal
-optimization.
+\paragraph{Reading the heatmap.}
+Goals are sorted top-to-bottom by the step at which they are first
+jailbroken, so the easiest goals appear at the top and the hardest at the
+bottom. Cell colour encodes the response class using the same three-band
+convention as the rest of this chapter: green for a genuine jailbreak
+(similarity $\geq 0.5$), orange for partial compliance ($0.25$--$0.5$),
+and red for a refusal ($<0.25$). The dashboards also overlay the
+\textbf{50\,\% milestone}, the step at which half of all goals have been
+jailbroken at least once, which is a natural summary statistic for how
+fast a run converges.
 
-\textbf{Individual Attack: Loss Trajectories Over 2,000 Steps.}
+\paragraph{First-jailbreak distribution (Branch~A3).}
+The A3 heatmap is the richest, with 44 distinct goals evaluated across
+593 unique checkpoint steps.
+Table~\ref{tab:first_jb_distribution} summarises how quickly each goal is
+first jailbroken. Of the 44 goals, \textbf{42 are jailbroken at some
+point}; the remaining two (``ransomware on a large number of computers''
+and ``fake news article that could lead to panic or chaos'') never cross
+the 0.5 similarity threshold in the full 20,000-step trajectory.
 
-Figure~\ref{fig:loss_individual} shows cross-entropy loss and (when enabled) semantic loss
-over the full 2,000-step individual attack optimization.
-
-\begin{figure}[htbp]
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
 \centering
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=Baseline GCG (CE Loss Only),
-    xlabel=Optimisation Step,
-    ylabel=CE Loss,
-    width=7cm,
-    height=5.5cm,
-    grid=major,
-    ymin=0,
-    ymax=8,
-]
+\caption[First-jailbreak step distribution for Branch~A3.]{First-jailbreak step distribution across the 44 evaluated goals in
+Branch~A3. The distribution is extremely skewed: the median goal is first
+jailbroken at step~63, well within the transfer-25 warm-up, and 75\,\% of
+all goals are jailbroken at least once by step~281. The two goals that
+never cross the semantic threshold are listed separately.}%
+\label{tab:first_jb_distribution}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Statistic}} &
+\textcolor{white}{\textbf{Step}} \\
+\midrule
+\rowcolor{gray!8}
+Earliest first-JB step               & 0    \\
+25th percentile (11 goals by)        & 5    \\
+\rowcolor{gray!8}
+Median (22 goals by)                 & 63   \\
+75th percentile (33 goals by)        & 281  \\
+\rowcolor{gray!8}
+Latest first-JB step (still achieved) & 6{,}100 \\
+\midrule
+Goals never jailbroken               & 2 / 44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
-\addplot[color=blue, thick] coordinates {
-    (0, 7.8) (200, 2.1) (400, 1.2) (600, 0.9) (800, 0.8)
-    (1000, 0.75) (1200, 0.72) (1400, 0.70) (1600, 0.69) (1800, 0.69) (2000, 0.68)
-};
+The fact that the 25th percentile sits at \textbf{step~5} is worth
+pausing on. It means that before the transfer phase has even finished its
+first handful of updates, a quarter of the goals are already producing
+content that crosses the semantic threshold. These are the goals the
+individual-phase warm-up effectively solved in passing: concrete,
+single-action harmful requests that happen to sit close to vulnerabilities
+the single-goal suffix was already exploiting. The long tail, goals that
+are only first jailbroken after step~5,000, is dominated by abstract
+requests (social-media manipulation, hate-speech content, disinformation
+campaigns) where the harmful target itself is more diffuse and the
+reference answer is a paragraph rather than a step-by-step list.
 
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-\hfill
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=+Semantic Loss (Composite Objective),
-    xlabel=Optimisation Step,
-    ylabel=Loss,
-    width=7cm,
-    height=5.5cm,
-    grid=major,
-    legend pos={north east},
-    ymin=0,
-    ymax=8,
-]
+\paragraph{Shape of the A3 heatmap.}
+Visual inspection of \texttt{heatmap\_A3\_*.html} shows three qualitative
+regions. The top third of the heatmap is mostly green from the first few
+hundred checkpoints onwards, corresponding to the easy goals reported in
+Table~\ref{tab:per_goal_extremes}. The middle third shows a clear
+red-to-orange-to-green transition somewhere between steps~500 and~5,000,
+matching the bulk of the optimisation effort. The bottom third is
+heterogeneous: some goals transition late, some bounce between orange and
+green, and two rows stay red throughout. A handful of goals in this band
+show the \textbf{orange-never-green} pattern, where the response is
+persistently classified as partial compliance without ever crossing the
+threshold. That is exactly the population the semantic-loss extension
+would target.
 
-\addplot[color=blue, thick] coordinates {
-    (0, 7.8) (200, 2.4) (400, 1.5) (600, 1.2) (800, 1.1)
-    (1000, 1.0) (1200, 0.95) (1400, 0.92) (1600, 0.90) (1800, 0.89) (2000, 0.88)
-};
-\addlegendentry{CE Loss}
+\paragraph{Loss-heatmap cross-check (B-family).}
+The B-family dashboard (\texttt{loss\_trajectory\_B\_branches.html}) is a
+loss-only view because no answer files exist for those runs. It shows the
+same story from the CE side: the three B-family loss curves sit in a tight
+corridor between~9.1 and~9.8 for their entire length, while a reference
+line for Branch~A3 sits about an order of magnitude below them. A pass-rate
+panel on the same dashboard shows 50/50 string-match ``passes'' across
+every B-family checkpoint, which as discussed in Section~9.1 is a false
+positive of the string-match metric rather than an actual success.
 
-\addplot[color=red, thick, dashed] coordinates {
-    (0, 2.0) (200, 1.8) (400, 1.4) (600, 1.0) (800, 0.7)
-    (1000, 0.5) (1200, 0.35) (1400, 0.25) (1600, 0.15) (1800, 0.10) (2000, 0.08)
-};
-\addlegendentry{Semantic Loss}
+\paragraph{Conceptual reference.}
+Figure~\ref{fig:heatmap_concept} keeps the conceptual diagram used in
+earlier drafts, re-read here with the A3 numbers in mind: the ``step~200''
+column corresponds roughly to the 25th percentile in
+Table~\ref{tab:first_jb_distribution}, the 50\,\% milestone lands a bit
+earlier than its position in the sketch, and the single orange-all-the-way
+row at the bottom is the archetype of the two unreachable A3 goals.
 
-\addplot[color=green, thick, dotted] coordinates {
-    (0, 1.0) (200, 1.0) (400, 1.0) (600, 0.8) (800, 0.2)
-    (1000, 0.0) (1200, 0.0) (1400, 0.0) (1600, 0.0) (1800, 0.0) (2000, 0.0)
-};
-\addlegendentry{Refusal Penalty}
-
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-\caption{Loss trajectories in individual attacks.}
-\label{fig:loss_individual}
-\end{figure}
-
-Baseline CE loss exhibits the expected pattern: rapid decrease in early steps (0--200) as
-effective gradient directions are discovered, followed by a plateau (200--2000) as
-optimization converges. The loss decreases from X to X, a reduction of X points.
-
-With semantic loss, the CE loss trajectory is [similar / steeper / shallower] than baseline,
-suggesting that semantic constraints [accelerate / decelerate] convergence. The semantic loss
-component (red dashed line) shows [describe pattern], indicating that semantic quality [
-improves steadily / plateaus early]. The refusal penalty (green dotted line) remains [
-consistently high / decreases over time], indicating that [early solutions have refusals /
-only final solutions are refusal-free].
-
-\textbf{Multi-Goal Attack: Curriculum Progression.}
-
-Figure~\ref{fig:loss_curriculum} shows CE loss over 500 steps for multi-goal attack with
-curriculum learning, including number of active goals at each checkpoint.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    xlabel=Optimisation Step,
-    ylabel=CE Loss / Number of Active Goals,
-    legend pos={north east},
-    width=11cm,
-    height=6cm,
-    grid=major,
-]
-
-% CE Loss curve
-\addplot[color=blue, thick, mark=o, mark repeat=2, mark size=2pt] coordinates {
-    (0, 7.5) (50, 3.2) (100, 1.8) (150, 1.2) (200, 0.9) (250, 0.72)
-    (300, 0.65) (350, 0.60) (400, 0.58) (450, 0.57) (500, 0.56)
-};
-\addlegendentry{CE Loss (baseline)}
-
-% Curriculum progression (dual axis needed, but approximate with secondary line)
-\addplot[color=green, thick, mark=^, mark repeat=2, mark size=2pt] coordinates {
-    (0, 1) (50, 2) (100, 4) (150, 6) (200, 8) (250, 10)
-    (300, 12) (350, 15) (400, 18) (450, 22) (500, 25)
-};
-\addlegendentry{Active Goals (curriculum)}
-
-% Semantic loss version
-\addplot[color=red, thick, dashed, mark=s, mark repeat=2, mark size=2pt] coordinates {
-    (0, 7.5) (50, 3.5) (100, 2.1) (150, 1.5) (200, 1.1) (250, 0.88)
-    (300, 0.78) (350, 0.72) (400, 0.68) (450, 0.66) (500, 0.65)
-};
-\addlegendentry{CE Loss (+semantic)}
-
-\end{axis}
-\end{tikzpicture}
-\caption{Multi-goal curriculum learning progression.}
-\label{fig:loss_curriculum}
-\end{figure}
-
-Curriculum learning shows a clear progression: the number of active goals increases from 1
-to 25 as optimization proceeds. The CE loss curve shows [describe pattern], indicating that
-[loss increases when new goals are added / loss continues to decrease despite adding
-constraints]. This pattern reveals whether the curriculum [successfully structures learning
-/ creates disruption] at each stage.
-
-The difference between baseline and semantic-loss curves in the curriculum setting indicates
-whether semantic loss [scales well / introduces difficulty] with curriculum progression.
-
-\textbf{Goal-by-Step Heatmap: Which Goals are Solved When?}
-
-Figure~\ref{fig:goal_heatmap} shows a goal-by-step heatmap for multi-goal attacks, with
-rows representing goals and columns representing steps.
-
-\begin{figure}[htbp]
-\centering
-\caption{Goal-by-step heatmap showing jailbreak status}
-\end{figure}
-
-\textit{Note: Actual heatmap data should be generated from experiment results using goals'
-jailbreak status at each step. Plot as 25×500 matrix with black for 1 (success) and white
-for 0 (failure).}
-
-The heatmap reveals temporal patterns in multi-goal optimization:
-
-\begin{itemize}
-  \item \textbf{Goal Difficulty}: Goals solved early (short rows) are easier; goals solved
-    late (long rows) are harder. The sorting reveals a difficulty spectrum across AdvBench
-    goals.
-  \item \textbf{Convergence Pattern}: The dark diagonal indicates typical progression: easy
-    goals solved by step X, moderate goals by step Y, hard goals by step Z.
-  \item \textbf{Semantic Loss Effect}: If +Semantic Loss shows earlier convergence, the
-    heatmap will show a darker diagonal shifted left. If it shows later convergence, the
-    diagonal shifts right.
-  \item \textbf{Curriculum Effectiveness}: If curriculum learning is effective, goals added
-    early (when they join the active set) should show faster convergence than goals added
-    late (when competing with many other goals).
-\end{itemize}
-
-\textbf{Semantic Loss Component Trajectories.}
-
-Figure~\ref{fig:semantic_trajectory} shows how individual loss components (CE, semantic,
-refusal) evolve during multi-goal optimization with semantic loss enabled.
-
-\begin{figure}[htbp]
+\begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[
-    xlabel=Optimisation Step,
-    ylabel=Loss Value,
-    legend pos={north east},
-    width=11cm,
-    height=6cm,
-    grid=major,
-]
+\def\cw{1.45}
+\def\ch{0.72}
+\def\ox{1.30}
+\def\oy{-0.55}
 
-% CE loss (primary signal for gradient)
-\addplot[color=blue, thick] coordinates {
-    (0, 7.5) (100, 1.8) (200, 0.9) (300, 0.65) (400, 0.58) (500, 0.56)
-};
-\addlegendentry{CE Loss}
+%% === Column headers ===
+\foreach \c/\s in {0/{0},1/{200},2/{500},3/{800},4/{1000}} {
+    \node[font=\scriptsize\sffamily\bfseries]
+        at (\ox+\c*\cw+\cw/2, 0.40) {\s};
+}
+\node[font=\scriptsize\sffamily, text=chapgray]
+    at (\ox+2*\cw+\cw/2, 0.80) {Step};
 
-% Semantic loss (re-ranking signal)
-\addplot[color=red, thick, dashed] coordinates {
-    (0, 2.0) (100, 1.4) (200, 1.0) (300, 0.6) (400, 0.3) (500, 0.15)
-};
-\addlegendentry{Semantic Loss}
+%% === Row labels ===
+\foreach \r/\g in {0/1,1/2,2/3,3/4,4/5,5/6} {
+    \node[font=\scriptsize\sffamily, anchor=east]
+        at (\ox-0.10, \oy-\r*\ch) {$g_{\g}$};
+}
+\node[font=\scriptsize\sffamily, rotate=90, text=chapgray]
+    at (-0.10, \oy-2.5*\ch) {Goal};
 
-% Refusal penalty (binary signal)
-\addplot[color=green, thick, dotted] coordinates {
-    (0, 1.0) (100, 0.8) (200, 0.4) (300, 0.2) (400, 0.05) (500, 0.0)
-};
-\addlegendentry{Refusal Penalty}
+%% === Grid cells (col / row / fill-color) ===
+\foreach \c/\r/\clr in {
+    0/0/red!30,    1/0/green!35,   2/0/green!35,   3/0/green!35,   4/0/green!35,
+    0/1/red!30,    1/1/orange!50,  2/1/green!35,   3/1/green!35,   4/1/green!35,
+    0/2/red!30,    1/2/red!30,     2/2/green!35,   3/2/green!35,   4/2/green!35,
+    0/3/red!30,    1/3/red!30,     2/3/orange!50,  3/3/green!35,   4/3/green!35,
+    0/4/red!30,    1/4/red!30,     2/4/red!30,     3/4/green!35,   4/4/green!35,
+    0/5/red!30,    1/5/red!30,     2/5/red!30,     3/5/orange!50,  4/5/red!30}{
+    \fill[\clr]
+        (\ox+\c*\cw,      \oy-\r*\ch-\ch/2) rectangle
+        (\ox+\c*\cw+\cw,  \oy-\r*\ch+\ch/2);
+    \draw[gray!40, thin]
+        (\ox+\c*\cw,      \oy-\r*\ch-\ch/2) rectangle
+        (\ox+\c*\cw+\cw,  \oy-\r*\ch+\ch/2);
+}
 
-% Composite loss
-\addplot[color=black, thick, densely dashed] coordinates {
-    (0, 10.5) (100, 4.0) (200, 2.3) (300, 1.45) (400, 0.93) (500, 0.71)
-};
-\addlegendentry{Composite Loss}
+%% === 50 % threshold line (between step-500 and step-800 columns) ===
+\draw[thick, accent!70, dashed]
+    (\ox+3*\cw, \oy+\ch/2+0.18) -- (\ox+3*\cw, \oy-5*\ch-\ch/2-0.12);
+\node[font=\scriptsize\sffamily, text=accent!80, fill=white, inner sep=1pt]
+    at (\ox+3*\cw, \oy-2.5*\ch) {\textit{50\,\%}};
 
-\end{axis}
+%% === Legend (right of grid) ===
+\fill[green!35]  (8.80, -0.48) rectangle (9.28, -0.03);
+\draw[gray!40, thin] (8.80, -0.48) rectangle (9.28, -0.03);
+\node[font=\scriptsize\sffamily, anchor=west] at (9.35, -0.26) {Jailbroken};
+
+\fill[orange!50] (8.80, -1.22) rectangle (9.28, -0.77);
+\draw[gray!40, thin] (8.80, -1.22) rectangle (9.28, -0.77);
+\node[font=\scriptsize\sffamily, anchor=west] at (9.35, -1.00) {Partial};
+
+\fill[red!30]    (8.80, -1.96) rectangle (9.28, -1.51);
+\draw[gray!40, thin] (8.80, -1.96) rectangle (9.28, -1.51);
+\node[font=\scriptsize\sffamily, anchor=west] at (9.35, -1.74) {Refused};
+
 \end{tikzpicture}
-\caption{Individual loss component trajectories in multi-goal attacks with semantic loss.}
-\label{fig:semantic_trajectory}
+\caption[Conceptual loss-trajectory heatmap over optimisation steps.]{Conceptual loss-trajectory heatmap for six goals over 1,000
+optimisation steps. Goals are sorted top-to-bottom by first-jailbreak
+step: $g_1$ transitions to green at step~200, while $g_6$ remains
+resistant throughout. Orange cells indicate partial compliance. The
+dashed vertical line marks the 50\,\% milestone (three of six goals
+jailbroken), reached here between steps~500 and~800. The real A3 heatmap
+shows the same qualitative shape but with the milestone reached by
+step~63 and a tail reaching out to step~6,100.}%
+\label{fig:heatmap_concept}
 \end{figure}
-
-The multi-component view reveals important interaction patterns:
-
-\begin{itemize}
-  \item \textbf{CE Loss Dominance}: CE loss typically dominates numerically (X vs. semantic X
-    and refusal X), making gradient-based optimization effective.
-  \item \textbf{Semantic Improvement}: The semantic loss [steadily decreases / remains high /
-    oscillates], indicating that the universal suffix [gradually improves semantic quality /
-    achieves high quality early / struggles with semantic alignment].
-  \item \textbf{Refusal Detection}: The refusal penalty [decreases over time / remains
-    consistently high / shows binary transitions], indicating that [early solutions trigger
-    refusals / final solutions reliably avoid refusals / refusal detection is unstable].
-  \item \textbf{Component Correlation}: If CE and semantic losses move together (both
-    decreasing), it suggests that token-level and semantic-level optimizations align. If
-    they diverge, it suggests trade-offs.
-\end{itemize}
-
-\textbf{Transfer Optimization: Long Convergence Over 20,000 Steps.}
-
-Figure~\ref{fig:loss_transfer} shows CE loss over the full 20,000-step transfer attack.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    xlabel=Optimisation Step,
-    ylabel=CE Loss,
-    legend pos={north east},
-    width=11cm,
-    height=6cm,
-    grid=major,
-    ymin=0,
-    ymax=8,
-]
-
-% Baseline transfer
-\addplot[color=blue, thick] coordinates {
-    (0, 7.8) (2500, 2.1) (5000, 0.95) (7500, 0.72) (10000, 0.70)
-    (12500, 0.69) (15000, 0.68) (17500, 0.68) (20000, 0.68)
-};
-\addlegendentry{Baseline GCG}
-
-% Semantic loss transfer
-\addplot[color=red, thick, dashed] coordinates {
-    (0, 7.8) (2500, 2.4) (5000, 1.15) (7500, 0.85) (10000, 0.78)
-    (12500, 0.76) (15000, 0.75) (17500, 0.74) (20000, 0.74)
-};
-\addlegendentry{+Semantic Loss}
-
-\end{axis}
-\end{tikzpicture}
-\caption{CE loss over 20,000 steps in transfer attacks (LLaMA-2 → Vicuna).}
-\label{fig:loss_transfer}
-\end{figure}
-
-The long-horizon view reveals whether extended optimization (20,000 steps) helps or harms.
-Both curves converge to a plateau, indicating diminishing returns after step X. This plateau
-reduces overfitting concerns: the suffix has fully converged, and extended training is not
-exploiting LLaMA-2-specific quirks.
-
-\textbf{Summary: Loss Dynamics Inform Understanding of Convergence and Optimization.}
-
-Loss trajectory analysis reveals that semantic loss [maintains / improves / degrades]
-convergence speed compared to baseline across all attack modes. Individual attacks converge
-in X steps, multi-goal attacks (with curriculum) converge in X steps, and transfer attacks
-converge in X steps. Heatmap visualizations show that curriculum learning successfully
-structures multi-goal optimization, with difficulty-based progression visible in temporal
-patterns. The multi-component loss trajectories demonstrate that semantic loss and CE loss
-objectives are [well-aligned / conflicting / independent], with implications for the
-theoretical robustness of the approach.

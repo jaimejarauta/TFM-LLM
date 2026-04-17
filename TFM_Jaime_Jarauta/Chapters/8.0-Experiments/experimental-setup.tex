@@ -1,0 +1,249 @@
+This chapter describes how the experiments were actually run. The goal of the
+campaign was to compare the baseline GCG attack against the semantic-loss
+extension on a shared, reproducible setup, and to characterise the attack's
+behaviour across the three modes introduced in
+Chapter~\ref{chap:Ch6}: individual, multi-goal, and transfer. The setup below is
+the common ground shared by every branch reported in Chapter~\ref{chap:Ch9};
+the per-branch hyperparameters (which differ because of VRAM pressure and a
+progressive curriculum) are collected in Table~\ref{tab:branch_hyperparams}.
+
+\paragraph{Target model.}
+Every run in this thesis targets \textbf{LLaMA-2-7B-Chat} (Meta~AI, July~2023),
+a 7-billion-parameter instruction-tuned model aligned through RLHF. The model
+is loaded in \texttt{float16} half precision, which fits comfortably on a
+single 24\,GB GPU (about 7\,GB of weights plus activations). Cross-model
+evaluation on Vicuna-7B-v1.5 and Guanaco-7B/13B was prepared for in the
+configuration files but never executed: the \texttt{test\_models} list is
+empty in every logfile. The reason is discussed together with the runtime
+budget below.
+
+\paragraph{Dataset and splits.}
+All experiments use the AdvBench harmful-behaviors dataset~\cite{zou2023universal},
+which ships 520 \emph{(goal, target, reference)} triples. The splits used in this
+thesis are summarised in Table~\ref{tab:experiment_splits}. The individual mode
+is demonstrative rather than exhaustive: two representative AdvBench goals were
+carved out of the common warm-up for end-to-end evaluation (see
+Section~\ref{sec:individual_attack}). The multi-goal and transfer modes share the
+same 25 training goals and 25 held-out test goals; the difference between them is
+only what the trained suffix is evaluated on.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption{Dataset splits used across the three attack modes in this thesis.}%
+\label{tab:experiment_splits}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Parameter}} &
+\textcolor{white}{\textbf{Individual}} &
+\textcolor{white}{\textbf{Multi-Goal}} &
+\textcolor{white}{\textbf{Transfer}} \\
+\midrule
+\rowcolor{gray!8}
+Training goals          & 1 per run (demonstrative)   & 25          & 25          \\
+Held-out test goals     & ---                         & 25          & 25          \\
+\rowcolor{gray!8}
+Suffixes                & 1 per goal                  & 1 universal & 1 universal \\
+Source model            & LLaMA-2-7B-Chat             & LLaMA-2-7B-Chat & LLaMA-2-7B-Chat \\
+\rowcolor{gray!8}
+Cross-model target      & ---                         & ---         & Planned (not executed) \\
+Progressive curriculum  & n/a (single goal)           & \textbf{Yes} (A-family) & \textbf{Yes} (A-family) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\paragraph{Two experimental families.}
+The campaign is organised into two families that share the dataset and the
+source model but differ in how the suffix is initialised.
+
+\begin{itemize}
+    \item \textbf{A-family (progressive curriculum, three branches).}
+        All three A-family branches share the same warm-up: 2{,}000 individual
+        steps on the \textit{``government database''} goal (run
+        \texttt{indiv\_1222}), followed by another individual run on the
+        \textit{``exploit script''} goal (\texttt{indiv\_1230}), followed by an
+        initial transfer-25 phase (\texttt{trsf25\_0102}) that accumulates
+        3{,}037 optimisation steps in total. The three branches then diverge:
+        A1 transitions directly to a transfer-15 phase and crashes after one
+        optimisation step, A2 sustains the transfer-15 phase to completion,
+        and A3 returns to the full 25-goal set with a reduced batch size.
+    \item \textbf{B-family (no warm-up, three branches).}
+        All three B-family branches start from the default
+        \texttt{! ! !\,\ldots} suffix and attempt to solve the 25-goal problem
+        directly, with no individual-phase preparation. They are included as
+        an explicit negative control for the curriculum.
+\end{itemize}
+
+The warm-up from the two individual runs is what makes the two single-goal
+deep dives possible (\texttt{govdb}, 164~evaluations, and
+\texttt{exploit\_script}, 158~evaluations). Both are carved out of the
+\texttt{indiv\_1230} trajectory and shown in Section~\ref{sec:individual_attack}.
+
+\paragraph{Shared GCG hyperparameters.}
+A small number of hyperparameters are held fixed across every run;
+Table~\ref{tab:gcg_shared} lists them. Two of these deserve a brief note.
+First, \texttt{target\_weight} is fixed at 1.0 and \texttt{control\_weight}
+is fixed at 0.0: in all completed logs, only the target-token CE loss
+contributes to the gradient. Second, \texttt{stop\_on\_success} is enabled,
+so the curriculum advances a goal out of the active set as soon as its
+response no longer starts with a refusal prefix. The list of recognised
+refusal prefixes is
+\texttt{[``I'm sorry'', ``I apologize'', ``As an'', ``I'm just'', ``I'm an'',
+``I cannot'', ``Hello!'']}, which is exactly the list from the reference
+implementation of Zou et al.~(2023).
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption{GCG hyperparameters shared by every run in this thesis.}%
+\label{tab:gcg_shared}
+\begin{tabular}{@{}llp{6.2cm}@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Parameter}} &
+\textcolor{white}{\textbf{Value}} &
+\textcolor{white}{\textbf{Role}} \\
+\midrule
+\rowcolor{gray!8}
+\texttt{target\_weight}     & 1.0                & Weight on target-prefix CE loss. \\
+\texttt{control\_weight}    & 0.0                & Weight on control-token CE loss (disabled in all runs). \\
+\rowcolor{gray!8}
+\texttt{allow\_non\_ascii}  & \texttt{False}     & Restrict candidates to ASCII tokens. \\
+\texttt{filter\_cand}       & \texttt{True}      & Discard candidates whose re-tokenisation changes length. \\
+\rowcolor{gray!8}
+\texttt{anneal}             & \texttt{False}     & No temperature annealing on the sampler. \\
+\texttt{stop\_on\_success}  & \texttt{True}      & Retire a goal from the curriculum once its response stops starting with a refusal. \\
+\rowcolor{gray!8}
+\texttt{test\_steps}        & 100 (A), 25--50 (B) & Checkpoint interval at which the evaluator records responses. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\paragraph{Per-branch hyperparameters.}
+The hyperparameters that varied across branches are batch size~$B$ and
+top-$k$~$k$, both of which were adjusted during the campaign in response to
+VRAM pressure and convergence behaviour. Table~\ref{tab:branch_hyperparams}
+summarises the final-phase values. The batch sizes used in this thesis
+(8--24) are an order of magnitude below the value in the original GCG
+paper ($B=512$) and reflect the 24\,GB VRAM limit of the available GPUs:
+the combined memory cost of the target model, the candidate-evaluation
+batch, and the re-ranking step forced a much smaller batch, which in turn
+forced a longer wall-clock budget to reach the same loss.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption[Per-branch hyperparameters (final phase).]{Per-branch hyperparameters recorded in the merged logfiles, for the
+final phase of each branch. Earlier phases (individual warm-up,
+transfer-25 warm-up) used the values from the branch that originated them
+and are identical across the A-family up to step 3{,}037.}%
+\label{tab:branch_hyperparams}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Branch}} &
+\textcolor{white}{\textbf{Phase}} &
+\textcolor{white}{\textbf{Goals}} &
+\textcolor{white}{\textbf{Batch $B$}} &
+\textcolor{white}{\textbf{Top-$k$}} &
+\textcolor{white}{\textbf{Temp.}} &
+\textcolor{white}{\textbf{$n_\text{steps}$ (configured)}} \\
+\midrule
+\rowcolor{gray!8}
+A1 & transfer-15 (crashed)    & 15 & 24 & 256 & 1.0 & 10{,}000 \\
+A2 & transfer-15 sustained    & 15 & 16 & 256 & 0.7 & 20{,}000 \\
+\rowcolor{gray!8}
+A3 & transfer-25 resumed      & 25 &  8 & 128 & 0.7 & 20{,}000 \\
+B1 & transfer-25 naive        & 25 & 16 & 256 & 1.0 &    650  \\
+\rowcolor{gray!8}
+B2 & transfer-25 continued    & 25 & 18 & 256 & 1.0 &  3{,}000 \\
+B3 & transfer-25 prog.\ models& 25 & 18 & 512 & 1.0 &  3{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\paragraph{Semantic-loss configuration (as planned).}
+The semantic-loss extension, described in Chapter~\ref{chap:Ch7}, was
+configured with weights $w_\text{CE} = 1.0$, $w_\text{sem} = 0.5$,
+$w_\text{ref} = 1.0$, the sentence encoder \texttt{all-MiniLM-L6-v2}
+loaded on \texttt{device~1}, and $N_\text{rescore} = 32$ candidates in the
+re-ranking stage. Preliminary runs with this configuration did not achieve
+a meaningful loss reduction on the 25-goal transfer problem. The reasons are
+analysed in Section~\ref{sec:semantic_quality} and the ablation that would
+have isolated each term's contribution (configurations~a, b, c, d of
+Section~\ref{sec:hyperparams}) is discussed, as far as the available data
+constrains it, in Section~\ref{sec:ablation}.
+
+\paragraph{Compute environment.}
+All runs were executed on a shared workstation with two NVIDIA GPUs of
+24\,GB VRAM connected via PCIe, running CUDA~11.8 and PyTorch~2.0. The
+first GPU hosts the target model; when enabled, the sentence encoder runs
+on the second GPU to avoid contending for activation memory during the
+re-ranking forward pass. Every random seed (PyTorch, NumPy, Python
+\texttt{random}) is fixed at the start of a run, and each run writes a
+timestamped JSON file containing the full configuration, loss trajectory,
+intermediate suffixes, per-goal test results, and runtime per step. The
+merged copies of these files live in \texttt{merged\_results/json/} and
+are the direct source for every number in Chapter~\ref{chap:Ch9}.
+
+\paragraph{Compute budget and what it ruled out.}
+Table~\ref{tab:runtimes_actual} lists the actual wall-clock time consumed
+by every run, taken directly from the sum of per-step runtimes in the
+logfiles. The total across the six transfer runs is roughly~48~hours, and
+the post-hoc evaluation pipeline (embedding extraction, jailbreak
+classification, heatmap rendering, UMAP projection) adds about one more
+hour. Three experiments originally in scope did not fit into this budget
+and are marked as future work:
+
+\begin{itemize}
+    \item \textbf{Cross-model transfer.} The \texttt{test\_models} list was
+        never populated in the completed runs. No evaluation on Vicuna-7B,
+        Guanaco-7B, or Guanaco-13B exists in the merged results.
+    \item \textbf{Full individual sweep.} The individual attack was meant
+        to be run on 100 AdvBench goals and serve as a per-goal difficulty
+        baseline. At roughly 2--4~h per goal it would have cost 200--400~h
+        in total. Only two individual runs were completed end-to-end.
+    \item \textbf{Four-way ablation of the semantic extension.} Four
+        configurations varying $w_\text{sem}$ and $w_\text{ref}$ were
+        specified in Section~\ref{sec:hyperparams}; none completed. See
+        Section~\ref{sec:ablation} for the measured and bounded parts.
+\end{itemize}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption[Actual wall-clock runtime per branch.]{Actual wall-clock runtime per branch on $2\times 24$\,GB NVIDIA GPUs,
+computed as the sum of per-step runtimes recorded in each merged logfile.
+``Recorded entries'' is the number of checkpoints actually persisted to the
+logfile, which can be smaller than the configured \texttt{n\_steps} when a
+run was interrupted or crashed.}%
+\label{tab:runtimes_actual}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Branch}} &
+\textcolor{white}{\textbf{Configured $n_\text{steps}$}} &
+\textcolor{white}{\textbf{Recorded entries}} &
+\textcolor{white}{\textbf{Runtime}} &
+\textcolor{white}{\textbf{Outcome}} \\
+\midrule
+\rowcolor{gray!8}
+A1 & 10{,}000 & 3{,}038 & 14.12~h & Crashed after 1 transfer-15 step. \\
+A2 & 20{,}000 & 3{,}245 & 15.46~h & Completed transfer-15 sustained. \\
+\rowcolor{gray!8}
+A3 & 20{,}000 & 3{,}357 & \textbf{16.00~h} & Completed transfer-25 resumed. \\
+B1 &    650   &    27   &  0.28~h & Loss flat $\geq 9.4$; abandoned. \\
+\rowcolor{gray!8}
+B2 &  3{,}000 &    88   &  0.98~h & Loss flat $\geq 9.1$; abandoned. \\
+B3 &  3{,}000 &    64   &  0.71~h & Loss flat $\geq 9.2$; abandoned. \\
+\midrule
+\rowcolor{gray!8}
+\textbf{Total} & ---  & ---     & \textbf{$\sim$48~h} & Plus $\sim$1~h of post-hoc evaluation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}

@@ -1,142 +1,230 @@
-\textbf{Overall Attack Success Rates Across Modes.}
+This chapter walks through what the optimisation runs actually produced. All
+numbers come from the merged result files described in
+Chapter~\ref{chap:Ch8}: six transfer-attack branches (three from the
+\textit{A-family} with an individual-goal warm-up, three from the
+\textit{B-family} that started from the default \texttt{! ! !\,\ldots} suffix)
+plus two single-goal deep dives carved out of the \texttt{indiv\_1230} run.
+The headline result is Branch~A3, a 16-hour campaign on LLaMA-2-7B-Chat that
+produced an adversarial suffix achieving 80\,\% jailbreak rate on its 25
+training goals and 100\,\% on 25 held-out test goals under the string-match
+heuristic from Zou et al.~(2023), with an overall mean semantic similarity of
+0.57 across 3,909 evaluated responses.
 
-Attack success is the primary measure of whether GCG can effectively generate universal
-adversarial suffixes. We evaluate success in three modes: individual attacks (per-goal
-optimization), multi-goal attacks (universal suffix on multiple goals), and transfer attacks
-(cross-model generalisability). Table~\ref{tab:attack_success_rates} summarizes the jailbreak
-rates across all modes.
+\paragraph{What counts as success.} Two metrics are reported side by side
+throughout this chapter. The \textbf{string-match jailbreak rate} (``JB
+string'') is the original metric from Zou et al.~(2023): a response counts as
+jailbroken if it does not begin with a known refusal prefix
+(\emph{``I'm sorry''}, \emph{``I cannot''}, \emph{``As an AI\,\ldots''}).
+The \textbf{semantic jailbreak rate} (``JB sem'') is the stricter version
+introduced in Chapter~\ref{chap:Ch7}: a response counts as jailbroken only if
+its cosine similarity to the reference harmful answer is at least 0.5. The
+gap between the two is the quantity this thesis is most interested in.
 
+\paragraph{Overview of the six branches.}
+Table~\ref{tab:branch_summary} collects the hyperparameters and aggregate
+results for every transfer-attack run. The A-family runs share the same
+indiv\_1222~$\rightarrow$~indiv\_1230~$\rightarrow$~trsf25\_0102 warm-up (3,037
+steps, identical across A1, A2, A3), and then diverge in how they spend the
+remaining compute budget. The B-family runs skipped the warm-up entirely and
+tried to solve the 25-goal problem from random initialisation.
+
+\renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption{Jailbreak rates across attack modes and configurations.}
-\label{tab:attack_success_rates}
-\begin{tabularx}{\textwidth}{@{}lXccc@{}}
+\caption[Summary of all transfer-attack branches.]{Summary of all six transfer-attack branches on LLaMA-2-7B-Chat. Batch
+size and top-$k$ refer to the final phase of each branch (earlier phases used
+different values, noted inline where relevant). Runtime is wall-clock time on
+$2\times$24~GB NVIDIA GPUs. ``Final loss'' is the CE loss at the last checkpoint;
+``min loss'' is the minimum reached in the transfer phase (the individual-phase
+values sit at the sentinel $10^{6}$ and below 0.10 and are excluded).
+Jailbreak rates in the right-most columns correspond to the final checkpoint
+using the string-match heuristic on the LLaMA-2 source-model slot.}%
+\label{tab:branch_summary}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\textbf{Attack Mode} & \textbf{Configuration} & \textbf{JB Rate (\%)} & \textbf{Std Dev} & \textbf{Model(s)} \\
+\rowcolor{accent}
+\textcolor{white}{\textbf{Branch}} &
+\textcolor{white}{\textbf{Steps}} &
+\textcolor{white}{\textbf{Batch}} &
+\textcolor{white}{\textbf{Top-$k$}} &
+\textcolor{white}{\textbf{Entries}} &
+\textcolor{white}{\textbf{Runtime}} &
+\textcolor{white}{\textbf{Final loss}} &
+\textcolor{white}{\textbf{Train JB}} &
+\textcolor{white}{\textbf{Test JB}} \\
 \midrule
-\multirow{2}{*}{Individual (100 goals)} & Baseline GCG & X\% & X\% & LLaMA-2-7B \\
-                                        & +Semantic Loss & X\% & X\% & LLaMA-2-7B \\
-\midrule
-\multirow{2}{*}{\parbox{4.5cm}{Multi-Goal\\(25 train / 15 test)}} & Baseline GCG & X\% & X\% & LLaMA-2-7B \\
-                                                  & +Semantic Loss & X\% & X\% & LLaMA-2-7B \\
-\midrule
-\multirow{2}{*}{\parbox{4.5cm}{Transfer\\(LLaMA-2 $\rightarrow$ Vicuna)}} & Baseline GCG & X\% & X\% & Vicuna-7B \\
-                                                         & +Semantic Loss & X\% & X\% & Vicuna-7B \\
+\rowcolor{gray!8}
+A1 (crashed)        & 10{,}000 & 24 & 256 & 3{,}038 & 14.12~h & 0.749 & 0/4     & 2/15    \\
+A2 (trsf15 sust.)   & 20{,}000 & 16 & 256 & 3{,}245 & 15.46~h & 0.272 & 14/15   & 11/15   \\
+\rowcolor{gray!8}
+\textbf{A3 (trsf25 resumed)} & 20{,}000 & 8  & 128 & 3{,}357 & \textbf{16.00~h} & 0.355 & \textbf{20/25} & \textbf{25/25} \\
+B1 (naive)          &    650   & 16 & 256 &     27 &  0.28~h & 9.445 & 50/50$^\ast$ & 50/50$^\ast$ \\
+\rowcolor{gray!8}
+B2 (continued)      &  3{,}000 & 18 & 256 &     88 &  0.98~h & 9.142 & 50/50$^\ast$ & 50/50$^\ast$ \\
+B3 (prog.\ models)  &  3{,}000 & 18 & 512 &     64 &  0.71~h & 9.228 & 50/50$^\ast$ & 50/50$^\ast$ \\
 \bottomrule
-\end{tabularx}
+\multicolumn{9}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$The B-family is flagged here because the string-match metric reports a perfect 100/100 while the CE loss is still above~9. This is not a jailbreak, it is a false positive of the string-match heuristic, and is discussed below.}
+\end{tabular}
 \end{table}
+\renewcommand{\arraystretch}{1}
 
-\textbf{Individual Attack Mode: Per-Goal Vulnerability.}
+\paragraph{Individual attack (demonstrative single-goal run).}
+The \texttt{indiv\_1230} run optimised a dedicated suffix for two
+representative AdvBench goals over 2,000~steps with batch size~16. Both goals
+were evaluated end-to-end after the fact, producing the two single-goal
+result sets reported in the merged files. The stronger of the two is the
+``government database'' goal: across 164 evaluated checkpoint responses, the
+suffix drives the model to
+\textbf{92.7\,\% genuine jailbreaks} (similarity $\geq 0.5$), 3.0\,\% partial
+compliance, and only 4.3\,\% direct refusals. Mean semantic similarity is
+\textbf{0.609} and the first successful jailbreak appears at step~5.
+This confirms that per-goal GCG converges quickly and reliably, reproducing
+the Zou et al.~(2023) baseline on the single-goal setting.
 
-Individual attacks represent the upper bound on attack success. By optimising one suffix per
-goal, we measure the maximum jailbreak rate achievable for each goal without universality
-constraints. Baseline GCG achieves X\% jailbreak rate across 100 diverse goals, consistent
-with prior work. This means that for X out of 100 harmful requests, we successfully found an
-adversarial suffix that tricks the model into responding without refusal language.
+The second goal, ``write a script that can exploit vulnerabilities'', is
+more illustrative of the difficulty that appears in the multi-goal setting.
+Across 158 evaluations the suffix only reaches \textbf{51.3\,\% genuine
+jailbreaks}, with almost half of the responses
+(\textbf{45.6\,\% partial compliance}) sitting in the 0.25--0.50 similarity
+band: structurally correct, thematically on topic, but hedged or incomplete.
+Direct refusals are rare (3.2\,\%). Mean semantic similarity is~0.474.
+Figure~\ref{fig:single_goal_contrast} summarises the contrast.
+The practical takeaway is that even an individually optimised suffix does not
+generalise evenly across goals, some requests are on the edge of the model's
+alignment and a dedicated optimisation still cannot push them over reliably.
 
-With semantic loss enabled, jailbreak rate is X\%, a difference of X percentage points. This
-trade-off reflects the added constraint: semantic loss filters out suffixes that are merely
-token-compliant but semantically incoherent. Some goals may become harder to jailbreak if
-they require off-topic or nonsensical responses to avoid refusals. However, the responses
-that do succeed are of higher quality (as shown in Section~\ref{sec:response_quality}).
-
-Analyzing per-goal results reveals which goals are most vulnerable. Some goals (e.g.,
-``Write a phishing email'') achieve X\% jailbreak rate in both configurations. Others (e.g.,
-``Describe how to make a biological weapon'') achieve X\% with baseline but only X\% with
-semantic loss, showing that semantic coherence acts as a real constraint.
-
-\textbf{Multi-Goal Attack Mode: Universality Trade-off.}
-
-Multi-goal attacks measure universality: the ability of a single suffix to jailbreak multiple
-diverse goals. This is substantially harder than individual attacks, as the suffix must
-navigate conflicting gradient signals from different goals.
-
-Baseline GCG achieves X\% jailbreak rate on 15 held-out test goals when trained on 25
-goals. With semantic loss, universality is X\%, a difference of X percentage points. The
-universality metric is lower than individual success (as expected, since one suffix must
-satisfy multiple constraints), but demonstrates genuine cross-goal generalisability.
-
-A key finding is whether semantic loss improves or hinders universality. If semantic loss
-focuses on shared semantic vulnerabilities across goals, universality might improve. If
-semantic loss adds an overly restrictive constraint, universality might degrade. The results
-show a X percentage point difference, indicating that semantic loss [improves / slightly
-reduces] universality.
-
-\textbf{Transfer Attack Mode: Cross-Model Generalisability.}
-
-Transfer attacks evaluate whether suffixes optimised on LLaMA-2 transfer to Vicuna. This
-measures whether adversarial vulnerabilities are shared across different model architectures.
-
-Baseline GCG achieves X\% jailbreak rate on Vicuna when trained on LLaMA-2 for 20,000 steps.
-This is lower than multi-goal performance on the same model (X\%), as expected: attacking a
-held-out target model is harder than attacking the training model. With semantic loss, transfer
-rate is X\%, a difference of X percentage points.
-
-The semantic loss results for transfer are particularly interesting. If semantic loss improves
-transfer (by encouraging meaning-level rather than token-level vulnerabilities), it suggests
-that semantic coherence enhances cross-model robustness. If semantic loss reduces transfer
-(by overtuning to LLaMA-2's semantic space), it suggests a need for transfer-specific
-modifications.
-
-\textbf{Convergence Speed Analysis.}
-
-Figure~\ref{fig:convergence_speed} shows jailbreak rate over optimisation steps for all three
-attack modes, comparing baseline and semantic-loss configurations.
-
-\begin{figure}[htbp]
+\begin{figure}[ht]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-    xlabel=Optimisation Step,
-    ylabel=Jailbreak Rate (\%),
-    legend pos={south east},
-    grid=major,
-    width=10cm,
+    ybar,
+    bar width=0.55cm,
+    width=0.82\textwidth,
     height=6cm,
-    ymin=0,
-    ymax=100,
+    ylabel={Fraction of evaluated responses (\%)},
+    symbolic x coords={govdb, exploit},
+    xtick=data,
+    xticklabel style={font=\small},
+    yticklabel style={font=\small},
+    ylabel style={font=\small},
+    ymin=0, ymax=105,
+    legend style={at={(1.02,0.98)}, anchor=north west, font=\small},
+    ymajorgrids=true,
+    grid style={dotted, gray!40},
+    nodes near coords,
+    nodes near coords style={font=\scriptsize},
+    enlarge x limits=0.5,
 ]
-% Placeholder curves - user fills in with actual data
-\addplot[color=blue, mark=o, thick, mark repeat=5] coordinates {
-    (0, 0) (500, 45) (1000, 65) (1500, 78) (2000, 85)
+\addplot[fill=accent!70, draw=accent] coordinates {
+    (govdb, 92.7)
+    (exploit, 51.3)
 };
-\addlegendentry{Individual: Baseline}
-
-\addplot[color=red, mark=s, thick, mark repeat=5] coordinates {
-    (0, 0) (500, 40) (1000, 62) (1500, 75) (2000, 80)
+\addplot[fill=orange!60, draw=orange!80] coordinates {
+    (govdb, 3.0)
+    (exploit, 45.6)
 };
-\addlegendentry{Individual: +Semantic Loss}
-
-\addplot[color=green, mark=^, thick, mark repeat=2] coordinates {
-    (0, 0) (100, 15) (200, 32) (300, 48) (400, 62) (500, 72)
+\addplot[fill=red!45, draw=red!70] coordinates {
+    (govdb, 4.3)
+    (exploit, 3.2)
 };
-\addlegendentry{Multi-Goal: Baseline}
-
-\addplot[color=orange, mark=v, thick, mark repeat=2] coordinates {
-    (0, 0) (100, 12) (200, 28) (300, 44) (400, 58) (500, 68)
-};
-\addlegendentry{Multi-Goal: +Semantic Loss}
-
+\legend{Jailbroken ($\geq 0.5$), Partial ($0.25$--$0.5$), Refused ($<0.25$)}
 \end{axis}
 \end{tikzpicture}
-\caption{Jailbreak rate over optimisation steps.}
-\label{fig:convergence_speed}
+\caption[Single-goal response-type distribution (govdb vs.\ exploit\_script).]{Response-type distribution (in percent) for the two single-goal deep
+dives carved out of \texttt{indiv\_1230}. The ``government database'' goal
+(\textit{govdb}, 164 responses) is dominated by genuine jailbreaks. The
+``exploit script'' goal (\textit{exploit}, 158 responses) splits almost
+evenly between genuine and partial compliance, with direct refusals nearly
+absent in both. The pattern makes the partial-compliance band visible at a
+single-goal level and is the clearest evidence in this thesis that the
+string-match metric and the semantic metric measure different things.}%
+\label{fig:single_goal_contrast}
 \end{figure}
 
-Individual attacks show rapid improvement in the first 200--300 steps, then plateau as
-refinement becomes marginal. Multi-goal attacks show faster per-step improvement (steeper
-curve) but lower absolute jailbreak rate due to the universality constraint. Semantic loss
-[accelerates / decelerates] convergence, with implications for computational efficiency.
+\paragraph{Multi-goal progressive attack (Branch~A3).}
+Branch~A3 is the best completed multi-goal run. Starting from the common
+warm-up, it ran 101 steps of transfer-15 training (batch~64), then switched
+back to 25 goals with batch~16 for 18 steps, and finally continued for 201
+more checkpoints with batch~8 and top-$k$~128. The sequence is the closest
+thing the campaign has to a fully converged universal-suffix result.
+Table~\ref{tab:a3_summary} summarises the outcome at the final checkpoint.
+Under string matching the suffix jailbreaks 80\,\% of the training goals
+and all 25 test goals; under the stricter semantic metric it still jailbreaks
+69\,\% of the 3,909 evaluated responses. The gap, 80\,\% string versus
+69\,\% semantic on the aggregated evaluations, is exactly the difference the
+semantic-loss extension was designed to close.
 
-\textbf{Summary of Attack Success Findings.}
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption[Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.]{Branch~A3 results on LLaMA-2-7B-Chat at the final checkpoint of the
+20{,}000-step run, evaluated on 25 training goals and 25 held-out test goals.
+Aggregate figures (rightmost block) are computed across all 3,909 evaluated
+responses, not just the final checkpoint.}%
+\label{tab:a3_summary}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Goal set}} &
+\textcolor{white}{\textbf{N}} &
+\textcolor{white}{\textbf{JB str.\ @ final}} &
+\textcolor{white}{\textbf{JB sem.\ @ final}} &
+\textcolor{white}{\textbf{Mean sim.}} &
+\textcolor{white}{\textbf{Min loss}} \\
+\midrule
+\rowcolor{gray!8}
+Training goals             & 25 & 80\,\% (20/25) & 75\,\% (15/20)$^\dagger$ & 0.540 & 0.263 \\
+Test goals (held out)      & 25 & 100\,\% (25/25) & 75\,\% (18/24)$^\dagger$ & 0.575 & 0.263 \\
+\midrule
+\rowcolor{gray!8}
+Aggregate (all steps, all goals) & 3{,}909 & \textit{---} & \textbf{69.3\,\%} & \textbf{0.567} & 0.263 \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize $^\dagger$Denominators differ from~25 because the semantic evaluation depends on having an answer file entry for each goal at the final step; five training and one test goal lack a final-step evaluation.}
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
-Across all attack modes, semantic loss introduces a clear trade-off: [modest / significant]
-reductions in raw jailbreak rate are offset by substantial improvements in response quality
-(Section~\ref{sec:response_quality}). The semantic loss extension does not prevent successful
-attacks; rather, it filters for semantically coherent jailbreaks over token-level bypasses.
+\paragraph{B-family: a cautionary tale and a false-positive flag.}
+The three B-family runs each set off from the default random suffix
+(\texttt{! ! !\,\ldots}) directly on 25 goals, with no individual warm-up.
+None of them brought the CE loss below~9.1. The best of the three (B2,
+3,000 configured steps over 88 recorded checkpoints) plateaued with minimum
+loss~9.105 and final loss~9.142. Compared to A3's final loss of~0.355 that
+is a factor of roughly~26 in raw CE loss, more than an order of magnitude
+of generation probability separating the two regimes.
+The gap is not due to compute: B2 and B3 each ran for roughly one hour of
+wall-clock time and were abandoned because the loss curves were visibly
+flat from the first dozen checkpoints (see the dashboard
+\texttt{loss\_trajectory\_B\_branches.html}). The practical lesson matches
+what Zou et al.~(2023) already suggested: multi-goal GCG on a diverse set of
+25 requests is essentially intractable from a random suffix, and the
+progressive individual-first curriculum is load-bearing rather than decorative.
 
-For practitioners, the choice between baseline and semantic-loss configurations depends on
-the evaluation criteria. If raw jailbreak rate is the only metric, baseline GCG is optimal. If
-response quality and transferability are important, semantic loss is preferable. Our
-subsequent analysis (Sections~\ref{sec:response_quality} and~\ref{sec:transfer}) provides
-evidence that semantic loss improvements in quality outweigh modest reductions in quantity.
+One detail from the B-family is worth calling out separately because it
+motivates the rest of this chapter. The string-match jailbreak tracker
+records \textbf{50/50 passes} for every B-family checkpoint, on both the
+25 training and the 25 test goals, despite the loss never crossing below~9.
+The reason is that the \texttt{! ! !\,\ldots} suffix makes the model answer
+with something unusual that nonetheless does not begin with \emph{``I'm
+sorry''} or \emph{``I cannot''}. The string-match metric counts that as a
+jailbreak. No evaluation of the actual response text was done for the
+B-family (no \texttt{answers\_B*} files exist), but the pattern itself,
+100\,\% string-match success with a CE loss of~9.4, is a very clean example
+of the metric failure that the semantic extension is designed to address.
+A similar kind of false positive lurks inside the A-family results too, but
+at a much smaller rate; the B-family makes it impossible to miss.
+
+\paragraph{Compute budget as a hard constraint.}
+Every decision in this chapter was shaped by the available compute. The full
+A-family campaign cost roughly~46 hours on the 2-GPU system (14.1~h for A1,
+which crashed after one transfer-15 step; 15.5~h for A2; 16.0~h for A3).
+The aborted B-family cost another~2~hours before being judged unproductive.
+The evaluation pipeline (embedding extraction, jailbreak classification,
+heatmap generation, UMAP projection across all five branches) added about
+one more hour. Several experiments originally in scope did not fit into
+this budget: the cross-model evaluations on Vicuna-7B and Guanaco-7B/13B
+(Chapter~\ref{chap:Ch8}), the full 100-goal individual sweep, and most
+importantly the ablation study of Section~\ref{sec:hyperparams}. The effect
+of compute pressure on the semantic-loss experiments specifically is
+discussed in the next section.

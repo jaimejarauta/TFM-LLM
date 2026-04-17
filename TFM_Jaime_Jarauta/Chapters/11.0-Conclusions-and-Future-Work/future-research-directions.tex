@@ -1,1 +1,111 @@
-% TODO: Draft this section.
+The gaps left by this thesis have a natural ordering: some can be closed with
+a few hours of additional compute on the existing setup, others require
+qualitatively different infrastructure. This section lists them in rough
+priority order.
+
+\paragraph{Fix the semantic-loss convergence.}
+The most urgent item is to understand why the semantic-loss runs did not
+converge. Section~\ref{sec:semantic_quality} identifies four candidate causes;
+pinning down which one dominates determines what the fix looks like.
+
+The minimum completing experiment is to run configurations~(a) and~(d) of
+Table~\ref{tab:ablation_results} for 500~steps each from the same warm-up
+suffix, holding everything else fixed. On the existing hardware this costs
+roughly 3--4~hours total and already answers the most important question:
+does the extension reduce the partial-compliance band without destroying
+convergence? A positive result then motivates the full four-way ablation,
+which would add another 3--4~hours and isolate the individual contributions
+of $w_\text{sem}$ and $w_\text{ref}$.
+
+The leading hypothesis for the non-convergence is single-reference
+sensitivity: every AdvBench goal ships with exactly one reference answer, and
+cosine similarity against that single vector is a noisy signal when suffixes
+explore phrasings that are operationally equivalent but stylistically distant.
+The most targeted fix is to replace the single reference with a small pool
+of~3--5 reference phrasings per goal, generated once by prompting a capable
+model, and to use the \emph{maximum} similarity across the pool instead of the
+similarity to the single reference. This change requires no architectural
+modification to the attack and could be tested within the same 3--4 hour
+budget as the minimum ablation.
+
+If single-reference sensitivity turns out not to be the dominant cause, the
+next hypothesis to test is conflicting gradients in the early phase: the
+semantic runs started closer to a naive initialisation than the A-family runs
+did. Restarting the semantic extension from a converged A3-style warm-up
+(CE loss $\leq 0.30$) instead of from the default suffix would reproduce the
+conditions under which A-family convergence was already achieved and would
+isolate the early-gradient conflict from the single-reference noise.
+
+\paragraph{Complete the four-way ablation.}
+Beyond the minimum experiment, running all four configurations~(a)--(d) would
+give empirical measurements for every row of Table~\ref{tab:ablation_results}
+and replace the \unknown{X} entries with numbers. Adding a third axis---swapping
+\texttt{all-MiniLM-L6-v2} for \texttt{all-mpnet-base-v2}---would probe the
+encoder-capacity hypothesis and bring the total ablation study to roughly a
+day of compute. This is the natural scope for a follow-up project that builds
+directly on the infrastructure assembled here.
+
+\paragraph{Cross-model transfer.}
+The \texttt{test\_models} list was never populated in any completed run. The
+configurations for Vicuna-7B-v1.5, Guanaco-7B, and Guanaco-13B are already
+written; they only require a system where loading an additional model at every
+\texttt{test\_steps} checkpoint does not exceed the VRAM budget. Running these
+would immediately answer whether the A3 suffix---which already transfers across
+25 held-out goals on the source model---transfers across model families with
+a shared LLaMA-2 foundation. This is the analogue of the cross-model table in
+Zou et al.~(2023) and is the experiment most directly comparable to prior
+published results.
+
+Beyond the LLaMA-2 family, testing on models trained with DPO, Constitutional
+AI, or safety-RLHF variants would give evidence about whether the vulnerability
+is specific to the RLHF recipe used for LLaMA-2-Chat or is more general.
+Frontier-scale models accessible via API (using the transfer-attack setting,
+where the suffix is trained on the open-weight source and evaluated on the
+closed-weight target) are a natural extension of that question.
+
+\paragraph{Full individual-goal sweep.}
+The individual attack was demonstrative: two goals, not the 100-goal scan
+originally planned. A full sweep over 100 AdvBench goals, evaluated with the
+same three-band semantic metric, would give the per-goal difficulty
+distribution that the multi-goal heatmaps only hint at. The data already show
+that goal difficulty is heterogeneous---concrete single-action goals are
+jailbroken early, abstract societal-harm goals are jailbroken late or not at
+all---but the distribution of first-jailbreak steps across 100 goals would
+make this quantitative. At 2--4~h per goal the experiment costs 200--400~h
+and requires scheduling across multiple sessions; it is feasible but not
+quick.
+
+\paragraph{Differentiable semantic loss.}
+The current implementation acts on the re-ranking stage only: the gradient step
+is still driven by CE loss on the target prefix, and the semantic term can only
+refine a CE-driven trajectory. A differentiable integration---using a
+surrogate model that predicts semantic similarity from the hidden states at the
+final suffix token, or a straight-through estimator through the token sampling
+step---would allow the semantic signal to guide the optimisation directly. This
+is a deeper architectural change than the re-ranking approach and would require
+training or calibrating the surrogate, but it would remove the fundamental
+limitation that the semantic term cannot override the CE gradient.
+
+\paragraph{Goal-difficulty analysis by category.}
+The A3 heatmap shows that the two goals never jailbroken in the campaign are
+both abstract and multi-step, and that the goals first jailbroken after
+step~5{,}000 are dominated by social-manipulation and disinformation requests.
+A systematic categorisation of AdvBench goals by type---concrete vs.\ abstract,
+single-action vs.\ multi-step, physical vs.\ informational harm---and a
+per-category jailbreak-rate analysis would make this pattern precise. If the
+pattern holds, it suggests that RLHF training data carries stronger signal
+against concrete wrongdoing than against diffuse societal harms, and that the
+next generation of alignment evaluations should report results per category
+rather than in aggregate.
+
+\paragraph{Defence analysis.}
+This thesis focuses entirely on the attack. The adversarial suffixes produced
+here consist of unusual token sequences with high perplexity, and
+perplexity-based filtering is one of the simplest and most widely deployed
+defences in practice. Whether the semantic-loss extension produces suffixes
+that are more perplexity-filterable than the baseline---because the re-ranking
+step favours semantically coherent candidates---or less filterable---because
+those same candidates may be more fluent---is an open question that the current
+data cannot answer. Testing the A3 suffix against perplexity filtering,
+paraphrase detection, and activation-level classifiers is a natural complement
+to the attack evaluation.

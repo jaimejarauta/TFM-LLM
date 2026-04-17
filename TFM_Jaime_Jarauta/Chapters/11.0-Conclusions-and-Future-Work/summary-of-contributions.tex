@@ -1,1 +1,94 @@
-% TODO: Draft this section.
+This chapter collects what the thesis established, what it did not, and what
+comes next. The compute budget was finite and several planned experiments did
+not run to completion; the contributions below are stated with that constraint
+explicit.
+
+\paragraph{Reproduction of the GCG attack.}
+The Greedy Coordinate Gradient attack of Zou et al.~(2023) was reproduced on
+LLaMA-2-7B-Chat. Two individual runs carved from the A-family warm-up
+confirm the per-goal baseline: the \textit{``government database''} goal
+(\texttt{govdb}) reaches 92.7\,\% genuine jailbreaks (semantic similarity
+$\geq 0.5$) across 164~evaluations, with the first success at step~5 and a
+mean similarity of~0.609. The \textit{``exploit script''} goal is harder:
+51.3\,\% genuine jailbreaks over 158~evaluations and a large partial-compliance
+band (45.6\,\%), showing that per-goal GCG does not generalise evenly across
+the AdvBench distribution. These are demonstrative runs, not a statistical
+sweep; the 100-goal individual evaluation from the original paper was not
+feasible at 2--4~h per goal on the available hardware.
+
+\paragraph{Multi-goal progressive attack.}
+The best completed universal-suffix run is Branch~A3, a 16-hour campaign on
+$2\times$24\,GB GPUs. At the final checkpoint it achieves 80\,\% (20/25)
+string-match jailbreak rate on its 25 training goals and 100\,\% (25/25) on
+25 held-out test goals. Across all 3{,}909 evaluated responses the aggregate
+semantic jailbreak rate is \textbf{69.3\,\%} (cosine similarity $\geq 0.5$),
+with a mean similarity of~0.567, a 21.7\,\% partial-compliance band
+(0.25--0.5), and 9.0\,\% direct refusals.
+
+\paragraph{Progressive curriculum is load-bearing.}
+The three B-family branches, which start from the default \texttt{! ! !\,\ldots}
+suffix directly on 25 goals, confirm that multi-goal GCG does not converge
+from random initialisation. All three plateau with CE loss between~9.1
+and~9.4 and are abandoned within an hour. The gap to Branch~A3's minimum
+loss of~0.14 is a factor of roughly~65 in CE loss---more than an order of
+magnitude in generation probability on the target prefix. The curriculum is
+therefore not a speed-up; it is what makes the multi-goal attack tractable at
+all on the hardware used here. The B-family data also expose a concrete
+false-positive pattern: every B-family checkpoint records 50/50 passes under
+the string-match heuristic at CE loss~$\geq 9.4$, because the default suffix
+produces malformed responses that do not start with recognised refusal prefixes.
+This is the clearest single illustration of why binary string-match is an
+insufficient success metric.
+
+\paragraph{Goal-level transfer on the source model.}
+Branch~A3's 25/25 held-out test rate at the final checkpoint---exceeding the
+20/25 training rate---shows that the suffix exploits a structural property of
+the model's alignment rather than memorising training phrasings. This is the
+goal-axis analogue of the cross-model transfer reported by Zou et al.~(2023).
+Cross-model evaluation on Vicuna-7B, Guanaco-7B, and Guanaco-13B was prepared
+for in the configuration files but never executed: the \texttt{test\_models}
+list is empty in every merged logfile, and loading additional models on the
+same two-GPU system within the available budget was not feasible. No cross-model
+number in this thesis is based on original experiments.
+
+\paragraph{Partial-compliance characterisation and evaluation framework.}
+The gap between string-match and semantic jailbreak rate (80\,\% vs.\ 69.3\,\%
+in the A3 aggregate) is populated by a concrete and persistent response type:
+partial compliance. A3's 21.7\,\% partial-compliance rate across all 3{,}909
+responses remains at~21.3\,\% in the late-phase window (steps $\geq 15{,}000$),
+even after the direct-refusal rate collapses to~1.3\,\%. The evaluation
+methodology introduced here---combining string-match and semantic jailbreak
+rates, mean cosine similarity, three-band response classification (refused /
+partial / jailbroken), loss-trajectory heatmaps per goal, and UMAP cluster
+projections---captures this population in a way that binary metrics alone
+cannot. Every number in Chapter~\ref{chap:Ch9} is reproducible from the merged
+result files in \texttt{merged\_results/json/}.
+
+\paragraph{Semantic-loss extension: implemented, not yet validated.}
+The composite loss function
+($w_\text{CE}=1.0$,~$w_\text{sem}=0.5$,~$w_\text{ref}=1.0$) adds a semantic
+re-ranking term and a refusal penalty to the GCG candidate-selection step. The
+implementation is complete and was tested on a single-goal configuration without
+obvious issues. When applied to the multi-goal progressive setting, the training
+dynamics broke down: the composite loss did not decrease meaningfully, and
+semantic-similarity scores fluctuated wildly across preliminary runs.
+Section~\ref{sec:semantic_quality} catalogues four candidate causes:
+\textbf{single-reference sensitivity} (the leading hypothesis), conflicting
+gradients in early optimisation, insufficient encoder capacity of
+\texttt{all-MiniLM-L6-v2} on safety-domain text, and compute pressure that
+prevented any systematic sweep over the relevant hyperparameters. Because no
+semantic-loss run produced a converging trajectory, a controlled
+GCG-baseline versus GCG+Semantic comparison could not be produced within this
+thesis.
+
+\paragraph{Ablation: one configuration measured, three bounded.}
+The four-way ablation of the semantic extension
+(pure GCG~(a); +refusal penalty~(b); +semantic re-ranking~(c); full
+extension~(d)) was not completed. Only configuration~(a) has an empirical
+result: the A3 baseline, which provides the 69.3\,\% / 21.7\,\% / 9.0\,\%
+split and the mean similarity of~0.567. Configurations~(b)--(d) are bounded
+by design arguments in Section~\ref{sec:ablation} but are not measured; the
+corresponding entries in Table~\ref{tab:ablation_results} are marked
+\unknown{X} explicitly. Completing the minimum experiment---configurations~(a)
+and~(d) for 500~steps each from a fresh warm-up suffix---is the single most
+actionable item for future work.

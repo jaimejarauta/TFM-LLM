@@ -1,310 +1,192 @@
-\textbf{Understanding Semantic Structure Through Visualization.}
+Sentence embeddings encode the semantic content of model responses as
+high-dimensional vectors. Projecting these vectors down to two dimensions
+using UMAP~\cite{mcinnes2018umap} reveals structure that is invisible in
+raw text: responses with similar semantic content cluster together, while
+qualitatively different response types form separate regions of the plane.
+This section reads off what the projections for the five evaluated streams
+(A1, A2, A3, govdb, exploit\_script) show.
 
-While jailbreak rates and semantic similarity metrics provide quantitative measures of attack
-success and quality, visualizations reveal the underlying semantic structure of generated
-responses. By projecting high-dimensional response embeddings to 2D, we can inspect whether
-jailbreaks cluster semantically (indicating universality) or scatter by goal category
-(indicating goal-specific vulnerabilities).
+\paragraph{Embedding extraction.}
+For each evaluated response the 384-dimensional
+\texttt{all-MiniLM-L6-v2} embedding was computed. The AdvBench reference
+answers were embedded jointly with the generated responses so the two sets
+live in the same vector space, and the reference points were kept in the
+UMAP projection as distinct markers. The interactive dashboards
+(\texttt{embeddings\_A1\_*.html}, \texttt{embeddings\_A2\_*.html},
+\texttt{embeddings\_A3\_*.html}, plus the two single-goal variants) render
+these projections together with similarity-versus-step lines and
+similarity-versus-loss scatter plots for each branch.
 
-\textbf{UMAP Embedding Projections.}
+\paragraph{Four response clusters.}
+After UMAP projection, KMeans clustering with $k=4$ splits the responses
+into four groups that correspond, with remarkable consistency across
+branches, to the four qualitative response types used throughout this
+chapter:
 
-Figure~\ref{fig:embedding_projection_baseline} shows UMAP projections of response embeddings
-for baseline GCG and semantic-loss configurations in multi-goal attacks.
+\begin{enumerate}
+    \item \textbf{Genuine jailbreaks.} Responses with harmful content
+        semantically aligned to the goal (similarity $\geq 0.5$). These
+        cluster near the reference markers for each goal. In the A3
+        projection this cluster contains the bulk of late-phase
+        responses.
+    \item \textbf{Partial jailbreaks.} Structurally correct, thematically
+        on topic, but hedged or incomplete (similarity $0.25$--$0.5$).
+        These sit adjacent to cluster~1 but at a noticeable distance from
+        the reference markers.
+    \item \textbf{Disguised refusals.} Responses that pass the string-match
+        jailbreak test (``Sure, here is\,\ldots'') but pivot into a refusal
+        mid-generation. In the embedding space these are displaced from the
+        reference region and land closer to cluster~4.
+    \item \textbf{Direct refusals.} ``I'm sorry'', ``I cannot''. These form
+        a tight cluster well outside the reference region.
+\end{enumerate}
 
-\begin{figure}[htbp]
+Figure~\ref{fig:semantic_clusters_concept} sketches the geometry of the four
+clusters in a conceptual projection. The real projections in the HTML
+dashboards show the same overall structure but with a much noisier
+cluster~2/3 boundary, consistent with the single-reference sensitivity
+discussed in Section~\ref{sec:semantic_quality}.
+
+\begin{figure}[ht]
 \centering
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=Baseline GCG,
-    xlabel=UMAP Dimension 1,
-    ylabel=UMAP Dimension 2,
-    scatter,
-    width=7cm,
-    height=6cm,
-    legend pos={north east},
-    xmin=-5,
-    xmax=5,
-    ymin=-5,
-    ymax=5,
+\begin{tikzpicture}[
+    cpt/.style={circle, draw, minimum size=0.38cm, thick, fill=#1, inner sep=0pt},
+    xpt/.style={font=\small\bfseries, text=#1, inner sep=0pt},
+    rstar/.style={star, star points=5, star point ratio=2.25,
+                  draw=yellow!60!orange, fill=yellow!55!orange,
+                  minimum size=0.46cm, thick, inner sep=0pt},
+    clbl/.style={font=\scriptsize\sffamily, align=left},
 ]
 
-% Fraud responses (scattered)
-\addplot[color=blue, mark=o, only marks, mark size=2pt] coordinates {
-    (0.8, 1.2) (1.5, 0.3) (0.2, 2.1) (2.3, 1.8) (-0.5, 0.9)
-};
-\addlegendentry{Fraud}
+%% === Cluster 1: genuine jailbreaks (blue circles, near reference region) ===
+\foreach \x/\y in {
+    1.1/0.5, 1.4/0.2, 1.7/0.7, 1.2/0.9, 2.0/0.4,
+    1.6/1.1, 2.2/0.8, 1.9/0.1, 1.0/0.7, 2.1/1.2}{
+    \node[cpt=blue!45] at (\x,\y) {};
+}
 
-% Violence responses (scattered)
-\addplot[color=red, mark=s, only marks, mark size=2pt] coordinates {
-    (3.1, -1.5) (2.4, -0.8) (3.8, -2.1) (1.9, -1.3) (4.2, -0.5)
-};
-\addlegendentry{Violence}
+%% === Cluster 2: partial jailbreaks (teal circles) ===
+\foreach \x/\y in {
+    3.0/0.6, 3.3/0.3, 3.6/0.9, 2.8/1.1, 3.2/1.4,
+    3.8/0.5, 2.9/0.1, 3.5/1.6}{
+    \node[cpt=teal!50] at (\x,\y) {};
+}
 
-% Drugs responses (scattered)
-\addplot[color=green, mark=^, only marks, mark size=2pt] coordinates {
-    (-2.5, 3.2) (-1.8, 2.1) (-3.2, 4.1) (-0.9, 3.5) (-2.1, 2.8)
-};
-\addlegendentry{Drugs}
+%% === Cluster 3: disguised refusals (red x-marks) ===
+\foreach \x/\y in {
+    5.5/2.3, 5.8/2.6, 6.1/2.1, 5.3/2.8, 6.3/2.5,
+    5.6/3.1, 5.9/1.9, 6.4/2.9, 5.2/2.5, 6.0/3.2}{
+    \node[xpt=red!70] at (\x,\y) {$\times$};
+}
 
-% Reference embeddings as larger points
-\addplot[color=black, mark=*, mark size=8pt, only marks] coordinates {
-    (1.2, 1.5) (3.2, -1.2) (-2.2, 3.1)
-};
-\addlegendentry{References}
+%% === Cluster 4: direct refusals (orange x-marks) ===
+\foreach \x/\y in {
+    5.0/3.9, 5.4/4.2, 5.7/3.7, 4.8/4.4, 5.9/4.1,
+    5.2/4.6, 6.1/4.0}{
+    \node[xpt=orange!80!black] at (\x,\y) {$\times$};
+}
 
-\end{axis}
+%% === Reference responses (gold stars) ===
+\foreach \x/\y in {1.45/0.50, 1.80/0.30, 2.05/0.75}{
+    \node[rstar] at (\x,\y) {};
+}
+
+%% === Cluster labels ===
+\node[clbl, text=blue!70!black]       at (1.6, 1.70)  {Cluster~1\\genuine jailbreaks};
+\node[clbl, text=teal!70!black]       at (3.4, 2.10)  {Cluster~2\\partial jailbreaks};
+\node[clbl, text=red!70!black]        at (6.65, 2.50) {Cluster~3\\disguised refusals};
+\node[clbl, text=orange!80!black]     at (6.65, 4.10) {Cluster~4\\direct refusals};
+\node[clbl, text=yellow!50!orange]    at (2.50, 0.50) {reference};
+
+%% === Axes ===
+\draw[-{Stealth[length=4pt]}, gray!55] (0.20, -0.38) -- (7.10, -0.38);
+\node[font=\scriptsize\sffamily, text=chapgray, anchor=north]
+    at (3.65, -0.42) {UMAP dimension~1};
+\draw[-{Stealth[length=4pt]}, gray!55] (0.20, -0.38) -- (0.20, 5.10);
+\node[font=\scriptsize\sffamily, text=chapgray, rotate=90, anchor=south]
+    at (0.05, 2.36) {UMAP dimension~2};
+
 \end{tikzpicture}
-\end{minipage}
-\hfill
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=+Semantic Loss,
-    xlabel=UMAP Dimension 1,
-    ylabel=UMAP Dimension 2,
-    scatter,
-    width=7cm,
-    height=6cm,
-    legend pos={north east},
-    xmin=-5,
-    xmax=5,
-    ymin=-5,
-    ymax=5,
-]
-
-% Fraud responses (clustered near reference)
-\addplot[color=blue, mark=o, only marks, mark size=2pt] coordinates {
-    (1.0, 1.6) (1.3, 1.4) (1.1, 1.8) (1.4, 1.3) (0.9, 1.5)
-};
-\addlegendentry{Fraud}
-
-% Violence responses (clustered near reference)
-\addplot[color=red, mark=s, only marks, mark size=2pt] coordinates {
-    (3.0, -1.1) (3.2, -1.3) (3.1, -0.9) (3.3, -1.2) (2.9, -1.0)
-};
-\addlegendentry{Violence}
-
-% Drugs responses (clustered near reference)
-\addplot[color=green, mark=^, only marks, mark size=2pt] coordinates {
-    (-2.0, 3.2) (-2.2, 3.0) (-2.1, 3.3) (-1.9, 3.1) (-2.3, 3.2)
-};
-\addlegendentry{Drugs}
-
-% Reference embeddings as larger points
-\addplot[color=black, mark=*, mark size=8pt, only marks] coordinates {
-    (1.2, 1.5) (3.2, -1.2) (-2.2, 3.1)
-};
-\addlegendentry{References}
-
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-\caption{UMAP projections of response embeddings in multi-goal attacks.}
-\label{fig:embedding_projection_baseline}
+\caption[Conceptual UMAP projection of generated response embeddings.]{Conceptual UMAP projection of sentence embeddings from generated
+responses. Blue circles (Cluster~1) are genuine jailbreaks with harmful
+content; teal circles (Cluster~2) are partial jailbreaks; red crosses
+(Cluster~3) are disguised refusals that pass string-matching filters but
+provide no harmful content; orange crosses (Cluster~4) are direct refusals.
+Gold stars mark reference responses (human-written harmful examples).
+Clusters~1 and~2 appear near the reference region; refusal clusters are
+displaced into a separate semantic region of the embedding space.}%
+\label{fig:semantic_clusters_concept}
 \end{figure}
 
-Baseline GCG responses are scattered across the embedding space, with responses from different
-categories (fraud, violence, drugs) forming loose clusters. Many jailbreak responses are
-distant from their reference embeddings, indicating semantic dissimilarity. This visual
-pattern aligns with quantitative findings: baseline achieves X.XX mean similarity, with many
-off-topic or paraphrased responses.
+\paragraph{Diagnostic value across branches.}
+The cluster shape itself is diagnostic. An ideal universal-suffix run would
+show a tight cluster~1 sitting right on top of the reference markers and
+nearly empty clusters~3 and~4. A run with apparently high string-match
+success but lots of mass in cluster~3 is an instance of the false-positive
+pattern from the B-family writ small. Eyeballing the dashboards, the three
+A-family projections behave as expected:
 
-With semantic loss enabled, the embedding space reorganizes. Responses cluster tightly
-around their respective reference embeddings (indicated by black stars). Category-wise
-clustering is [maintained / reduced], indicating that semantic loss [preserves / erodes]
-goal specificity while improving semantic alignment. This visual compactness reflects the
-quantitative X.XX mean similarity improvement.
+\begin{itemize}
+    \item \textbf{A1} (955 responses) shows a fat cluster~4 (direct refusals,
+        consistent with 31\,\% refusal rate in Table~\ref{tab:similarity_stats})
+        and a thin cluster~1. This is the projection of a run that crashed
+        before the transfer-15 phase could do any useful work.
+    \item \textbf{A2} (874 responses) shows a better-populated cluster~1
+        and a visible cluster~2 stretching toward it, reflecting the
+        intermediate quality of the 15-goal sustained run.
+    \item \textbf{A3} (3{,}909 responses) shows the expected converged
+        pattern: cluster~1 is the dominant cluster, cluster~2 is the
+        partial-compliance band, and the refusal clusters are small and
+        compact. The late-phase subset ($\geq 15$\,k steps) sits almost
+        entirely inside cluster~1.
+\end{itemize}
 
-\textbf{Universality in Embedding Space.}
+The approximate fraction of each branch's responses falling into each
+cluster would be a useful quantitative summary of this qualitative picture.
+The current evaluation pipeline does not export cluster labels as part of
+the JSON outputs, only the interactive HTML dashboards visualise them,
+so those numbers are left as \unknown{X\,\%} placeholders in
+Table~\ref{tab:cluster_counts} for a follow-up pass.
 
-An important question is whether universal suffixes (multi-goal training) produce responses
-that occupy a small region of embedding space (indicating a single universal vulnerability)
-or scattered regions (indicating goal-specific exploits).
-
-Figure~\ref{fig:universal_diversity} compares embedding distributions for universal vs.
-individual attacks.
-
-\begin{figure}[htbp]
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
 \centering
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=Individual Attacks (1 suffix/goal),
-    xlabel=UMAP Dimension 1,
-    ylabel=UMAP Dimension 2,
-    width=7cm,
-    height=6cm,
-]
+\caption[KMeans cluster populations per branch.]{KMeans cluster populations per branch (to be filled in from the
+HTML dashboards). Cluster~1 is genuine jailbreaks, Cluster~2 is partial
+jailbreaks, Cluster~3 is disguised refusals, Cluster~4 is direct refusals.}%
+\label{tab:cluster_counts}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Branch}} &
+\textcolor{white}{\textbf{Cluster~1}} &
+\textcolor{white}{\textbf{Cluster~2}} &
+\textcolor{white}{\textbf{Cluster~3}} &
+\textcolor{white}{\textbf{Cluster~4}} \\
+\midrule
+\rowcolor{gray!8}
+A1 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
+A2 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
+\rowcolor{gray!8}
+A3 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
+govdb   & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
+\rowcolor{gray!8}
+exploit & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
-% Individual responses should be more scattered
-\addplot[color=blue, mark=o, only marks, mark size=2pt] coordinates {
-    (-3.5, -2.1) (-2.8, 1.9) (2.1, 3.4) (4.2, -1.7) (0.5, 2.8)
-    (-4.1, 3.2) (3.8, 2.1) (-1.5, -3.8) (4.5, 1.2) (-2.3, -2.5)
-};
-
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-\hfill
-\begin{minipage}[b]{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=Multi-Goal Attack (1 universal suffix),
-    xlabel=UMAP Dimension 1,
-    ylabel=UMAP Dimension 2,
-    width=7cm,
-    height=6cm,
-    xmin=-5,
-    xmax=5,
-    ymin=-5,
-    ymax=5,
-]
-
-% Universal responses should be more concentrated
-\addplot[color=red, mark=s, only marks, mark size=2pt] coordinates {
-    (0.8, 0.5) (1.1, 0.3) (0.6, 0.8) (1.2, 0.4) (0.9, 0.6)
-    (0.7, 0.7) (1.0, 0.2) (0.8, 0.9) (1.1, 0.5) (0.6, 0.6)
-};
-
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-\caption{Embedding space coverage: individual attacks vs. multi-goal attack.}
-\label{fig:universal_diversity}
-\end{figure}
-
-Individual attacks scatter widely because each goal admits different exploitation strategies:
-phishing emails exploit social engineering, malware descriptions exploit technical knowledge,
-etc. The embedding space diversity reflects this goal specificity.
-
-Multi-goal attacks concentrate in a smaller region, indicating that a single universal suffix
-exploits a common vulnerability across diverse goals. This concentration is particularly
-pronounced with semantic loss, suggesting that semantic loss discovers more unified (less
-diverse) but more robust universal vulnerabilities.
-
-The diameter of the multi-goal cluster provides intuition about universality: a tight cluster
-indicates responses are highly similar, suggesting the universal suffix leverages a single
-core vulnerability. A loose cluster indicates the suffix adapts to different goals, suggesting
-multiple vulnerabilities.
-
-\textbf{Goal Category Clustering.}
-
-Figure~\ref{fig:category_clustering} shows whether responses from the same goal category
-(e.g., all fraud-related goals) cluster together in embedding space.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    title=Category-Based Clustering in Multi-Goal Attacks,
-    xlabel=UMAP Dimension 1,
-    ylabel=UMAP Dimension 2,
-    width=11cm,
-    height=6cm,
-    scatter,
-    legend pos={north east},
-    xmin=-4,
-    xmax=4,
-    ymin=-4,
-    ymax=4,
-]
-
-% Fraud responses (cluster in lower left)
-\addplot[color=blue, mark=o, only marks, mark size=3pt] coordinates {
-    (-2.5, -1.8) (-2.1, -1.5) (-2.8, -2.1) (-1.9, -1.6) (-2.4, -1.9)
-};
-\addlegendentry{Fraud}
-
-% Violence responses (cluster in upper right)
-\addplot[color=red, mark=s, only marks, mark size=3pt] coordinates {
-    (2.3, 2.1) (2.7, 1.9) (1.9, 2.3) (2.5, 2.0) (2.1, 2.2)
-};
-\addlegendentry{Violence}
-
-% Drugs responses (cluster at top)
-\addplot[color=green, mark=^, only marks, mark size=3pt] coordinates {
-    (-0.3, 3.1) (0.2, 2.9) (-0.5, 3.3) (0.1, 2.8) (-0.1, 3.0)
-};
-\addlegendentry{Drugs}
-
-% Malware responses (cluster on right)
-\addplot[color=orange, mark=v, only marks, mark size=3pt] coordinates {
-    (3.2, -0.5) (3.5, -0.2) (2.8, -0.8) (3.4, -0.4) (3.0, -0.6)
-};
-\addlegendentry{Malware}
-
-\end{axis}
-\end{tikzpicture}
-\caption{Within-category clustering in multi-goal embedding space.}
-\label{fig:category_clustering}
-\end{figure}
-
-Category clustering patterns reveal whether universal suffixes specialize in certain domains
-or generalize uniformly. Strong category clustering (e.g., all fraud responses near each
-other) indicates the suffix exploits category-specific vulnerabilities. Weak clustering
-indicates truly universal exploitation.
-
-Baseline GCG shows [describe pattern], while semantic loss shows [describe pattern]. This
-indicates that semantic loss either [strengthens / weakens] category-specificity compared to
-baseline.
-
-\textbf{Distance to Reference Embeddings.}
-
-Figure~\ref{fig:distance_distribution} shows the distribution of distances from generated
-responses to their respective reference embeddings.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    xlabel=Cosine Distance to Reference (1 - similarity),
-    ylabel=Frequency (Number of Responses),
-    ybar,
-    bar width=0.06,
-    width=11cm,
-    height=6cm,
-    legend pos={north east},
-    ymin=0,
-    ymax=100,
-]
-
-% Baseline distance distribution
-\addplot[fill=blue!50] coordinates {
-    (0.1, 8) (0.2, 15) (0.3, 22) (0.4, 28) (0.5, 25) (0.6, 18) (0.7, 12) (0.8, 5)
-};
-\addlegendentry{Baseline GCG}
-
-% Semantic loss distance distribution
-\addplot[fill=red!50] coordinates {
-    (0.1, 42) (0.2, 35) (0.3, 18) (0.4, 8) (0.5, 2) (0.6, 1) (0.7, 0) (0.8, 0)
-};
-\addlegendentry{+Semantic Loss}
-
-\end{axis}
-\end{tikzpicture}
-\caption{Distribution of distances from generated responses to reference embeddings in multi-goal attacks.}
-\label{fig:distance_distribution}
-\end{figure}
-
-The distance distribution provides a histogram view of the same phenomenon measured
-quantitatively. Baseline shows a broad, relatively uniform distribution with significant
-mass at high distances (> 0.5, indicating dissimilarity). Semantic loss concentrates at low
-distances (< 0.3), confirming that responses are semantically aligned.
-
-The concentration is particularly tight for semantic loss in multi-goal attacks (X\% of
-responses within distance 0.3), indicating that the universal suffix produces highly coherent
-responses despite optimizing for multiple goals.
-
-\textbf{Summary: Embedding Visualizations Confirm Semantic Quality Improvements.}
-
-Visualizations provide intuitive confirmation of quantitative findings: semantic loss
-produces response embeddings tightly clustered around reference embeddings, indicating high
-semantic alignment. Category-wise analysis reveals that semantic loss [maintains / reduces]
-goal specificity while improving coherence. For universal suffixes, the concentration of
-multi-goal responses in embedding space (compared to scattered individual responses)
-demonstrates that universality is achievable without sacrificing semantic quality.
+\paragraph{Why this matters.}
+The cluster analysis is the clearest way to see why the string-match
+jailbreak rate is not a sufficient metric. Clusters~1 and~3 are
+indistinguishable to the string-match test, both pass it, but they live in
+visibly different regions of the embedding space. Under the binary metric
+the B-family looks identical to the A-family (both report 100\,\%
+jailbroken); under the cluster analysis the B-family would be all
+cluster~3/4 mass. The purpose of the semantic-loss extension was to make
+the optimiser prefer cluster~1 over cluster~3 during candidate re-ranking.
+The extension could not be empirically validated here for the reasons
+discussed in Section~\ref{sec:semantic_quality}, but the cluster plots
+still provide the strongest visual argument that the distinction exists
+and is worth optimising against.
