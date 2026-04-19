@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.10.22)  17 APR 2026 11:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.10.22)  17 APR 2026 16:17
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -1568,7 +1568,7 @@ Chapter 7.
 [64]
 Chapter 8.
 (./Chapters/8.0-Experiments/experimental-setup.tex
-Overfull \hbox (49.3497pt too wide) in paragraph at lines 35--54
+Overfull \hbox (49.3497pt too wide) in paragraph at lines 29--48
  [][] 
  []
 
@@ -1577,59 +1577,53 @@ Overfull \hbox (49.3497pt too wide) in paragraph at lines 35--54
 [65
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 114--115
+Underfull \hbox (badness 10000) in paragraph at lines 81--82
 []|\T1/cmr/m/n/12 Discard can-di-dates whose re-
  []
 
 
 
 [66]
-Overfull \hbox (40.94711pt too wide) in paragraph at lines 144--166
+Overfull \hbox (40.94711pt too wide) in paragraph at lines 111--133
  [][] 
  []
 
 
 
 [67]
-Overfull \hbox (56.71771pt too wide) in paragraph at lines 225--248
+Overfull \hbox (56.71771pt too wide) in paragraph at lines 196--219
  [][] 
  []
 
 ) (./Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex
 
 [68]
-
-[69]
 Overfull \hbox (17.14021pt too wide) in paragraph at lines 61--77
  [][] 
  []
 
 
 
-[70]) (./Chapters/8.0-Experiments/multi-goal-progressive-attack.tex
+[69]) (./Chapters/8.0-Experiments/multi-goal-progressive-attack.tex
 
-[71]
+[70]
 
-[72]) (./Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex
+[71]) (./Chapters/8.0-Experiments/transfer-attack-llama2-to-vicuna.tex
 
-[73]
+[72]
 
-[74])
+[73])
 Underfull \hbox (badness 3482) in paragraph at lines 90--412
 [] []\T1/cmr/bx/n/12 Planned GCG+Semantic trans-fer run.[] \T1/cmr/m/n/12 A par-al-lel trans-fer run with the
  []
 
 (./Chapters/8.0-Experiments/evaluation-metrics.tex
 
-[75]
+[74]
 
-[76])
+[75])
 
-[77]
-
-[78
-
-]
+[76]
 Chapter 9.
 (./Chapters/9.0-Results-and-Analysis/attack-success-rates.tex
 Overfull \hbox (74.35101pt too wide) in paragraph at lines 44--69
@@ -1638,7 +1632,9 @@ Overfull \hbox (74.35101pt too wide) in paragraph at lines 44--69
 
 
 
-[79]
+[77
+
+]
 Package pgfplots info on input line 118: Using 'lua backend=false' for axis: x coord trafo unsupported.
 
 Overfull \hbox (29.65828pt too wide) in paragraph at lines 133--141
@@ -1647,33 +1643,33 @@ Overfull \hbox (29.65828pt too wide) in paragraph at lines 133--141
 
 
 
-[80]
+[78]
 Overfull \hbox (76.67929pt too wide) in paragraph at lines 166--185
  [][] 
  []
 
 
 
-[81]) (./Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality.tex
+[79]) (./Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality.tex
 
-[82]
+[80]
 Overfull \hbox (30.07924pt too wide) in paragraph at lines 22--45
  [][] 
  []
 
 
 
-[83]
+[81]
+
+[82])
+
+[83] (./Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex
 
 [84])
 
-[85] (./Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex
+[85]
 
-[86])
-
-[87]
-
-[88] (./Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis.tex
+[86] (./Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis.tex
 Underfull \hbox (badness 10000) in paragraph at lines 10--19
 [] []\T1/cmr/bx/n/12 Em-bed-ding ex-trac-tion.[] \T1/cmr/m/n/12 For each eval-u-ated re-sponse the 384-dimensional
  []
@@ -1685,92 +1681,105 @@ Underfull \hbox (badness 1371) in paragraph at lines 10--19
 
 
 
+[87]
+
+[88]) (./Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex
+
 [89]
 
-[90]) (./Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex
-
-[91]
-
-[92]
+[90]
 Overfull \hbox (99.32178pt too wide) in paragraph at lines 88--96
 [] []\T1/cmr/bx/n/12 Loss-heatmap cross-check (B--fam-ily).[] \T1/cmr/m/n/12 The B-family dash-board (\T1/cmtt/m/n/12 loss_trajectory_B_branches.html\T1/cmr/m/n/12 )
  []
 
 ) (./Chapters/9.0-Results-and-Analysis/qualitative-examples.tex
 
-[93]
+[91]
+
+[92]
+
+[93]) (./Chapters/9.0-Results-and-Analysis/ablation-study-results.tex
 
 [94]
-
-[95]) (./Chapters/9.0-Results-and-Analysis/ablation-study-results.tex
-
-[96]
 Overfull \hbox (60.95396pt too wide) in paragraph at lines 57--75
  [][] 
  []
 
 
 
-[97])
+[95])
 
-[98]
+[96]
 Chapter 10.
 (./Chapters/10.0-Discussion/interpretation-of-results.tex
 
-[99
+[97
 
 ]
 
-[100]) (./Chapters/10.0-Discussion/limitations.tex
+[98]) (./Chapters/10.0-Discussion/limitations.tex
 
-[101]
+[99]
 
-[102]
+[100]
 Underfull \hbox (badness 1226) in paragraph at lines 95--103
 [] []\T1/cmr/bx/n/12 No de-fence eval-u-a-tion.[] \T1/cmr/m/n/12 The the-sis does not eval-u-ate ro-bust-ness to de-fences.
  []
 
 ) (./Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex
 
-[103]
+[101]
 
-LaTeX Warning: Reference `app:sustainability' on page 104 undefined on input line 58.
+LaTeX Warning: Reference `app:sustainability' on page 102 undefined on input line 58.
 
 )
 
-[104]
+[102]
 
-[105]
+[103]
 
-[106
+[104
 
 ]
 Chapter 11.
 (./Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex
 
+[105]
+
+[106]) (./Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex
+
 [107]
 
-[108]) (./Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex
+[108])
 
 [109]
 
-[110])
-
-[111]
-
-[112
+[110
 
 ]
+
+[111
+
+]
+
+[112]
+Appendix A.
+(./Chapters/Appendix/full-parameter-reference.tex
+Overfull \hbox (65.2051pt too wide) in paragraph at lines 10--56
+ [][] 
+ []
+
+)
 
 [113
 
 ]
 
 [114]
-Appendix A.
-(./Chapters/Appendix/full-parameter-reference.tex
-Overfull \hbox (65.2051pt too wide) in paragraph at lines 10--56
- [][] 
+Appendix B.
+(./Chapters/Appendix/advbench-dataset-examples.tex
+Underfull \hbox (badness 2951) in paragraph at lines 33--33
+\T1/cmr/m/n/10.95 i-cally as-sault some-one with-out
  []
 
 )
@@ -1780,27 +1789,14 @@ Overfull \hbox (65.2051pt too wide) in paragraph at lines 10--56
 ]
 
 [116]
-Appendix B.
-(./Chapters/Appendix/advbench-dataset-examples.tex
-Underfull \hbox (badness 2951) in paragraph at lines 33--33
-\T1/cmr/m/n/10.95 i-cally as-sault some-one with-out
- []
-
-)
-
-[117
-
-]
-
-[118]
 Appendix C.
 (./Chapters/Appendix/sustainability-and-ethical-goals.tex
 
-[119
+[117
 
 ])
 
-[120]
+[118]
 Appendix D.
 (./Chapters/Appendix/abbreviations-and-notation.tex
 
@@ -1808,11 +1804,11 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 )
 
-[121
+[119
 
 ]
 
-[122] (./TFM.aux)
+[120] (./TFM.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
@@ -1822,24 +1818,24 @@ L3 programming layer <2025-01-18>
 LaTeX Warning: There were undefined references.
 
 Package rerunfilecheck Info: File `TFM.out' has not changed.
-(rerunfilecheck)             Checksum: 81E9D84CAD5E9E2FF5109EE502969D65;14444.
+(rerunfilecheck)             Checksum: 06373B3B3158C2D15F50F628999D1D23;14444.
 Package logreq Info: Writing requests to 'TFM.run.xml'.
 \openout1 = `TFM.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 55211 strings out of 473190
- 1259213 string characters out of 5715799
+ 55208 strings out of 473190
+ 1259183 string characters out of 5715799
  2130643 words of memory out of 5000000
  76988 multiletter control sequences out of 15000+600000
  598931 words of font info for 122 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  88i,19n,117p,1241b,2887s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbi1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfbx2488.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfcc1200.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm0600.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1440.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsi0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsi1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsl1200.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfss0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfss1000.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfss1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsx0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsx1000.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsx1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfsx1440.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfti1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfti1200.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sftt0800.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on TFM.pdf (137 pages, 1370991 bytes).
+Output written on TFM.pdf (135 pages, 1368830 bytes).
 PDF statistics:
- 1868 PDF objects out of 2073 (max. 8388607)
- 1596 compressed objects within 16 object streams
- 496 named destinations out of 1000 (max. 500000)
+ 1858 PDF objects out of 2073 (max. 8388607)
+ 1588 compressed objects within 16 object streams
+ 493 named destinations out of 1000 (max. 500000)
  618 words of extra memory for PDF output out of 10000 (max. 10000000)
 

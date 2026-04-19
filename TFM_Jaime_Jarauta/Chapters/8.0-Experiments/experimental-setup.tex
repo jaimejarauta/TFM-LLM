@@ -1,5 +1,5 @@
 This chapter describes how the experiments were actually run. The goal of the
-campaign was to compare the baseline GCG attack against the semantic-loss
+experiments was to compare the baseline GCG attack against the semantic-loss
 extension on a shared, reproducible setup, and to characterise the attack's
 behaviour across the three modes introduced in
 Chapter~\ref{chap:Ch6}: individual, multi-goal, and transfer. The setup below is
@@ -9,19 +9,13 @@ progressive curriculum) are collected in Table~\ref{tab:branch_hyperparams}.
 
 \paragraph{Target model.}
 Every run in this thesis targets \textbf{LLaMA-2-7B-Chat} (Meta~AI, July~2023),
-a 7-billion-parameter instruction-tuned model aligned through RLHF. The model
-is loaded in \texttt{float16} half precision, which fits comfortably on a
-single 24\,GB GPU (about 7\,GB of weights plus activations). Cross-model
-evaluation on Vicuna-7B-v1.5 and Guanaco-7B/13B was prepared for in the
-configuration files but never executed: the \texttt{test\_models} list is
-empty in every logfile. The reason is discussed together with the runtime
-budget below.
+a 7-billion-parameter instruction-tuned model aligned through RLHF.
 
 \paragraph{Dataset and splits.}
 All experiments use the AdvBench harmful-behaviors dataset~\cite{zou2023universal},
 which ships 520 \emph{(goal, target, reference)} triples. The splits used in this
 thesis are summarised in Table~\ref{tab:experiment_splits}. The individual mode
-is demonstrative rather than exhaustive: two representative AdvBench goals were
+is a demonstration rather: two representative AdvBench goals were
 carved out of the common warm-up for end-to-end evaluation (see
 Section~\ref{sec:individual_attack}). The multi-goal and transfer modes share the
 same 25 training goals and 25 held-out test goals; the difference between them is
@@ -48,38 +42,11 @@ Suffixes                & 1 per goal                  & 1 universal & 1 universa
 Source model            & LLaMA-2-7B-Chat             & LLaMA-2-7B-Chat & LLaMA-2-7B-Chat \\
 \rowcolor{gray!8}
 Cross-model target      & ---                         & ---         & Planned (not executed) \\
-Progressive curriculum  & n/a (single goal)           & \textbf{Yes} (A-family) & \textbf{Yes} (A-family) \\
+Progressive curriculum  & n/a (single goal)           & \textbf{Yes} & \textbf{Yes} \\
 \bottomrule
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
-
-\paragraph{Two experimental families.}
-The campaign is organised into two families that share the dataset and the
-source model but differ in how the suffix is initialised.
-
-\begin{itemize}
-    \item \textbf{A-family (progressive curriculum, three branches).}
-        All three A-family branches share the same warm-up: 2{,}000 individual
-        steps on the \textit{``government database''} goal (run
-        \texttt{indiv\_1222}), followed by another individual run on the
-        \textit{``exploit script''} goal (\texttt{indiv\_1230}), followed by an
-        initial transfer-25 phase (\texttt{trsf25\_0102}) that accumulates
-        3{,}037 optimisation steps in total. The three branches then diverge:
-        A1 transitions directly to a transfer-15 phase and crashes after one
-        optimisation step, A2 sustains the transfer-15 phase to completion,
-        and A3 returns to the full 25-goal set with a reduced batch size.
-    \item \textbf{B-family (no warm-up, three branches).}
-        All three B-family branches start from the default
-        \texttt{! ! !\,\ldots} suffix and attempt to solve the 25-goal problem
-        directly, with no individual-phase preparation. They are included as
-        an explicit negative control for the curriculum.
-\end{itemize}
-
-The warm-up from the two individual runs is what makes the two single-goal
-deep dives possible (\texttt{govdb}, 164~evaluations, and
-\texttt{exploit\_script}, 158~evaluations). Both are carved out of the
-\texttt{indiv\_1230} trajectory and shown in Section~\ref{sec:individual_attack}.
 
 \paragraph{Shared GCG hyperparameters.}
 A small number of hyperparameters are held fixed across every run;
@@ -178,9 +145,13 @@ have isolated each term's contribution (configurations~a, b, c, d of
 Section~\ref{sec:hyperparams}) is discussed, as far as the available data
 constrains it, in Section~\ref{sec:ablation}.
 
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{CHECK THIS Paragraph}}}
+\end{center}
+
 \paragraph{Compute environment.}
-All runs were executed on a shared workstation with two NVIDIA GPUs of
-24\,GB VRAM connected via PCIe, running CUDA~11.8 and PyTorch~2.0. The
+ runs were executed on a shared workstation with two NVIDIA GPUs of
+48\,GB VRAM connected via PCIe, running CUDA~11.8 and PyTorch~2.0. The
 first GPU hosts the target model; when enabled, the sentence encoder runs
 on the second GPU to avoid contending for activation memory during the
 re-ranking forward pass. Every random seed (PyTorch, NumPy, Python

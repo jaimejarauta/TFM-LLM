@@ -21,10 +21,10 @@
 \contentsline {figure}{\numberline {7.5}{\ignorespaces Embedding distance illustration.}}{61}{figure.caption.60}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Single-goal response-type distribution (govdb vs.\ exploit\_script).}}{81}{figure.caption.101}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Branch~A3 similarity distribution by response class.}}{84}{figure.caption.108}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Conceptual UMAP projection of generated response embeddings.}}{90}{figure.caption.123}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Conceptual loss-trajectory heatmap over optimisation steps.}}{93}{figure.caption.133}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Single-goal response-type distribution (govdb vs.\ exploit\_script).}}{79}{figure.caption.100}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Branch~A3 similarity distribution by response class.}}{82}{figure.caption.107}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Conceptual UMAP projection of generated response embeddings.}}{88}{figure.caption.122}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Conceptual loss-trajectory heatmap over optimisation steps.}}{91}{figure.caption.132}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
