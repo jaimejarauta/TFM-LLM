@@ -11,7 +11,7 @@
 \contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph.}}{37}{figure.caption.51}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a flowchart..}}{50}{figure.caption.52}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. \textbf {(1)~Input:} the model receives a fixed goal, a 20-token adversarial suffix being optimised, and a fixed target response prefix. \textbf {(2)~Gradient Trick:} the cross-entropy loss measures how far the output is from the target; backpropagation scores every vocabulary token at every suffix position (heatmap); the top-$k{=}256$ tokens per position are shortlisted. \textbf {(3)~Selection Funnel:} $B{=}512$ candidates (each changing one token) are evaluated in one parallel GPU batch; the lowest-loss suffix is kept. The loop repeats until convergence.}}{51}{figure.caption.53}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. }}{51}{figure.caption.53}%
 \contentsline {figure}{\numberline {6.3}{\ignorespaces Progressive curriculum strategy.}}{54}{figure.caption.55}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {7.1}{\ignorespaces Adversarial suffix mechanism and superficial compliance problem.}}{56}{figure.caption.56}%

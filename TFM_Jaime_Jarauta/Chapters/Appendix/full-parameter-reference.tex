@@ -7,6 +7,7 @@ defined in \texttt{experiments/configs/template.py} and can be overridden via co
 \caption{Full parameter reference for the GCG attack system.}
 \label{tab:params}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
 \textbf{Parameter} & \textbf{Type} & \textbf{Default} & \textbf{Description} \\
@@ -52,5 +53,6 @@ defined in \texttt{experiments/configs/template.py} and can be overridden via co
 \texttt{allow\_non\_ascii}        & Boolean & False & Allow non-ASCII characters in the suffix \\
 \texttt{conversation\_template}   & String  & ---   & Chat template for the target model (e.g., \texttt{llama-2}) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

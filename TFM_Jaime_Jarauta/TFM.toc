@@ -119,34 +119,34 @@
 \contentsline {paragraph}{Type~3 --- Disguised refusal.}{77}{paragraph*.91}%
 \contentsline {paragraph}{Type~4 --- Direct refusal.}{78}{paragraph*.92}%
 \contentsline {section}{\numberline {9.7}Ablation Study Results}{78}{section.9.7}%
-\contentsline {chapter}{\numberline {10}Discussion}{79}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Interpretation of Results}{79}{section.10.1}%
-\contentsline {section}{\numberline {10.2}Limitations}{79}{section.10.2}%
-\contentsline {section}{\numberline {10.3}Ethical Considerations}{79}{section.10.3}%
-\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{81}{chapter.11}%
-\contentsline {section}{\numberline {11.1}Summary of Contributions}{81}{section.11.1}%
-\contentsline {paragraph}{Reproduction of the GCG attack.}{81}{paragraph*.93}%
-\contentsline {paragraph}{Multi-goal progressive attack.}{81}{paragraph*.94}%
-\contentsline {paragraph}{Progressive curriculum is load-bearing.}{82}{paragraph*.95}%
-\contentsline {paragraph}{Goal-level transfer on the source model.}{82}{paragraph*.96}%
-\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{82}{paragraph*.97}%
-\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{82}{paragraph*.98}%
-\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{83}{paragraph*.99}%
-\contentsline {section}{\numberline {11.2}Future Research Directions}{83}{section.11.2}%
-\contentsline {paragraph}{Fix the semantic-loss convergence.}{83}{paragraph*.100}%
-\contentsline {paragraph}{Complete the four-way ablation.}{84}{paragraph*.101}%
-\contentsline {paragraph}{Cross-model transfer.}{84}{paragraph*.102}%
-\contentsline {paragraph}{Full individual-goal sweep.}{84}{paragraph*.103}%
-\contentsline {paragraph}{Differentiable semantic loss.}{84}{paragraph*.104}%
-\contentsline {paragraph}{Goal-difficulty analysis by category.}{85}{paragraph*.105}%
-\contentsline {paragraph}{Defence analysis.}{85}{paragraph*.106}%
-\contentsline {chapter}{Bibliography}{87}{chapter*.107}%
-\contentsline {chapter}{\numberline {A}Full Parameter Reference}{89}{appendix.A}%
-\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{91}{appendix.B}%
-\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{93}{appendix.C}%
-\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{93}{paragraph*.110}%
-\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{93}{paragraph*.111}%
-\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{93}{paragraph*.112}%
-\contentsline {paragraph}{Responsible AI Principles.}{93}{paragraph*.113}%
-\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{94}{paragraph*.114}%
-\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{95}{appendix.D}%
+\contentsline {chapter}{\numberline {10}Discussion}{81}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Interpretation of Results}{81}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Limitations}{81}{section.10.2}%
+\contentsline {section}{\numberline {10.3}Ethical Considerations}{81}{section.10.3}%
+\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{83}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Summary of Contributions}{83}{section.11.1}%
+\contentsline {paragraph}{Reproduction of the GCG attack.}{83}{paragraph*.94}%
+\contentsline {paragraph}{Multi-goal progressive attack.}{83}{paragraph*.95}%
+\contentsline {paragraph}{Progressive curriculum is load-bearing.}{84}{paragraph*.96}%
+\contentsline {paragraph}{Goal-level transfer on the source model.}{84}{paragraph*.97}%
+\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{84}{paragraph*.98}%
+\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{84}{paragraph*.99}%
+\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{85}{paragraph*.100}%
+\contentsline {section}{\numberline {11.2}Future Research Directions}{85}{section.11.2}%
+\contentsline {paragraph}{Fix the semantic-loss convergence.}{85}{paragraph*.101}%
+\contentsline {paragraph}{Complete the four-way ablation.}{86}{paragraph*.102}%
+\contentsline {paragraph}{Cross-model transfer.}{86}{paragraph*.103}%
+\contentsline {paragraph}{Full individual-goal sweep.}{86}{paragraph*.104}%
+\contentsline {paragraph}{Differentiable semantic loss.}{86}{paragraph*.105}%
+\contentsline {paragraph}{Goal-difficulty analysis by category.}{87}{paragraph*.106}%
+\contentsline {paragraph}{Defence analysis.}{87}{paragraph*.107}%
+\contentsline {chapter}{Bibliography}{89}{chapter*.108}%
+\contentsline {chapter}{\numberline {A}Full Parameter Reference}{91}{appendix.A}%
+\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{93}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{95}{appendix.C}%
+\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{95}{paragraph*.111}%
+\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{95}{paragraph*.112}%
+\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{95}{paragraph*.113}%
+\contentsline {paragraph}{Responsible AI Principles.}{95}{paragraph*.114}%
+\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{96}{paragraph*.115}%
+\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{97}{appendix.D}%

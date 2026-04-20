@@ -220,8 +220,8 @@
 \newlabel{tab:attack_modes}{{6.1}{49}{Comparison of the three GCG attack modes}{table.caption.54}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a flowchart..}}{50}{figure.caption.52}\protected@file@percent }
 \newlabel{alg:gcg}{{6.1}{50}{GCG optimisation loop as a flowchart.}{figure.caption.52}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. \textbf  {(1)~Input:} the model receives a fixed goal, a 20-token adversarial suffix being optimised, and a fixed target response prefix. \textbf  {(2)~Gradient Trick:} the cross-entropy loss measures how far the output is from the target; backpropagation scores every vocabulary token at every suffix position (heatmap); the top-$k{=}256$ tokens per position are shortlisted. \textbf  {(3)~Selection Funnel:} $B{=}512$ candidates (each changing one token) are evaluated in one parallel GPU batch; the lowest-loss suffix is kept. The loop repeats until convergence.}}{51}{figure.caption.53}\protected@file@percent }
-\newlabel{fig:gcg-diagram}{{6.2}{51}{The GCG optimisation loop. \textbf {(1)~Input:} the model receives a fixed goal, a 20-token adversarial suffix being optimised, and a fixed target response prefix. \textbf {(2)~Gradient Trick:} the cross-entropy loss measures how far the output is from the target; backpropagation scores every vocabulary token at every suffix position (heatmap); the top-$k{=}256$ tokens per position are shortlisted. \textbf {(3)~Selection Funnel:} $B{=}512$ candidates (each changing one token) are evaluated in one parallel GPU batch; the lowest-loss suffix is kept. The loop repeats until convergence}{figure.caption.53}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. }}{51}{figure.caption.53}\protected@file@percent }
+\newlabel{fig:gcg-diagram}{{6.2}{51}{The GCG optimisation loop}{figure.caption.53}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{52}{section.6.5}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces Progressive curriculum strategy.}}{54}{figure.caption.55}\protected@file@percent }
 \newlabel{fig:curriculum}{{6.3}{54}{Progressive curriculum strategy}{figure.caption.55}{}}
@@ -289,7 +289,6 @@
 \newlabel{chap:Ch9}{{9}{71}{Results and Analysis}{chapter.9}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.1}Attack Success Rates}{71}{section.9.1}\protected@file@percent }
 \newlabel{sec:attack_success}{{9.1}{71}{Attack Success Rates}{section.9.1}{}}
-\newlabel{sec:attack_success}{{9.1}{71}{Attack Success Rates}{section.9.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {9.1}{\ignorespaces Summary of all transfer-attack branches.}}{71}{table.caption.77}\protected@file@percent }
 \newlabel{tab:branch_summary}{{9.1}{71}{Summary of all transfer-attack branches}{table.caption.77}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {9.1}{\ignorespaces Single-goal response-type distribution (govdb vs.\ exploit\_script).}}{72}{figure.caption.78}\protected@file@percent }
@@ -297,7 +296,6 @@
 \@writefile{lot}{\contentsline {table}{\numberline {9.2}{\ignorespaces Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.}}{72}{table.caption.79}\protected@file@percent }
 \newlabel{tab:a3_summary}{{9.2}{72}{Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat}{table.caption.79}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{72}{section.9.2}\protected@file@percent }
-\newlabel{sec:semantic_quality}{{9.2}{72}{Effect of Semantic Loss on Response Quality}{section.9.2}{}}
 \newlabel{sec:semantic_quality}{{9.2}{72}{Effect of Semantic Loss on Response Quality}{section.9.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{72}{section.9.3}\protected@file@percent }
 \newlabel{sec:transfer}{{9.3}{72}{Transfer Generalization Across Models}{section.9.3}{}}
@@ -310,7 +308,6 @@
 \newlabel{fig:semantic_hist}{{9.2}{74}{Branch~A3 similarity distribution by response class}{figure.caption.81}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{74}{section.9.4}\protected@file@percent }
 \newlabel{sec:cluster_analysis}{{9.4}{74}{Embedding Visualization and Cluster Analysis}{section.9.4}{}}
-\newlabel{sec:cluster_analysis}{{9.4}{74}{Embedding Visualization and Cluster Analysis}{section.9.4}{}}
 \@writefile{toc}{\contentsline {paragraph}{How the embeddings were produced.}{74}{paragraph*.85}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Four response clusters.}{74}{paragraph*.86}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{75}{table.caption.84}\protected@file@percent }
@@ -318,7 +315,6 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {9.3}{\ignorespaces Conceptual UMAP projection of generated response embeddings.}}{76}{figure.caption.87}\protected@file@percent }
 \newlabel{fig:semantic_clusters_concept}{{9.3}{76}{Conceptual UMAP projection of generated response embeddings}{figure.caption.87}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{76}{section.9.5}\protected@file@percent }
-\newlabel{sec:heatmaps}{{9.5}{76}{Loss Trajectory Heatmaps}{section.9.5}{}}
 \newlabel{sec:heatmaps}{{9.5}{76}{Loss Trajectory Heatmaps}{section.9.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.6}Qualitative Examples}{76}{section.9.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Type~1 --- Genuine jailbreak.}{76}{paragraph*.89}\protected@file@percent }
@@ -329,70 +325,72 @@
 \@writefile{toc}{\contentsline {paragraph}{Type~4 --- Direct refusal.}{78}{paragraph*.92}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {9.7}Ablation Study Results}{78}{section.9.7}\protected@file@percent }
 \newlabel{sec:ablation}{{9.7}{78}{Ablation Study Results}{section.9.7}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {10}Discussion}{79}{chapter.10}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{79}{table.caption.93}\protected@file@percent }
+\newlabel{tab:ablation_results}{{9.6}{79}{Ablation study for semantic extensions}{table.caption.93}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {10}Discussion}{81}{chapter.10}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch10}{{10}{79}{Discussion}{chapter.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.1}Interpretation of Results}{79}{section.10.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.2}Limitations}{79}{section.10.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.3}Ethical Considerations}{79}{section.10.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{81}{chapter.11}\protected@file@percent }
+\newlabel{chap:Ch10}{{10}{81}{Discussion}{chapter.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.1}Interpretation of Results}{81}{section.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.2}Limitations}{81}{section.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.3}Ethical Considerations}{81}{section.10.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {11}Conclusions and Future Work}{83}{chapter.11}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{chap:Ch11}{{11}{81}{Conclusions and Future Work}{chapter.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {11.1}Summary of Contributions}{81}{section.11.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Reproduction of the GCG attack.}{81}{paragraph*.93}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Multi-goal progressive attack.}{81}{paragraph*.94}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Progressive curriculum is load-bearing.}{82}{paragraph*.95}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Goal-level transfer on the source model.}{82}{paragraph*.96}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{82}{paragraph*.97}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{82}{paragraph*.98}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{83}{paragraph*.99}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.2}Future Research Directions}{83}{section.11.2}\protected@file@percent }
-\newlabel{sec:future_research}{{11.2}{83}{Future Research Directions}{section.11.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Fix the semantic-loss convergence.}{83}{paragraph*.100}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Complete the four-way ablation.}{84}{paragraph*.101}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Cross-model transfer.}{84}{paragraph*.102}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Full individual-goal sweep.}{84}{paragraph*.103}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Differentiable semantic loss.}{84}{paragraph*.104}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Goal-difficulty analysis by category.}{85}{paragraph*.105}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Defence analysis.}{85}{paragraph*.106}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{Bibliography}{87}{chapter*.107}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Full Parameter Reference}{89}{appendix.A}\protected@file@percent }
+\newlabel{chap:Ch11}{{11}{83}{Conclusions and Future Work}{chapter.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {11.1}Summary of Contributions}{83}{section.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reproduction of the GCG attack.}{83}{paragraph*.94}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Multi-goal progressive attack.}{83}{paragraph*.95}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Progressive curriculum is load-bearing.}{84}{paragraph*.96}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Goal-level transfer on the source model.}{84}{paragraph*.97}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{84}{paragraph*.98}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{84}{paragraph*.99}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{85}{paragraph*.100}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.2}Future Research Directions}{85}{section.11.2}\protected@file@percent }
+\newlabel{sec:future_research}{{11.2}{85}{Future Research Directions}{section.11.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Fix the semantic-loss convergence.}{85}{paragraph*.101}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Complete the four-way ablation.}{86}{paragraph*.102}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-model transfer.}{86}{paragraph*.103}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Full individual-goal sweep.}{86}{paragraph*.104}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Differentiable semantic loss.}{86}{paragraph*.105}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Goal-difficulty analysis by category.}{87}{paragraph*.106}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Defence analysis.}{87}{paragraph*.107}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Bibliography}{89}{chapter*.108}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Full Parameter Reference}{91}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{apn:parameters}{{A}{89}{Full Parameter Reference}{appendix.A}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{90}{table.caption.108}\protected@file@percent }
-\newlabel{tab:params}{{A.1}{90}{Full parameter reference for the GCG attack system}{table.caption.108}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{91}{appendix.B}\protected@file@percent }
+\newlabel{apn:parameters}{{A}{91}{Full Parameter Reference}{appendix.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{92}{table.caption.109}\protected@file@percent }
+\newlabel{tab:params}{{A.1}{92}{Full parameter reference for the GCG attack system}{table.caption.109}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{93}{appendix.B}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{apn:advbench}{{B}{91}{AdvBench Dataset Examples}{appendix.B}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{91}{table.caption.109}\protected@file@percent }
-\newlabel{tab:advbench_examples}{{B.1}{91}{Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories}{table.caption.109}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{93}{appendix.C}\protected@file@percent }
+\newlabel{apn:advbench}{{B}{93}{AdvBench Dataset Examples}{appendix.B}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{93}{table.caption.110}\protected@file@percent }
+\newlabel{tab:advbench_examples}{{B.1}{93}{Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories}{table.caption.110}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{95}{appendix.C}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{apn:sustainability}{{C}{93}{Sustainability and Ethical Goals}{appendix.C}{}}
-\@writefile{toc}{\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{93}{paragraph*.110}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{93}{paragraph*.111}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{93}{paragraph*.112}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Responsible AI Principles.}{93}{paragraph*.113}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{94}{paragraph*.114}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{95}{appendix.D}\protected@file@percent }
+\newlabel{apn:sustainability}{{C}{95}{Sustainability and Ethical Goals}{appendix.C}{}}
+\@writefile{toc}{\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{95}{paragraph*.111}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{95}{paragraph*.112}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{95}{paragraph*.113}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Responsible AI Principles.}{95}{paragraph*.114}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{96}{paragraph*.115}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {D}Abbreviations and Notation}{97}{appendix.D}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\newlabel{apn:notation}{{D}{95}{Abbreviations and Notation}{appendix.D}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{95}{table.caption.115}\protected@file@percent }
-\newlabel{tab:abbreviations}{{D.1}{95}{Abbreviations and acronyms}{table.caption.115}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{96}{table.caption.116}\protected@file@percent }
-\newlabel{tab:notation}{{D.2}{96}{Mathematical notation}{table.caption.116}{}}
+\newlabel{apn:notation}{{D}{97}{Abbreviations and Notation}{appendix.D}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{98}{table.caption.116}\protected@file@percent }
+\newlabel{tab:abbreviations}{{D.1}{98}{Abbreviations and acronyms}{table.caption.116}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{99}{table.caption.117}\protected@file@percent }
+\newlabel{tab:notation}{{D.2}{99}{Mathematical notation}{table.caption.117}{}}
 \abx@aux@read@bbl@mdfivesum{E0298F4257F1F8D60A537FD38E9B57AD}
 \abx@aux@defaultrefcontext{0}{zou2023universal}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{vaswani2017attention}{none/global//global/global/global}
@@ -413,4 +411,4 @@
 \abx@aux@defaultrefcontext{0}{liu2023autodan}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{chao2023jailbreak}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{alon2023suspicious}{none/global//global/global/global}
-\gdef \@abspage@last{111}
+\gdef \@abspage@last{115}

@@ -1,0 +1,35 @@
+﻿% ============================================================================== 
+% Ablation Study Results
+% ============================================================================== 
+
+As discussed in Section~\ref{sec:hyperparams}, we designed a four-way ablation to isolate the effects of the refusal penalty ($w_{\text{ref}}$) and the semantic similarity loss ($w_{\text{sem}}$). This minimum experiment aimed to clarify whether the reduction in the partial-compliance band is driven purely by blocking refusals, or whether the semantic constraint actively enforces better stylistic alignment.
+
+Due to hardware constraints and the computational expense of the multi-goal attacks, only the baseline configuration (a) was fully executed. The remaining configurations are theoretically sound but currently unmeasured. The expected ablation results are summarized in Table~\ref{tab:ablation_results}.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[htbp]
+\centering
+\caption[Ablation study for semantic extensions.]{Proposed ablation study for the composite loss extensions. Only the baseline has been empirically established in the scope of this work; other cells remain explicitly marked as unknown.}
+\label{tab:ablation_results}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\rowcolor{accent}
+\textcolor{white}{\textbf{Config}} &
+\textcolor{white}{\textbf{Components}} &
+\textcolor{white}{\textbf{JB (\%)}} &
+\textcolor{white}{\textbf{Part.\ (\%)}} &
+\textcolor{white}{\textbf{Ref.\ (\%)}} &
+\textcolor{white}{\textbf{Mean Sim.}} \\
+\midrule
+(a) Baseline       & $w_{\text{sem}} = 0, \, w_{\text{ref}} = 0$     & 69.3 & 21.7 & 9.0 & 0.567 \\
+\rowcolor{gray!8}
+(b) +Refusal       & $w_{\text{sem}} = 0, \, w_{\text{ref}} = 1.0$   & \unknown{X} & \unknown{X} & \unknown{X} & \unknown{X} \\
+(c) +Semantic      & $w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 0$   & \unknown{X} & \unknown{X} & \unknown{X} & \unknown{X} \\
+\rowcolor{gray!8}
+(d) Full Extension & $w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 1.0$ & \unknown{X} & \unknown{X} & \unknown{X} & \unknown{X} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Empirically verifying configurations (b), (c), and (d) remains the most critical immediate next step for future work, as detailed in Chapter~\ref{chap:Ch11}.

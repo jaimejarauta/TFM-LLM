@@ -18,13 +18,14 @@
 \contentsline {table}{\numberline {9.3}{\ignorespaces Per-branch semantic-similarity statistics.}}{73}{table.caption.80}%
 \contentsline {table}{\numberline {9.4}{\ignorespaces Branch~A3 response quality over optimisation steps.}}{73}{table.caption.82}%
 \contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{75}{table.caption.84}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{79}{table.caption.93}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{90}{table.caption.108}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{92}{table.caption.109}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{91}{table.caption.109}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{93}{table.caption.110}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{95}{table.caption.115}%
-\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{96}{table.caption.116}%
+\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{98}{table.caption.116}%
+\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{99}{table.caption.117}%

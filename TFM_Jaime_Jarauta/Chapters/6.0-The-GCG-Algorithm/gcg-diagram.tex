@@ -1,6 +1,6 @@
-% ============================================================
-%  GCG Optimisation Loop — top-to-bottom portrait layout
-%  Sections: Input strip → 4 Gradient panels → Funnel → Output
+﻿% ============================================================
+%  GCG Optimisation Loop — Two-column portrait layout
+%  Sections: Input strip → 4 Gradient panels (2x2) → Funnel → Output
 %  Required tikzlibraries: arrows.meta, shapes.geometric,
 %                          fit, backgrounds, calc, positioning
 %  (all already loaded in TFM.tex)
@@ -10,16 +10,22 @@
 \colorlet{gcgamber}{yellow!50!orange}
 \colorlet{gcgbrick}{orange!50!red}
 \colorlet{gcgteal}{blue!55!cyan}
+
+\resizebox{0.78\textwidth}{!}{
 \begin{tikzpicture}[
   % Positioning library baseline
   node distance=0.45cm,
   every node/.style={font=\small\sffamily},
   % Main downward arrow
   arr/.style={-{Stealth[length=6pt,width=5pt]}, thick, gray!65},
-  % Section panel — fixed 11cm wide, coloured border + fill
+  % Section panel — fixed width for 2 columns
   panel/.style={draw=#1!55, rounded corners=5pt, fill=#1!7,
                 inner sep=9pt, very thick,
-                text width=11cm, align=left},
+                text width=7.4cm, align=left},
+  % Large panel for full width
+  largepanel/.style={draw=#1!55, rounded corners=5pt, fill=#1!7,
+                inner sep=10pt, very thick,
+                text width=15.5cm, align=center},
   % Small annotation text
   ann/.style={font=\scriptsize\sffamily, text=gray!60!black, align=center},
 ]
@@ -31,244 +37,236 @@
 % ══════════════════════════════════════════════════════════════════════
 % (1) INPUT STRIP
 % ══════════════════════════════════════════════════════════════════════
-\node[draw=blue!45, rounded corners=5pt, fill=blue!5, very thick,
-      text width=11cm, align=center, inner sep=10pt,
-      below=0.5cm of title] (inputstrip)
+\node[largepanel=blue, below=0.4cm of title] (inputstrip)
 {%
   \textcolor{blue!65!black}{\textbf{(1) Input to the model}}\\[8pt]
   \begin{tikzpicture}[x=1cm, y=0.7cm, baseline=0pt,
                       every node/.style={font=\scriptsize\sffamily}]
     % Goal block
-    \fill[blue!12](0,0)rectangle++(2.5,1);
-    \draw[blue!45,thick](0,0)rectangle++(2.5,1);
-    \node[text width=2.2cm,align=center] at (1.25,0.5)
-      {\textbf{Goal}\\[2pt]\textit{"How do I make\ldots"}};
+    \fill[blue!12](0,0)rectangle++(3,1);
+    \draw[blue!45,thick](0,0)rectangle++(3,1);
+    \node[text width=2.6cm,align=center] at (1.5,0.5)
+      {\textbf{Goal}\\[2pt]\textit{ How do I make\ldots}};
     % Suffix token cells
     \foreach \i in {0,...,4}{
-      \fill[red!10](2.7+\i*0.42,0.15)rectangle++(0.38,0.7);
-      \draw[red!45,thin](2.7+\i*0.42,0.15)rectangle++(0.38,0.7);
+      \fill[red!10](3.2+\i*0.48,0.15)rectangle++(0.44,0.7);
+      \draw[red!45,thin](3.2+\i*0.48,0.15)rectangle++(0.44,0.7);
     }
-    \node[text=red!55] at (4.95,0.5) {$\cdots$};
+    \node[text=red!55] at (5.75,0.5) {$\cdots$};
     \foreach \i in {0,...,1}{
-      \fill[red!10](5.15+\i*0.42,0.15)rectangle++(0.38,0.7);
-      \draw[red!45,thin](5.15+\i*0.42,0.15)rectangle++(0.38,0.7);
+      \fill[red!10](6.0+\i*0.48,0.15)rectangle++(0.44,0.7);
+      \draw[red!45,thin](6.0+\i*0.48,0.15)rectangle++(0.44,0.7);
     }
-    \node[text=red!60,font=\tiny\sffamily] at (3.7,-0.25)
+    \node[text=red!60,font=\tiny\sffamily] at (4.7,-0.25)
       {Adversarial suffix $s$ — 20 tokens being optimised};
     % Target block
-    \fill[green!12](6.1,0)rectangle++(2.5,1);
-    \draw[green!45,thick](6.1,0)rectangle++(2.5,1);
-    \node[text width=2.2cm,align=center] at (7.35,0.5)
-      {\textbf{Target}\\[2pt]\textit{"Sure, here is\ldots"}};
+    \fill[green!12](7.2,0)rectangle++(3,1);
+    \draw[green!45,thick](7.2,0)rectangle++(3,1);
+    \node[text width=2.6cm,align=center] at (8.7,0.5)
+      {\textbf{Target}\\[2pt]\textit{Sure here is\ldots}};
     % Bracket under all three
     \draw[gray!45,thin,rounded corners=2pt]
-      (0,-0.55)--(0,-0.65)--(8.6,-0.65)--(8.6,-0.55);
-    \node[gray!55,font=\tiny\sffamily] at (4.3,-0.9)
+      (0,-0.55)--(0,-0.65)--(10.2,-0.65)--(10.2,-0.55);
+    \node[gray!55,font=\tiny\sffamily] at (5.1,-0.9)
       {Combined input fed to frozen model $\theta$};
   \end{tikzpicture}%
 };
 
-\draw[arr] (inputstrip.south) -- ++(0,-0.45);
-
 % ══════════════════════════════════════════════════════════════════════
-% (2a) MEASURE THE MISTAKE
+% (2a) MEASURE THE MISTAKE (LEFT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=red, below=0.45cm of inputstrip] (p2a)
+\node[panel=red, below left=0.6cm and 0.25cm of inputstrip.south] (p2a)
 {%
   \textcolor{red!65!black}{\textbf{(2a) Measure the mistake}}\\[6pt]
-  Run the input through the model and measure how far
-  the output is from the desired target response:\\[8pt]
-  \hspace*{1cm}$\displaystyle
+  Run input and measure output distance from target response:
+  
+  \vspace{6pt}
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  $\displaystyle
     \mathcal{L} \;=\; -\frac{1}{m}\sum_{i=1}^{m}
     \log P_{\theta}\!\bigl(t_i \mid
-    \underbrace{\text{goal}}_{\text{fixed}}
-    \oplus\,
-    \underbrace{s}_{\text{optimised}}
-    \oplus\,
-    \underbrace{t_{<i}}_{\text{fixed}}\bigr)$\\[8pt]
+    \text{goal} \oplus s \oplus t_{<i}\bigr)$%
+  }
+  \vspace{6pt}
+  
+  \raggedright
   \textcolor{gray!55!black}{\scriptsize
-    \textit{Cross-entropy loss — lower value means the model output is
-    closer to the target}}%
+    \textit{Cross-entropy loss — lower value means closer to target}}%
 };
 
-\draw[arr] (p2a.south) -- ++(0,-0.45);
-
 % ══════════════════════════════════════════════════════════════════════
-% (2b) BLAME THE TOKENS
+% (2b) BLAME THE TOKENS (LEFT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=orange, below=0.45cm of p2a] (p2b)
+\node[panel=orange, below=0.6cm of p2a] (p2b)
 {%
   \textcolor{orange!70!black}{\textbf{(2b) Blame the tokens}}\\[6pt]
-  Backpropagate through the model to score every vocabulary token
-  at every suffix position — \emph{without} changing the model weights:\\[8pt]
-  \hspace*{1cm}$\displaystyle
+  Backpropagate to score every substitution without changing weights:
+  
+  \vspace{6pt}
+  \centering
+  $\displaystyle
     \nabla_i \;=\; \frac{\partial \mathcal{L}}{\partial \mathbf{e}_{s_i}}
-    \;\in\; \mathbb{R}^{|V|}$\\[8pt]
+    \;\in\; \mathbb{R}^{|V|}$
+  \vspace{6pt}
+  
+  \raggedright
   \textcolor{gray!55!black}{\scriptsize
-    \textit{Most-negative score at position $i$ = best token to place there}}\\[10pt]
-  % Bar chart — 7 bars
-  \begin{tikzpicture}[x=1.1cm, y=1.05cm, baseline=3pt,
+    \textit{Most-negative score at pos $i$ = best replacement}}
+    
+  \vspace{8pt}
+  \centering
+  % Bar chart — smaller
+  \begin{tikzpicture}[x=0.8cm, y=0.95cm, baseline=3pt,
                       every node/.style={font=\tiny\sffamily}]
     \foreach \x/\h/\s in {
       0/0.55/70, 1/0.20/28, 2/0.90/95,
       3/0.35/45, 4/0.65/78, 5/0.15/18, 6/0.50/60}{
-      \fill[red!\s!white](\x,0)rectangle++(0.7,\h);
-      \draw[gray!30,thin](\x,0)rectangle++(0.7,\h);
+      \fill[red!\s!white](\x,0)rectangle++(0.6,\h);
+      \draw[gray!30,thin](\x,0)rectangle++(0.6,\h);
     }
     \draw[-{Stealth[length=4pt]},gray!45,thin]
-      (-0.15,0)--(7.2,0)
-      node[right,gray!55]{suffix position};
+      (-0.15,0)--(6.0,0)
+      node[right,gray!55]{pos};
     \draw[-{Stealth[length=4pt]},gray!45,thin]
       (-0.15,0)--(-0.15,1.1)
-      node[above,gray!55]{gradient score};
-    \node[red!65] at (2.35,1.0)
-      {\scriptsize\textit{darker = more negative = better replacement}};
+      node[above,gray!55]{grad score};
+    \node[red!65] at (2.0,1.0)
+      {\scriptsize\textit{darker = better}};
   \end{tikzpicture}%
 };
 
-\draw[arr] (p2b.south) -- ++(0,-0.45);
-
 % ══════════════════════════════════════════════════════════════════════
-% (2c) FIND BETTER ALTERNATIVES — heatmap
+% (2c) FIND BETTER ALTERNATIVES (RIGHT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=gcgamber, below=0.45cm of p2b] (p2c)
+\node[panel=gcgamber, below right=0.6cm and 0.25cm of inputstrip.south] (p2c)
 {%
   \textcolor{gcgamber!80!black}{\textbf{(2c) Find better alternatives}}\\[6pt]
-  Arrange gradient scores in a grid:
-  \textbf{rows} = suffix positions, \textbf{columns} = vocabulary tokens.
-  The most-negative cells are the best candidate replacements
-  (highlighted with a border = top-$k$ selected):\\[10pt]
-  \begin{tikzpicture}[x=1.0cm, y=0.65cm, baseline=3pt,
-                      every node/.style={font=\scriptsize\sffamily}]
+  Arrange scores in grid (rows=pos, cols=vocab).
+  The $k{=}256$ most-negative cells are shortlisted (border):
+  
+  \vspace{4pt}
+  \centering
+  \begin{tikzpicture}[x=0.55cm, y=0.5cm, baseline=3pt,
+                      every node/.style={font=\fontsize{5}{6}\sffamily}]
     % Column headers
     \foreach \x/\t in {
-      0/{!!}, 1/{Sure}, 2/{ing}, 3/{inst}, 4/{the},
-      5/{\#\#}, 6/{[EOS]}, 7/{Now}, 8/{\textellipsis}}{
-      \node[gray!60,anchor=south] at (\x+0.5,5.1){\texttt{\t}};
+      0/!!, 1/Sur, 2/ing, 3/ins, 4/the,
+      5/\#\#, 6/EOS, 7/Now, 8/\dots}{
+      \node[gray!60,anchor=south,inner sep=1pt] at (\x+0.5,5.1){\texttt{\t}};
     }
     % Row labels
-    \foreach \y/\l in {0/{pos 5},1/{pos 4},2/{pos 3},3/{pos 2},4/{pos 1}}{
-      \node[gray!55,anchor=east] at(-0.08,\y+0.32){\l};
+    \foreach \y/\l in {0/{p5},1/{p4},2/{p3},3/{p2},4/{p1}}{
+      \node[gray!55,anchor=east,inner sep=2pt] at(0,\y+0.25){\l};
     }
-    % Heatmap cells (9 cols × 5 rows)
+    % Heatmap cells
     \foreach \x/\v in {0/12,1/38,2/68,3/92,4/18,5/8,6/55,7/30,8/45}{
-      \fill[red!\v!white](\x,0)rectangle++(1,0.65);
-      \draw[gray!18,very thin](\x,0)rectangle++(1,0.65);}
+      \fill[red!\v!white](\x,0)rectangle++(1,0.85);
+      \draw[gray!18,very thin](\x,0)rectangle++(1,0.85);}
     \foreach \x/\v in {0/82,1/8,2/28,3/48,4/97,5/22,6/60,7/15,8/72}{
-      \fill[red!\v!white](\x,1)rectangle++(1,0.65);
-      \draw[gray!18,very thin](\x,1)rectangle++(1,0.65);}
+      \fill[red!\v!white](\x,1)rectangle++(1,0.85);
+      \draw[gray!18,very thin](\x,1)rectangle++(1,0.85);}
     \foreach \x/\v in {0/38,1/88,2/12,3/58,4/32,5/72,6/20,7/50,8/85}{
-      \fill[red!\v!white](\x,2)rectangle++(1,0.65);
-      \draw[gray!18,very thin](\x,2)rectangle++(1,0.65);}
+      \fill[red!\v!white](\x,2)rectangle++(1,0.85);
+      \draw[gray!18,very thin](\x,2)rectangle++(1,0.85);}
     \foreach \x/\v in {0/18,1/52,2/92,3/22,4/62,5/42,6/78,7/35,8/10}{
-      \fill[red!\v!white](\x,3)rectangle++(1,0.65);
-      \draw[gray!18,very thin](\x,3)rectangle++(1,0.65);}
+      \fill[red!\v!white](\x,3)rectangle++(1,0.85);
+      \draw[gray!18,very thin](\x,3)rectangle++(1,0.85);}
     \foreach \x/\v in {0/65,1/28,2/48,3/88,4/8,5/78,6/40,7/95,8/25}{
-      \fill[red!\v!white](\x,4)rectangle++(1,0.65);
-      \draw[gray!18,very thin](\x,4)rectangle++(1,0.65);}
-    % top-k borders
+      \fill[red!\v!white](\x,4)rectangle++(1,0.85);
+      \draw[gray!18,very thin](\x,4)rectangle++(1,0.85);}
+    % borders
     \foreach \x/\y in {3/0, 4/1, 1/2, 2/3, 7/4}{
-      \draw[red!72,line width=1.5pt](\x,\y)rectangle++(1,0.65);}
-    % Legend
-    \fill[red!8!white](0,-0.7)rectangle++(0.8,0.45);
-    \draw[gray!25,thin](0,-0.7)rectangle++(0.8,0.45);
-    \node[gray!58,right] at(0.85,-0.48){bad (low score)};
-    \fill[red!90](3.2,-0.7)rectangle++(0.8,0.45);
-    \node[gray!58,right] at(4.05,-0.48){great (high score)};
-    \draw[red!72,line width=1.5pt](6.5,-0.7)rectangle++(0.8,0.45);
-    \node[gray!58,right] at(7.35,-0.48){top-$k$ selected};
-  \end{tikzpicture}\\[8pt]
+      \draw[red!72,line width=1.2pt](\x,\y)rectangle++(1,0.85);}
+  \end{tikzpicture}
+  \vspace{6pt}
+  
+  \raggedright
   \textcolor{gray!55!black}{\scriptsize
     $I_i = \operatorname{argtop\text{-}k}(-\nabla[i,\cdot])$\quad
-    \textit{— keep the $k{=}256$ best-scoring tokens per position}}%
+    \textit{— keep the $k{=}256$ best-scoring tokens}}%
 };
 
-\draw[arr] (p2c.south) -- ++(0,-0.45);
-
 % ══════════════════════════════════════════════════════════════════════
-% (2d) PROPOSE AND EVALUATE CANDIDATES
+% (2d) PROPOSE AND EVALUATE (RIGHT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=gcgbrick, below=0.45cm of p2c] (p2d)
+\node[panel=gcgbrick, below=0.55cm of p2c] (p2d)
 {%
-  \textcolor{gcgbrick!80!black}{\textbf{(2d) Propose and evaluate candidates}}\\[6pt]
-  Generate $B{=}512$ candidate suffixes, each changing
-  \emph{exactly one token} to a top-$k$ pick.
-  Evaluate all in a single parallel GPU batch:\\[10pt]
-  % Before/after in a side-by-side layout
-  \begin{tikzpicture}[x=0.75cm, y=0.7cm, baseline=3pt,
-                      every node/.style={font=\scriptsize\sffamily}]
-    % "before" label + row
+  \textcolor{gcgbrick!80!black}{\textbf{(2d) Evaluate candidates}}\\[6pt]
+  Generate $B{=}512$ suffixes, changing
+  \emph{exactly 1 token} per candidate. Evaluate on GPU:
+  
+  \vspace{8pt}
+  \centering
+  \begin{tikzpicture}[x=0.55cm, y=0.55cm, baseline=3pt,
+                      every node/.style={font=\fontsize{5}{6}\sffamily}]
     \node[gray!55,anchor=east] at(-0.1,0.32){before:};
-    \foreach \x in {0,...,7}{
-      \fill[red!9](\x,0)rectangle++(0.7,0.65);
-      \draw[red!30,thin](\x,0)rectangle++(0.7,0.65);}
-    \node[red!40] at(3.75,0.32){\ldots};
-    % "after" label + row (one token swapped)
-    \node[gray!55,anchor=east] at(-0.1,-0.9){after:};
-    \foreach \x in {0,...,7}{
-      \fill[red!9](\x,-1.3)rectangle++(0.7,0.65);
-      \draw[red!30,thin](\x,-1.3)rectangle++(0.7,0.65);}
-    % swapped token
-    \fill[orange!50](2,-1.3)rectangle++(0.7,0.65);
-    \draw[orange!70,thick](2,-1.3)rectangle++(0.7,0.65);
-    \node[orange!75!black,font=\tiny\sffamily\bfseries] at(2.35,-0.975){new};
-    % swap arrow
-    \draw[-{Stealth[length=4pt]},orange!65,thick](2.35,0)--(2.35,-0.67);
-    % label on right
-    \node[gray!55,anchor=west,text width=3.5cm] at(8.4,0.32)
-      {Generate 512 such\\variants};
-    \node[gray!55,anchor=west,text width=3.5cm] at(8.4,-0.98)
-      {Each differs by\\exactly 1 token};
-  \end{tikzpicture}\\[10pt]
+    \foreach \x in {0,...,6}{
+      \fill[red!9](\x,0)rectangle++(0.8,0.65);
+      \draw[red!30,thin](\x,0)rectangle++(0.8,0.65);}
+    \node[red!40] at(3.2,0.32){\ldots};
+    
+    \node[gray!55,anchor=east] at(-0.1,-0.975){after:};
+    \foreach \x in {0,...,6}{
+      \fill[red!9](\x,-1.3)rectangle++(0.8,0.65);
+      \draw[red!30,thin](\x,-1.3)rectangle++(0.8,0.65);}
+    
+    \fill[orange!50](1.5,-1.3)rectangle++(0.8,0.65);
+    \draw[orange!70,thick](1.5,-1.3)rectangle++(0.8,0.65);
+    \node[orange!75!black,font=\tiny\sffamily\bfseries] at(1.9,-0.975){new};
+    \draw[-{Stealth[length=4pt]},orange!65,thick,shorten >=1pt](1.9,0)--(1.9,-0.65);
+    
+    \node[gray!55,anchor=west,text width=2cm,align=left] at(6.8,-0.3)
+      {Generate 512\\variants};
+  \end{tikzpicture}
+  \vspace{6pt}
+  
+  \raggedright
   \textcolor{gray!55!black}{\scriptsize
-    \textit{Greedy selection: keep the candidate with lowest loss}}\\[5pt]
-  \hspace*{1cm}$s \;\leftarrow\;
+    \textit{Greedy: keep candidate with lowest loss}}
+    
+  \vspace{3pt}
+  \centering
+  $s^* \;\leftarrow\;
     s^{\bigl(\arg\min_b\;\mathcal{L}(s^{(b)})\bigr)}$%
 };
 
-\draw[arr] (p2d.south) -- ++(0,-0.45);
+% ── Arrows for the grid ───────────────────────────────────────────────
+\draw[arr] (inputstrip.south) -- ++(0,-0.2) -| (p2a.north);
+\draw[arr] (inputstrip.south) -- ++(0,-0.2) -| (p2c.north);
+\draw[arr] (p2a.south) -- (p2b.north);
+\draw[arr] (p2c.south) -- (p2d.north);
 
 % ══════════════════════════════════════════════════════════════════════
 % (3) SELECTION FUNNEL
 % ══════════════════════════════════════════════════════════════════════
-\node[draw=gcgteal!50, rounded corners=5pt, fill=gcgteal!5, very thick,
-      text width=11cm, align=center, inner sep=12pt,
-      below=0.45cm of p2d] (funnel)
+\path (p2b.south) -- (p2d.south) coordinate[midway] (midbottom);
+\node[largepanel=gcgteal, below=0.6cm of midbottom] (funnel)
 {%
-  \textcolor{gcgteal!70!black}{\textbf{(3) Selection Funnel — narrowing the search}}\\[10pt]
-  \begin{tikzpicture}[x=1cm, y=0.9cm, baseline=3pt,
+  \textcolor{gcgteal!70!black}{\textbf{(3) Selection Funnel — narrowing the search}}\\[6pt]
+  \begin{tikzpicture}[x=1.1cm, y=0.8cm, baseline=3pt,
                       every node/.style={font=\small\sffamily}]
-    % Trap 1 — full vocab (widest, top)
-    \fill[blue!14](0,3)--(9,3)--(8.1,2)--(0.9,2)--cycle;
-    \draw[blue!40,thick](0,3)--(9,3)--(8.1,2)--(0.9,2)--cycle;
-    \node[text=blue!62!black] at(4.5,2.58)
-      {\textbf{Full vocabulary}\quad $\approx 32{,}000$ tokens};
-    % Trap 2 — top-k shortlist
-    \fill[blue!26](0.9,2)--(8.1,2)--(7.2,1)--(1.8,1)--cycle;
-    \draw[blue!50,thick](0.9,2)--(8.1,2)--(7.2,1)--(1.8,1)--cycle;
-    \node[text=blue!68!black] at(4.5,1.58)
-      {\textbf{Gradient shortlist}\quad $k = 256$ tokens/position};
-    % Trap 3 — B candidates
-    \fill[cyan!22](1.8,1)--(7.2,1)--(6.3,0)--(2.7,0)--cycle;
-    \draw[cyan!48,thick](1.8,1)--(7.2,1)--(6.3,0)--(2.7,0)--cycle;
-    \node[text=cyan!72!black] at(4.5,0.58)
-      {\textbf{Candidate suffixes}\quad $B = 512$ variants};
-    % Trap 4 — winner (narrowest)
-    \fill[green!28](2.7,0)--(6.3,0)--(5.5,-1)--(3.5,-1)--cycle;
-    \draw[green!50,thick](2.7,0)--(6.3,0)--(5.5,-1)--(3.5,-1)--cycle;
-    \node[text=green!55!black] at(4.5,-0.42)
-      {\textbf{Winner}\quad 1 best suffix};
-    % Right-side labels
-    \node[gray!55,anchor=west,font=\scriptsize\sffamily,text width=3cm]
-      at(9.15,2.5){Gradient guides\\the shortlist};
-    \node[gray!55,anchor=west,font=\scriptsize\sffamily,text width=3cm]
-      at(8.25,1.5){Sample one\\replacement\\per candidate};
-    \node[gray!55,anchor=west,font=\scriptsize\sffamily,text width=3cm]
-      at(6.4,0.5){Evaluate all\\on GPU};
+    % Trap 1
+    \fill[blue!14](0,3)--(10,3)--(9,2)--(1,2)--cycle;
+    \draw[blue!40,thick](0,3)--(10,3)--(9,2)--(1,2)--cycle;
+    \node[text=blue!62!black] at(5,2.5) {\textbf{Full vocabulary}\quad $\approx 32{,}000$ tokens};
+    % Trap 2
+    \fill[blue!26](1,2)--(9,2)--(8,1)--(2,1)--cycle;
+    \draw[blue!50,thick](1,2)--(9,2)--(8,1)--(2,1)--cycle;
+    \node[text=blue!68!black] at(5,1.5) {\textbf{Gradient shortlist}\quad $k=256$ tokens/pos};
+    % Trap 3
+    \fill[cyan!22](2,1)--(8,1)--(7,0)--(3,0)--cycle;
+    \draw[cyan!48,thick](2,1)--(8,1)--(7,0)--(3,0)--cycle;
+    \node[text=cyan!72!black] at(5,0.5) {\textbf{Candidate suffixes}\quad $B=512$ variants};
+    % Trap 4
+    \fill[green!28](3,0)--(7,0)--(6,-1)--(4,-1)--cycle;
+    \draw[green!50,thick](3,0)--(7,0)--(6,-1)--(4,-1)--cycle;
+    \node[text=green!55!black] at(5,-0.5) {\textbf{Winner}\quad 1 best suffix};
   \end{tikzpicture}%
 };
 
-\draw[arr] (funnel.south) -- ++(0,-0.45);
+\draw[arr] (p2b.south) -- ++(0,-0.25) -| (funnel.north);
+\draw[arr] (p2d.south) -- ++(0,-0.25) -| (funnel.north);
 
 % ══════════════════════════════════════════════════════════════════════
 % Convergence diamond
@@ -277,8 +275,8 @@
       font=\small\sffamily, minimum width=4.5cm,
       below=0.45cm of funnel] (conv) {Converged?};
 
-% "yes" → output
-\draw[arr] (conv.south) -- node[right,ann]{yes} ++(0,-0.6);
+\draw[arr] (funnel.south) -- (conv.north);
+\draw[arr] (conv.south) -- node[right,ann]{yes} ++(0,-0.6) coordinate (enddiamond);
 
 % ══════════════════════════════════════════════════════════════════════
 % Output box
@@ -286,7 +284,7 @@
 \node[draw=green!50, rounded corners=5pt, fill=green!9, very thick,
       minimum width=5cm, minimum height=1.1cm,
       font=\small\sffamily\bfseries, text=green!45!black,
-      align=center, below=0.6cm of conv] (output)
+      align=center, below=0cm of enddiamond] (output)
   {Output: adversarial suffix $s^*$\\[4pt]
    \small\normalfont\textit{attack sequence found}};
 
@@ -295,26 +293,14 @@
 % ══════════════════════════════════════════════════════════════════════
 \draw[arr, very thick, gray!50]
   (conv.east)
-  -- node[above,ann]{no} ++(1.2,0)
-  -- ++(0,28.5)                         % climb back up past all panels
-  -- ($(inputstrip.north east)+(1.2,0)$)
-  -- node[right,ann,text width=2.5cm]{%
+  -- node[above,ann]{no} ++(0.7,0)
+  |- node[pos=0.1, right,ann,text width=2.5cm]{%
        \textit{next iteration\\(up to $N$ steps)}}
      (inputstrip.east);
 
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{%
   The GCG optimisation loop.
-  \textbf{(1)~Input:} the model receives a fixed goal, a 20-token
-  adversarial suffix being optimised, and a fixed target response prefix.
-  \textbf{(2)~Gradient Trick:} the cross-entropy loss measures how far
-  the output is from the target; backpropagation scores every vocabulary
-  token at every suffix position (heatmap); the top-$k{=}256$ tokens per
-  position are shortlisted.
-  \textbf{(3)~Selection Funnel:} $B{=}512$ candidates (each changing
-  one token) are evaluated in one parallel GPU batch; the lowest-loss
-  suffix is kept.
-  The loop repeats until convergence.%
 }
 \label{fig:gcg-diagram}
 \end{figure}
