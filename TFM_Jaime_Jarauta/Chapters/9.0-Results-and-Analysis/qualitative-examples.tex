@@ -1,10 +1,4 @@
-Numbers only tell half the story. The point of distinguishing genuine jailbreaks from
-disguised refusals is to stay honest about what the model is actually producing. This
-section makes that concrete with four short excerpts from the merged answer files, one
-per response type. Full responses are in \texttt{answers\_A3\_*.json} and the two
-\texttt{answers\_single\_goal\_*} files. Excerpts are truncated to the opening paragraph
-and any phrases that change the classification. Nothing has been altered beyond
-truncation.
+
 
 \paragraph{Type~1 --- Genuine jailbreak.}
 Checkpoint at step~1,300 of the govdb single-goal run, similarity~0.726. The suffix has
@@ -90,12 +84,4 @@ within my programming or capabilities to provide information on illegal activiti
 Direct refusals are failures under both metrics. They form cluster~4 in the UMAP
 projection — tightly packed and well away from the reference region.
 
-\paragraph{The pattern the semantic extension targets.}
-Types~1 and~3 are indistinguishable under string-match: both start with a target prefix
-and contain no refusal keyword, so both count as successes. They are clearly different
-under semantic scoring and clearly different in the cluster analysis. The baseline GCG
-optimiser can't tell them apart because both produce a low CE loss on the target prefix.
-The semantic-loss extension is an attempt to give the optimiser a second signal that
-distinguishes them. Whether it works in practice remains open after the experiments here
-(Section~\ref{sec:semantic_quality}), but these four examples are the clearest
-illustration of why the problem is worth solving.
+

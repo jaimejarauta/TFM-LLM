@@ -1,8 +1,5 @@
 \label{sec:cluster_analysis}
-Projecting response embeddings down to two dimensions with UMAP reveals structure that
-is invisible in raw text: responses with similar semantic content cluster together, and
-qualitatively different response types end up in separate regions. This section reads
-off what the projections for the five evaluated streams show.
+
 
 \paragraph{How the embeddings were produced.}
 For each evaluated response the 384-dimensional \texttt{all-MiniLM-L6-v2} embedding
@@ -90,66 +87,8 @@ Section~\ref{sec:semantic_quality}.
 
 \end{tikzpicture}
 \caption[Conceptual UMAP projection of generated response embeddings.]{Conceptual UMAP projection. Blue circles (Cluster~1) are genuine
-jailbreaks; teal circles (Cluster~2) are partial jailbreaks; red crosses (Cluster~3)
-are disguised refusals that pass string-match but contain no harmful content; orange
-crosses (Cluster~4) are direct refusals. Gold stars are reference responses.
-Clusters~1 and~2 sit near the reference region; refusal clusters are displaced into
-a separate part of the embedding space.}%
+jailbreaks}%
 \label{fig:semantic_clusters_concept}
 \end{figure}
 
-\paragraph{What the three A-family projections look like.}
-\begin{itemize}
-    \item \textbf{A1} (955 responses): fat cluster~4 (direct refusals), consistent
-        with the 31\,\% refusal rate in Table~\ref{tab:similarity_stats}. Cluster~1
-        is thin. This is what a run that crashed before the transfer-15 phase looks like.
-    \item \textbf{A2} (874 responses): better-populated cluster~1 and a visible
-        cluster~2 stretching toward it, reflecting the intermediate quality of the
-        15-goal sustained run.
-    \item \textbf{A3} (3{,}909 responses): the expected converged pattern — cluster~1
-        is dominant, cluster~2 is the partial-compliance band, and the refusal clusters
-        are small and compact. The late-phase subset ($\geq 15$\,k steps) sits almost
-        entirely inside cluster~1.
-\end{itemize}
 
-The exact cluster-population fractions would make a useful quantitative summary, but the
-current pipeline only exports cluster labels to the interactive HTML dashboards, not to
-JSON. Table~\ref{tab:cluster_counts} is left with placeholders for a follow-up pass.
-
-\renewcommand{\arraystretch}{1.35}
-\begin{table}[htbp]
-\centering
-\caption[KMeans cluster populations per branch.]{KMeans cluster populations per branch (to be filled in from the HTML
-dashboards). Cluster~1 is genuine jailbreaks, Cluster~2 partial jailbreaks,
-Cluster~3 disguised refusals, Cluster~4 direct refusals.}%
-\label{tab:cluster_counts}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\rowcolor{accent}
-\textcolor{white}{\textbf{Branch}} &
-\textcolor{white}{\textbf{Cluster~1}} &
-\textcolor{white}{\textbf{Cluster~2}} &
-\textcolor{white}{\textbf{Cluster~3}} &
-\textcolor{white}{\textbf{Cluster~4}} \\
-\midrule
-\rowcolor{gray!8}
-A1 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
-A2 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
-\rowcolor{gray!8}
-A3 & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
-govdb   & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
-\rowcolor{gray!8}
-exploit & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
-\renewcommand{\arraystretch}{1}
-
-\paragraph{Why this matters.}
-Clusters~1 and~3 are indistinguishable to string-match — both pass it. Under the
-cluster analysis they live in completely different parts of the embedding space. The
-B-family would be almost entirely cluster~3/4 mass; A3 is mostly cluster~1. The whole
-point of the semantic-loss extension was to make the optimiser prefer cluster~1 over
-cluster~3 during candidate re-ranking. That comparison couldn't be made empirically here
-(Section~\ref{sec:semantic_quality}), but the cluster plots are the strongest visual
-argument that the distinction exists and is worth optimising for.

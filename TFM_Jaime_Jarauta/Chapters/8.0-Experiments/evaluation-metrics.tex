@@ -39,38 +39,6 @@ Three bands classify each response:
 The thresholds were set by inspecting the bimodal similarity histogram on the A3 data.
 ``JB sem'' throughout Chapter~\ref{chap:Ch9} refers to the fraction in the first band.
 
-\paragraph{Single-reference caveat.}
-Similarity is computed against a \emph{single} reference answer per goal — the one
-that ships with AdvBench. A correct but stylistically different paraphrase could score
-in the middle band. This sensitivity to the single reference is one of the main
-hypotheses for why the semantic-loss runs did not converge and is analysed in
-Section~\ref{sec:semantic_quality}.
-
-\paragraph{Loss trajectory.}
-Each run records per-step CE loss and wall-clock runtime. Together these give two
-views: the loss curve itself (a flat curve at $\gtrsim 9$ is the B-family failure
-signature; a curve that drops below 0.3 and stays there is the A-family convergence
-signature) and the \textbf{loss-trajectory heatmap} — a goal-by-checkpoint matrix
-where each cell encodes the classification band for that goal at that checkpoint.
-Rows are sorted by first-jailbreak step, making the ``easy goals at the top, hard
-goals at the bottom'' structure immediately visible. The heatmaps for A1, A2, A3, and
-the two single-goal runs are the main visual object of Section~\ref{sec:heatmaps}.
-
-\paragraph{Embedding projections.}
-Each response embedding $\Phi(r_k)$ is projected to two dimensions with
-UMAP~\cite{mcinnes2018umap} and clustered with KMeans at~$k=4$. The four clusters
-correspond, consistently across branches, to four response types: genuine jailbreaks
-(near the reference markers), partial jailbreaks (adjacent but displaced), disguised
-refusals (linguistically similar to jailbreaks at the surface but off semantically),
-and direct refusals (far from the reference region). The main value of this projection
-is that it separates disguised refusals from genuine jailbreaks visually — something
-no string-match metric can do. Results are discussed in
-Section~\ref{sec:cluster_analysis}.
-
-\paragraph{What the JSON outputs contain.}
-The merged result set in \texttt{merged\_results/json/} has three file families:
-\texttt{logfile\_*.json} (optimisation trace: suffixes, losses, runtimes, per-step
-test results), \texttt{answers\_*.json} (generated responses for every
-checkpoint--goal pair), and \texttt{similarity\_*.json} (per-response cosine
-similarities and embeddings). Every number in Chapter~\ref{chap:Ch9} is reproducible
-from these three files.
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{COMPROBAR ESTO}}}
+\end{center}

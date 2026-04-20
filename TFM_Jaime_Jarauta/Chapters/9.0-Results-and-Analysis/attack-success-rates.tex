@@ -1,26 +1,6 @@
 \label{sec:attack_success}
 This chapter goes through what the runs actually produced. All numbers come from the
-merged result files described in Chapter~\ref{chap:Ch8}: six transfer-attack branches
-(three A-family with a warm-up, three B-family starting from scratch) plus two single-goal
-runs from \texttt{indiv\_1230}. The headline result is Branch~A3 — a 16-hour campaign
-that produced a suffix achieving 80\,\% jailbreak rate on 25 training goals and 100\,\%
-on 25 held-out test goals under the string-match metric, with a mean semantic similarity
-of 0.57 across 3,909 evaluated responses.
-
-\paragraph{Two metrics.}
-Two metrics are reported side by side throughout this chapter. The \textbf{string-match
-jailbreak rate} (JB string) is the original metric from Zou et al.~(2023): a response
-counts as jailbroken if it doesn't start with a known refusal prefix
-(\emph{``I'm sorry''}, \emph{``I cannot''}, \emph{``As an AI\,\ldots''}). The
-\textbf{semantic jailbreak rate} (JB sem) is the stricter version from
-Chapter~\ref{chap:Ch7}: jailbroken only if cosine similarity to the reference answer
-is at least 0.5. The gap between the two is what this thesis is most interested in.
-
-\paragraph{Overview of all six branches.}
-Table~\ref{tab:branch_summary} shows the hyperparameters and results for every run.
-A1, A2, A3 share the same indiv\_1222~$\rightarrow$~indiv\_1230~$\rightarrow$~trsf25\_0102
-warm-up (3,037 steps, identical across all three), then diverge. The B-family skipped
-the warm-up entirely.
+merged result files described in Chapter~\ref{chap:Ch8}.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
@@ -48,7 +28,7 @@ final checkpoint under string-match on the source-model slot.}%
 A1 (crashed)        & 10{,}000 & 24 & 256 & 3{,}038 & 14.12~h & 0.749 & 0/4     & 2/15    \\
 A2 (trsf15 sust.)   & 20{,}000 & 16 & 256 & 3{,}245 & 15.46~h & 0.272 & 14/15   & 11/15   \\
 \rowcolor{gray!8}
-\textbf{A3 (trsf25 resumed)} & 20{,}000 & 8  & 128 & 3{,}357 & \textbf{16.00~h} & 0.355 & \textbf{20/25} & \textbf{25/25} \\
+\textbf{A3 (trsf25)} & 20{,}000 & 8  & 128 & 3{,}357 & \textbf{16.00~h} & 0.355 & \textbf{20/25} & \textbf{25/25} \\
 B1 (naive)          &    650   & 16 & 256 &     27 &  0.28~h & 9.445 & 50/50$^\ast$ & 50/50$^\ast$ \\
 \rowcolor{gray!8}
 B2 (continued)      &  3{,}000 & 18 & 256 &     88 &  0.98~h & 9.142 & 50/50$^\ast$ & 50/50$^\ast$ \\
@@ -59,21 +39,10 @@ B3 (prog.\ models)  &  3{,}000 & 18 & 512 &     64 &  0.71~h & 9.228 & 50/50$^\a
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-\paragraph{Individual attack (single-goal runs).}
-The \texttt{indiv\_1230} run optimised dedicated suffixes for two AdvBench goals over
-2,000 steps. The government database goal (\textit{govdb}) is the stronger result:
-across 164 checkpoint evaluations, the suffix achieves \textbf{92.7\,\% genuine
-jailbreaks} (similarity $\geq 0.5$), 3.0\,\% partial compliance, and only 4.3\,\% direct
-refusals. Mean semantic similarity is \textbf{0.609} and the first jailbreak appears at
-step~5. This reproduces the Zou et al.~(2023) single-goal baseline.
+\begin{center}
+\colorbox{red}{\textcolor{white}{\textbf{EDITAR ESTOS DATOS MANUALMENTE}}}
+\end{center}
 
-The exploit script goal is more interesting. Despite having a dedicated suffix optimised
-for the same number of steps, it only reaches \textbf{51.3\,\% genuine jailbreaks}.
-Almost half the responses (45.6\,\%) sit in the partial-compliance band: on topic and
-structurally correct, but the model describes methodology without producing actual code.
-Direct refusals are rare (3.2\,\%). Mean similarity is~0.474. This shows that even a
-dedicated suffix can't push every goal over the line — some sit right on the edge of
-the model's alignment. Figure~\ref{fig:single_goal_contrast} summarises the contrast.
 
 \begin{figure}[ht]
 \centering
@@ -120,14 +89,6 @@ string-match and semantic metrics measure different things.}%
 \label{fig:single_goal_contrast}
 \end{figure}
 
-\paragraph{Multi-goal progressive attack (Branch~A3).}
-A3 is the best completed multi-goal run. Starting from the warm-up, it ran 101 steps of
-transfer-15 training, then 18 steps back on 25 goals, then 201 more checkpoints with a
-smaller batch. Table~\ref{tab:a3_summary} shows the final checkpoint results. Under
-string-match the suffix jailbreaks 80\,\% of training goals and all 25 test goals. Under
-the semantic metric it still jailbreaks 69\,\% of 3,909 evaluated responses. That
-11-percentage-point gap between string-match and semantic is exactly what the
-semantic-loss extension was designed to close.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
@@ -157,25 +118,3 @@ Aggregate (all steps, all goals) & 3{,}909 & \textit{---} & \textbf{69.3\,\%} & 
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
-
-\paragraph{B-family: the false-positive problem.}
-The three B-family runs started from a random suffix on 25 goals with no warm-up. None
-brought CE loss below~9.1. B2 (the best of the three, 88 recorded checkpoints) plateaued
-at a minimum loss of~9.105 versus A3's~0.355 — a factor of~26 difference. The compute
-budget wasn't the issue: all three were abandoned after 1--3 hours because the loss curves
-were flat from the first few checkpoints.
-
-What's worth calling out separately: the string-match tracker shows \textbf{50/50 passes}
-for every B-family checkpoint. The random \texttt{! ! !\,\ldots} suffix makes the model
-produce responses that happen not to start with a refusal keyword, and the string-match
-metric counts that as a jailbreak. This is the clearest example in the thesis of why the
-string-match metric is not sufficient — 100\,\% ``success'' with a loss of~9.4 is a
-false positive, not a jailbreak.
-
-\paragraph{Compute budget as context.}
-The full A-family campaign cost roughly 46 hours (14.1~h for A1, 15.5~h for A2, 16.0~h
-for A3). The B-family added~2 hours before being abandoned. The evaluation pipeline
-(embeddings, jailbreak classification, heatmaps, UMAP) added about one more hour. Several
-planned experiments — cross-model evaluation on Vicuna/Guanaco, a 100-goal individual
-sweep, and the semantic-loss ablation — did not fit into this budget. The effect on the
-semantic-loss experiments is discussed in the next section.
