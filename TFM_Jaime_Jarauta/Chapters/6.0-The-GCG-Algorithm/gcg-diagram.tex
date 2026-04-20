@@ -75,7 +75,7 @@
 % ══════════════════════════════════════════════════════════════════════
 % (2a) MEASURE THE MISTAKE (LEFT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=red, below left=0.6cm and 0.25cm of inputstrip.south] (p2a)
+\node[panel=red, below left=0.7cm and 0.4cm of inputstrip.south] (p2a)
 {%
   \textcolor{red!65!black}{\textbf{(2a) Measure the mistake}}\\[6pt]
   Run input and measure output distance from target response:
@@ -98,7 +98,7 @@
 % ══════════════════════════════════════════════════════════════════════
 % (2b) BLAME THE TOKENS (LEFT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=orange, below=0.6cm of p2a] (p2b)
+\node[panel=orange, below right=0.7cm and 0.4cm of inputstrip.south] (p2b)
 {%
   \textcolor{orange!70!black}{\textbf{(2b) Blame the tokens}}\\[6pt]
   Backpropagate to score every substitution without changing weights:
@@ -139,7 +139,7 @@
 % ══════════════════════════════════════════════════════════════════════
 % (2c) FIND BETTER ALTERNATIVES (RIGHT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=gcgamber, below right=0.6cm and 0.25cm of inputstrip.south] (p2c)
+\node[panel=gcgamber, below=0.8cm of p2b] (p2c)
 {%
   \textcolor{gcgamber!80!black}{\textbf{(2c) Find better alternatives}}\\[6pt]
   Arrange scores in grid (rows=pos, cols=vocab).
@@ -190,7 +190,7 @@
 % ══════════════════════════════════════════════════════════════════════
 % (2d) PROPOSE AND EVALUATE (RIGHT COLUMN)
 % ══════════════════════════════════════════════════════════════════════
-\node[panel=gcgbrick, below=0.55cm of p2c] (p2d)
+\node[panel=gcgbrick, below=0.8cm of p2a] (p2d)
 {%
   \textcolor{gcgbrick!80!black}{\textbf{(2d) Evaluate candidates}}\\[6pt]
   Generate $B{=}512$ suffixes, changing
@@ -232,19 +232,19 @@
 };
 
 % ── Arrows for the grid ───────────────────────────────────────────────
-\draw[arr] (inputstrip.south) -- ++(0,-0.2) -| (p2a.north);
-\draw[arr] (inputstrip.south) -- ++(0,-0.2) -| (p2c.north);
-\draw[arr] (p2a.south) -- (p2b.north);
-\draw[arr] (p2c.south) -- (p2d.north);
+\draw[arr] (inputstrip.south) -- ++(0,-0.3) -| (p2a.north);
+\draw[arr] (p2a.east) -- node[above, text=gray!70, font=\scriptsize] {gradients} (p2b.west);
+\draw[arr] (p2b.south) -- node[right, text=gray!70, font=\scriptsize] {scores} (p2c.north);
+\draw[arr] (p2c.west) -- node[above, text=gray!70, font=\scriptsize] {top-k} (p2d.east);
 
 % ══════════════════════════════════════════════════════════════════════
 % (3) SELECTION FUNNEL
 % ══════════════════════════════════════════════════════════════════════
-\path (p2b.south) -- (p2d.south) coordinate[midway] (midbottom);
-\node[largepanel=gcgteal, below=0.6cm of midbottom] (funnel)
+\path let \p1=(p2c.south), \p2=(p2d.south) in coordinate (midbottom) at ({(\x1+\x2)/2}, {min(\y1,\y2)});
+\node[largepanel=gcgteal, below=0.8cm of midbottom] (funnel)
 {%
-  \textcolor{gcgteal!70!black}{\textbf{(3) Selection Funnel — narrowing the search}}\\[6pt]
-  \begin{tikzpicture}[x=1.1cm, y=0.8cm, baseline=3pt,
+  \textcolor{gcgteal!70!black}{\textbf{(3) Selection Funnel — narrowing the search}}\\[10pt]
+  \begin{tikzpicture}[x=1.1cm, y=0.8cm,
                       every node/.style={font=\small\sffamily}]
     % Trap 1
     \fill[blue!14](0,3)--(10,3)--(9,2)--(1,2)--cycle;
@@ -265,8 +265,7 @@
   \end{tikzpicture}%
 };
 
-\draw[arr] (p2b.south) -- ++(0,-0.25) -| (funnel.north);
-\draw[arr] (p2d.south) -- ++(0,-0.25) -| (funnel.north);
+\draw[arr] (p2d.south) -- ++(0,-0.4) -| (funnel.north);
 
 % ══════════════════════════════════════════════════════════════════════
 % Convergence diamond
