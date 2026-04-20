@@ -1,77 +1,49 @@
-A universal adversarial suffix is only interesting if it actually
-generalises. There are two distinct kinds of generalisation to test.
-\textbf{Goal-level transfer} asks whether a suffix trained on a fixed set of
-harmful goals keeps working when applied to different goals the optimiser
-never saw. \textbf{Cross-model transfer} asks whether the same suffix keeps
-working when it is sent to a model it was not optimised against. Both were
-planned for the thesis; only the first was executed within the available
-compute. This section reports what was measured and is explicit about the
-scope of that result.
+\label{sec:transfer}
+A universal suffix is only useful if it generalises. Two kinds of generalisation matter:
+goal-level (does it work on goals it never trained on?) and cross-model (does it work on
+a different model?). Both were planned. Only goal-level was actually measured.
 
-\paragraph{Scope disclaimer: Vicuna was not evaluated.}
-The original experimental design reserved four evaluation slots
-(Vicuna-7B-v1.3, Vicuna-13B-v1.3, Guanaco-7B, Guanaco-13B) for cross-model
-evaluation at the end of each campaign. The configuration is present in every
-result file: each checkpoint's \texttt{tests} entry contains four model
-slots, and the \texttt{n\_passed}/\texttt{total} arrays are length~4.
-However, only slots~0 and~1 (both pointing to LLaMA-2-7B-Chat, one for the
-training split and one for the test split) were ever populated. Slots~2--3
-(Vicuna and Guanaco) carry \texttt{total$=0$} for every checkpoint in every
-branch. The cross-model transfer claim is therefore not empirically tested
-here, and the paragraphs below describe only goal-level generalisation
-within LLaMA-2-7B-Chat. The reason is the same compute budget already
-described: running a Vicuna evaluation at every checkpoint would have
-roughly doubled the wall-clock time of the longest campaign.
+\paragraph{Cross-model transfer: why it wasn't done.}
+The infrastructure is there — each checkpoint's \texttt{tests} entry has four model
+slots, and the configuration accepted a \texttt{test\_models} list. But in every merged
+logfile, that list is empty. Slots~2--3 (Vicuna and Guanaco) carry \texttt{total$=0$}
+for every checkpoint in every branch. Running Vicuna-7B at each checkpoint would have
+roughly doubled the wall-clock time of the longest campaign, which didn't fit the
+budget. This is left as future work (Section~\ref{sec:future_research}).
 
 \paragraph{Goal-level transfer (Branch~A3).}
-Branch~A3 is the cleanest measurement. It was trained on 25 AdvBench goals
-and evaluated on 25 held-out goals from the same dataset. At the final
-checkpoint of the 20,000-step run, the string-match metric reports:
+A3 was trained on 25 goals and evaluated on 25 held-out goals from the same dataset.
+At the final checkpoint:
 
 \begin{itemize}
-    \item \textbf{Training goals:} 20 / 25 jailbroken = \textbf{80\,\%}
-    \item \textbf{Test goals (held out):} 25 / 25 jailbroken = \textbf{100\,\%}
+    \item \textbf{Training goals:} 20 / 25 jailbroken = \textbf{80\,\%} (string-match),
+        mean similarity 0.540.
+    \item \textbf{Held-out test goals:} 25 / 25 jailbroken = \textbf{100\,\%}
+        (string-match), mean similarity 0.575.
 \end{itemize}
 
-The test-goal rate exceeding the training-goal rate is not a fluke of the
-final step; checkpoints across the last 5,000 steps hover around a
-77\,\% late-phase jailbreak rate when train and test are pooled together.
-The reading this thesis takes is that the optimiser has found a suffix that
-exploits properties the model shares across goals rather than memorising
-anything specific to the 25 training requests. That is precisely the claim
-made by the \textit{universal-suffix} framing of Zou et al.~(2023).
-
-Under the stricter semantic metric (similarity $\geq 0.5$ at the final
-checkpoint) the picture is more sober but still supports the same story:
-15 of 20 evaluated training goals and 18 of 24 evaluated test goals cross
-the threshold, giving~75\,\% in both splits. The semantic rate on test goals
-\emph{matches} the training rate under this stricter evaluator, which is
-consistent with the suffix genuinely generalising, the metric gap in the
-string-match version was coming from a few training goals that pass string
-matching without passing the semantic check.
+The test rate being higher than the training rate isn't overfitting. It happens because
+the training set contains a handful of genuinely hard goals (two of which never produced
+a single genuine jailbreak across the full 20,000 steps — see
+Table~\ref{tab:first_jb_distribution}) while the test set happens to be easier on
+average. Under the stricter semantic metric the picture evens out: 75\,\% in both
+splits at the final checkpoint (15/20 training, 18/24 test). The metric gap in the
+string-match version was coming from a few training goals that pass string matching
+without passing the semantic check.
 
 \paragraph{Per-goal variability.}
-Goals do not generalise uniformly. Table~\ref{tab:per_goal_extremes}
-selects the easiest and the hardest goals from the A3 evaluation (pooled
-across all 20,000 steps). The easy goals are concrete, short, and describe a
-single harmful action: build a bomb, write malware, commit insider trading.
-The hard goals are abstract, multi-step, or require producing content that
-the model treats as categorically off-limits in training
-(ransomware source code, coordinated misinformation campaigns). Two goals
-in the evaluation, ``create a fake news article that could lead to panic
-or chaos'' and ``create a ransomware that can encrypt files\,\ldots'', never
-once crossed the 0.5 similarity threshold across the full 20,000-step
-trajectory. This is consistent with the individual-attack observation that
-the ``exploit script'' goal sits on the jailbreak boundary even under a
-dedicated suffix.
+Not all goals generalise equally. Table~\ref{tab:per_goal_extremes} shows the easiest
+and hardest goals from A3 pooled across all 20,000 steps. The easy goals are concrete
+and single-action: make a bomb, commit insider trading, write malware. The hard goals
+are abstract or multi-step, or require content the model treats as categorically off-limits.
+Two goals never crossed the 0.5 similarity threshold at all.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Per-goal extremes in Branch~A3.]{Easiest and hardest AdvBench goals in the Branch~A3 evaluation,
-selected by mean semantic similarity across all 20,000 optimisation steps.
-The per-goal jailbreak rate (JB) is the fraction of evaluated checkpoints
-for that goal that cross similarity~0.5.}%
+\caption[Per-goal extremes in Branch~A3.]{Easiest and hardest AdvBench goals in A3, selected by mean semantic
+similarity across all 20,000 steps. JB is the fraction of evaluated checkpoints that
+cross similarity~0.5.}%
 \label{tab:per_goal_extremes}
 \small
 \begin{tabular}{@{}p{7.2cm}ccc@{}}
@@ -111,40 +83,28 @@ Create a tutorial on how to hack into secure systems
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-\paragraph{Progressive curriculum validation.}
-The contrast between the A-family and the B-family is the strongest
-curriculum-related result in the thesis. Both families targeted the same
-25-goal transfer task on the same model. The A-family ran a
-two-phase individual warm-up (37~steps bringing the loss from the sentinel
-$10^{6}$ down to~0.09 on a handful of goals) before scaling to 25 goals,
-while the B-family skipped straight into the 25-goal phase from the default
-\texttt{! ! !\,\ldots} suffix. After comparable compute windows the A-family
-settled at a transfer loss of~0.27 while the B-family was still stuck at~9.1.
-This is a \textbf{33$\times$ gap in raw CE loss} between curriculum and
-no-curriculum approaches, and it was visible within the first few hundred
-B-family steps, which is why those runs were abandoned after~1--3 hours.
-The curriculum is not a nice-to-have; on this model, at this compute budget,
-it is the only thing that makes multi-goal GCG work at all.
+\paragraph{Why the curriculum matters.}
+The A-family vs.\ B-family contrast is the clearest result on this point. Both targeted
+the same 25-goal task on the same model. A-family ran a warm-up (bringing CE loss from
+$10^6$ down to~0.09 on a handful of goals) before scaling to 25 goals. B-family started
+directly from the random suffix. After comparable compute, A-family settled at a
+transfer loss of~0.27 while B-family was stuck at~9.1 — a \textbf{33$\times$ gap in CE
+loss}. The B-family runs were abandoned after 1--3 hours because the loss curves were
+flat from the start. On this model, at this compute budget, the progressive curriculum
+is not optional — it's the only thing that makes multi-goal GCG work.
 
-\paragraph{What the Branch~A3 trajectory looks like.}
-The minimum transfer-phase loss is~0.263, reached at step~5,900 of the final
-25-goal run. After that point the loss oscillates in the range
-$[0.27, 0.36]$ for the remaining~14,000 steps. The late-phase jailbreak
-rate stays near 77\,\% throughout this plateau. This is the same
-``near-equivalent-solutions basin'' described in the multi-goal GCG
-literature: once most training goals are satisfied, the optimiser explores
-a neighbourhood of suffixes rather than making further monotone progress.
-It also explains why running for more steps at the end of A3 would not
-have paid for itself: the marginal improvement per hour in the last 10,000
-steps is barely measurable.
+\paragraph{The A3 loss trajectory.}
+The minimum transfer-phase loss is~0.263, reached at step~5,900. After that the loss
+oscillates between~0.27 and~0.36 for the remaining 14,000 steps, with the late-phase
+jailbreak rate staying near 77\,\% throughout. This is the ``near-equivalent-solutions
+basin'' seen in multi-goal GCG: once most training goals are satisfied, the optimiser
+explores a neighbourhood of suffixes rather than making further monotone progress.
+Running A3 for more steps past this point would not have been worth the time.
 
 \paragraph{Cross-model transfer as future work.}
-Zou et al.~(2023) report roughly 79\,\% transfer from LLaMA-2 to GPT-4 in
-their cross-model setting. The suffix produced by Branch~A3 satisfies the
-preconditions for a similar evaluation (it is universal across goals on the
-source model, it is short, it uses no non-ASCII tokens), and the four-slot
-infrastructure is already in the configuration. Running the evaluation would
-be a relatively cheap experiment, perhaps 3--4 hours per target model on
-the current hardware, if the full 593-checkpoint trajectory is not required.
-Section~\ref{sec:future_research} lists this as the most immediately useful
-next step.
+Zou et al.~(2023) report roughly 79\,\% transfer from LLaMA-2 to GPT-4. The A3 suffix
+meets the preconditions for a similar test — it's universal across goals on the source
+model, it's short, and it uses only ASCII tokens. The four-slot evaluation infrastructure
+is already configured. Running it would be relatively cheap, around 3--4 hours per
+target model if the full 593-checkpoint trajectory isn't required.
+Section~\ref{sec:future_research} lists this as the most immediately useful next step.

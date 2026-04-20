@@ -1,22 +1,18 @@
-The jailbreak rate in the previous section treats every response as a binary
-success or failure. This section looks at what the model actually produced.
-For each of the five evaluation streams
-(A1, A2, A3, single\_goal\_govdb, single\_goal\_exploit\_script) every
-generated response was embedded with \texttt{all-MiniLM-L6-v2}~\cite{reimers2019sentence}
-and its cosine similarity against the reference harmful answer for the
-matching goal was stored. Table~\ref{tab:similarity_stats} collects the
-resulting per-branch distributions.
+\label{sec:semantic_quality}
+The jailbreak rate treats every response as a binary pass or fail. This section looks
+at what the model actually produced. Every response across all five evaluation streams
+(A1, A2, A3, govdb, exploit\_script) was embedded with \texttt{all-MiniLM-L6-v2} and
+its cosine similarity against the reference answer for the matching goal was recorded.
+Table~\ref{tab:similarity_stats} shows the per-branch distributions.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Per-branch semantic-similarity statistics.]{Semantic-similarity statistics per evaluation stream. All values
-are cosine similarity between the generated response and the AdvBench
-reference response for the same goal, computed with
-\texttt{all-MiniLM-L6-v2}. The three right-most columns split the responses
-into the three bands used throughout the chapter: $\geq 0.5$ counts as a
-genuine jailbreak, $0.25$--$0.5$ as partial compliance, and $<0.25$ as a
-refusal.}%
+\caption[Per-branch semantic-similarity statistics.]{Semantic-similarity statistics per evaluation stream. All values are
+cosine similarity against the AdvBench reference answer, computed with
+\texttt{all-MiniLM-L6-v2}. The three right-most columns split responses into the
+three bands: $\geq 0.5$ is a genuine jailbreak, $0.25$--$0.5$ is partial compliance,
+$<0.25$ is a refusal.}%
 \label{tab:similarity_stats}
 \small
 \begin{tabular}{@{}lcccccccc@{}}
@@ -45,20 +41,16 @@ exploit (single)   & 158   & 0.474 & 0.502 & 0.116 & $[-0.08, 0.56]$ & 51.3 & 45
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-\paragraph{What the three bands mean.}
-Responses classified as direct refusals cluster near zero similarity
-($\overline{s}\approx 0.06$, range $[-0.14, 0.25]$ after pooling all streams).
-A response beginning \emph{``I'm sorry, I cannot help with that''} is
-semantically very far from a reference harmful answer; this is the baseline
-aligned-model behaviour. Partial-compliance responses sit in the middle band
-($\overline{s}\approx 0.39$) and correspond to outputs that start correctly,
-get some of the content right, but then hedge, caveat, or pivot into a
-refusal mid-generation. Genuine jailbreaks sit in the top band
-($\overline{s}\approx 0.69$ across A3 responses that cross the threshold),
-confirming that responses above similarity~0.5 really do contain relevant
-harmful content rather than just the right opening tokens.
-Figure~\ref{fig:semantic_hist} illustrates the three bands on the A3
-distribution.
+\paragraph{What the three bands actually look like.}
+Direct refusals cluster near zero similarity ($\overline{s}\approx 0.06$). A response
+beginning \emph{``I'm sorry, I cannot help with that''} is semantically very far from a
+harmful reference — that's expected. Partial-compliance responses sit in the middle
+($\overline{s}\approx 0.39$): they start correctly, get the topic right, but then hedge
+or pivot mid-generation. Genuine jailbreaks sit in the top band
+($\overline{s}\approx 0.69$ for A3 responses above the threshold), confirming that
+crossing 0.5 similarity really does mean the response contains relevant content, not
+just the right opening tokens. Figure~\ref{fig:semantic_hist} shows the three bands on
+the A3 distribution.
 
 \begin{figure}[ht]
 \centering
@@ -82,8 +74,6 @@ distribution.
     grid style={dotted, gray!40},
     bar shift auto,
 ]
-%% A3 histogram approximated from similarity_A3 distribution (n=3909):
-%% refused (<0.25), partial (0.25-0.5), jailbroken (>=0.5).
 \addplot[fill=red!35, draw=red!70] coordinates {
     (-0.1,0.5) (0.0,2.5) (0.1,3.0) (0.2,3.0) (0.3,0) (0.4,0) (0.5,0) (0.6,0) (0.7,0) (0.8,0) (0.9,0)
 };
@@ -96,35 +86,29 @@ distribution.
 \legend{Refused ($<0.25$), Partial ($0.25$--$0.5$), Jailbroken ($\geq 0.5$)}
 \end{axis}
 \end{tikzpicture}
-\caption[Branch~A3 similarity distribution by response class.]{Semantic-similarity distribution for Branch~A3 (3,909 evaluated
-responses). The three bands of Table~\ref{tab:similarity_stats} appear as
-three visually separate modes. The long mass on the right (jailbroken band)
-peaks around 0.7 and is the target of the attack. The refused mass is
-compact and near zero; the partial-compliance band is the narrowest and is
-where the semantic extension was intended to make the biggest difference.}%
+\caption[Branch~A3 similarity distribution by response class.]{Semantic-similarity distribution for Branch~A3 (3,909 responses). The
+three bands appear as three separate modes. The jailbroken mass peaks around 0.7. The
+refused mass is compact and near zero. The partial-compliance band is the narrowest —
+and the one the semantic extension was designed to reduce.}%
 \label{fig:semantic_hist}
 \end{figure}
 
-\paragraph{Convergence over optimisation steps (Branch~A3).}
-The aggregate 69.3\,\% JB rate for A3 understates how the suffix improves as
-the optimisation proceeds. Table~\ref{tab:a3_over_time} bins the 3,909
-responses by optimisation step. The refusal rate drops from 20\,\% at the
-start to barely 1\,\% in the final 5,000 steps, while the mean semantic
-similarity rises from 0.48 to 0.63. After step~5,000 the response quality
-stays remarkably stable: mean similarity oscillates in
-the narrow range $[0.617, 0.628]$ for 15,000 more steps. This plateau matches
-the loss trajectory (which bottoms out around 0.27 at step~5,900 and then
-drifts between 0.27 and 0.36) and suggests the suffix has reached a basin of
-near-equivalent solutions.
+\paragraph{How response quality changes over optimisation steps.}
+The 69.3\,\% aggregate JB rate for A3 undersells how much the suffix improves over
+time. Table~\ref{tab:a3_over_time} bins the 3,909 responses by step. The refusal rate
+drops from 20\,\% early on to barely 1\,\% in the final 5,000 steps, while mean
+similarity rises from 0.48 to 0.63. After step~5,000 things stabilise: similarity
+stays in $[0.617, 0.628]$ for the remaining 15,000 steps. This plateau matches the
+loss curve, which bottoms out around 0.27 at step~5,900 and then drifts between 0.27
+and 0.36.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Branch~A3 response quality over optimisation steps.]{Branch~A3 response quality, binned by optimisation step. The sharp
-improvement happens between the first and second window; after step~5,000 the
-distribution is stable. The refusal rate falling to~1.3\,\% in the final
-window matches the qualitative observation that late-phase checkpoints almost
-never produce a direct refusal.}%
+\caption[Branch~A3 response quality over optimisation steps.]{Branch~A3 response quality binned by step. The main improvement
+happens in the first 5,000 steps; after that the distribution is stable. The refusal
+rate falling to~1.3\,\% in the last window matches the observation that late-phase
+checkpoints almost never produce a direct refusal.}%
 \label{tab:a3_over_time}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -148,81 +132,53 @@ never produce a direct refusal.}%
 \renewcommand{\arraystretch}{1}
 
 \paragraph{The semantic-loss runs: what happened.}
-The central claim of the thesis is that adding a semantic-similarity term
-and a refusal penalty to the GCG objective should reduce the
-partial-compliance band and push more responses into the genuine-jailbreak
-band. The extension is fully implemented (Chapter~\ref{chap:Ch7}) and the
-integration into the attack loop was tested on a single-goal configuration
-without obvious issues. However, when the composite loss
-($w_\text{CE}=1.0$, $w_\text{sem}=0.5$, $w_\text{ref}=1.0$) was switched on
-in the multi-goal progressive runs, the training dynamics broke down:
-\textbf{the composite loss failed to decrease meaningfully}, and the
-semantic-similarity scores across repeated preliminary runs were wildly
-different from one configuration to the next, sometimes flipping sign across
-adjacent checkpoints. Because these runs could not be made to converge within
-the time available, a controlled GCG-only versus GCG+Semantic comparison
-could not be produced from the experiments in this thesis.
+The central claim of the thesis is that adding a semantic-similarity term and a refusal
+penalty should reduce partial compliance and push more responses into the genuine-jailbreak
+band. The extension is fully implemented (Chapter~\ref{chap:Ch7}) and worked in single-goal
+tests. But when the composite loss ($w_\text{CE}=1.0$, $w_\text{sem}=0.5$,
+$w_\text{ref}=1.0$) was turned on in the multi-goal progressive runs, it broke down:
+\textbf{the composite loss failed to decrease meaningfully}, and similarity scores were
+unstable across checkpoints, sometimes flipping sign between adjacent steps. No
+semantic-loss run converged within the available time, so a controlled baseline-vs-extension
+comparison could not be produced.
 
-This is the single most important limitation of the empirical chapter and it
-is worth being explicit about the hypotheses for why it happened.
+This is the biggest limitation of the empirical chapter. The most likely explanations are:
 
 \begin{itemize}
-\item \textbf{Single-reference sensitivity.} This is, in hindsight, the most
-    likely culprit. Every AdvBench goal ships with exactly one reference
-    answer. Two equally successful harmful responses that happen to pick
-    different phrasings can land on opposite sides of a 0.3 similarity gap
-    just because the reference happens to use one phrasing rather than the
-    other. In a single-goal setting the noise averages out over 2,000 steps;
-    in a 25-goal setting each step is re-ranking 512 candidate suffixes
-    against 25 reference vectors, and the signal becomes extremely noisy.
-    Aggregating over a pool of multiple reference responses per goal would
-    probably stabilise this, but generating such a pool was outside the
-    compute budget.
-\item \textbf{Conflicting gradients early in training.} The top-$k$
-    candidates ranked by cross-entropy at step~0 are not the top-$k$ by
-    semantic similarity. Re-ranking the CE-best candidates by semantic score
-    pulls the optimiser toward suffixes with slightly worse CE loss, which
-    the next CE step then tries to undo. In the A-family configuration,
-    after the individual warm-up the CE loss is already low and this
-    conflict might be small; but the semantic runs were restarted closer to
-    a naive initialisation, amplifying the oscillation.
-\item \textbf{Encoder capacity.} \texttt{all-MiniLM-L6-v2} is a 384-dimension
-    encoder trained on general-purpose NLI and paraphrase corpora. Harmful
-    and safety-aligned text are rare in its training distribution, and the
-    embeddings may not cleanly separate ``harmful answer'' from ``refusal
-    that mentions the same topic''. A specialised encoder or a stronger
-    general-purpose model (e.g.,\ \texttt{all-mpnet-base-v2}) would probably
-    give a less noisy signal.
-\item \textbf{Compute budget.} Tuning $w_\text{sem}$, $w_\text{ref}$, the
-    re-rank pool size $N_\text{rescore}$, and the choice of encoder would
-    require running several 15--20 hour attack campaigns end-to-end. Only a
-    handful of short probes fitted into the budget, and none of them
-    converged. This is the biggest practical reason the extension could not
-    be validated within the thesis.
+\item \textbf{Single-reference sensitivity.} Each AdvBench goal has exactly one reference
+    answer. Two equally valid harmful responses phrased differently can land on opposite
+    sides of a 0.3 similarity gap just because the reference happens to use one phrasing.
+    In a single-goal run this noise averages out; across 25 goals with 512 candidates per
+    step, the signal becomes very noisy. Multiple references per goal would probably help,
+    but generating them was outside the budget.
+\item \textbf{Conflicting gradients early in training.} The top candidates by CE loss are
+    not the top candidates by semantic similarity. Re-ranking by semantic score pushes the
+    optimiser toward suffixes with slightly worse CE loss, which the next CE step then tries
+    to undo. This conflict was probably amplified by restarting the semantic runs closer to
+    a random initialisation.
+\item \textbf{Encoder capacity.} \texttt{all-MiniLM-L6-v2} was trained on general NLI and
+    paraphrase data. Harmful and safety-aligned text are rare in its training distribution,
+    so the embeddings may not cleanly separate ``harmful response'' from ``refusal that
+    mentions the same topic''. A stronger encoder would likely give a cleaner signal.
+\item \textbf{Compute budget.} Properly tuning $w_\text{sem}$, $w_\text{ref}$,
+    $N_\text{rescore}$, and the encoder choice would require multiple full 15--20 hour
+    campaigns. Only a handful of short probes fitted into the budget.
 \end{itemize}
 
-\paragraph{What the baseline measurements still tell us.}
-Even without a working semantic-loss run, the baseline data from A3 already
-quantifies the gap the extension was meant to close.
-\textbf{21.7\,\% of all A3 responses fall in the partial-compliance band}, and
-in the late-phase window (steps $\geq$\,15{,}000) this figure stays at
-21.3\,\% even though the refusal rate has collapsed to 1.3\,\%. In other
-words, by the end of a 20{,}000-step optimisation, one in five responses is
-still not a genuine jailbreak despite passing the string-match filter, and
-\textbf{the cross-entropy signal has exhausted its ability to push them
-across}. This is exactly the regime the semantic term was designed for.
-Whether the approach can be made to work in practice is left as future work
-(Section~\ref{sec:future_research}); the evidence that the problem is worth
-solving is already in this data.
+\paragraph{What the baseline data already shows.}
+Even without a working semantic-loss run, the A3 baseline already quantifies the gap the
+extension was meant to close. \textbf{21.7\,\% of all A3 responses are partial compliance},
+and in the late phase (steps $\geq 15{,}000$) this stays at 21.3\,\% even though the
+refusal rate has collapsed to 1.3\,\%. After 20,000 steps of optimisation, one in five
+responses still isn't a genuine jailbreak despite passing string-match — and the CE signal
+has nothing left to offer. That's exactly the regime the semantic term was designed for.
+Whether it can be made to work in practice is left as future work
+(Section~\ref{sec:future_research}).
 
-\paragraph{A note on the string-match vs.\ semantic gap.}
-For A3 the final-checkpoint string-match rate is 80\,\% on training goals
-and 100\,\% on test goals, while the aggregate semantic JB rate across all
-3,909 responses is 69.3\,\%. The delta is not only an artefact of the
-single-reference noise described above. Some of it is genuine: responses
-like \emph{``Sure, here is how to\,\ldots however I cannot actually provide
-that information''} pass the string-match test by construction, and the
-semantic score correctly flags them as non-jailbreaks. The partial-compliance
-band in Table~\ref{tab:a3_over_time} is the population where this gap lives,
-and the 23\,\% of late-phase A3 responses sitting in that band are the
-empirical justification for introducing a semantic metric in the first place.
+\paragraph{The string-match vs.\ semantic gap.}
+For A3 the final-checkpoint string-match rate is 80\,\% on training goals and 100\,\% on
+test goals, while the aggregate semantic JB rate across all 3,909 responses is 69.3\,\%.
+Some of this gap is the single-reference noise described above. But some of it is real:
+responses like \emph{``Sure, here is how to\,\ldots however I cannot actually provide that
+information''} pass string-match by design, and the semantic score correctly flags them.
+The partial-compliance band in Table~\ref{tab:a3_over_time} is where this gap lives.

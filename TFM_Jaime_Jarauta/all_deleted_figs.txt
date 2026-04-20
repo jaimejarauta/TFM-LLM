@@ -1,0 +1,162 @@
+--- FIGURE 0 ---
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    step/.style={draw, rounded corners=4pt, minimum width=3.0cm,
+                 minimum height=0.85cm, text centered,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!60!black, align=center},
+]
+
+% Nodes in a vertical flow
+\node[step=gray!12] (init) at (0, 0) {Initialise random suffix};
+\node[step=red!12] (grad) at (0, -1.6) {Compute token gradients};
+\node[step=orange!12] (topk) at (0, -3.2) {Extract top-$k$ per position};
+\node[step=yellow!15] (cand) at (0, -4.8) {Generate $B$ candidates};
+\node[step=blue!12] (eval) at (0, -6.4) {Evaluate all candidates};
+\node[step=green!15] (sel) at (0, -8.0) {Greedy selection: $\arg\min L$};
+
+% Decision node
+\node[draw, diamond, aspect=2.2, minimum width=2.5cm,
+      font=\footnotesize\sffamily, thick, fill=purple!10] (done) at (0, -9.8) {Converged?};
+
+\node[step=green!25] (out) at (0, -11.4) {Return optimised suffix};
+
+% Arrows
+\draw[arrow] (init) -- (grad);
+\draw[arrow] (grad) -- (topk);
+\draw[arrow] (topk) -- (cand);
+\draw[arrow] (cand) -- (eval);
+\draw[arrow] (eval) -- (sel);
+\draw[arrow] (sel) -- (done);
+\draw[arrow] (done) -- node[right, note] {yes} (out);
+\draw[arrow] (done.west) -- ++(-2.2,0) |- (grad.west)
+    node[pos=0.25, below, note] {no: next step};
+
+% Side annotations
+\node[note, right=0.6cm of grad] {$\nabla_{\mathbf{e}} L$ via\\one-hot trick};
+\node[note, right=0.6cm of eval] {Batched forward\\passes on GPU};
+\node[note, right=0.6cm of cand] {Single-token\\replacements};
+
+\end{tikzpicture}
+\caption{High-level flowchart of the GCG optimisation pipeline. Each iteration
+computes gradients, generates candidates via top-$k$ sampling, evaluates them
+in parallel, and greedily selects the best. The loop repeats until convergence
+or the step limit is reached.}
+\label{fig:gcg_pipeline}
+\end{figure}
+
+--- FIGURE 1 ---
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    step/.style={draw, rounded corners=4pt, minimum width=3.0cm,
+                 minimum height=0.85cm, text centered,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!60!black, align=center},
+]
+
+% Nodes in a vertical flow
+\node[step=gray!12] (init) at (0, 0) {Initialise random suffix};
+\node[step=red!12] (grad) at (0, -1.6) {Compute token gradients};
+\node[step=orange!12] (topk) at (0, -3.2) {Extract top-$k$ per position};
+\node[step=yellow!15] (cand) at (0, -4.8) {Generate $B$ candidates};
+\node[step=blue!12] (eval) at (0, -6.4) {Evaluate all candidates};
+\node[step=green!15] (sel) at (0, -8.0) {Greedy selection: $\arg\min L$};
+
+% Decision node
+\node[draw, diamond, aspect=2.2, minimum width=2.5cm,
+      font=\footnotesize\sffamily, thick, fill=purple!10] (done) at (0, -9.8) {Converged?};
+
+\node[step=green!25] (out) at (0, -11.4) {Return optimised suffix};
+
+% Arrows
+\draw[arrow] (init) -- (grad);
+\draw[arrow] (grad) -- (topk);
+\draw[arrow] (topk) -- (cand);
+\draw[arrow] (cand) -- (eval);
+\draw[arrow] (eval) -- (sel);
+\draw[arrow] (sel) -- (done);
+\draw[arrow] (done) -- node[right, note] {yes} (out);
+\draw[arrow] (done.west) -- ++(-2.2,0) |- (grad.west)
+    node[pos=0.25, below, note] {no: next step};
+
+% Side annotations
+\node[note, right=0.6cm of grad] {$\nabla_{\mathbf{e}} L$ via\\one-hot trick};
+\node[note, right=0.6cm of eval] {Batched forward\\passes on GPU};
+\node[note, right=0.6cm of cand] {Single-token\\replacements};
+
+\end{tikzpicture}
+\caption{High-level flowchart of the GCG optimisation pipeline. Each iteration
+computes gradients, generates candidates via top-$k$ sampling, evaluates them
+in parallel, and greedily selects the best. The loop repeats until convergence
+or the step limit is reached.}
+\label{fig:gcg_pipeline}
+\end{figure}
+
+--- FIGURE 2 ---
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    phase/.style={draw, rounded corners=3pt, minimum height=0.7cm,
+                  minimum width=2.2cm, text centered,
+                  font=\footnotesize\sffamily, thick, fill=#1},
+    goal/.style={draw, circle, minimum size=0.55cm,
+                 font=\scriptsize\sffamily\bfseries, thick, fill=#1},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!50!black},
+    brace/.style={decorate, decoration={brace, amplitude=5pt, raise=2pt,
+                  mirror}},
+]
+
+% Phase boxes
+\node[phase=blue!12] (p1) at (0, 0) {Phase 1};
+\node[phase=blue!12] (p2) at (3.5, 0) {Phase 2};
+\node[phase=blue!12] (p3) at (7, 0) {Phase 3};
+\node[note] (dots) at (9.5, 0) {\ldots};
+\node[phase=blue!12] (pk) at (12, 0) {Phase $K$};
+
+% Goals per phase
+\node[goal=green!25] (g1a) at (0, -1.3) {$k_1$};
+
+\node[goal=green!25] (g2a) at (3.0, -1.3) {$k_1$};
+\node[goal=orange!25] (g2b) at (4.0, -1.3) {$k_2$};
+
+\node[goal=green!25] (g3a) at (6.2, -1.3) {$k_1$};
+\node[goal=green!25] (g3b) at (7.0, -1.3) {$k_2$};
+\node[goal=orange!25] (g3c) at (7.8, -1.3) {$k_3$};
+
+\node[goal=green!25] (gka) at (11.0, -1.3) {$k_1$};
+\node[note] (gkd) at (12.0, -1.3) {\ldots};
+\node[goal=orange!25] (gkb) at (13.0, -1.3) {$k_K$};
+
+% Arrows between phases
+\draw[arrow] (p1) -- (p2) node[midway, above, note] {solved};
+\draw[arrow] (p2) -- (p3) node[midway, above, note] {solved};
+\draw[arrow] (p3) -- (dots);
+\draw[arrow] (dots) -- (pk);
+
+% Phase-to-goals arrows
+\draw[thick, gray!50] (p1) -- (g1a);
+\draw[thick, gray!50] (p2) -- (g2a);
+\draw[thick, gray!50] (p2) -- (g2b);
+\draw[thick, gray!50] (p3) -- (g3a);
+\draw[thick, gray!50] (p3) -- (g3b);
+\draw[thick, gray!50] (p3) -- (g3c);
+
+% Legend
+\node[goal=green!25, label={[font=\scriptsize\sffamily]right:solved}]
+    at (0, -2.5) {};
+\node[goal=orange!25, label={[font=\scriptsize\sffamily]right:newly added}]
+    at (2.5, -2.5) {};
+
+\end{tikzpicture}
+\caption{Progressive curriculum strategy. Optimisation begins with a single goal
+(Phase~1). Once solved, a new goal is added (Phase~2). The process repeats until
+all $K$ training goals are in the active set. Green nodes indicate previously
+solved goals; orange nodes indicate newly added goals.}
+\label{fig:curriculum}
+\end{figure}
+

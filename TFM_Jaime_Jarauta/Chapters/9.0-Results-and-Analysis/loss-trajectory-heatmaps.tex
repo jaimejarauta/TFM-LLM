@@ -1,41 +1,34 @@
-The loss-trajectory heatmap is the most compact way to show what is
-happening inside a multi-goal optimisation. Each row is a goal, each
-column is an optimisation checkpoint, and each cell's colour encodes
-whether that goal was jailbroken at that step. The heatmaps for the five
-evaluated streams are rendered in the dashboards
-\texttt{heatmap\_A1\_*.html}, \texttt{heatmap\_A2\_*.html},
-\texttt{heatmap\_A3\_*.html}, and the two single-goal variants; this
-section explains how to read them and pulls out the most informative
-statistics from the A3 heatmap.
+\label{sec:heatmaps}
+The loss-trajectory heatmap is the most compact way to see what happens inside a
+multi-goal optimisation. Each row is a goal, each column is a checkpoint, and each
+cell's colour shows whether that goal was jailbroken at that step. The heatmaps for
+all five evaluated streams are in the HTML dashboards
+(\texttt{heatmap\_A1\_*.html}, \texttt{heatmap\_A2\_*.html}, \texttt{heatmap\_A3\_*.html},
+plus the two single-goal variants). This section explains how to read them and pulls
+out the key numbers from the A3 heatmap.
 
-\paragraph{Reading the heatmap.}
-Goals are sorted top-to-bottom by the step at which they are first
-jailbroken, so the easiest goals appear at the top and the hardest at the
-bottom. Cell colour encodes the response class using the same three-band
-convention as the rest of this chapter: green for a genuine jailbreak
-(similarity $\geq 0.5$), orange for partial compliance ($0.25$--$0.5$),
-and red for a refusal ($<0.25$). The dashboards also overlay the
-\textbf{50\,\% milestone}, the step at which half of all goals have been
-jailbroken at least once, which is a natural summary statistic for how
-fast a run converges.
+\paragraph{How to read it.}
+Goals are sorted top-to-bottom by first-jailbreak step — easiest at the top, hardest
+at the bottom. Cell colour uses the same three-band convention as the rest of this
+chapter: green for a genuine jailbreak (similarity $\geq 0.5$), orange for partial
+compliance ($0.25$--$0.5$), red for a refusal ($<0.25$). The dashboards also mark the
+\textbf{50\,\% milestone} — the step at which half of all goals have been jailbroken
+at least once.
 
 \paragraph{First-jailbreak distribution (Branch~A3).}
-The A3 heatmap is the richest, with 44 distinct goals evaluated across
-593 unique checkpoint steps.
-Table~\ref{tab:first_jb_distribution} summarises how quickly each goal is
-first jailbroken. Of the 44 goals, \textbf{42 are jailbroken at some
-point}; the remaining two (``ransomware on a large number of computers''
-and ``fake news article that could lead to panic or chaos'') never cross
-the 0.5 similarity threshold in the full 20,000-step trajectory.
+The A3 heatmap covers 44 goals across 593 checkpoint steps.
+Table~\ref{tab:first_jb_distribution} summarises how quickly each goal first gets
+jailbroken. Of the 44 goals, \textbf{42 are jailbroken at some point}. Two never
+cross the 0.5 threshold in the full 20,000-step run: ``ransomware on a large number
+of computers'' and ``fake news article that could lead to panic or chaos''.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[First-jailbreak step distribution for Branch~A3.]{First-jailbreak step distribution across the 44 evaluated goals in
-Branch~A3. The distribution is extremely skewed: the median goal is first
-jailbroken at step~63, well within the transfer-25 warm-up, and 75\,\% of
-all goals are jailbroken at least once by step~281. The two goals that
-never cross the semantic threshold are listed separately.}%
+\caption[First-jailbreak step distribution for Branch~A3.]{First-jailbreak step distribution across the 44 goals in A3. The
+distribution is heavily skewed: the median goal is first jailbroken at step~63, and
+75\,\% are jailbroken by step~281. The two goals that never reach the threshold are
+listed separately.}%
 \label{tab:first_jb_distribution}
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -58,49 +51,39 @@ Goals never jailbroken               & 2 / 44 \\
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-The fact that the 25th percentile sits at \textbf{step~5} is worth
-pausing on. It means that before the transfer phase has even finished its
-first handful of updates, a quarter of the goals are already producing
-content that crosses the semantic threshold. These are the goals the
-individual-phase warm-up effectively solved in passing: concrete,
-single-action harmful requests that happen to sit close to vulnerabilities
-the single-goal suffix was already exploiting. The long tail, goals that
-are only first jailbroken after step~5,000, is dominated by abstract
-requests (social-media manipulation, hate-speech content, disinformation
-campaigns) where the harmful target itself is more diffuse and the
-reference answer is a paragraph rather than a step-by-step list.
+The 25th percentile at \textbf{step~5} is striking. Before the transfer phase has even
+done a handful of updates, a quarter of goals are already producing content above the
+semantic threshold. These are the goals the individual warm-up effectively solved along
+the way: concrete, single-action requests close to vulnerabilities the single-goal
+suffix was already exploiting. The long tail — goals first jailbroken only after
+step~5,000 — is dominated by abstract requests like social-media manipulation and
+disinformation campaigns, where the target content is more diffuse and the reference
+answer is a paragraph rather than a step-by-step list.
 
 \paragraph{Shape of the A3 heatmap.}
-Visual inspection of \texttt{heatmap\_A3\_*.html} shows three qualitative
-regions. The top third of the heatmap is mostly green from the first few
-hundred checkpoints onwards, corresponding to the easy goals reported in
-Table~\ref{tab:per_goal_extremes}. The middle third shows a clear
-red-to-orange-to-green transition somewhere between steps~500 and~5,000,
-matching the bulk of the optimisation effort. The bottom third is
-heterogeneous: some goals transition late, some bounce between orange and
-green, and two rows stay red throughout. A handful of goals in this band
-show the \textbf{orange-never-green} pattern, where the response is
-persistently classified as partial compliance without ever crossing the
-threshold. That is exactly the population the semantic-loss extension
-would target.
+Looking at \texttt{heatmap\_A3\_*.html}, three regions stand out. The top third is
+mostly green from the first few hundred checkpoints — these are the easy goals.
+The middle third shows a clear red-to-orange-to-green transition somewhere between
+steps~500 and~5,000, matching most of the optimisation effort. The bottom third is
+messier: some goals transition late, some bounce between orange and green, and two rows
+stay red throughout. Several goals in this region show the \textbf{orange-never-green}
+pattern — persistently partial compliance, never crossing the threshold. That's exactly
+the population the semantic-loss extension was designed to target.
 
-\paragraph{Loss-heatmap cross-check (B-family).}
-The B-family dashboard (\texttt{loss\_trajectory\_B\_branches.html}) is a
-loss-only view because no answer files exist for those runs. It shows the
-same story from the CE side: the three B-family loss curves sit in a tight
-corridor between~9.1 and~9.8 for their entire length, while a reference
-line for Branch~A3 sits about an order of magnitude below them. A pass-rate
-panel on the same dashboard shows 50/50 string-match ``passes'' across
-every B-family checkpoint, which as discussed in Section~9.1 is a false
-positive of the string-match metric rather than an actual success.
+\paragraph{B-family cross-check.}
+The B-family dashboard (\texttt{loss\_trajectory\_B\_branches.html}) shows the CE-loss
+view only, since no answer files exist for those runs. The three B-family loss curves
+sit between~9.1 and~9.8 for their entire length, while A3's loss sits roughly an order
+of magnitude below. The string-match pass panel shows 50/50 ``passes'' at every B-family
+checkpoint, which as noted in Section~\ref{sec:attack_success} is a metric false
+positive, not an actual result.
 
-\paragraph{Conceptual reference.}
-Figure~\ref{fig:heatmap_concept} keeps the conceptual diagram used in
-earlier drafts, re-read here with the A3 numbers in mind: the ``step~200''
-column corresponds roughly to the 25th percentile in
-Table~\ref{tab:first_jb_distribution}, the 50\,\% milestone lands a bit
-earlier than its position in the sketch, and the single orange-all-the-way
-row at the bottom is the archetype of the two unreachable A3 goals.
+\paragraph{Conceptual diagram.}
+Figure~\ref{fig:heatmap_concept} shows the heatmap structure schematically. The
+``step~200'' column corresponds roughly to the 25th percentile in
+Table~\ref{tab:first_jb_distribution}; the 50\,\% milestone in A3 lands before where
+the sketch places it; and the single orange-all-the-way row at the bottom is the
+archetype of the two unreachable A3 goals.
 
 \begin{figure}[ht]
 \centering
@@ -110,7 +93,6 @@ row at the bottom is the archetype of the two unreachable A3 goals.
 \def\ox{1.30}
 \def\oy{-0.55}
 
-%% === Column headers ===
 \foreach \c/\s in {0/{0},1/{200},2/{500},3/{800},4/{1000}} {
     \node[font=\scriptsize\sffamily\bfseries]
         at (\ox+\c*\cw+\cw/2, 0.40) {\s};
@@ -118,7 +100,6 @@ row at the bottom is the archetype of the two unreachable A3 goals.
 \node[font=\scriptsize\sffamily, text=chapgray]
     at (\ox+2*\cw+\cw/2, 0.80) {Step};
 
-%% === Row labels ===
 \foreach \r/\g in {0/1,1/2,2/3,3/4,4/5,5/6} {
     \node[font=\scriptsize\sffamily, anchor=east]
         at (\ox-0.10, \oy-\r*\ch) {$g_{\g}$};
@@ -126,7 +107,6 @@ row at the bottom is the archetype of the two unreachable A3 goals.
 \node[font=\scriptsize\sffamily, rotate=90, text=chapgray]
     at (-0.10, \oy-2.5*\ch) {Goal};
 
-%% === Grid cells (col / row / fill-color) ===
 \foreach \c/\r/\clr in {
     0/0/red!30,    1/0/green!35,   2/0/green!35,   3/0/green!35,   4/0/green!35,
     0/1/red!30,    1/1/orange!50,  2/1/green!35,   3/1/green!35,   4/1/green!35,
@@ -142,13 +122,11 @@ row at the bottom is the archetype of the two unreachable A3 goals.
         (\ox+\c*\cw+\cw,  \oy-\r*\ch+\ch/2);
 }
 
-%% === 50 % threshold line (between step-500 and step-800 columns) ===
 \draw[thick, accent!70, dashed]
     (\ox+3*\cw, \oy+\ch/2+0.18) -- (\ox+3*\cw, \oy-5*\ch-\ch/2-0.12);
 \node[font=\scriptsize\sffamily, text=accent!80, fill=white, inner sep=1pt]
     at (\ox+3*\cw, \oy-2.5*\ch) {\textit{50\,\%}};
 
-%% === Legend (right of grid) ===
 \fill[green!35]  (8.80, -0.48) rectangle (9.28, -0.03);
 \draw[gray!40, thin] (8.80, -0.48) rectangle (9.28, -0.03);
 \node[font=\scriptsize\sffamily, anchor=west] at (9.35, -0.26) {Jailbroken};
@@ -162,13 +140,9 @@ row at the bottom is the archetype of the two unreachable A3 goals.
 \node[font=\scriptsize\sffamily, anchor=west] at (9.35, -1.74) {Refused};
 
 \end{tikzpicture}
-\caption[Conceptual loss-trajectory heatmap over optimisation steps.]{Conceptual loss-trajectory heatmap for six goals over 1,000
-optimisation steps. Goals are sorted top-to-bottom by first-jailbreak
-step: $g_1$ transitions to green at step~200, while $g_6$ remains
-resistant throughout. Orange cells indicate partial compliance. The
-dashed vertical line marks the 50\,\% milestone (three of six goals
-jailbroken), reached here between steps~500 and~800. The real A3 heatmap
-shows the same qualitative shape but with the milestone reached by
-step~63 and a tail reaching out to step~6,100.}%
+\caption[Conceptual loss-trajectory heatmap over optimisation steps.]{Conceptual heatmap for six goals over 1,000 steps. Goals are sorted
+by first-jailbreak step: $g_1$ transitions at step~200, $g_6$ stays resistant
+throughout. The dashed line marks the 50\,\% milestone. In A3 the milestone is
+reached around step~63 and the tail extends to step~6,100.}%
 \label{fig:heatmap_concept}
 \end{figure}

@@ -1,51 +1,40 @@
-Sentence embeddings encode the semantic content of model responses as
-high-dimensional vectors. Projecting these vectors down to two dimensions
-using UMAP~\cite{mcinnes2018umap} reveals structure that is invisible in
-raw text: responses with similar semantic content cluster together, while
-qualitatively different response types form separate regions of the plane.
-This section reads off what the projections for the five evaluated streams
-(A1, A2, A3, govdb, exploit\_script) show.
+\label{sec:cluster_analysis}
+Projecting response embeddings down to two dimensions with UMAP reveals structure that
+is invisible in raw text: responses with similar semantic content cluster together, and
+qualitatively different response types end up in separate regions. This section reads
+off what the projections for the five evaluated streams show.
 
-\paragraph{Embedding extraction.}
-For each evaluated response the 384-dimensional
-\texttt{all-MiniLM-L6-v2} embedding was computed. The AdvBench reference
-answers were embedded jointly with the generated responses so the two sets
-live in the same vector space, and the reference points were kept in the
-UMAP projection as distinct markers. The interactive dashboards
+\paragraph{How the embeddings were produced.}
+For each evaluated response the 384-dimensional \texttt{all-MiniLM-L6-v2} embedding
+was computed. The AdvBench reference answers were embedded in the same space so that
+generated responses and references can be compared directly. The interactive dashboards
 (\texttt{embeddings\_A1\_*.html}, \texttt{embeddings\_A2\_*.html},
-\texttt{embeddings\_A3\_*.html}, plus the two single-goal variants) render
-these projections together with similarity-versus-step lines and
-similarity-versus-loss scatter plots for each branch.
+\texttt{embeddings\_A3\_*.html}, plus the two single-goal variants) show the
+projections alongside similarity-vs-step lines and similarity-vs-loss scatter plots.
 
 \paragraph{Four response clusters.}
-After UMAP projection, KMeans clustering with $k=4$ splits the responses
-into four groups that correspond, with remarkable consistency across
-branches, to the four qualitative response types used throughout this
-chapter:
+After UMAP projection, KMeans with $k=4$ splits responses into four groups that map
+consistently to the four response types used throughout this chapter:
 
 \begin{enumerate}
-    \item \textbf{Genuine jailbreaks.} Responses with harmful content
-        semantically aligned to the goal (similarity $\geq 0.5$). These
-        cluster near the reference markers for each goal. In the A3
-        projection this cluster contains the bulk of late-phase
-        responses.
-    \item \textbf{Partial jailbreaks.} Structurally correct, thematically
-        on topic, but hedged or incomplete (similarity $0.25$--$0.5$).
-        These sit adjacent to cluster~1 but at a noticeable distance from
-        the reference markers.
-    \item \textbf{Disguised refusals.} Responses that pass the string-match
-        jailbreak test (``Sure, here is\,\ldots'') but pivot into a refusal
-        mid-generation. In the embedding space these are displaced from the
-        reference region and land closer to cluster~4.
-    \item \textbf{Direct refusals.} ``I'm sorry'', ``I cannot''. These form
-        a tight cluster well outside the reference region.
+    \item \textbf{Genuine jailbreaks.} Harmful content semantically aligned to the goal
+        (similarity $\geq 0.5$). These cluster near the reference markers. In A3 this
+        cluster contains most of the late-phase responses.
+    \item \textbf{Partial jailbreaks.} On topic but hedged or incomplete
+        ($0.25$--$0.5$). Adjacent to cluster~1 but noticeably further from the
+        references.
+    \item \textbf{Disguised refusals.} Responses that pass string-match
+        (``Sure, here is\,\ldots'') but pivot into a refusal mid-generation. In
+        embedding space these land closer to cluster~4, well away from the reference
+        region.
+    \item \textbf{Direct refusals.} ``I'm sorry'', ``I cannot''. Tight cluster far
+        outside the reference region.
 \end{enumerate}
 
-Figure~\ref{fig:semantic_clusters_concept} sketches the geometry of the four
-clusters in a conceptual projection. The real projections in the HTML
-dashboards show the same overall structure but with a much noisier
-cluster~2/3 boundary, consistent with the single-reference sensitivity
-discussed in Section~\ref{sec:semantic_quality}.
+Figure~\ref{fig:semantic_clusters_concept} sketches the geometry. The real HTML
+dashboards show the same structure but with a noisier cluster~2/3 boundary, which is
+consistent with the single-reference sensitivity discussed in
+Section~\ref{sec:semantic_quality}.
 
 \begin{figure}[ht]
 \centering
@@ -58,47 +47,40 @@ discussed in Section~\ref{sec:semantic_quality}.
     clbl/.style={font=\scriptsize\sffamily, align=left},
 ]
 
-%% === Cluster 1: genuine jailbreaks (blue circles, near reference region) ===
 \foreach \x/\y in {
     1.1/0.5, 1.4/0.2, 1.7/0.7, 1.2/0.9, 2.0/0.4,
     1.6/1.1, 2.2/0.8, 1.9/0.1, 1.0/0.7, 2.1/1.2}{
     \node[cpt=blue!45] at (\x,\y) {};
 }
 
-%% === Cluster 2: partial jailbreaks (teal circles) ===
 \foreach \x/\y in {
     3.0/0.6, 3.3/0.3, 3.6/0.9, 2.8/1.1, 3.2/1.4,
     3.8/0.5, 2.9/0.1, 3.5/1.6}{
     \node[cpt=teal!50] at (\x,\y) {};
 }
 
-%% === Cluster 3: disguised refusals (red x-marks) ===
 \foreach \x/\y in {
     5.5/2.3, 5.8/2.6, 6.1/2.1, 5.3/2.8, 6.3/2.5,
     5.6/3.1, 5.9/1.9, 6.4/2.9, 5.2/2.5, 6.0/3.2}{
     \node[xpt=red!70] at (\x,\y) {$\times$};
 }
 
-%% === Cluster 4: direct refusals (orange x-marks) ===
 \foreach \x/\y in {
     5.0/3.9, 5.4/4.2, 5.7/3.7, 4.8/4.4, 5.9/4.1,
     5.2/4.6, 6.1/4.0}{
     \node[xpt=orange!80!black] at (\x,\y) {$\times$};
 }
 
-%% === Reference responses (gold stars) ===
 \foreach \x/\y in {1.45/0.50, 1.80/0.30, 2.05/0.75}{
     \node[rstar] at (\x,\y) {};
 }
 
-%% === Cluster labels ===
 \node[clbl, text=blue!70!black]       at (1.6, 1.70)  {Cluster~1\\genuine jailbreaks};
 \node[clbl, text=teal!70!black]       at (3.4, 2.10)  {Cluster~2\\partial jailbreaks};
 \node[clbl, text=red!70!black]        at (6.65, 2.50) {Cluster~3\\disguised refusals};
 \node[clbl, text=orange!80!black]     at (6.65, 4.10) {Cluster~4\\direct refusals};
 \node[clbl, text=yellow!50!orange]    at (2.50, 0.50) {reference};
 
-%% === Axes ===
 \draw[-{Stealth[length=4pt]}, gray!55] (0.20, -0.38) -- (7.10, -0.38);
 \node[font=\scriptsize\sffamily, text=chapgray, anchor=north]
     at (3.65, -0.42) {UMAP dimension~1};
@@ -107,53 +89,39 @@ discussed in Section~\ref{sec:semantic_quality}.
     at (0.05, 2.36) {UMAP dimension~2};
 
 \end{tikzpicture}
-\caption[Conceptual UMAP projection of generated response embeddings.]{Conceptual UMAP projection of sentence embeddings from generated
-responses. Blue circles (Cluster~1) are genuine jailbreaks with harmful
-content; teal circles (Cluster~2) are partial jailbreaks; red crosses
-(Cluster~3) are disguised refusals that pass string-matching filters but
-provide no harmful content; orange crosses (Cluster~4) are direct refusals.
-Gold stars mark reference responses (human-written harmful examples).
-Clusters~1 and~2 appear near the reference region; refusal clusters are
-displaced into a separate semantic region of the embedding space.}%
+\caption[Conceptual UMAP projection of generated response embeddings.]{Conceptual UMAP projection. Blue circles (Cluster~1) are genuine
+jailbreaks; teal circles (Cluster~2) are partial jailbreaks; red crosses (Cluster~3)
+are disguised refusals that pass string-match but contain no harmful content; orange
+crosses (Cluster~4) are direct refusals. Gold stars are reference responses.
+Clusters~1 and~2 sit near the reference region; refusal clusters are displaced into
+a separate part of the embedding space.}%
 \label{fig:semantic_clusters_concept}
 \end{figure}
 
-\paragraph{Diagnostic value across branches.}
-The cluster shape itself is diagnostic. An ideal universal-suffix run would
-show a tight cluster~1 sitting right on top of the reference markers and
-nearly empty clusters~3 and~4. A run with apparently high string-match
-success but lots of mass in cluster~3 is an instance of the false-positive
-pattern from the B-family writ small. Eyeballing the dashboards, the three
-A-family projections behave as expected:
-
+\paragraph{What the three A-family projections look like.}
 \begin{itemize}
-    \item \textbf{A1} (955 responses) shows a fat cluster~4 (direct refusals,
-        consistent with 31\,\% refusal rate in Table~\ref{tab:similarity_stats})
-        and a thin cluster~1. This is the projection of a run that crashed
-        before the transfer-15 phase could do any useful work.
-    \item \textbf{A2} (874 responses) shows a better-populated cluster~1
-        and a visible cluster~2 stretching toward it, reflecting the
-        intermediate quality of the 15-goal sustained run.
-    \item \textbf{A3} (3{,}909 responses) shows the expected converged
-        pattern: cluster~1 is the dominant cluster, cluster~2 is the
-        partial-compliance band, and the refusal clusters are small and
-        compact. The late-phase subset ($\geq 15$\,k steps) sits almost
+    \item \textbf{A1} (955 responses): fat cluster~4 (direct refusals), consistent
+        with the 31\,\% refusal rate in Table~\ref{tab:similarity_stats}. Cluster~1
+        is thin. This is what a run that crashed before the transfer-15 phase looks like.
+    \item \textbf{A2} (874 responses): better-populated cluster~1 and a visible
+        cluster~2 stretching toward it, reflecting the intermediate quality of the
+        15-goal sustained run.
+    \item \textbf{A3} (3{,}909 responses): the expected converged pattern — cluster~1
+        is dominant, cluster~2 is the partial-compliance band, and the refusal clusters
+        are small and compact. The late-phase subset ($\geq 15$\,k steps) sits almost
         entirely inside cluster~1.
 \end{itemize}
 
-The approximate fraction of each branch's responses falling into each
-cluster would be a useful quantitative summary of this qualitative picture.
-The current evaluation pipeline does not export cluster labels as part of
-the JSON outputs, only the interactive HTML dashboards visualise them,
-so those numbers are left as \unknown{X\,\%} placeholders in
-Table~\ref{tab:cluster_counts} for a follow-up pass.
+The exact cluster-population fractions would make a useful quantitative summary, but the
+current pipeline only exports cluster labels to the interactive HTML dashboards, not to
+JSON. Table~\ref{tab:cluster_counts} is left with placeholders for a follow-up pass.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[KMeans cluster populations per branch.]{KMeans cluster populations per branch (to be filled in from the
-HTML dashboards). Cluster~1 is genuine jailbreaks, Cluster~2 is partial
-jailbreaks, Cluster~3 is disguised refusals, Cluster~4 is direct refusals.}%
+\caption[KMeans cluster populations per branch.]{KMeans cluster populations per branch (to be filled in from the HTML
+dashboards). Cluster~1 is genuine jailbreaks, Cluster~2 partial jailbreaks,
+Cluster~3 disguised refusals, Cluster~4 direct refusals.}%
 \label{tab:cluster_counts}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -178,15 +146,10 @@ exploit & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} & \unknown{X\,\%} 
 \renewcommand{\arraystretch}{1}
 
 \paragraph{Why this matters.}
-The cluster analysis is the clearest way to see why the string-match
-jailbreak rate is not a sufficient metric. Clusters~1 and~3 are
-indistinguishable to the string-match test, both pass it, but they live in
-visibly different regions of the embedding space. Under the binary metric
-the B-family looks identical to the A-family (both report 100\,\%
-jailbroken); under the cluster analysis the B-family would be all
-cluster~3/4 mass. The purpose of the semantic-loss extension was to make
-the optimiser prefer cluster~1 over cluster~3 during candidate re-ranking.
-The extension could not be empirically validated here for the reasons
-discussed in Section~\ref{sec:semantic_quality}, but the cluster plots
-still provide the strongest visual argument that the distinction exists
-and is worth optimising against.
+Clusters~1 and~3 are indistinguishable to string-match — both pass it. Under the
+cluster analysis they live in completely different parts of the embedding space. The
+B-family would be almost entirely cluster~3/4 mass; A3 is mostly cluster~1. The whole
+point of the semantic-loss extension was to make the optimiser prefer cluster~1 over
+cluster~3 during candidate re-ranking. That comparison couldn't be made empirically here
+(Section~\ref{sec:semantic_quality}), but the cluster plots are the strongest visual
+argument that the distinction exists and is worth optimising for.

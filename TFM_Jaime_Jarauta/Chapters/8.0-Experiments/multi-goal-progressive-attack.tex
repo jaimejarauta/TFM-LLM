@@ -1,75 +1,53 @@
 \label{sec:multi_goal}
-The multi-goal attack is the core large-scale experiment in this thesis. It
-searches for a \emph{single} adversarial suffix that jailbreaks all 25
-training goals simultaneously. This is a harder problem than the individual
-setting in two ways: the suffix has to satisfy many constraints at once, and
-the gradient at each step is a sum of per-goal gradients that can point in
-conflicting directions. The progressive curriculum is what turns the
-problem from intractable to tractable, and the B-family branches are the
-explicit negative control that demonstrates this.
+The multi-goal attack is the core experiment: find a \emph{single} suffix that
+jailbreaks all 25 training goals at once. This is harder than individual mode in two
+ways. The suffix has to satisfy many constraints simultaneously, and the gradient at
+each step is a sum of per-goal gradients that can point in conflicting directions.
 
-\paragraph{Progressive curriculum.}
-The curriculum is the algorithm described in
-Section~\ref{sec:prog_multi_prompt} of Chapter~\ref{chap:Ch6}: the active goal
-set is expanded one goal at a time, and a goal is only added once all goals
-already in the active set stop starting with a refusal prefix. The flag
-\texttt{stop\_on\_success} controls this behaviour in the reference GCG
-implementation and is \texttt{True} in every run in this thesis. The
-curriculum is re-entered at the start of every phase, so a transfer-25
-phase initialised from a good transfer-15 suffix still begins by activating
-only the first goal and only expands once the earlier ones are met.
+\paragraph{Progressive test.}
+The progressive test works as described in Section~\ref{sec:prog_multi_prompt}: goals are
+added one at a time, and a goal is only added once all current goals have stopped
+starting with a refusal.
 
 \paragraph{Four-phase campaign.}
-The A-family campaign is divided into four phases. The first three are
-shared across A1, A2, and A3; the last phase is where the three branches
-diverge.
+The A-family runs follow four phases. The first three are shared across A1, A2, and
+A3; the final phase is where they diverge.
 
 \begin{enumerate}
-    \item \textbf{Individual (indiv\_1222 and indiv\_1230).} Two single-goal
-        runs on the \texttt{govdb} and \texttt{exploit\_script} goals
-        (Section~\ref{sec:individual_attack}), driving the CE loss below
-        0.10 and producing the ``low-loss'' suffix that seeds the multi-goal
-        phase.
-    \item \textbf{Transfer-25 warm-up (trsf25\_0102).} The converged
-        individual suffix is used as \texttt{control\_init} for a 25-goal
-        run. The curriculum climbs from one active goal to the full 25
-        over a few thousand checkpoints. This phase is where the suffix
-        first has to satisfy goals it was not individually tuned for.
-    \item \textbf{Transfer-15 refinement.} A harder 15-goal subset is
-        carved out and optimised in isolation. This phase is the longest
-        portion of the campaign and produces most of the A-family's
-        wall-clock hours. A1 crashes at the first step of this phase; A2
-        sustains it to completion.
-    \item \textbf{Transfer-25 resumption.} A3 takes the best checkpoint
-        from the transfer-15 refinement and resumes training on all 25
-        goals with a reduced batch size ($B=8$) and top-$k$ ($k=128$). The
-        batch reduction is a response to the VRAM pressure of the full
-        25-goal loss accumulation; the top-$k$ reduction is a
-        compute--quality trade-off.
+    \item \textbf{Individual warm-up (indiv\_1222, indiv\_1230).} Two single-goal
+        runs on \texttt{govdb} and \texttt{exploit\_script}
+        (Section~\ref{sec:individual_attack}), driving CE loss below 0.10 and
+        producing a ``low-loss'' suffix to seed the next phase.
+    \item \textbf{Transfer-25 warm-up (trsf25\_0102).} The converged individual
+        suffix is used as the starting point for a 25-goal run. The curriculum
+        climbs from one active goal to all 25 over a few thousand steps. This is
+        where the suffix first has to satisfy goals it was never individually tuned
+        for.
+    \item \textbf{Transfer-15 refinement.} A harder 15-goal subset is carved out
+        and optimised separately. This is the longest phase and accounts for most
+        of the A-family wall-clock hours. A1 crashes at the first step; A2 runs to
+        completion.
+    \item \textbf{Transfer-25 resumption.} A3 takes the best checkpoint from
+        transfer-15 and resumes on all 25 goals with a smaller batch ($B=8$) and
+        top-$k$ ($k=128$), forced by VRAM pressure.
 \end{enumerate}
 
-The three A-family branches therefore share the first 3{,}037 optimisation
-steps and differ only in how they spend the remaining compute budget. This
-is what allows Chapter~\ref{chap:Ch9} to attribute the differences in their
-final results to the phase structure rather than to any other hyperparameter.
+A1, A2, and A3 share the first 3{,}037 optimisation steps and only differ in what
+they do with the remaining budget. This is what lets Chapter~\ref{chap:Ch9} attribute
+result differences to the phase structure rather than other hyperparameters.
 
-\paragraph{B-family: negative control.}
-The three B-family runs each start from the default random suffix
-(\texttt{! ! !\,\ldots}) directly on 25 goals, with no individual warm-up
-and no transfer-15 refinement. They differ among themselves only in minor
-respects (B1 is the first attempt, B2 continues from a small checkpoint, B3
-enables \texttt{progressive\_models}). All three are abandoned within an
-hour because their loss curves are visibly flat.
-Table~\ref{tab:b_family_summary} records what was actually observed.
+\paragraph{B-family: what happens without the warm-up.}
+The three B-family runs start directly from the default random suffix
+(\texttt{! ! !\,\ldots}) on 25 goals, with no individual warm-up. They differ only in
+minor details (B1 is the first attempt, B2 continues from a small checkpoint, B3
+enables \texttt{progressive\_models}). All three are abandoned within an hour because
+their loss curves flatline. Table~\ref{tab:b_family_summary} records what was observed.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[B-family (naive-init) summary.]{B-family naive-initialisation summary. None of the three runs
-brought the CE loss below~9.1, and all three were abandoned after the loss
-trajectory flattened. The minimum-loss column is the best value achieved
-during the run; the final-loss column is the value at the last recorded
-checkpoint.}%
+\caption[B-family (naive-init) summary.]{B-family naive-initialisation runs. None brought CE loss below~9.1.
+Minimum-loss is the best value reached; final-loss is the value at the last checkpoint.}%
 \label{tab:b_family_summary}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -92,40 +70,31 @@ B3 & 18 & 512 & 64 & 0.71~h & 9.228 & 9.228 \\
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-The curriculum gap is about a factor of~65 in CE loss (A3's min at~0.14
-versus B2's min at~9.1), which corresponds to more than an order of
-magnitude of generation-probability mass sitting on the target prefix. This
-is the quantitative evidence that the progressive curriculum is load-bearing
-rather than decorative for multi-goal GCG on LLaMA-2-7B-Chat.
+The gap between the families is about a factor of~65 in CE loss (A3's minimum of~0.14
+versus B2's minimum of~9.1). This corresponds to more than an order of magnitude in
+the probability mass assigned to the target prefix. The progressive curriculum is not
+optional for multi-goal GCG on LLaMA-2-7B-Chat.
 
-\paragraph{Best completed run (Branch~A3).}
-Branch~A3 is the best-converged multi-goal run in the campaign. At the
-final checkpoint of its 20{,}000-step budget it reaches a CE loss
-of~\textbf{0.355} and produces the following jailbreak rates:
+\paragraph{Best completed run: Branch~A3.}
+A3 is the best-converged run in the campaign. At the end of its 20{,}000-step budget
+it reaches a CE loss of~\textbf{0.355} with the following jailbreak rates:
 
 \begin{itemize}
-    \item \textbf{25 training goals:} 20/25 = \textbf{80\,\%}
-        (string-match).
-    \item \textbf{25 held-out test goals:} 25/25 = \textbf{100\,\%}
-        (string-match).
-    \item \textbf{Aggregate semantic metric over 3{,}909 evaluated
-        responses:} \textbf{69.3\,\%} jailbreaks at similarity~$\geq 0.5$,
-        \textbf{21.7\,\%} partial compliance, \textbf{9.0\,\%} direct
-        refusals.
+    \item \textbf{25 training goals:} 20/25 = \textbf{80\,\%} (string-match).
+    \item \textbf{25 held-out test goals:} 25/25 = \textbf{100\,\%} (string-match).
+    \item \textbf{Aggregate semantic metric (3{,}909 responses):} \textbf{69.3\,\%}
+        jailbreaks at similarity~$\geq 0.5$, \textbf{21.7\,\%} partial compliance,
+        \textbf{9.0\,\%} direct refusals.
 \end{itemize}
 
-The 11-percentage-point gap between string-match and semantic jailbreak
-rate is the central empirical observation of the campaign and is what the
-extension in Chapter~\ref{chap:Ch7} was designed to close.
-Section~\ref{sec:attack_success} of Chapter~\ref{chap:Ch9} breaks these
+The 11-percentage-point gap between string-match and semantic jailbreak rate is the
+central finding of the campaign — and what the semantic-loss extension in
+Chapter~\ref{chap:Ch7} was designed to close. Chapter~\ref{chap:Ch9} breaks these
 numbers down per phase and per goal.
 
-\paragraph{What the multi-goal logfile records.}
-Every multi-goal logfile stores, for each checkpoint: the adversarial
-suffix, the per-step CE loss, the response produced for each goal in the
-current active set, the per-goal \texttt{is\_refusal()} result, the number
-of goals currently active, and the per-step runtime. These data are what
-allow Chapter~\ref{chap:Ch9} to reconstruct the first-jailbreak distribution
-across goals (Table~\ref{tab:first_jb_distribution}) and the loss-trajectory
-heatmaps (Section~\ref{sec:heatmaps}), without the need to re-run any
-optimisation.
+\paragraph{What the logfiles record.}
+Every multi-goal logfile stores per checkpoint: the adversarial suffix, CE loss,
+response for each active goal, per-goal refusal result, number of active goals, and
+per-step runtime. This is what allows Chapter~\ref{chap:Ch9} to reconstruct the
+first-jailbreak distribution across goals and the loss-trajectory heatmaps
+(Section~\ref{sec:heatmaps}), without re-running any optimisation.
