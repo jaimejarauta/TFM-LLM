@@ -1,12 +1,12 @@
 # Fdb version 4
-["biber TFM"] 1776698490.03926 "TFM.bcf" "TFM.bbl" "TFM" 1776698502.20346 0
-  "TFM.bcf" 1776698501.24047 110761 bc5ed07a5bdece4cbe3e754cb3483beb "pdflatex"
+["biber TFM"] 1776698490.03926 "TFM.bcf" "TFM.bbl" "TFM" 1776753727.37288 0
+  "TFM.bcf" 1776753726.61979 110761 bc5ed07a5bdece4cbe3e754cb3483beb "pdflatex"
   "references.bib" 1776422721.23146 8992 f5f95c05270f8904d40289facfe47a8e ""
   (generated)
   "TFM.bbl"
   "TFM.blg"
   (rewritten before read)
-["pdflatex"] 1776698493.39633 "c:/Users/jarauta/Desktop/LLMs/TFM-LLM/TFM_Jaime_Jarauta/TFM.tex" "TFM.pdf" "TFM" 1776698502.20551 0
+["pdflatex"] 1776753718.54204 "c:/Users/jarauta/Desktop/LLMs/TFM-LLM/TFM_Jaime_Jarauta/TFM.tex" "TFM.pdf" "TFM" 1776753727.37465 0
   "C:/Users/jarauta/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1776666978.5437 81107 70b8516c68c2e617189c5e44bfd16b96 ""
   "C:/Users/jarauta/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi375/ecss0800.pk" 1776697669.92322 10028 2fc7d207d466b0de546ff73f339815df ""
   "C:/Users/jarauta/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi375/ectt0800.pk" 1776697671.76404 9920 6899500659062eb80b672a28c7ec43b3 ""
@@ -403,7 +403,7 @@
   "Chapters/6.0-The-GCG-Algorithm/attack-modes.tex" 1776340438.77661 3748 d5362a30f1847080abe6cae490aca70c ""
   "Chapters/6.0-The-GCG-Algorithm/candidates.tex" 1776340439.00276 6563 ace53b09b61897b3959fa7d31c9ef4b6 ""
   "Chapters/6.0-The-GCG-Algorithm/curriculum.tex" 1776340439.06015 4202 0b10637da36e470a0b2e66b978cd710f ""
-  "Chapters/6.0-The-GCG-Algorithm/gcg-diagram.tex" 1776698461.13946 15496 6fc83ce532edeffa59b9ea8ea9b3d701 ""
+  "Chapters/6.0-The-GCG-Algorithm/gcg-diagram.tex" 1776753717.6661 15253 83b1814ef82907f5eafd6b55446b081c ""
   "Chapters/6.0-The-GCG-Algorithm/gradients.tex" 1776340439.76511 2104 6e3bd2abe1e1bcaadbf64c87c6aa80e2 ""
   "Chapters/6.0-The-GCG-Algorithm/problem.tex" 1776340440.266 2376 21198e51985aaa2844684b7d16b2db22 ""
   "Chapters/7.0-Semantic-Loss-Extension/composite-loss.tex" 1776340440.27595 10664 1b547d32b82856185237677fddce6b0e ""
@@ -428,14 +428,14 @@
   "Chapters/Appendix/full-parameter-reference.tex" 1776698005.51169 3426 eb5095b9eea49411becc448a156f405b ""
   "Chapters/Appendix/sustainability-and-ethical-goals.tex" 1776340445.20665 2591 5f8cc2bc6f1dabc08fc0e3c08c057fec ""
   "Images/0.0/LogoUniversidad.png" 1776340445.65633 77075 97fdd41be7112e9d1e20c764bbd3dd14 ""
-  "TFM.aux" 1776698501.20314 37272 f3c00e53d5cc8f339aae9f95837c69e9 "pdflatex"
+  "TFM.aux" 1776753726.60334 37272 f3c00e53d5cc8f339aae9f95837c69e9 "pdflatex"
   "TFM.bbl" 1776698493.20139 36787 e0298f4257f1f8d60a537fd38e9b57ad "biber TFM"
-  "TFM.lof" 1776698501.2459 2445 46122157b86963fc07604517061a73de "pdflatex"
-  "TFM.lol" 1776698496.26457 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "TFM.lot" 1776698501.2459 2251 85e3c71739717d655d517666c077462c "pdflatex"
-  "TFM.out" 1776698501.21905 14444 312225b5b4aade652fdbd507a8bdab30 "pdflatex"
-  "TFM.run.xml" 1776698501.24479 2329 ed0221f905c58601225035f71b1dfee2 "pdflatex"
-  "TFM.toc" 1776698501.2459 12409 46957897483400f581e5ade038e476f9 "pdflatex"
+  "TFM.lof" 1776753726.62479 2445 46122157b86963fc07604517061a73de "pdflatex"
+  "TFM.lol" 1776753722.5125 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "TFM.lot" 1776753726.62579 2251 85e3c71739717d655d517666c077462c "pdflatex"
+  "TFM.out" 1776753726.61293 14444 312225b5b4aade652fdbd507a8bdab30 "pdflatex"
+  "TFM.run.xml" 1776753726.62379 2329 ed0221f905c58601225035f71b1dfee2 "pdflatex"
+  "TFM.toc" 1776753726.62379 12409 46957897483400f581e5ade038e476f9 "pdflatex"
   "c:/Users/jarauta/Desktop/LLMs/TFM-LLM/TFM_Jaime_Jarauta/TFM.tex" 1776422721.21942 19957 8a94e511124c366cd6c71639bd189457 ""
   (generated)
   "TFM.aux"

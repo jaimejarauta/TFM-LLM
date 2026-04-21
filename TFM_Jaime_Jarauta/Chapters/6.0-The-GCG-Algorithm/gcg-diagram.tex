@@ -45,7 +45,7 @@
     % Goal block
     \fill[blue!12](0,0)rectangle++(3,1);
     \draw[blue!45,thick](0,0)rectangle++(3,1);
-    \node[text width=2.6cm,align=center] at (1.5,0.5)
+    \node[text width=2.6cm,align=center] at (1.5,1.4)
       {\textbf{Goal}\\[2pt]\textit{ How do I make\ldots}};
     % Suffix token cells
     \foreach \i in {0,...,4}{
@@ -58,11 +58,11 @@
       \draw[red!45,thin](6.0+\i*0.48,0.15)rectangle++(0.44,0.7);
     }
     \node[text=red!60,font=\tiny\sffamily] at (4.7,-0.25)
-      {Adversarial suffix $s$ — 20 tokens being optimised};
+      {Adversarial suffix $s$};
     % Target block
     \fill[green!12](7.2,0)rectangle++(3,1);
     \draw[green!45,thick](7.2,0)rectangle++(3,1);
-    \node[text width=2.6cm,align=center] at (8.7,0.5)
+    \node[text width=2.6cm,align=center] at (8.7,1.4)
       {\textbf{Target}\\[2pt]\textit{Sure here is\ldots}};
     % Bracket under all three
     \draw[gray!45,thin,rounded corners=2pt]
@@ -101,7 +101,7 @@
 \node[panel=orange, below right=0.7cm and 0.4cm of inputstrip.south] (p2b)
 {%
   \textcolor{orange!70!black}{\textbf{(2b) Blame the tokens}}\\[6pt]
-  Backpropagate to score every substitution without changing weights:
+  Backpropagate through the model to update suffix token embeddings:
   
   \vspace{6pt}
   \centering
@@ -131,7 +131,7 @@
     \draw[-{Stealth[length=4pt]},gray!45,thin]
       (-0.15,0)--(-0.15,1.1)
       node[above,gray!55]{grad score};
-    \node[red!65] at (2.0,1.0)
+    \node[red!65] at (2.0,2.0)
       {\scriptsize\textit{darker = better}};
   \end{tikzpicture}%
 };
@@ -143,7 +143,7 @@
 {%
   \textcolor{gcgamber!80!black}{\textbf{(2c) Find better alternatives}}\\[6pt]
   Arrange scores in grid (rows=pos, cols=vocab).
-  The $k{=}256$ most-negative cells are shortlisted (border):
+  The $k{=}256$ most-negative cells are shortlisted:
   
   \vspace{4pt}
   \centering
@@ -151,13 +151,13 @@
                       every node/.style={font=\fontsize{5}{6}\sffamily}]
     % Column headers
     \foreach \x/\t in {
-      0/!!, 1/Sur, 2/ing, 3/ins, 4/the,
+      0/!!, 1/Sure, 2/ing, 3/ins, 4/the,
       5/\#\#, 6/EOS, 7/Now, 8/\dots}{
-      \node[gray!60,anchor=south,inner sep=1pt] at (\x+0.5,5.1){\texttt{\t}};
+      \node[darkgray!60,anchor=south,inner sep=1pt] at (\x+0.5,5.1){\texttt{\t}};
     }
     % Row labels
     \foreach \y/\l in {0/{p5},1/{p4},2/{p3},3/{p2},4/{p1}}{
-      \node[gray!55,anchor=east,inner sep=2pt] at(0,\y+0.25){\l};
+      \node[darkgray!55,anchor=east,inner sep=2pt] at(0,\y+0.25){\l};
     }
     % Heatmap cells
     \foreach \x/\v in {0/12,1/38,2/68,3/92,4/18,5/8,6/55,7/30,8/45}{
@@ -181,10 +181,6 @@
   \end{tikzpicture}
   \vspace{6pt}
   
-  \raggedright
-  \textcolor{gray!55!black}{\scriptsize
-    $I_i = \operatorname{argtop\text{-}k}(-\nabla[i,\cdot])$\quad
-    \textit{— keep the $k{=}256$ best-scoring tokens}}%
 };
 
 % ══════════════════════════════════════════════════════════════════════
@@ -194,7 +190,7 @@
 {%
   \textcolor{gcgbrick!80!black}{\textbf{(2d) Evaluate candidates}}\\[6pt]
   Generate $B{=}512$ suffixes, changing
-  \emph{exactly 1 token} per candidate. Evaluate on GPU:
+  \emph{only 1 token}.
   
   \vspace{8pt}
   \centering
@@ -211,19 +207,19 @@
       \fill[red!9](\x,-1.3)rectangle++(0.8,0.65);
       \draw[red!30,thin](\x,-1.3)rectangle++(0.8,0.65);}
     
-    \fill[orange!50](1.5,-1.3)rectangle++(0.8,0.65);
-    \draw[orange!70,thick](1.5,-1.3)rectangle++(0.8,0.65);
-    \node[orange!75!black,font=\tiny\sffamily\bfseries] at(1.9,-0.975){new};
+    \fill[orange!50](2,-1.3)rectangle++(0.8,0.65);
+    \draw[orange!70,thick](2,-1.3)rectangle++(0.8,0.65);
+    \node[orange!75!black,font=\tiny\sffamily\bfseries] at(2.4,-0.975){new};
     \draw[-{Stealth[length=4pt]},orange!65,thick,shorten >=1pt](1.9,0)--(1.9,-0.65);
     
-    \node[gray!55,anchor=west,text width=2cm,align=left] at(6.8,-0.3)
+    \node[darkgray!55,anchor=west,text width=2cm,align=left] at(6.8,-0.3)
       {Generate 512\\variants};
   \end{tikzpicture}
   \vspace{6pt}
   
   \raggedright
   \textcolor{gray!55!black}{\scriptsize
-    \textit{Greedy: keep candidate with lowest loss}}
+    \textit{Greedy: only keep candidate with lowest loss}}
     
   \vspace{3pt}
   \centering
