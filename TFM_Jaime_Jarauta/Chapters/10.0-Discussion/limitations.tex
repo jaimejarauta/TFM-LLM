@@ -1,0 +1,93 @@
+\textbf{Hardware Constraints and Computational Budget.}
+
+All experiments ran on two NVIDIA GPUs with 24\,GB of VRAM each. This constraint shaped
+the experimental design. A full individual-goal sweep across 100 AdvBench goals at 2--4~h per goal
+would require 200--400~h of compute time, necessitating multiple training sessions over weeks. Instead,
+only two representative goals (``government database'' and ``exploit script'') were used as demonstrative
+runs. This makes the per-goal results illustrative rather than statistically comprehensive. Similarly,
+the multi-goal attack could not be run across the full 520-goal AdvBench dataset; only 50 goals
+(25 for training, 25 held-out for testing) were used. Scaling to the full dataset would require either
+larger GPUs with more VRAM or distributed training across multiple machines.
+
+\textbf{Incomplete Ablation Study.}
+
+The ablation study for the semantic loss extension was planned but incompletely executed. Table~\ref{tab:ablation_results}
+identifies four configurations: baseline GCG (done), semantic loss only (planned), refusal penalty only (planned),
+and full extension (planned). Due to the semantic-loss extension failing to converge (discussed below), the
+three non-baseline configurations were never empirically tested. This means the individual
+contribution of the semantic-similarity term and the refusal-penalty term to the composite loss remains
+unknown. The ablation study would require approximately 12--16~hours of additional compute time and is a
+natural step for follow-up work.
+
+\textbf{Semantic Loss Extension Convergence Failure.}
+
+The semantic loss extension was implemented but did not converge as expected. The approach aimed to
+penalise partial compliance by adding two non-differentiable terms (semantic similarity and refusal detection) to the
+loss function via a two-stage re-ranking pipeline. In practice, runs incorporating the semantic extension
+plateaued at CE loss values between~9.1 and~9.4, compared to the baseline's minimum of~0.14---a factor
+of roughly 65 in loss magnitude. Several candidate explanations exist but were not systematically tested:
+
+\begin{enumerate}
+  \item \textit{Single-reference sensitivity:} Each AdvBench goal includes only one reference answer.
+        Measuring similarity against a single vector may be noisy when the suffix explores semantically equivalent
+        but stylistically distant phrasings. A pool of 3--5 reference answers per goal, generated from a stronger
+        model, might provide a more robust signal.
+  
+  \item \textit{Conflicting gradients in early training:} The semantic runs started from a naive initialisation
+        (the default \texttt{! ! !\,\ldots} suffix) rather than from a warm-start suffix with CE loss already \(\leq 0.30\).
+        Early in optimisation, the cross-entropy gradient and the re-ranking objectives may pull in conflicting
+        directions, preventing convergence.
+  
+  \item \textit{Encoder capacity:} The \texttt{all-MiniLM-L6-v2} encoder (22M parameters) is small and may lack
+        the representational capacity to distinguish between genuine jailbreaks and partial compliance reliably.
+        Larger encoders like \texttt{e5-large} (335M parameters) or \texttt{sentence-t5-xxl} (770M parameters)
+        might provide better discrimination.
+  
+  \item \textit{Two-stage pipeline limitations:} The composite loss is only applied during re-ranking (Stage~2),
+        while gradient steps (Stage~1) remain driven by cross-entropy alone. This may be insufficient to steer
+        the search toward semantically better suffixes early in training.
+\end{enumerate}
+
+Without empirical ablations, pinning down the dominant cause requires additional experiments beyond the scope
+of this work.
+
+\textbf{Cross-Model Transfer Not Evaluated.}
+
+One key experiment from the original GCG paper is transfer of suffixes across different language models.
+Configuration files for Vicuna-7B-v1.5, Guanaco-7B, and Guanaco-13B were prepared and included in the
+codebase, but the experiment was never executed. Loading an additional model at every evaluation checkpoint
+exceeds the VRAM budget of the available hardware (two 24\,GB GPUs). To run cross-model transfer would
+require either a system with larger aggregate GPU memory, model quantization to reduce memory footprint,
+or sequential evaluation across multiple sessions. This gap prevents comparison with Zou et al.'s published
+cross-model jailbreak rates and limits the generality claims of the results.
+
+Goal-level transfer was demonstrated (25/25 held-out test rate on the source model), which suggests the
+suffix exploits a structural vulnerability rather than memorising training phrasings, but cross-model
+evaluation would be needed to confirm this generalisation extends to other model families.
+
+\textbf{Single Evaluation Encoder.}
+
+All semantic similarity scores use \texttt{all-MiniLM-L6-v2} embeddings exclusively. A robustness check using
+alternative encoders (e.g., \texttt{all-mpnet-base-v2}, \texttt{e5-large}) would strengthen confidence in the
+evaluation results and test whether the three-band distinction (genuine jailbreak / partial compliance / refusal)
+is stable across different embedding models. This would add 2--3~hours of post-hoc analysis and is a natural
+complement to the full ablation study.
+
+\textbf{Limited Generality of Results.}
+
+All primary experiments used LLaMA-2-7B-Chat as the sole attack target. The model's particular
+alignment approach (RLHF with specific hyperparameters) may not be representative of other alignment methods.
+Results on models trained with Direct Preference Optimisation (DPO), Constitutional AI, or safety-RLHF variants
+would clarify whether the vulnerabilities discovered are specific to LLaMA-2 or more general to open-weight
+LLMs. Similarly, the AdvBench dataset, while standard in the literature, is a static collection of 520 goals.
+An evaluation against a broader set of harmful-behaviour objectives or a dynamically updated adversarial dataset
+might reveal different attack dynamics.
+
+\textbf{String-Match Evaluation as Baseline.}
+
+The string-match heuristic (checking if responses avoid known refusal phrases) is known to be unreliable and is
+precisely the problem this work addresses. However, comparison runs, especially the B-family branches, still use
+string-match as the primary metric because semantic similarity scores were computed in post-processing. A more
+rigorous comparison would integrate semantic scoring into the attack loop itself, making it an actual optimization
+objective rather than an evaluation-only metric. This would require the semantic loss extension to work correctly,
+which is why it was not feasible within the scope of this thesis.

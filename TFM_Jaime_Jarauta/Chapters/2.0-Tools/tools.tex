@@ -2,9 +2,12 @@
 
 \subsection{PyTorch}
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD PYTORCH LOGO HERE}}}
-\end{center}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.35\textwidth]{Images/PyTorch_logo.pdf}
+\caption{PyTorch Logo}
+\label{fig:pytorch_logo}
+\end{figure}
 
 PyTorch~\cite{paszke2019pytorch} is an open-source deep learning framework and the
 standard tool for machine learning research. It was chosen for this project because
@@ -15,9 +18,12 @@ that guide the greedy search in the GCG algorithm.
 
 \subsection{Large Language Models: LLaMA-2 and Vicuna}
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD LLAMA-2 AND VICUNA LOGOS HERE}}}
-\end{center}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.35\textwidth]{Images/LLaMA_Logo.pdf}
+\caption{LLaMA Logo}
+\label{fig:llama_logo}
+\end{figure}
 
 This project evaluates attacks on two language models. LLaMA-2-7B-Chat~\cite{touvron2023llama}
 is a large language model developed by Meta and released in July 2023. It was trained on
@@ -32,15 +38,14 @@ Both models are loaded using HuggingFace's \texttt{transformers} library~\cite{w
 which provides a unified interface for loading pre-trained models, tokenizing text, and running
 inference.
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD HUGGINGFACE LOGO HERE}}}
-\end{center}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.35\textwidth]{Images/Hf-logo.pdf}
+\caption{Hugging Face Logo}
+\label{fig:huggingface_logo}
+\end{figure}
 
 \subsection{Semantic Similarity: all-MiniLM-L6-v2}
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD SENTENCE TRANSFORMERS LOGO HERE}}}
-\end{center}
 
 Computing semantic similarity of generated responses is a core part of the semantic loss
 extension. This is done using the all-MiniLM-L6-v2 sentence transformer, which runs on a
@@ -76,9 +81,16 @@ and other models by simply changing a configuration parameter.
 
 \subsection{Development Environment and Computing}
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD GIT, PYTHON, AND NVIDIA LOGOS HERE}}}
-\end{center}
+\begin{figure}[h]
+\centering
+\begin{tabular}{ccc}
+\includegraphics[width=0.25\textwidth]{Images/Python_logo.pdf} &
+\includegraphics[width=0.25\textwidth]{Images/Git-logo.pdf} &
+\includegraphics[width=0.25\textwidth]{Images/NVIDIA_logo.pdf}
+\end{tabular}
+\caption{Development Tools Logos}
+\label{fig:dev_tools_logos}
+\end{figure}
 
 The codebase is a Python 3.10 module with dependencies pinned to specific versions in \texttt{requirements.txt}.
 It is version-controlled using Git. The code runs on a computer with

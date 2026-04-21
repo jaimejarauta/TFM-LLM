@@ -17,10 +17,8 @@ jailbreaks, superficial compliance, and refusals in embedding space). The embedd
   \draw[thick, gray!30, -{Stealth[length=4pt]}] (-0.5,0) -- (5.5,0);
   \draw[thick, gray!30, -{Stealth[length=4pt]}] (0,-0.5) -- (0,4.5);
 
-  % Unit circle (dashed)
-  \draw[dashed, gray!30, thick] (0,0) circle (3.8cm);
-  \node[font=\scriptsize\sffamily, text=gray!40] at (3.2, -0.4)
-      {unit hypersphere};
+  % Unit circle (dashed) - top semicircle only
+  \draw[dashed, gray!30, thick] (3.8cm, 0) arc[start angle=0, end angle=180, radius=3.8cm];
 
   % Reference vector
   \draw[vec=purple!70] (0,0) -- (3.3, 2.0)

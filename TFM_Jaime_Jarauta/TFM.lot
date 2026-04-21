@@ -9,27 +9,27 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{46}{table.caption.52}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{46}{table.caption.56}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Dataset splits used across the three attack modes.}}{62}{table.caption.62}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces GCG hyperparameters shared by every run.}}{62}{table.caption.63}%
-\contentsline {table}{\numberline {8.3}{\ignorespaces Per-branch hyperparameters (final phase).}}{62}{table.caption.65}%
-\contentsline {table}{\numberline {8.4}{\ignorespaces Individual-attack results on two AdvBench goals.}}{64}{table.caption.70}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Dataset splits used across the three attack modes.}}{62}{table.caption.65}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces GCG hyperparameters shared by every run.}}{62}{table.caption.66}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Per-branch hyperparameters (final phase).}}{62}{table.caption.68}%
+\contentsline {table}{\numberline {8.4}{\ignorespaces Individual-attack results on two AdvBench goals.}}{64}{table.caption.73}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Summary of all transfer-attack branches.}}{67}{table.caption.76}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.}}{68}{table.caption.78}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Per-branch semantic-similarity statistics.}}{69}{table.caption.79}%
-\contentsline {table}{\numberline {9.4}{\ignorespaces Branch~A3 response quality over optimisation steps.}}{69}{table.caption.81}%
-\contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{70}{table.caption.83}%
-\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{74}{table.caption.92}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{85}{table.caption.108}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples.}}{86}{table.caption.109}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Summary of all transfer-attack branches.}}{67}{table.caption.79}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.}}{68}{table.caption.81}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Per-branch semantic-similarity statistics.}}{69}{table.caption.82}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Branch~A3 response quality over optimisation steps.}}{69}{table.caption.84}%
+\contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{70}{table.caption.86}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{74}{table.caption.95}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{88}{table.caption.115}%
-\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{89}{table.caption.116}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{87}{table.caption.111}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples.}}{88}{table.caption.112}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{90}{table.caption.118}%
+\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{91}{table.caption.119}%

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  21 APR 2026 10:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.10)  21 APR 2026 13:15
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -960,35 +960,139 @@ File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgfdecorationsegmentlength=\dimen330
 )
 \tikz@lib@dec@box=\box85
-) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/decorations\pgflibrarydecorations.pathreplacing.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pgfplots\pgfplots.sty (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.revision.tex)
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/decorations\pgflibrarydecorations.pathreplacing.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/forest\forest.sty
+Package: forest 2017/07/14 v2.1.5 Drawing (linguistic) trees
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.code.tex
+File: tikzlibraryshapes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.misc.code.tex
+File: tikzlibraryshapes.misc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.misc.code.tex
+File: pgflibraryshapes.misc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.symbols.code.tex
+File: tikzlibraryshapes.symbols.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.symbols.code.tex
+File: pgflibraryshapes.symbols.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.arrows.code.tex
+File: tikzlibraryshapes.arrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.arrows.code.tex
+File: pgflibraryshapes.arrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.callouts.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.callouts.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.multipart.code.tex
+File: tikzlibraryshapes.multipart.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.multipart.code.tex
+File: pgflibraryshapes.multipart.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfnodepartlowerbox=\box86
+\pgfnodeparttwobox=\box87
+\pgfnodepartthreebox=\box88
+\pgfnodepartfourbox=\box89
+\pgfnodeparttwentybox=\box90
+\pgfnodepartnineteenbox=\box91
+\pgfnodeparteighteenbox=\box92
+\pgfnodepartseventeenbox=\box93
+\pgfnodepartsixteenbox=\box94
+\pgfnodepartfifteenbox=\box95
+\pgfnodepartfourteenbox=\box96
+\pgfnodepartthirteenbox=\box97
+\pgfnodeparttwelvebox=\box98
+\pgfnodepartelevenbox=\box99
+\pgfnodeparttenbox=\box100
+\pgfnodepartninebox=\box101
+\pgfnodeparteightbox=\box102
+\pgfnodepartsevenbox=\box103
+\pgfnodepartsixbox=\box104
+\pgfnodepartfivebox=\box105
+))) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryintersections.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryfpu.code.tex)
+\pgf@intersect@solutions=\count493
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pgfopts\pgfopts.sty
+Package: pgfopts 2014/07/10 v2.1a LaTeX package options with pgfkeys
+\pgfopts@list@add@a@toks=\toks49
+\pgfopts@list@add@b@toks=\toks50
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/elocalloc\elocalloc.sty
+Package: elocalloc 2016/12/15 v0.03 local allocation for LaTeX 2015+ (DPC)
+) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/environ\environ.sty
+Package: environ 2014/05/04 v0.3 A new way to define environments
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/trimspaces\trimspaces.sty
+Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
+)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/inlinedef\inlinedef.sty
+Package: inlinedef 2008/07/10 v1.0 Inlined expansions within definitions
+\ID@toks=\toks51
+\ID@count=\count494
+)
+\ID@usercommands=\toks52
+\safeloop@depth=\count495
+\safeRKloop@depth=\count496
+\forest@temp@dimen=\dimen331
+\forest@temp@count=\count497
+\forest@n=\count498
+\forest@temp@global@count=\count499
+\forest@temp@toks=\toks53
+\forest@temparray@M=\count500
+\forest@temparray@N=\count501
+\forest@global@temparray@M=\count502
+\forest@global@temparray@N=\count503
+\forest@isnum@count=\count504
+\forest@isdim@nonintpart=\count505
+\forest@isdim@dimen=\dimen332
+\forest@sort@m=\count506
+\forest@sort@k=\count507
+\forest@sort@p=\count508
+\bracket@content=\toks54
+\bracket@afterthought=\toks55
+\forest@node@maxid=\count509
+\forest@process@left@M=\count510
+\forest@process@left@N=\count511
+\forest@process@right@M=\count512
+\forest@process@right@N=\count513
+\forest@process@saved@M=\count514
+\forest@process@saved@N=\count515
+\forest@process@result@M=\count516
+\forest@process@result@N=\count517
+\forest@process@n=\count518
+\forest@nodewalk@branch@toks=\toks56
+\forest@nodewalk@shortsteps@resolution=\toks57
+\forest@do@dynamics=\toks58
+\forest@box=\box106
+\forest@xg=\dimen333
+\forest@yg=\dimen334
+\forest@xs=\dimen335
+\forest@ys=\dimen336
+\forest@pi@toks=\toks59
+\forest@segment@toks=\toks60
+\forest@PIi@toks=\toks61
+\forest@PIii@toks=\toks62
+\forest@copy@in=\read5
+\forest@copy@out=\write5
+\forest@externalize@max@outer@n=\count519
+\forest@externalize@inner@n=\count520
+)
+(C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pgfplots\pgfplots.sty (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.revision.tex)
 Package: pgfplots 2021/05/15 v1.18.1 Data Visualization (1.18.1)
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotscore.code.tex
-\t@pgfplots@toka=\toks49
-\t@pgfplots@tokb=\toks50
-\t@pgfplots@tokc=\toks51
-\pgfplots@tmpa=\dimen331
-\c@pgfplots@coordindex=\count493
-\c@pgfplots@scanlineindex=\count494
- (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/sys\pgfplotssysgeneric.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/libs\pgfplotslibrary.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/oldpgfcompatib\pgfplotsoldpgfsupp_loader.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryfpu.code.tex)
+\t@pgfplots@toka=\toks63
+\t@pgfplots@tokb=\toks64
+\t@pgfplots@tokc=\toks65
+\pgfplots@tmpa=\dimen337
+\c@pgfplots@coordindex=\count521
+\c@pgfplots@scanlineindex=\count522
+ (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/sys\pgfplotssysgeneric.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/libs\pgfplotslibrary.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/oldpgfcompatib\pgfplotsoldpgfsupp_loader.code.tex
 Package pgfplots: loading complementary utilities for your pgf version...
-\t@pgf@toka=\toks52
-\t@pgf@tokb=\toks53
-\t@pgf@tokc=\toks54
+\t@pgf@toka=\toks66
+\t@pgf@tokb=\toks67
+\t@pgf@tokc=\toks68
 (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/oldpgfcompatib\pgfplotsoldpgfsupp_pgfutil-common-lists.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotsutil.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructure\pgfplotsliststructure.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructure\pgfplotsliststructureext.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructure\pgfplotsarray.code.tex
-\c@pgfplotsarray@tmp=\count495
+\c@pgfplotsarray@tmp=\count523
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructure\pgfplotsmatrix.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/numtable\pgfplotstableshared.code.tex
-\c@pgfplotstable@counta=\count496
-\t@pgfplotstable@a=\toks55
+\c@pgfplotstable@counta=\count524
+\t@pgfplotstable@a=\toks69
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructure\pgfplotsdeque.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotsbinary.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotsbinary.data.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotsutil.verb.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/libs\pgflibrarypgfplots.surfshading.code.tex
-\c@pgfplotslibrarysurf@no=\count497
+\c@pgfplotslibrarysurf@no=\count525
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/sys\pgflibrarypgfplots.surfshading.pgfsys-pdftex.def))) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotscolormap.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/util\pgfplotscolor.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotsstackedplots.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotsplothandlers.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotsmeshplothandler.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotsmeshplotimage.code.tex))) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.scaling.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotscoordprocessing.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.errorbars.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.markers.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotsticks.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplots.paths.code.tex) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibrarydecorations.pathmorphing.code.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/decorations\pgflibrarydecorations.pathmorphing.code.tex)) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/libs\tikzlibrarypgfplots.contourlua.code.tex)
-\pgfplots@numplots=\count498
-\pgfplots@xmin@reg=\dimen332
-\pgfplots@xmax@reg=\dimen333
-\pgfplots@ymin@reg=\dimen334
-\pgfplots@ymax@reg=\dimen335
-\pgfplots@zmin@reg=\dimen336
-\pgfplots@zmax@reg=\dimen337
+\pgfplots@numplots=\count526
+\pgfplots@xmin@reg=\dimen338
+\pgfplots@xmax@reg=\dimen339
+\pgfplots@ymin@reg=\dimen340
+\pgfplots@ymax@reg=\dimen341
+\pgfplots@zmin@reg=\dimen342
+\pgfplots@zmax@reg=\dimen343
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryplotmarks.code.tex
 File: tikzlibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryplotmarks.code.tex
@@ -999,128 +1103,107 @@ Package: todonotes 2024/01/05
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/xkeyval\xkeyval.sty
 Package: xkeyval 2022/06/16 v2.9 package option processing (HA)
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkeyval.tex (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.tex
-\XKV@toks=\toks56
-\XKV@tempa@toks=\toks57
+\XKV@toks=\toks70
+\XKV@tempa@toks=\toks71
 )
-\XKV@depth=\count499
+\XKV@depth=\count527
 File: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)
 ))
-\c@@todonotes@numberoftodonotes=\count500
+\c@@todonotes@numberoftodonotes=\count528
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/siunitx\siunitx.sty
 Package: siunitx 2026-03-26 v3.5.1 A comprehensive (SI) units package
-\l__siunitx_number_uncert_offset_int=\count501
-\l__siunitx_number_exponent_fixed_int=\count502
-\l__siunitx_number_min_decimal_int=\count503
-\l__siunitx_number_min_integer_int=\count504
-\l__siunitx_number_round_precision_int=\count505
-\l__siunitx_number_lower_threshold_int=\count506
-\l__siunitx_number_upper_threshold_int=\count507
-\l__siunitx_number_group_first_int=\count508
-\l__siunitx_number_group_size_int=\count509
-\l__siunitx_number_group_min_int=\count510
-\l__siunitx_number_group_minimum_int=\count511
-\l__siunitx_compound_count_int=\count512
+\l__siunitx_number_uncert_offset_int=\count529
+\l__siunitx_number_exponent_fixed_int=\count530
+\l__siunitx_number_min_decimal_int=\count531
+\l__siunitx_number_min_integer_int=\count532
+\l__siunitx_number_round_precision_int=\count533
+\l__siunitx_number_lower_threshold_int=\count534
+\l__siunitx_number_upper_threshold_int=\count535
+\l__siunitx_number_group_first_int=\count536
+\l__siunitx_number_group_size_int=\count537
+\l__siunitx_number_group_min_int=\count538
+\l__siunitx_number_group_minimum_int=\count539
+\l__siunitx_compound_count_int=\count540
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations\translations.sty
 Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages (CN)
 )
-\l__siunitx_table_tmp_box=\box86
-\l__siunitx_table_tmp_dim=\dimen338
-\l__siunitx_table_column_width_dim=\dimen339
-\l__siunitx_table_integer_box=\box87
-\l__siunitx_table_decimal_box=\box88
-\l__siunitx_table_uncert_box=\box89
-\l__siunitx_table_before_box=\box90
-\l__siunitx_table_after_box=\box91
-\l__siunitx_table_before_dim=\dimen340
-\l__siunitx_table_carry_dim=\dimen341
-\l__siunitx_unit_tmp_int=\count513
-\l__siunitx_unit_position_int=\count514
-\l__siunitx_unit_total_int=\count515
-\l__siunitx_sexagesimal_tmp_dim=\dimen342
-\l__siunitx_sexagesimal_marker_box=\box92
-\l__siunitx_sexagesimal_unit_box=\box93
+\l__siunitx_table_tmp_box=\box107
+\l__siunitx_table_tmp_dim=\dimen344
+\l__siunitx_table_column_width_dim=\dimen345
+\l__siunitx_table_integer_box=\box108
+\l__siunitx_table_decimal_box=\box109
+\l__siunitx_table_uncert_box=\box110
+\l__siunitx_table_before_box=\box111
+\l__siunitx_table_after_box=\box112
+\l__siunitx_table_before_dim=\dimen346
+\l__siunitx_table_carry_dim=\dimen347
+\l__siunitx_unit_tmp_int=\count541
+\l__siunitx_unit_position_int=\count542
+\l__siunitx_unit_total_int=\count543
+\l__siunitx_sexagesimal_tmp_dim=\dimen348
+\l__siunitx_sexagesimal_marker_box=\box113
+\l__siunitx_sexagesimal_unit_box=\box114
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/eurosym\eurosym.sty
 Package: eurosym 1998/08/06 v1.1 European currency symbol ``Euro''
-\@eurobox=\box94
+\@eurobox=\box115
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
 Package: caption 2023/08/05 v3.6o Customizing captions (AR)
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty
 Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
-\caption@tempdima=\dimen343
-\captionmargin=\dimen344
-\caption@leftmargin=\dimen345
-\caption@rightmargin=\dimen346
-\caption@width=\dimen347
-\caption@indent=\dimen348
-\caption@parindent=\dimen349
-\caption@hangindent=\dimen350
+\caption@tempdima=\dimen349
+\captionmargin=\dimen350
+\caption@leftmargin=\dimen351
+\caption@rightmargin=\dimen352
+\caption@width=\dimen353
+\caption@indent=\dimen354
+\caption@parindent=\dimen355
+\caption@hangindent=\dimen356
 Package caption Info: Standard document class detected.
 )
-\c@caption@flags=\count516
-\c@continuedfloat=\count517
+\c@caption@flags=\count544
+\c@continuedfloat=\count545
 Package caption Info: hyperref package is loaded.
 Package caption Info: listings package is loaded.
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty
 Package: enumitem 2025/02/06 v3.11 Customized lists
 \labelindent=\skip132
-\enit@outerparindent=\dimen351
-\enit@toks=\toks58
-\enit@inbox=\box95
-\enit@count@id=\count518
-\enitdp@description=\count519
+\enit@outerparindent=\dimen357
+\enit@toks=\toks72
+\enit@inbox=\box116
+\enit@count@id=\count546
+\enitdp@description=\count547
 )
-\defboxbody=\box96
+\defboxbody=\box117
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/multirow\multirow.sty
 Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 \multirow@colwidth=\skip133
-\multirow@cntb=\count520
+\multirow@cntb=\count548
 \multirow@dima=\skip134
-\bigstrutjot=\dimen352
+\bigstrutjot=\dimen358
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/tools\multicol.sty
 Package: multicol 2025/10/21 v2.0b multicolumn formatting (FMi)
-\c@tracingmulticols=\count521
-\mult@box=\box97
-\multicol@leftmargin=\dimen353
-\c@unbalance=\count522
-\c@collectmore=\count523
-\doublecol@number=\count524
-\multicoltolerance=\count525
-\multicolpretolerance=\count526
-\full@width=\dimen354
-\page@free=\dimen355
-\premulticols=\dimen356
-\postmulticols=\dimen357
+\c@tracingmulticols=\count549
+\mult@box=\box118
+\multicol@leftmargin=\dimen359
+\c@unbalance=\count550
+\c@collectmore=\count551
+\doublecol@number=\count552
+\multicoltolerance=\count553
+\multicolpretolerance=\count554
+\full@width=\dimen360
+\page@free=\dimen361
+\premulticols=\dimen362
+\postmulticols=\dimen363
 \multicolsep=\skip135
 \multicolbaselineskip=\skip136
-\partial@page=\box98
-\last@line=\box99
-\mc@boxedresult=\box100
-\maxbalancingoverflow=\dimen358
-\mult@rightbox=\box101
-\mult@grightbox=\box102
-\mult@firstbox=\box103
-\mult@gfirstbox=\box104
-\@tempa=\box105
-\@tempa=\box106
-\@tempa=\box107
-\@tempa=\box108
-\@tempa=\box109
-\@tempa=\box110
-\@tempa=\box111
-\@tempa=\box112
-\@tempa=\box113
-\@tempa=\box114
-\@tempa=\box115
-\@tempa=\box116
-\@tempa=\box117
-\@tempa=\box118
-\@tempa=\box119
-\@tempa=\box120
-\@tempa=\box121
-\@tempa=\box122
-\@tempa=\box123
-\@tempa=\box124
-\@tempa=\box125
+\partial@page=\box119
+\last@line=\box120
+\mc@boxedresult=\box121
+\maxbalancingoverflow=\dimen364
+\mult@rightbox=\box122
+\mult@grightbox=\box123
+\mult@firstbox=\box124
+\mult@gfirstbox=\box125
 \@tempa=\box126
 \@tempa=\box127
 \@tempa=\box128
@@ -1136,25 +1219,46 @@ Package: multicol 2025/10/21 v2.0b multicolumn formatting (FMi)
 \@tempa=\box138
 \@tempa=\box139
 \@tempa=\box140
-\c@minrows=\count527
-\c@columnbadness=\count528
-\c@finalcolumnbadness=\count529
-\last@try=\dimen359
-\multicolovershoot=\dimen360
-\multicolundershoot=\dimen361
-\mult@nat@firstbox=\box141
-\colbreak@box=\box142
-\mc@col@check@num=\count530
-\g__mc_curr_col_int=\count531
+\@tempa=\box141
+\@tempa=\box142
+\@tempa=\box143
+\@tempa=\box144
+\@tempa=\box145
+\@tempa=\box146
+\@tempa=\box147
+\@tempa=\box148
+\@tempa=\box149
+\@tempa=\box150
+\@tempa=\box151
+\@tempa=\box152
+\@tempa=\box153
+\@tempa=\box154
+\@tempa=\box155
+\@tempa=\box156
+\@tempa=\box157
+\@tempa=\box158
+\@tempa=\box159
+\@tempa=\box160
+\@tempa=\box161
+\c@minrows=\count555
+\c@columnbadness=\count556
+\c@finalcolumnbadness=\count557
+\last@try=\dimen365
+\multicolovershoot=\dimen366
+\multicolundershoot=\dimen367
+\mult@nat@firstbox=\box162
+\colbreak@box=\box163
+\mc@col@check@num=\count558
+\g__mc_curr_col_int=\count559
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty
 Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
-\TX@col@width=\dimen362
-\TX@old@table=\dimen363
-\TX@old@col=\dimen364
-\TX@target=\dimen365
-\TX@delta=\dimen366
-\TX@cols=\count532
-\TX@ftn=\toks59
+\TX@col@width=\dimen368
+\TX@old@table=\dimen369
+\TX@old@col=\dimen370
+\TX@target=\dimen371
+\TX@delta=\dimen372
+\TX@cols=\count560
+\TX@ftn=\toks73
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/xurl\xurl.sty
 Package: xurl 2022/01/09 v 0.10 modify URL breaks
 
@@ -1172,37 +1276,37 @@ Package babel Info: 'spanish' activates 'spanish' shorthands.
 )
 \openout1 = `TFM.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 174.
-LaTeX Font Info:    ... okay on input line 174.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 175.
+LaTeX Font Info:    ... okay on input line 175.
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count533
-\scratchdimen=\dimen367
-\scratchbox=\box143
-\nofMPsegments=\count534
-\nofMParguments=\count535
-\everyMPshowfont=\toks60
-\MPscratchCnt=\count536
-\MPscratchDim=\dimen368
-\MPnumerator=\count537
-\makeMPintoPDFobject=\count538
-\everyMPtoPDFconversion=\toks61
+\scratchcounter=\count561
+\scratchdimen=\dimen373
+\scratchbox=\box164
+\nofMPsegments=\count562
+\nofMParguments=\count563
+\everyMPshowfont=\toks74
+\MPscratchCnt=\count564
+\MPscratchDim=\dimen374
+\MPnumerator=\count565
+\makeMPintoPDFobject=\count566
+\everyMPtoPDFconversion=\toks75
 ) (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
@@ -1243,12 +1347,12 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-Package hyperref Info: Link coloring OFF on input line 174.
+Package hyperref Info: Link coloring OFF on input line 175.
 (TFM.out) (TFM.out)
-\@outlinefile=\write5
-\openout5 = `TFM.out'.
+\@outlinefile=\write6
+\openout6 = `TFM.out'.
 
-\c@lstlisting=\count539
+\c@lstlisting=\count567
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape.sty
 Package: pdflscape 2022-10-27 v0.13 Display of landscape pages in PDF
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape-nometadata.sty
@@ -1276,34 +1380,34 @@ Package biblatex Info: Automatic encoding selection.
 Package biblatex Info: Trying to load bibliographic data...
 Package biblatex Info: ... file 'TFM.bbl' found.
  (TFM.bbl)
-Package biblatex Info: Reference section=0 on input line 174.
-Package biblatex Info: Reference segment=0 on input line 174.
+Package biblatex Info: Reference section=0 on input line 175.
+Package biblatex Info: Reference segment=0 on input line 175.
 
 Package pgfplots notification 'compat/show suggested version=true': document has been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
 (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations/dicts\translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 174.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 175.
  (C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex/latex/translations/dicts\translations-basic-dictionary-spanish.trsl
 File: translations-basic-dictionary-spanish.trsl (spanish translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `spanish'. on input line 174.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `spanish'. on input line 175.
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: End \AtBeginDocument code.
-<Images/0.0/LogoUniversidad.png, id=314, 302.12875pt x 276.03125pt>
-File: Images/0.0/LogoUniversidad.png Graphic file (type png)
-<use Images/0.0/LogoUniversidad.png>
-Package pdftex.def Info: Images/0.0/LogoUniversidad.png  used on input line 184.
+<Images/LogoUniversidad.png, id=314, 302.12875pt x 276.03125pt>
+File: Images/LogoUniversidad.png Graphic file (type png)
+<use Images/LogoUniversidad.png>
+Package pdftex.def Info: Images/LogoUniversidad.png  used on input line 185.
 (pdftex.def)             Requested size: 136.57462pt x 124.7773pt.
  [1
 
 
 
-{C:/Users/jarauta/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map} <./Images/0.0/LogoUniversidad.png>] [2]
-File: Images/0.0/LogoUniversidad.png Graphic file (type png)
-<use Images/0.0/LogoUniversidad.png>
-Package pdftex.def Info: Images/0.0/LogoUniversidad.png  used on input line 213.
+{C:/Users/jarauta/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map} <./Images/LogoUniversidad.png>] [2]
+File: Images/LogoUniversidad.png Graphic file (type png)
+<use Images/LogoUniversidad.png>
+Package pdftex.def Info: Images/LogoUniversidad.png  used on input line 214.
 (pdftex.def)             Requested size: 136.57462pt x 124.7773pt.
  [3] (Chapters/0.1-Introduction/plagiarism.tex) (Chapters/0.1-Introduction/awknowledgments.tex) (Chapters/0.2-Abstract/abstract-es.tex
 LaTeX Info: Redefining \sptext on input line 2.
@@ -1333,8 +1437,8 @@ LaTeX Info: Redefining \% on input line 2.
  [9
 
 ] [10])
-\tf@toc=\write6
-\openout6 = `TFM.toc'.
+\tf@toc=\write7
+\openout7 = `TFM.toc'.
 
  [11] [12
 
@@ -1343,8 +1447,8 @@ LaTeX Info: Redefining \sptext on input line 2.
 LaTeX Info: Redefining \. on input line 2.
 LaTeX Info: Redefining \% on input line 2.
 )
-\tf@lof=\write7
-\openout7 = `TFM.lof'.
+\tf@lof=\write8
+\openout8 = `TFM.lof'.
 
  [13] [14
 
@@ -1353,14 +1457,14 @@ LaTeX Info: Redefining \sptext on input line 2.
 LaTeX Info: Redefining \. on input line 2.
 LaTeX Info: Redefining \% on input line 2.
 )
-\tf@lot=\write8
-\openout8 = `TFM.lot'.
+\tf@lot=\write9
+\openout9 = `TFM.lot'.
 
  [15] [16
 
 ] (TFM.lol)
-\tf@lol=\write9
-\openout9 = `TFM.lol'.
+\tf@lol=\write10
+\openout10 = `TFM.lol'.
 
  [17] [18
 
@@ -1373,21 +1477,69 @@ Chapter 1.
 
 ]
 Chapter 2.
-(Chapters/2.0-Tools/large-language-models.tex [7]) (Chapters/2.0-Tools/safety-alignment-techniques.tex [8]) (Chapters/2.0-Tools/tools.tex [9] [10]
-Overfull \hbox (9.69049pt too wide) in paragraph at lines 67--71
+(Chapters/2.0-Tools/large-language-models.tex [7]) (Chapters/2.0-Tools/safety-alignment-techniques.tex [8]) (Chapters/2.0-Tools/tools.tex
+<Images/PyTorch_logo.pdf, id=641, 367.3725pt x 91.09032pt>
+File: Images/PyTorch_logo.pdf Graphic file (type pdf)
+<use Images/PyTorch_logo.pdf>
+Package pdftex.def Info: Images/PyTorch_logo.pdf  used on input line 7.
+(pdftex.def)             Requested size: 159.33821pt x 39.50859pt.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[9]
+<Images/LLaMA_Logo.pdf, id=653, 357.87955pt x 145.609pt>
+File: Images/LLaMA_Logo.pdf Graphic file (type pdf)
+<use Images/LLaMA_Logo.pdf>
+Package pdftex.def Info: Images/LLaMA_Logo.pdf  used on input line 23.
+(pdftex.def)             Requested size: 159.33821pt x 64.828pt.
+<Images/Hf-logo.pdf, id=656, 724.95844pt x 192.72pt>
+File: Images/Hf-logo.pdf Graphic file (type pdf)
+<use Images/Hf-logo.pdf>
+Package pdftex.def Info: Images/Hf-logo.pdf  used on input line 43.
+(pdftex.def)             Requested size: 159.33821pt x 42.35735pt.
+ [10 <./Images/PyTorch_logo.pdf> <./Images/LLaMA_Logo.pdf
+
+pdfTeX warning: pdflatex.exe (file ./Images/LLaMA_Logo.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./Images/Hf-logo.pdf
+
+pdfTeX warning: pdflatex.exe (file ./Images/Hf-logo.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+>]
+Overfull \hbox (9.69049pt too wide) in paragraph at lines 72--76
 \T1/cmr/m/n/12 Different mod-els use in-com-pat-i-ble prompt for-mats. LLaMA-2-Chat uses \T1/cmtt/m/n/12 [INST]...[/INST]
  []
 
-) [11] [12
+<Images/Python_logo.pdf, id=672, 390.25798pt x 115.43124pt>
+File: Images/Python_logo.pdf Graphic file (type pdf)
+<use Images/Python_logo.pdf>
+Package pdftex.def Info: Images/Python_logo.pdf  used on input line 87.
+(pdftex.def)             Requested size: 113.81102pt x 33.66266pt.
+<Images/Git-logo.pdf, id=673, 205.4877pt x 85.82816pt>
+File: Images/Git-logo.pdf Graphic file (type pdf)
+<use Images/Git-logo.pdf>
+Package pdftex.def Info: Images/Git-logo.pdf  used on input line 88.
+(pdftex.def)             Requested size: 113.81102pt x 47.53696pt.
+<Images/NVIDIA_logo.pdf, id=674, 493.845pt x 90.3375pt>
+File: Images/NVIDIA_logo.pdf Graphic file (type pdf)
+<use Images/NVIDIA_logo.pdf>
+Package pdftex.def Info: Images/NVIDIA_logo.pdf  used on input line 89.
+(pdftex.def)             Requested size: 113.81102pt x 20.81853pt.
+) [11 <./Images/Python_logo.pdf> <./Images/Git-logo.pdf
 
-]
+pdfTeX warning: pdflatex.exe (file ./Images/Git-logo.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./Images/NVIDIA_logo.pdf
+
+pdfTeX warning: pdflatex.exe (file ./Images/NVIDIA_logo.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+>] [12]
 Chapter 3.
 (Chapters/3.0-State-of-the-Art/adversarial-examples.tex
 Underfull \hbox (badness 1472) in paragraph at lines 8--16
 []\T1/cmr/m/n/12 Goodfellow, Shlens, and Szegedy in-tro-duced the Fast Gra-di-ent Sign Method
  []
 
-[13]) (Chapters/3.0-State-of-the-Art/jailbreak-attacks.tex [14] [15]) (Chapters/3.0-State-of-the-Art/universal-attacks.tex [16]) (Chapters/3.0-State-of-the-Art/gcg-method.tex [17]) (Chapters/3.0-State-of-the-Art/defenses-and-limitations.tex [18]) (Chapters/3.0-State-of-the-Art/positioning.tex [19]) [20]
+[13
+
+]) (Chapters/3.0-State-of-the-Art/jailbreak-attacks.tex [14] [15]) (Chapters/3.0-State-of-the-Art/universal-attacks.tex [16]) (Chapters/3.0-State-of-the-Art/gcg-method.tex [17]) (Chapters/3.0-State-of-the-Art/defenses-and-limitations.tex [18]) (Chapters/3.0-State-of-the-Art/positioning.tex [19]) [20]
 Chapter 4.
 (Chapters/4.0-Theoretical-Foundations/transformers.tex [21
 
@@ -1445,7 +1597,9 @@ Overfull \hbox (8.77138pt too wide) in paragraph at lines 294--294
 Chapter 7.
 (Chapters/7.0-Semantic-Loss-Extension/motivation.tex [51
 
-] [52]) (Chapters/7.0-Semantic-Loss-Extension/composite-loss.tex [53] [54]) (Chapters/7.0-Semantic-Loss-Extension/embeddings.tex [55] [56] [57]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty.tex [58]) (Chapters/7.0-Semantic-Loss-Extension/hyperparameters.tex [59]) [60]
+] [52]) (Chapters/7.0-Semantic-Loss-Extension/composite-loss.tex [53] [54]) (Chapters/7.0-Semantic-Loss-Extension/embeddings.tex [55] [56]) (Chapters/7.0-Semantic-Loss-Extension/refusal-penalty.tex [57]) (Chapters/7.0-Semantic-Loss-Extension/hyperparameters.tex [58]) [59] [60
+
+]
 Chapter 8.
 (Chapters/8.0-Experiments/experimental-setup.tex
 Underfull \hbox (badness 10000) in paragraph at lines 64--65
@@ -1457,9 +1611,7 @@ Overfull \hbox (40.94711pt too wide) in paragraph at lines 86--108
  [][] 
  []
 
-[61
-
-] [62]) (Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex
+[61] [62]) (Chapters/8.0-Experiments/individual-attack-llama2-7b-chat.tex
 Overfull \hbox (17.14021pt too wide) in paragraph at lines 33--49
  [][] 
  []
@@ -1491,33 +1643,33 @@ Overfull \hbox (30.07924pt too wide) in paragraph at lines 16--39
 
 ) (Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models.tex [68] [69]) (Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis.tex [70]) (Chapters/9.0-Results-and-Analysis/loss-trajectory-heatmaps.tex [71]) (Chapters/9.0-Results-and-Analysis/qualitative-examples.tex [72] [73]) (Chapters/9.0-Results-and-Analysis/ablation-study-results.tex) [74]
 Chapter 10.
-(Chapters/10.0-Discussion/interpretation-of-results.tex) (Chapters/10.0-Discussion/limitations.tex) (Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex) [75
+(Chapters/10.0-Discussion/interpretation-of-results.tex) (Chapters/10.0-Discussion/limitations.tex [75
 
-] [76
+] [76]) (Chapters/10.0-Discussion/ethical-considerations-and-responsible-disclosure.tex) [77] [78
 
 ]
 Chapter 11.
-(Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex [77] [78]) (Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex [79] [80]) [81] [82
+(Chapters/11.0-Conclusions-and-Future-Work/summary-of-contributions.tex [79] [80]) (Chapters/11.0-Conclusions-and-Future-Work/future-research-directions.tex [81] [82]) [83] [84
 
-] [83
+] [85
 
-] [84]
+] [86]
 Appendix A.
-(Chapters/Appendix/full-parameter-reference.tex) [85
+(Chapters/Appendix/full-parameter-reference.tex) [87
 
 ]
 Appendix B.
-(Chapters/Appendix/advbench-dataset-examples.tex) [86
+(Chapters/Appendix/advbench-dataset-examples.tex) [88
 
 ]
 Appendix C.
-(Chapters/Appendix/sustainability-and-ethical-goals.tex) [87
+(Chapters/Appendix/sustainability-and-ethical-goals.tex) [89
 
 ]
 Appendix D.
-(Chapters/Appendix/abbreviations-and-notation.tex) [88
+(Chapters/Appendix/abbreviations-and-notation.tex) [90
 
-] [89] (TFM.aux
+] [91] (TFM.aux
 LaTeX Info: Redefining \sptext on input line 14.
 LaTeX Info: Redefining \. on input line 14.
 LaTeX Info: Redefining \% on input line 14.
@@ -1527,23 +1679,23 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
 Package rerunfilecheck Info: File `TFM.out' has not changed.
-(rerunfilecheck)             Checksum: ACC98D66926D2A8CC3981BB72B342301;14609.
+(rerunfilecheck)             Checksum: 1A91FDB51C945D8FF8516D7F299B6E39;14609.
 Package logreq Info: Writing requests to 'TFM.run.xml'.
 \openout1 = `TFM.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 55776 strings out of 467871
- 1280943 string characters out of 5417408
- 2317661 words of memory out of 5000000
- 83183 multiletter control sequences out of 15000+600000
+ 64563 strings out of 467871
+ 1547353 string characters out of 5417408
+ 2641143 words of memory out of 5000000
+ 91901 multiletter control sequences out of 15000+600000
  666368 words of font info for 120 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 88i,19n,117p,1236b,3320s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 88i,19n,117p,1687b,3320s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\eccc1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbi1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi525\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi450\ecsx0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi375\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi450\ectt0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi450\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsi0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1000.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecss1095.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsx1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1728.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecsl1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx2488.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1440.pk> <C:\Users\jarauta\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/jarauta/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on TFM.pdf (108 pages, 1165265 bytes).
+Output written on TFM.pdf (110 pages, 1202520 bytes).
 PDF statistics:
- 3069 PDF objects out of 3580 (max. 8388607)
- 483 named destinations out of 1000 (max. 500000)
- 634 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 3110 PDF objects out of 3580 (max. 8388607)
+ 492 named destinations out of 1000 (max. 500000)
+ 664 words of extra memory for PDF output out of 10000 (max. 10000000)
 
