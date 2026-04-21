@@ -82,10 +82,7 @@ we generate 32 candidates per step and re-score each with the semantic loss, so 
 semantic loss adds only 5--10\% overhead.
 
 \begin{lstlisting}[language=Python,
-  caption={Mean-pooled sentence encoding (\texttt{semantic\_utils.py}).
-           Padding tokens are masked out before averaging, and
-           L2-normalisation ensures that a dot product equals cosine
-           similarity — avoiding a redundant division at query time.},
+  caption={Mean-pooled sentence encoding (\texttt{semantic\_utils.py}).},
   label=lst:semantic_encode]
 @torch.no_grad()
 def encode(self, texts):

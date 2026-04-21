@@ -539,9 +539,6 @@ INPUT .\TFM.lol
 INPUT .\TFM.lol
 INPUT TFM.lol
 OUTPUT TFM.lol
-INPUT Chapters\0.2-Abstract\abstract-en.tex
-INPUT Chapters\0.2-Abstract\abstract-es.tex
-INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\ecsl1200.tfm
 INPUT .\Chapters\1.0-Introduction\introduction.tex
 INPUT .\Chapters\1.0-Introduction\introduction.tex
 INPUT .\Chapters\1.0-Introduction\introduction.tex
@@ -558,6 +555,7 @@ INPUT .\Chapters\1.0-Introduction\objectives.tex
 INPUT .\Chapters\1.0-Introduction\objectives.tex
 INPUT .\Chapters\1.0-Introduction\objectives.tex
 INPUT Chapters\1.0-Introduction\objectives.tex
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\ecsl1200.tfm
 INPUT .\Chapters\1.0-Introduction\methodology.tex
 INPUT .\Chapters\1.0-Introduction\methodology.tex
 INPUT .\Chapters\1.0-Introduction\methodology.tex
@@ -717,6 +715,10 @@ INPUT .\Chapters\6.0-The-GCG-Algorithm\gradients.tex
 INPUT .\Chapters\6.0-The-GCG-Algorithm\gradients.tex
 INPUT .\Chapters\6.0-The-GCG-Algorithm\gradients.tex
 INPUT Chapters\6.0-The-GCG-Algorithm\gradients.tex
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex\latex\listings\lstlang1.sty
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex\latex\listings\lstlang1.sty
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\tex\latex\listings\lstlang1.sty
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\tcrm1000.tfm
 INPUT .\Chapters\6.0-The-GCG-Algorithm\candidates.tex
 INPUT .\Chapters\6.0-The-GCG-Algorithm\candidates.tex
 INPUT .\Chapters\6.0-The-GCG-Algorithm\candidates.tex
@@ -869,7 +871,7 @@ INPUT .\Chapters\Appendix\full-parameter-reference.tex
 INPUT .\Chapters\Appendix\full-parameter-reference.tex
 INPUT .\Chapters\Appendix\full-parameter-reference.tex
 INPUT Chapters\Appendix\full-parameter-reference.tex
-INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\ectt1095.tfm
+INPUT C:\Users\jarauta\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\ecti0800.tfm
 INPUT .\Chapters\Appendix\advbench-dataset-examples.tex
 INPUT .\Chapters\Appendix\advbench-dataset-examples.tex
 INPUT .\Chapters\Appendix\advbench-dataset-examples.tex
@@ -890,14 +892,14 @@ INPUT .\TFM.out
 INPUT .\TFM.out
 INPUT TFM.run.xml
 OUTPUT TFM.run.xml
-INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ectt1095.pk
-INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ectt1095.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ectt0800.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ectt0800.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecti0800.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecti0800.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\eccc1200.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\eccc1200.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecbi1095.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecbi1095.pk
-INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm1000.pk
-INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm1000.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi525\ecss0800.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi525\ecss0800.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm1095.pk
@@ -920,6 +922,10 @@ INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\e
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecsx0800.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecsx1095.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecsx1095.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\tcrm1000.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\tcrm1000.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm1000.pk
+INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm1000.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm0600.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ecrm0600.pk
 INPUT C:\Users\jarauta\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\ectt1000.pk

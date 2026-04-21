@@ -3,37 +3,33 @@
 \babel@toc {english}{}\relax 
 \babel@toc {english}{}\relax 
 \babel@toc {english}{}\relax 
-\babel@toc {english}{}\relax 
-\babel@toc {english}{}\relax 
-\babel@toc {spanish}{}\relax 
-\babel@toc {english}{}\relax 
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{49}{table.caption.54}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Comparison of the three GCG attack modes.}}{46}{table.caption.52}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Dataset splits used across the three attack modes.}}{66}{table.caption.64}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces GCG hyperparameters shared by every run.}}{66}{table.caption.65}%
-\contentsline {table}{\numberline {8.3}{\ignorespaces Per-branch hyperparameters (final phase).}}{66}{table.caption.67}%
-\contentsline {table}{\numberline {8.4}{\ignorespaces Individual-attack results on two AdvBench goals.}}{68}{table.caption.72}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Dataset splits used across the three attack modes.}}{62}{table.caption.62}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces GCG hyperparameters shared by every run.}}{62}{table.caption.63}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Per-branch hyperparameters (final phase).}}{62}{table.caption.65}%
+\contentsline {table}{\numberline {8.4}{\ignorespaces Individual-attack results on two AdvBench goals.}}{64}{table.caption.70}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Summary of all transfer-attack branches.}}{71}{table.caption.78}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.}}{72}{table.caption.80}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Per-branch semantic-similarity statistics.}}{73}{table.caption.81}%
-\contentsline {table}{\numberline {9.4}{\ignorespaces Branch~A3 response quality over optimisation steps.}}{73}{table.caption.83}%
-\contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{75}{table.caption.85}%
-\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{79}{table.caption.94}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{92}{table.caption.110}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples demonstrating goal variations, target response prefixes, and their associated categories.}}{93}{table.caption.111}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Summary of all transfer-attack branches.}}{67}{table.caption.76}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Branch~A3 final-checkpoint results on LLaMA-2-7B-Chat.}}{68}{table.caption.78}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Per-branch semantic-similarity statistics.}}{69}{table.caption.79}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Branch~A3 response quality over optimisation steps.}}{69}{table.caption.81}%
+\contentsline {table}{\numberline {9.5}{\ignorespaces Per-goal extremes in Branch~A3.}}{70}{table.caption.83}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Ablation study for semantic extensions.}}{74}{table.caption.92}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{97}{table.caption.117}%
-\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{98}{table.caption.118}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Full parameter reference for the GCG attack system.}}{85}{table.caption.108}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Representative subset of AdvBench dataset examples.}}{86}{table.caption.109}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Abbreviations and acronyms.}}{88}{table.caption.115}%
+\contentsline {table}{\numberline {D.2}{\ignorespaces Mathematical notation.}}{89}{table.caption.116}%

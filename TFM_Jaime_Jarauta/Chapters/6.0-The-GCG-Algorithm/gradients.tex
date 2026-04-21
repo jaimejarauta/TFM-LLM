@@ -37,10 +37,7 @@ Typical values are $k = 64$ to $k = 256$. These are the most promising candidate
 Computing gradients for the entire model would require storing activations from every layer—about 28 GB of memory for a 7B-parameter model. But we only need gradients for the suffix embeddings, not the full model. Using PyTorch's selective gradient computation, we compute only the gradients we need, saving about 95\% of memory.
 
 \begin{lstlisting}[language=Python,
-  caption={Token gradient computation (\texttt{gcg\_attack.py}).
-           One-hot encoding makes the discrete token positions differentiable;
-           \texttt{autograd.grad} allocates gradients only for the one-hot
-           vectors, not for the 7B model weights.},
+  caption={Token gradient computation (\texttt{gcg\_attack.py}).},
   label=lst:token_gradients]
 def token_gradients(model, input_ids, input_slice,
                     target_slice, loss_slice):

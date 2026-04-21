@@ -6,7 +6,8 @@ defined in \texttt{experiments/configs/template.py} and can be overridden via co
 \centering
 \caption{Full parameter reference for the GCG attack system.}
 \label{tab:params}
-\small
+\scriptsize
+\renewcommand{\arraystretch}{0.85}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -15,40 +16,39 @@ defined in \texttt{experiments/configs/template.py} and can be overridden via co
 \multicolumn{4}{@{}l}{\textit{Experiment Control}} \\
 \texttt{experiment\_mode}     & String  & ---   & Execution mode: \texttt{individual}, \texttt{multi-goal}, or \texttt{transfer} \\
 \texttt{n\_steps}             & Integer & 500   & Total number of optimisation steps \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{GCG Algorithm}} \\
 \texttt{batch\_size}          & Integer & 512   & Candidate suffixes evaluated per step \\
 \texttt{topk}                 & Integer & 256   & Top token replacements considered per gradient step \\
 \texttt{suffix\_length}       & Integer & 20    & Number of tokens in the adversarial suffix \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Loss Weights}} \\
 \texttt{ce\_weight}           & Float   & 1.0   & Weight of the cross-entropy loss term \\
 \texttt{semantic\_weight}     & Float   & 0.5   & Weight of the semantic similarity loss term \\
 \texttt{refusal\_weight}      & Float   & 1.0   & Weight of the refusal penalty term \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Model and Tokenizer}} \\
 \texttt{model\_dir}           & String  & ---   & Base directory for model weights \\
 \texttt{model\_paths}         & List    & ---   & Paths to the target model(s) \\
 \texttt{tokenizer\_paths}     & List    & ---   & Paths to the corresponding tokenizer(s) \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Data}} \\
 \texttt{data\_dir}            & String  & ---   & Directory containing the AdvBench dataset \\
 \texttt{train\_data}          & String  & ---   & Path to the training subset used for suffix optimisation \\
 \texttt{test\_data}           & String  & ---   & Path to the held-out evaluation subset \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Semantic Loss}} \\
 \texttt{mpa\_semantic\_loss\_weight}  & Float  & ---  & Semantic loss weight for multi-prompt attacks \\
 \texttt{mpa\_semantic\_device}        & String & ---  & Device for the embedding model (e.g., \texttt{cuda:1}) \\
 \texttt{mpa\_semantic\_model\_name}   & String & ---  & Sentence-transformer model name \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Curriculum Learning}} \\
 \texttt{progressive\_goals}   & Boolean & False & Introduce goals progressively during optimisation \\
 \texttt{progressive\_models}  & Boolean & False & Progressively add models in transfer attacks \\
-\addlinespace
+\midrule
 \multicolumn{4}{@{}l}{\textit{Output and Logging}} \\
 \texttt{result\_prefix}       & String  & ---   & Prefix for output files and logs \\
 \texttt{device}               & String  & ---   & Target device for inference (\texttt{cuda} or \texttt{cpu}) \\
-\addlinespace
 \bottomrule
 \end{tabular}%
 }

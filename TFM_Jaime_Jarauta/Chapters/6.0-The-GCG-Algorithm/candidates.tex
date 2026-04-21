@@ -46,11 +46,7 @@ Two key settings:
 A typical setting is $B = 512$ and $k = 256$.
 
 \begin{lstlisting}[language=Python,
-  caption={Candidate generation (\texttt{gcg\_attack.py}).
-           For each of the $B$ candidates exactly one suffix position is
-           replaced by a token drawn uniformly from that position's top-$k$
-           gradient ranking.  The whole operation is vectorised with
-           \texttt{torch.gather} and \texttt{scatter\_}.},
+  caption={Candidate generation (\texttt{gcg\_attack.py}).},
   label=lst:sample_control]
 def sample_control(self, grad, batch_size, topk=256,
                    allow_non_ascii=True):
