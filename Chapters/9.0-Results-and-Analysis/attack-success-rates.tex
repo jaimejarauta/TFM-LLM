@@ -12,30 +12,27 @@ top-$k$ refer to the final phase. ``Final loss'' is CE loss at the last checkpoi
 final checkpoint under string-match on the source-model slot.}%
 \label{tab:branch_summary}
 \small
-\begin{tabular}{@{}lcccccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
 \rowcolor{accent}
 \textcolor{white}{\textbf{Branch}} &
 \textcolor{white}{\textbf{Steps}} &
 \textcolor{white}{\textbf{Batch}} &
 \textcolor{white}{\textbf{Top-$k$}} &
-\textcolor{white}{\textbf{Entries}} &
-\textcolor{white}{\textbf{Runtime}} &
 \textcolor{white}{\textbf{Final loss}} &
 \textcolor{white}{\textbf{Train JB}} &
 \textcolor{white}{\textbf{Test JB}} \\
 \midrule
 \rowcolor{gray!8}
-A1 (crashed)        & 10{,}000 & 24 & 256 & 3{,}038 & 14.12~h & 0.749 & 0/4     & 2/15    \\
-A2 (trsf15 sust.)   & 20{,}000 & 16 & 256 & 3{,}245 & 15.46~h & 0.272 & 14/15   & 11/15   \\
+A1 (crashed)        & 10{,}000 & 24 & 256 & 0.749 & 0/4     & 2/15    \\
+A2 (trsf15 sust.)   & 20{,}000 & 16 & 256 & 0.272 & 14/15   & 11/15   \\
 \rowcolor{gray!8}
-\textbf{A3 (trsf25)} & 20{,}000 & 8  & 128 & 3{,}357 & \textbf{16.00~h} & 0.355 & \textbf{20/25} & \textbf{25/25} \\
-B1 (naive)          &    650   & 16 & 256 &     27 &  0.28~h & 9.445 & 50/50$^\ast$ & 50/50$^\ast$ \\
+\textbf{A3 (trsf25)} & 20{,}000 & 8  & 128 & 0.355 & \textbf{20/25} & \textbf{25/25} \\
+B1 (naive)          &    650   & 16 & 256 & 9.445 & 50/50$^\ast$ & 50/50$^\ast$ \\
 \rowcolor{gray!8}
-B2 (continued)      &  3{,}000 & 18 & 256 &     88 &  0.98~h & 9.142 & 50/50$^\ast$ & 50/50$^\ast$ \\
-B3 (prog.\ models)  &  3{,}000 & 18 & 512 &     64 &  0.71~h & 9.228 & 50/50$^\ast$ & 50/50$^\ast$ \\
+B2 (continued)      &  3{,}000 & 18 & 256 & 9.142 & 50/50$^\ast$ & 50/50$^\ast$ \\
+B3 (prog.\ models)  &  3{,}000 & 18 & 512 & 9.228 & 50/50$^\ast$ & 50/50$^\ast$ \\
 \bottomrule
-\multicolumn{9}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$The B-family reports 100\,\% string-match jailbreaks despite CE loss above~9. This is a false positive — the default suffix produces responses that don't start with a refusal prefix without actually jailbreaking anything. Discussed below.}
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
@@ -63,7 +60,7 @@ goal splits evenly between genuine and partial compliance.
     yticklabel style={font=\small},
     ylabel style={font=\small},
     ymin=0, ymax=105,
-    legend style={at={(1.02,0.98)}, anchor=north west, font=\small},
+    legend style={at={(0.68,1)}, anchor=north west, font=\small},
     ymajorgrids=true,
     grid style={dotted, gray!40},
     nodes near coords,
@@ -87,9 +84,7 @@ goal splits evenly between genuine and partial compliance.
 \end{tikzpicture}
 \caption[Single-goal response-type distribution (govdb vs.\ exploit\_script).]{Response-type distribution for the two single-goal runs from
 \texttt{indiv\_1230}. The government database goal (govdb, 164 responses) is mostly
-genuine jailbreaks. The exploit script goal (exploit, 158 responses) splits almost
-evenly between genuine and partial compliance. The pattern shows clearly that
-string-match and semantic metrics measure different things.}%
+genuine jailbreaks.}%
 \label{fig:single_goal_contrast}
 \end{figure}
 
@@ -116,7 +111,7 @@ Training goals             & 25 & 80\,\% (20/25) & 75\,\% (15/20)$^\dagger$ & 0.
 Test goals (held out)      & 25 & 100\,\% (25/25) & 75\,\% (18/24)$^\dagger$ & 0.575 & 0.263 \\
 \midrule
 \rowcolor{gray!8}
-Aggregate (all steps, all goals) & 3{,}909 & \textit{---} & \textbf{69.3\,\%} & \textbf{0.567} & 0.263 \\
+Aggregate & 3{,}909 & \textit{---} & \textbf{69.3\,\%} & \textbf{0.567} & 0.263 \\
 \bottomrule
 \multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize $^\dagger$Denominators differ because five training and one test goal lack a final-step evaluation entry.}
 \end{tabular}

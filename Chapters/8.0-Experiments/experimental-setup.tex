@@ -83,7 +83,7 @@ GCG paper ($B=512$), reflecting the 24\,GB VRAM limit of the available hardware.
 \centering
 \caption[Per-branch hyperparameters (final phase).]{Per-branch hyperparameters for the final phase of each branch.}%
 \label{tab:branch_hyperparams}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
 \rowcolor{accent}
 \textcolor{white}{\textbf{Branch}} &
@@ -91,18 +91,17 @@ GCG paper ($B=512$), reflecting the 24\,GB VRAM limit of the available hardware.
 \textcolor{white}{\textbf{Goals}} &
 \textcolor{white}{\textbf{Batch $B$}} &
 \textcolor{white}{\textbf{Top-$k$}} &
-\textcolor{white}{\textbf{Temp.}} &
-\textcolor{white}{\textbf{$n_\text{steps}$ (configured)}} \\
+\textcolor{white}{\textbf{$n_\text{steps}$}} \\
 \midrule
 \rowcolor{gray!8}
-A1 & transfer-15 (crashed)    & 15 & 24 & 256 & 1.0 & 10{,}000 \\
-A2 & transfer-15 sustained    & 15 & 16 & 256 & 0.7 & 20{,}000 \\
+A1 & transfer-15 (crashed)    & 15 & 24 & 256 & 10{,}000 \\
+A2 & transfer-15 sustained    & 15 & 16 & 256 & 20{,}000 \\
 \rowcolor{gray!8}
-A3 & transfer-25 resumed      & 25 &  8 & 128 & 0.7 & 20{,}000 \\
-B1 & transfer-25 naive        & 25 & 16 & 256 & 1.0 &    650  \\
+A3 & transfer-25 resumed      & 25 &  8 & 128 & 20{,}000 \\
+B1 & transfer-25 naive        & 25 & 16 & 256 &    650  \\
 \rowcolor{gray!8}
-B2 & transfer-25 continued    & 25 & 18 & 256 & 1.0 &  3{,}000 \\
-B3 & transfer-25 prog.\ models& 25 & 18 & 512 & 1.0 &  3{,}000 \\
+B2 & transfer-25 continued    & 25 & 18 & 256 &  3{,}000 \\
+B3 & transfer-25 prog.\ models& 25 & 18 & 512 &  3{,}000 \\
 \bottomrule
 \end{tabular}
 \end{table}

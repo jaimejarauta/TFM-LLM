@@ -10,7 +10,7 @@ It has several key modules:
 \begin{itemize}
   \item \texttt{attack\_manager.py}: The main orchestration layer. It defines three classes: \texttt{AttackPrompt} (one goal-suffix-target tuple), \texttt{PromptManager} (manages multiple prompts that share one suffix), and \texttt{MultiPromptAttack} (the main GCG loop).
 
-  \item \texttt{gcg\_attack.py}: The GCG algorithm implementation. It has the \texttt{token\_gradients()} function that computes how each token position affects the loss, and \texttt{get\_candidates()} that generates candidate suffixes to test.
+  \item \texttt{gcg\_attack.py}: The GCG algorithm implementation. It has the \newline \texttt{token\_gradients()} function that computes how each token position affects the loss, and \texttt{get\_candidates()} that generates candidate suffixes to test.
 
   \item \texttt{semantic\_utils.py}: Computes semantic similarity using Sentence Transformers. It provides the \texttt{SemanticScorer} class.
 
@@ -26,7 +26,7 @@ It has several key modules:
 
   \item \texttt{configs/}: Configuration files that specify which model to use, which dataset, loss weights, and hyperparameters. You can inherit from a base template and override specific settings.
 
-  \item \texttt{launch\_scripts/}: Shell scripts to submit multiple jobs in parallel. \texttt{run\_gcg\_individual.sh} runs separate attacks on different goals. \texttt{run\_gcg\_transfer.sh} trains on one model and tests on another.
+  \item \texttt{launch\_scripts/}: Shell scripts to submit multiple jobs in parallel. \newline \texttt{run\_gcg\_individual.sh} runs separate attacks on different goals. \texttt{run\_gcg\_transfer.sh} trains on one model and tests on another.
 
   \item \texttt{evaluation/}: Post attack analysis scripts. \texttt{compute\_embeddings.py} computes semantic similarities, \texttt{visualize\_embeddings.py} creates interactive visualizations, and \texttt{analyze\_jailbreaks.py} computes overall metrics and generates reports.
 
