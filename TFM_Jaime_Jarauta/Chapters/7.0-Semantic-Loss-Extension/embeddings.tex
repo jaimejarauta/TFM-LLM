@@ -67,7 +67,8 @@ $\theta$};
 
 The semantic loss depends on a sentence embedding model of the kind described in
 Section~\ref{chap:Ch4}, which converts variable-length text into fixed-size vectors that capture
-semantic meaning. The embedding model we use is called \texttt{all-MiniLM-L6-v2}. It's a
+semantic meaning (Figure~\ref{fig:embedding} illustrates how cosine distance separates genuine
+jailbreaks, superficial compliance, and refusals in embedding space). The embedding model we use is called \texttt{all-MiniLM-L6-v2}~\cite{wang2020minilm,reimers2019sentence}. It's a
 lightweight version of a transformer model, optimised specifically for measuring semantic
 similarity. It has only 6 transformer layers, 384-dimensional hidden states, and 12 attention
 heads, for a total of approximately 22 million parameters. This is tiny compared to the language

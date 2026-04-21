@@ -11,8 +11,10 @@ using an embedding matrix $E$. The vocabulary has about
 For token $i$ with ID $t_i$, the embedding is simply: $\mathbf{e}_i = E[t_i]$. This is just a lookup 
 operation: find row $t_i$ in matrix $E$.
 
-This embedding step is crucial. It converts the discrete problem (choosing tokens) into a continuous 
-problem (working with vectors). And this step is differentiable. Gradients can flow through it so that the system can backpropagate the loss.
+This embedding step is crucial. It converts the discrete problem (choosing tokens) into a continuous
+problem (working with vectors). And this step is differentiable. Gradients can flow through it so that
+the system can backpropagate the loss. Figure~\ref{fig:tokenization_embedding} shows this
+token-to-embedding transformation.
 
 \begin{figure}[ht]
 \centering
@@ -54,9 +56,9 @@ problem (working with vectors). And this step is differentiable. Gradients can f
 \draw[arrow] (id3.south) -- (e3.north);
 
 % Row labels on the left
-\node[lbl, anchor=east] at (-1.3, 0)    {Tokens};
-\node[lbl, anchor=east] at (-1.3, -2.0) {Token IDs};
-\node[lbl, anchor=east] at (-1.3, -4.8) {Embeddings};
+\node[lbl, anchor=east, color=darkgray] at (-1.3, 0)    {Tokens};
+\node[lbl, anchor=east, color=darkgray] at (-1.3, -2.0) {Token IDs};
+\node[lbl, anchor=east, color=darkgray] at (-1.3, -4.8) {Embeddings};
 
 % Step annotations centred on the middle column
 \node[lbl] at (2.0, -1.0) {\textit{tokenize}};
@@ -75,56 +77,6 @@ value. Then it computes attention as:
 \[
 \text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
 \]
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-    block/.style={draw, rounded corners=3pt, minimum height=0.8cm, minimum width=2.0cm,
-                  text centered, font=\footnotesize\sffamily, thick, fill=#1},
-    arrow/.style={-{Stealth[length=5pt]}, thick},
-    lbl/.style={font=\scriptsize\sffamily, text=gray!60},
-]
-
-% Input (y = 0)
-\node[block=blue!15] (inp) at (0, 0) {Input $\mathbf{x}$};
-
-% Q, K, V (y = -1.8)
-\node[block=cyan!20] (q) at (-2.8, -1.8) {Query $\mathbf{Q}$};
-\node[block=cyan!20] (k) at ( 0,   -1.8) {Key $\mathbf{K}$};
-\node[block=cyan!20] (v) at ( 2.8, -1.8) {Value $\mathbf{V}$};
-
-% Scores (y = -3.6)
-\node[block=orange!20] (scores) at (-1.4, -3.6) {Scores};
-\node[lbl] at (-2.5, -4.6) {$\mathbf{Q}\mathbf{K}^{\top}/\!\sqrt{d_k}$};
-
-% Weights (y = -5.4)
-\node[block=green!20] (weights) at (-1.4, -5.4) {Weights};
-\node[lbl] at (-1.4, -6.5) {$\mathrm{softmax}(\cdot)$};
-
-% Output (y = -7.2)
-\node[block=yellow!30] (out) at (0, -7.2) {Output};
-\node[lbl] at (0, -7.8) {$\mathbf{A}\cdot\mathbf{V}$};
-
-% Fan-out: Input → Q, K, V
-\draw[arrow] (inp.south) -- (q.north);
-\draw[arrow] (inp.south) -- (k.north);
-\draw[arrow] (inp.south) -- (v.north);
-
-% Q and K converge into Scores
-\draw[arrow] (q.south) -- (scores.north);
-\draw[arrow] (k.south) -- (scores.north);
-
-% Scores → Weights → Output
-\draw[arrow] (scores.south) -- (weights.north);
-\draw[arrow] (weights.south) -- (out.north);
-
-% V bypasses down the right side then enters Output from the east
-\draw[arrow] (v.south) |- (out.east);
-
-\end{tikzpicture}
-\caption{Self-attention mechanism step-by-step.}
-\label{fig:self_attention}
-\end{figure}
 
 The attention mechanism computes which other positions to pay attention to. Multiple attention heads run in parallel, letting the model focus 
 on different aspects at the same time. The model also adds positional encodings to embeddings so it knows the order of tokens. 

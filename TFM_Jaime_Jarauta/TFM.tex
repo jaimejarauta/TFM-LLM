@@ -244,13 +244,12 @@
     \newpage
 
     % ----- RESUMEN DEL PROYECTO -----
-    \noindent
-    \textrm{\input{Chapters/0.2-Abstract/abstract-es}}
+    \input{Chapters/0.2-Abstract/abstract-es}
 
     \setcounter{figure}{0}
     \newpage
     % ----- PROJECT SUMMARY -----
-    \textrm{\input{Chapters/0.2-Abstract/abstract-en}}
+    \input{Chapters/0.2-Abstract/abstract-en}
     \newpage
     \setcounter{figure}{0}
     \setlength{\parskip}{.5pt}
@@ -266,12 +265,10 @@
     \mainmatter%
     \pagestyle{fancy}
 
-    % Abstract
-    \chapter*{Abstract}\label{abs_en}
-        \input{Chapters/0.2-Abstract/abstract-en}
+    % Abstract (English and Spanish)
+    \input{Chapters/0.2-Abstract/abstract-en}\label{abs_en}
 
-    \chapter*{Abstract}\label{abs_es}
-        \input{Chapters/0.2-Abstract/abstract-es}
+    \input{Chapters/0.2-Abstract/abstract-es}\label{abs_es}
 
     % Chapter 1 - Introduction
     \chapter{Introduction}\label{chap:Ch1}

@@ -125,8 +125,8 @@
       \strng{authornamehash}{ee273ab30cfb889666f8c4d806eb9ce7}
       \strng{authorfullhash}{cb26e47f6b8133865271fc8483132297}
       \strng{authorfullhashraw}{cb26e47f6b8133865271fc8483132297}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Advances in Neural Information Processing Systems}
@@ -177,8 +177,8 @@
       \strng{authornamehash}{0884233a667161739ddd01569813457f}
       \strng{authorfullhash}{fea8bcbf28b5929866ac2a91cec1e8c6}
       \strng{authorfullhashraw}{fea8bcbf28b5929866ac2a91cec1e8c6}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Advances in Neural Information Processing Systems}
@@ -226,8 +226,8 @@
       \strng{authornamehash}{c237483431fea681283a37adbb23a59f}
       \strng{authorfullhash}{0b15bded5d2306b9134b401e61f7fbbf}
       \strng{authorfullhashraw}{0b15bded5d2306b9134b401e61f7fbbf}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:2307.09288}
@@ -272,8 +272,8 @@
       \strng{authornamehash}{7e5e566ee8f47df717196e96221e7705}
       \strng{authorfullhash}{d6afcabbcb80c1e3d4a7ad74ae849fd3}
       \strng{authorfullhashraw}{d6afcabbcb80c1e3d4a7ad74ae849fd3}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Transactions on Machine Learning Research}
@@ -554,8 +554,8 @@
       \strng{authornamehash}{255f44073360cf5497333775e34f00d6}
       \strng{authorfullhash}{d15fd8d6fdec861f14df2fbaecb1986a}
       \strng{authorfullhashraw}{d15fd8d6fdec861f14df2fbaecb1986a}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:1910.03771}
@@ -762,13 +762,66 @@
       \strng{authornamehash}{e2e89ebd33daaa024854f25733b31a3e}
       \strng{authorfullhash}{b6237b49fea40db03477de000f9679d4}
       \strng{authorfullhashraw}{b6237b49fea40db03477de000f9679d4}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:1712.06032}
       \field{title}{{HotFlip}: White-Box Adversarial Examples for Text Classification}
       \field{year}{2018}
+    \endentry
+    \entry{shen2024doanythingnow}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=394a86369b94ba6a20342602e8301844}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Xinyue},
+           giveni={X\bibinitperiod}}}%
+        {{hash=ca4438f554f081fe71364ddcc23fa19e}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Zeyuan},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=4b96cad75f27ce1349d97e2aea69ac76}{%
+           family={Backes},
+           familyi={B\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=8ab52ad29bd9d0b7932da4401c6e26b1}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Yun},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=e760d38078aff4a5b24c867aa5178c26}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Yang},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Salt Lake City, USA}%
+      }
+      \strng{namehash}{e37aa6f558fd34119c735d6a401b99ff}
+      \strng{fullhash}{af47c79664659942fc93c527a99776bf}
+      \strng{fullhashraw}{af47c79664659942fc93c527a99776bf}
+      \strng{bibnamehash}{e37aa6f558fd34119c735d6a401b99ff}
+      \strng{authorbibnamehash}{e37aa6f558fd34119c735d6a401b99ff}
+      \strng{authornamehash}{e37aa6f558fd34119c735d6a401b99ff}
+      \strng{authorfullhash}{af47c79664659942fc93c527a99776bf}
+      \strng{authorfullhashraw}{af47c79664659942fc93c527a99776bf}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the ACM Conference on Computer and Communications Security (CCS)}
+      \field{title}{"Do Anything Now": Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models}
+      \field{year}{2024}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2308.03825
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2308.03825
+      \endverb
     \endentry
     \entry{liu2023autodan}{article}{}{}
       \true{moreauthor}
@@ -840,6 +893,79 @@
       \field{title}{Jailbreaking Black Box Large Language Models in Twenty Queries}
       \field{year}{2023}
     \endentry
+    \entry{deng2024masterkey}{inproceedings}{}{}
+      \name{author}{9}{}{%
+        {{hash=391f52f436811df8eee8030fb488525b}{%
+           family={Deng},
+           familyi={D\bibinitperiod},
+           given={Gelei},
+           giveni={G\bibinitperiod}}}%
+        {{hash=c4d8c39e3a63acab6d94c490b6d45028}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yi},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=1d34e227d5e15161b02c1b1bc6a6338e}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yuekang},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=074419ff4edf5e9aaad244a32f534697}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Kailong},
+           giveni={K\bibinitperiod}}}%
+        {{hash=f5acec98b29ee91fa6b08b85a6a0adad}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Ying},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=8c3533eea9614a37491180e9e9cf5740}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Zefeng},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=44ddd1947297940fae36faf60cfdc356}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Haoyu},
+           giveni={H\bibinitperiod}}}%
+        {{hash=cbad3a2c32f58cc2f79b46c5e2faaccb}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tianwei},
+           giveni={T\bibinitperiod}}}%
+        {{hash=621013bf54d3546375ad71f17f020b5b}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {San Diego, CA, USA}%
+      }
+      \list{organization}{1}{%
+        {Internet Society}%
+      }
+      \strng{namehash}{2b1920b0e536e4965c58e03fa0b47c02}
+      \strng{fullhash}{9319b6e36d79c5185955af355565857b}
+      \strng{fullhashraw}{9319b6e36d79c5185955af355565857b}
+      \strng{bibnamehash}{2b1920b0e536e4965c58e03fa0b47c02}
+      \strng{authorbibnamehash}{2b1920b0e536e4965c58e03fa0b47c02}
+      \strng{authornamehash}{2b1920b0e536e4965c58e03fa0b47c02}
+      \strng{authorfullhash}{9319b6e36d79c5185955af355565857b}
+      \strng{authorfullhashraw}{9319b6e36d79c5185955af355565857b}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Network and Distributed System Security (NDSS) Symposium}
+      \field{title}{MASTERKEY: Automated Jailbreaking of Large Language Model Chatbots}
+      \field{year}{2024}
+      \verb{doi}
+      \verb 10.14722/ndss.2024.24188
+      \endverb
+    \endentry
     \entry{alon2023suspicious}{article}{}{}
       \name{author}{2}{}{%
         {{hash=a0026e806b0c3123f7fb978a2c810b66}{%
@@ -861,13 +987,203 @@
       \strng{authornamehash}{1130809a3146fe86b63cce4c20642c16}
       \strng{authorfullhash}{1130809a3146fe86b63cce4c20642c16}
       \strng{authorfullhashraw}{1130809a3146fe86b63cce4c20642c16}
-      \field{sortinit}{3}
-      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:2308.14692}
       \field{title}{Detecting and Preventing Prompt Injection Attacks on {AI}-Integrated Applications}
       \field{year}{2023}
+    \endentry
+    \entry{cohen2019certified}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=cac269ad7bcb68d9224c66cf4554bb97}{%
+           family={Cohen},
+           familyi={C\bibinitperiod},
+           given={Jeremy\bibnamedelima M.},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=625622beae85d5f357605ad44597fe78}{%
+           family={Rosenfeld},
+           familyi={R\bibinitperiod},
+           given={Elan},
+           giveni={E\bibinitperiod}}}%
+        {{hash=0288715a83a3349e44f9292c5c2149f7}{%
+           family={Kolter},
+           familyi={K\bibinitperiod},
+           given={J.\bibnamedelimi Zico},
+           giveni={J\bibinitperiod\bibinitdelim Z\bibinitperiod}}}%
+      }
+      \strng{namehash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{fullhash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{fullhashraw}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{bibnamehash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{authorbibnamehash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{authornamehash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{authorfullhash}{29d909faa354af7d44a3a114138b3ddf}
+      \strng{authorfullhashraw}{29d909faa354af7d44a3a114138b3ddf}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{International Conference on Machine Learning (ICML)}
+      \field{title}{Certified Adversarial Robustness via Randomized Smoothing}
+      \field{year}{2019}
+      \field{pages}{1310\bibrangedash 1320}
+      \range{pages}{11}
+    \endentry
+    \entry{wei2023jailbroken}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=5670aa111c972bbf355d566b051611ca}{%
+           family={Wei},
+           familyi={W\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod}}}%
+        {{hash=ef45a88580d8b390d9b005d482c4281f}{%
+           family={Haghtalab},
+           familyi={H\bibinitperiod},
+           given={Nika},
+           giveni={N\bibinitperiod}}}%
+        {{hash=fe7a7e80c1857d185d3ab01f15fe584d}{%
+           family={Steinhardt},
+           familyi={S\bibinitperiod},
+           given={Jacob},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{fullhash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{fullhashraw}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{bibnamehash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{authorbibnamehash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{authornamehash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{authorfullhash}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \strng{authorfullhashraw}{b790db9ae630bdcf3cc28e8e9a646d22}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2307.02483}
+      \field{title}{Jailbroken: How Does LLM Safety Training Fail?}
+      \field{year}{2023}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2307.02483
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2307.02483
+      \endverb
+    \endentry
+    \entry{reimers2019sentence}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=da9947b27b0d1c4c912e2b391426d443}{%
+           family={Reimers},
+           familyi={R\bibinitperiod},
+           given={Nils},
+           giveni={N\bibinitperiod}}}%
+        {{hash=ea70b44be1920f6e8c379706bc7d047a}{%
+           family={Gurevych},
+           familyi={G\bibinitperiod},
+           given={Iryna},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{fullhash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{fullhashraw}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{bibnamehash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{authorbibnamehash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{authornamehash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{authorfullhash}{2466af6376c9c5e3658dcc6692351f3e}
+      \strng{authorfullhashraw}{2466af6376c9c5e3658dcc6692351f3e}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:1908.10084}
+      \field{title}{Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks}
+      \field{year}{2019}
+    \endentry
+    \entry{wang2020minilm}{inproceedings}{}{}
+      \name{author}{6}{}{%
+        {{hash=82baeb93c6572095f63e51c66a00d89f}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Wenhui},
+           giveni={W\bibinitperiod}}}%
+        {{hash=e5bfd490d91c5d1b935092ce3132a083}{%
+           family={Wei},
+           familyi={W\bibinitperiod},
+           given={Furu},
+           giveni={F\bibinitperiod}}}%
+        {{hash=d3349e5c2b2661f3b497e9f014ffcf7d}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=23b85b8dc8040cdb61538ffc8420256a}{%
+           family={Bao},
+           familyi={B\bibinitperiod},
+           given={Hangbo},
+           giveni={H\bibinitperiod}}}%
+        {{hash=a44174a97a52d8b64289ef831cb1ac37}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Nan},
+           giveni={N\bibinitperiod}}}%
+        {{hash=2a72f304d2bc33c9c92301f2dc3063b2}{%
+           family={Zhou},
+           familyi={Z\bibinitperiod},
+           given={Ming},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{79210bdf9ba07d1dbbf3fc8f584c3a6b}
+      \strng{fullhash}{32f35cc4b34267cacecdfa41e7735d88}
+      \strng{fullhashraw}{32f35cc4b34267cacecdfa41e7735d88}
+      \strng{bibnamehash}{79210bdf9ba07d1dbbf3fc8f584c3a6b}
+      \strng{authorbibnamehash}{79210bdf9ba07d1dbbf3fc8f584c3a6b}
+      \strng{authornamehash}{79210bdf9ba07d1dbbf3fc8f584c3a6b}
+      \strng{authorfullhash}{32f35cc4b34267cacecdfa41e7735d88}
+      \strng{authorfullhashraw}{32f35cc4b34267cacecdfa41e7735d88}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}
+      \field{title}{{MiniLM}: Deep Self-Attention Distillation for Compact Sentence Embeddings}
+      \field{year}{2020}
+      \field{pages}{5776\bibrangedash 5796}
+      \range{pages}{21}
+    \endentry
+    \entry{mcinnes2018umap}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=f3edd0ee6ca72eca5c532b9c1fcee621}{%
+           family={McInnes},
+           familyi={M\bibinitperiod},
+           given={Leland},
+           giveni={L\bibinitperiod}}}%
+        {{hash=2a653f5c3174b96798d6336399101032}{%
+           family={Healy},
+           familyi={H\bibinitperiod},
+           given={John},
+           giveni={J\bibinitperiod}}}%
+        {{hash=542b470ec223367aba58d9d095e4e340}{%
+           family={Melville},
+           familyi={M\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{fullhash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{fullhashraw}{9bc0813b09f8460b9f60233db84de773}
+      \strng{bibnamehash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{authorbibnamehash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{authornamehash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{authorfullhash}{9bc0813b09f8460b9f60233db84de773}
+      \strng{authorfullhashraw}{9bc0813b09f8460b9f60233db84de773}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:1802.03426}
+      \field{title}{{UMAP}: Uniform Manifold Approximation and Projection for Dimension Reduction}
+      \field{year}{2018}
     \endentry
   \enddatalist
 \endrefsection

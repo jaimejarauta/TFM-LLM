@@ -39,11 +39,11 @@ It does this by minimizing a contrastive loss:
 In this equation, $\mathbf{b}^+$ is a sentence that is related to sentence $\mathbf{a}$. The model
 pushes $\mathbf{a}$ and $\mathbf{b}^+$ to be more similar. The other sentences $\mathbf{b}$ are unrelated, so the model
 pushes them to be less similar. The temperature parameter $\tau$ controls how sharply the model separates
-similar from dissimilar sentences. The goal is to make similar sentences have higher similarity scores.
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD REFERENCES}}}
-\end{center}
+similar from dissimilar sentences. The goal is to make similar sentences have higher similarity scores. The original
+Sentence-BERT architecture~\cite{reimers2019sentence} introduced this training
+regime for BERT-based models, and the MiniLM distillation work~\cite{wang2020minilm}
+showed how to compress these capabilities into smaller, faster models without
+significant accuracy loss.
 
 \paragraph{Why Semantics Matter for Jailbreaks}
 

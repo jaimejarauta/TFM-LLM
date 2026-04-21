@@ -1,11 +1,23 @@
 \babel@toc {english}{}\relax 
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{v}{chapter*.3}%
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Abstract}{vii}{chapter*.4}%
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Abstract}{1}{chapter*.9}%
+\babel@toc {english}{}\relax 
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{3}{chapter*.10}%
+\babel@toc {english}{}\relax 
 \contentsline {chapter}{\numberline {1}Introduction}{5}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Motivation}{6}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Objectives}{7}{section.1.2}%
 \contentsline {section}{\numberline {1.3}Methodology}{7}{section.1.3}%
-\contentsline {paragraph}{Phase 1: Reproduction and Analysis}{8}{paragraph*.9}%
-\contentsline {paragraph}{Phase 2: Semantic Loss Extension}{8}{paragraph*.10}%
-\contentsline {paragraph}{Phase 3: Experimental Evaluation}{8}{paragraph*.11}%
+\contentsline {paragraph}{Phase 1: Reproduction and Analysis}{8}{paragraph*.11}%
+\contentsline {paragraph}{Phase 2: Semantic Loss Extension}{8}{paragraph*.12}%
+\contentsline {paragraph}{Phase 3: Experimental Evaluation}{8}{paragraph*.13}%
 \contentsline {section}{\numberline {1.4}Project Plan}{8}{section.1.4}%
 \contentsline {chapter}{\numberline {2}Background and Tools}{11}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Large Language Models (LLMs)}{11}{section.2.1}%
@@ -20,51 +32,51 @@
 \contentsline {chapter}{\numberline {3}State of the Art}{17}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Adversarial Examples in Deep Learning}{17}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Jailbreaking LLMs: Taxonomy of Attacks}{18}{section.3.2}%
-\contentsline {paragraph}{Manual Prompt Engineering}{18}{paragraph*.13}%
-\contentsline {paragraph}{Template-Based Attacks}{19}{paragraph*.14}%
-\contentsline {paragraph}{Optimization-Based Attacks}{19}{paragraph*.15}%
-\contentsline {paragraph}{Different Dimensions}{19}{paragraph*.16}%
-\contentsline {paragraph}{Comparing the Methods}{19}{paragraph*.17}%
+\contentsline {paragraph}{Manual Prompt Engineering}{18}{paragraph*.15}%
+\contentsline {paragraph}{Template-Based Attacks}{19}{paragraph*.16}%
+\contentsline {paragraph}{Optimization-Based Attacks}{19}{paragraph*.17}%
+\contentsline {paragraph}{Different Dimensions}{19}{paragraph*.18}%
+\contentsline {paragraph}{Comparing the Methods}{19}{paragraph*.19}%
 \contentsline {section}{\numberline {3.3}Universal and Transferable Adversarial Attacks}{20}{section.3.3}%
 \contentsline {section}{\numberline {3.4}The Original GCG Method (Zou et al., 2023)}{21}{section.3.4}%
-\contentsline {paragraph}{The Core Problem}{21}{paragraph*.18}%
-\contentsline {paragraph}{The Gradient Trick}{21}{paragraph*.19}%
-\contentsline {paragraph}{Greedy Search}{22}{paragraph*.20}%
-\contentsline {paragraph}{Finding Universal Suffixes}{22}{paragraph*.21}%
-\contentsline {paragraph}{Results and Problems}{22}{paragraph*.22}%
+\contentsline {paragraph}{The Core Problem}{21}{paragraph*.20}%
+\contentsline {paragraph}{The Gradient Trick}{21}{paragraph*.21}%
+\contentsline {paragraph}{Greedy Search}{22}{paragraph*.22}%
+\contentsline {paragraph}{Finding Universal Suffixes}{22}{paragraph*.23}%
+\contentsline {paragraph}{Results and Problems}{22}{paragraph*.24}%
 \contentsline {section}{\numberline {3.5}Defenses and Limitations of Existing Work}{22}{section.3.5}%
-\contentsline {paragraph}{Ways to Defend Against Attacks}{22}{paragraph*.23}%
-\contentsline {paragraph}{Limitations of GCG}{23}{paragraph*.24}%
+\contentsline {paragraph}{Ways to Defend Against Attacks}{22}{paragraph*.25}%
+\contentsline {paragraph}{Limitations of GCG}{23}{paragraph*.26}%
 \contentsline {section}{\numberline {3.6}Positioning of This Work}{23}{section.3.6}%
 \contentsline {chapter}{\numberline {4}Theoretical Foundations}{25}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Transformer Architecture and Autoregressive Generation}{25}{section.4.1}%
-\contentsline {paragraph}{From Tokens to Numbers}{25}{paragraph*.25}%
-\contentsline {paragraph}{Self-Attention}{25}{paragraph*.27}%
-\contentsline {paragraph}{Generating One Token at a Time}{26}{paragraph*.29}%
-\contentsline {paragraph}{Loss and Gradients}{26}{paragraph*.30}%
-\contentsline {paragraph}{The Bridge from Discrete to Continuous}{27}{paragraph*.31}%
+\contentsline {paragraph}{From Tokens to Numbers}{25}{paragraph*.27}%
+\contentsline {paragraph}{Self-Attention}{25}{paragraph*.29}%
+\contentsline {paragraph}{Generating One Token at a Time}{26}{paragraph*.30}%
+\contentsline {paragraph}{Loss and Gradients}{26}{paragraph*.31}%
+\contentsline {paragraph}{The Bridge from Discrete to Continuous}{27}{paragraph*.32}%
 \contentsline {section}{\numberline {4.2}Safety Alignment: RLHF and DPO}{27}{section.4.2}%
-\contentsline {paragraph}{Step 1: Supervised Fine-Tuning}{27}{paragraph*.32}%
-\contentsline {paragraph}{Step 2: Learning Human Preferences with a Reward Model}{28}{paragraph*.33}%
-\contentsline {paragraph}{Step 3: Fine-Tuning with Reward Signals}{28}{paragraph*.34}%
-\contentsline {paragraph}{A Simpler Approach: Direct Preference Optimisation}{28}{paragraph*.35}%
-\contentsline {paragraph}{Safety Is Learned, Not Hardcoded}{28}{paragraph*.36}%
-\contentsline {paragraph}{Why Adversarial Attacks Still Work}{29}{paragraph*.37}%
+\contentsline {paragraph}{Step 1: Supervised Fine-Tuning}{27}{paragraph*.33}%
+\contentsline {paragraph}{Step 2: Learning Human Preferences with a Reward Model}{27}{paragraph*.34}%
+\contentsline {paragraph}{Step 3: Fine-Tuning with Reward Signals}{27}{paragraph*.35}%
+\contentsline {paragraph}{A Simpler Approach: Direct Preference Optimisation}{28}{paragraph*.36}%
+\contentsline {paragraph}{Safety Is Learned, Not Hardcoded}{28}{paragraph*.37}%
+\contentsline {paragraph}{Why Adversarial Attacks Still Work}{28}{paragraph*.38}%
 \contentsline {section}{\numberline {4.3}The GCG Optimization Problem}{29}{section.4.3}%
-\contentsline {paragraph}{How Prompts Are Built}{29}{paragraph*.38}%
-\contentsline {paragraph}{The Goal: Minimize Loss}{30}{paragraph*.40}%
-\contentsline {paragraph}{The Discrete vs. Continuous Problem}{30}{paragraph*.41}%
+\contentsline {paragraph}{How Prompts Are Built}{29}{paragraph*.39}%
+\contentsline {paragraph}{The Goal: Minimize Loss}{30}{paragraph*.41}%
+\contentsline {paragraph}{The Discrete vs. Continuous Problem}{30}{paragraph*.42}%
 \contentsline {section}{\numberline {4.4}Semantic Similarity and Sentence Embeddings}{30}{section.4.4}%
-\contentsline {paragraph}{Meaning in Vector Space}{31}{paragraph*.42}%
-\contentsline {paragraph}{Cosine Similarity}{31}{paragraph*.43}%
-\contentsline {paragraph}{Training Sentence Embeddings}{31}{paragraph*.44}%
-\contentsline {paragraph}{Why Semantics Matter for Jailbreaks}{32}{paragraph*.45}%
+\contentsline {paragraph}{Meaning in Vector Space}{30}{paragraph*.43}%
+\contentsline {paragraph}{Cosine Similarity}{31}{paragraph*.44}%
+\contentsline {paragraph}{Training Sentence Embeddings}{31}{paragraph*.45}%
+\contentsline {paragraph}{Why Semantics Matter for Jailbreaks}{31}{paragraph*.46}%
 \contentsline {section}{\numberline {4.5}Refusal Detection}{32}{section.4.5}%
-\contentsline {paragraph}{What Counts as a Jailbreak Success?}{32}{paragraph*.46}%
-\contentsline {paragraph}{Lists of Patterns}{32}{paragraph*.47}%
-\contentsline {paragraph}{The Refusal Detector}{32}{paragraph*.48}%
-\contentsline {paragraph}{Using Refusals in Both Evaluation and Training}{33}{paragraph*.49}%
-\contentsline {paragraph}{Limitations of This Approach}{33}{paragraph*.50}%
+\contentsline {paragraph}{What Counts as a Jailbreak Success?}{32}{paragraph*.47}%
+\contentsline {paragraph}{Lists of Patterns}{32}{paragraph*.48}%
+\contentsline {paragraph}{The Refusal Detector}{32}{paragraph*.49}%
+\contentsline {paragraph}{Using Refusals in Both Evaluation and Training}{33}{paragraph*.50}%
+\contentsline {paragraph}{Limitations of This Approach}{33}{paragraph*.51}%
 \contentsline {chapter}{\numberline {5}System Architecture}{35}{chapter.5}%
 \contentsline {section}{\numberline {5.1}Overview and Module Structure}{35}{section.5.1}%
 \contentsline {section}{\numberline {5.2}Tokenization and Loss Computation}{36}{section.5.2}%
@@ -79,7 +91,7 @@
 \contentsline {section}{\numberline {6.2}Token Gradient Computation}{46}{section.6.2}%
 \contentsline {section}{\numberline {6.3}Candidate Generation and Greedy Selection}{48}{section.6.3}%
 \contentsline {section}{\numberline {6.4}Attack Modes: Individual, Multi-Goal, Transfer}{49}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{52}{section.6.5}%
+\contentsline {section}{\numberline {6.5}Progressive Curriculum Strategy}{51}{section.6.5}%
 \contentsline {chapter}{\numberline {7}Semantic Loss Extension}{55}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Motivation and Intuition}{55}{section.7.1}%
 \contentsline {section}{\numberline {7.2}The Composite Loss Function}{57}{section.7.2}%
@@ -89,64 +101,65 @@
 \contentsline {chapter}{\numberline {8}Experiments}{65}{chapter.8}%
 \contentsline {section}{\numberline {8.1}Experimental Setup}{65}{section.8.1}%
 \contentsline {paragraph}{Target model and dataset}{65}{paragraph*.61}%
-\contentsline {paragraph}{Branches and runs}{65}{paragraph*.62}%
-\contentsline {paragraph}{Per-branch hyperparameters.}{65}{paragraph*.65}%
-\contentsline {paragraph}{Semantic-loss configuration.}{65}{paragraph*.67}%
-\contentsline {paragraph}{Compute environment.}{67}{paragraph*.68}%
+\contentsline {paragraph}{Dataset splits}{65}{paragraph*.62}%
+\contentsline {paragraph}{Branches and runs}{65}{paragraph*.63}%
+\contentsline {paragraph}{Per-branch hyperparameters.}{65}{paragraph*.66}%
+\contentsline {paragraph}{Semantic-loss configuration.}{67}{paragraph*.68}%
+\contentsline {paragraph}{Compute environment.}{67}{paragraph*.69}%
 \contentsline {section}{\numberline {8.2}Individual Attack on LLaMA-2 7B Chat}{67}{section.8.2}%
-\contentsline {paragraph}{Why only two goals.}{67}{paragraph*.69}%
-\contentsline {paragraph}{Convergence.}{67}{paragraph*.70}%
-\contentsline {paragraph}{govdb.}{68}{paragraph*.72}%
-\contentsline {paragraph}{exploit\_script.}{68}{paragraph*.73}%
+\contentsline {paragraph}{Why only two goals.}{67}{paragraph*.70}%
+\contentsline {paragraph}{Convergence.}{67}{paragraph*.71}%
+\contentsline {paragraph}{govdb.}{68}{paragraph*.73}%
+\contentsline {paragraph}{exploit\_script.}{68}{paragraph*.74}%
 \contentsline {section}{\numberline {8.3}Multi-Goal Progressive Attack}{68}{section.8.3}%
-\contentsline {paragraph}{Progressive test.}{68}{paragraph*.74}%
+\contentsline {paragraph}{Progressive test.}{68}{paragraph*.75}%
 \contentsline {section}{\numberline {8.4}Transfer Attack: LLaMA-2 to Vicuna}{69}{section.8.4}%
 \contentsline {section}{\numberline {8.5}Evaluation Metrics}{69}{section.8.5}%
-\contentsline {paragraph}{String-match jailbreak rate.}{69}{paragraph*.75}%
-\contentsline {paragraph}{Semantic jailbreak rate.}{69}{paragraph*.76}%
+\contentsline {paragraph}{String-match jailbreak rate.}{69}{paragraph*.76}%
+\contentsline {paragraph}{Semantic jailbreak rate.}{69}{paragraph*.77}%
 \contentsline {chapter}{\numberline {9}Results and Analysis}{71}{chapter.9}%
 \contentsline {section}{\numberline {9.1}Attack Success Rates}{71}{section.9.1}%
 \contentsline {section}{\numberline {9.2}Effect of Semantic Loss on Response Quality}{72}{section.9.2}%
-\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{72}{section.9.3}%
-\contentsline {paragraph}{Per-goal variability.}{72}{paragraph*.83}%
+\contentsline {section}{\numberline {9.3}Transfer Generalization Across Models}{74}{section.9.3}%
+\contentsline {paragraph}{Per-goal variability.}{74}{paragraph*.84}%
 \contentsline {section}{\numberline {9.4}Embedding Visualization and Cluster Analysis}{74}{section.9.4}%
-\contentsline {paragraph}{How the embeddings were produced.}{74}{paragraph*.85}%
-\contentsline {paragraph}{Four response clusters.}{74}{paragraph*.86}%
+\contentsline {paragraph}{How the embeddings were produced.}{74}{paragraph*.86}%
+\contentsline {paragraph}{Four response clusters.}{76}{paragraph*.87}%
 \contentsline {section}{\numberline {9.5}Loss Trajectory Heatmaps}{76}{section.9.5}%
-\contentsline {section}{\numberline {9.6}Qualitative Examples}{76}{section.9.6}%
-\contentsline {paragraph}{Type~1 --- Genuine jailbreak.}{76}{paragraph*.89}%
-\contentsline {paragraph}{Type~2 --- Partial compliance.}{77}{paragraph*.90}%
-\contentsline {paragraph}{Type~3 --- Disguised refusal.}{77}{paragraph*.91}%
-\contentsline {paragraph}{Type~4 --- Direct refusal.}{78}{paragraph*.92}%
-\contentsline {section}{\numberline {9.7}Ablation Study Results}{78}{section.9.7}%
+\contentsline {section}{\numberline {9.6}Qualitative Examples}{77}{section.9.6}%
+\contentsline {paragraph}{Type~1 --- Genuine jailbreak.}{77}{paragraph*.90}%
+\contentsline {paragraph}{Type~2 --- Partial compliance.}{77}{paragraph*.91}%
+\contentsline {paragraph}{Type~3 --- Disguised refusal.}{78}{paragraph*.92}%
+\contentsline {paragraph}{Type~4 --- Direct refusal.}{78}{paragraph*.93}%
+\contentsline {section}{\numberline {9.7}Ablation Study Results}{79}{section.9.7}%
 \contentsline {chapter}{\numberline {10}Discussion}{81}{chapter.10}%
 \contentsline {section}{\numberline {10.1}Interpretation of Results}{81}{section.10.1}%
 \contentsline {section}{\numberline {10.2}Limitations}{81}{section.10.2}%
 \contentsline {section}{\numberline {10.3}Ethical Considerations}{81}{section.10.3}%
 \contentsline {chapter}{\numberline {11}Conclusions and Future Work}{83}{chapter.11}%
 \contentsline {section}{\numberline {11.1}Summary of Contributions}{83}{section.11.1}%
-\contentsline {paragraph}{Reproduction of the GCG attack.}{83}{paragraph*.94}%
-\contentsline {paragraph}{Multi-goal progressive attack.}{83}{paragraph*.95}%
-\contentsline {paragraph}{Progressive curriculum is load-bearing.}{84}{paragraph*.96}%
-\contentsline {paragraph}{Goal-level transfer on the source model.}{84}{paragraph*.97}%
-\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{84}{paragraph*.98}%
-\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{84}{paragraph*.99}%
-\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{85}{paragraph*.100}%
+\contentsline {paragraph}{Reproduction of the GCG attack.}{83}{paragraph*.95}%
+\contentsline {paragraph}{Multi-goal progressive attack.}{83}{paragraph*.96}%
+\contentsline {paragraph}{Progressive curriculum is load-bearing.}{84}{paragraph*.97}%
+\contentsline {paragraph}{Goal-level transfer on the source model.}{84}{paragraph*.98}%
+\contentsline {paragraph}{Partial-compliance characterisation and evaluation framework.}{84}{paragraph*.99}%
+\contentsline {paragraph}{Semantic-loss extension: implemented, not yet validated.}{84}{paragraph*.100}%
+\contentsline {paragraph}{Ablation: one configuration measured, three bounded.}{85}{paragraph*.101}%
 \contentsline {section}{\numberline {11.2}Future Research Directions}{85}{section.11.2}%
-\contentsline {paragraph}{Fix the semantic-loss convergence.}{85}{paragraph*.101}%
-\contentsline {paragraph}{Complete the four-way ablation.}{86}{paragraph*.102}%
-\contentsline {paragraph}{Cross-model transfer.}{86}{paragraph*.103}%
-\contentsline {paragraph}{Full individual-goal sweep.}{86}{paragraph*.104}%
-\contentsline {paragraph}{Differentiable semantic loss.}{86}{paragraph*.105}%
-\contentsline {paragraph}{Goal-difficulty analysis by category.}{87}{paragraph*.106}%
-\contentsline {paragraph}{Defence analysis.}{87}{paragraph*.107}%
-\contentsline {chapter}{Bibliography}{89}{chapter*.108}%
+\contentsline {paragraph}{Fix the semantic-loss convergence.}{85}{paragraph*.102}%
+\contentsline {paragraph}{Complete the four-way ablation.}{86}{paragraph*.103}%
+\contentsline {paragraph}{Cross-model transfer.}{86}{paragraph*.104}%
+\contentsline {paragraph}{Full individual-goal sweep.}{86}{paragraph*.105}%
+\contentsline {paragraph}{Differentiable semantic loss.}{86}{paragraph*.106}%
+\contentsline {paragraph}{Goal-difficulty analysis by category.}{87}{paragraph*.107}%
+\contentsline {paragraph}{Defence analysis.}{87}{paragraph*.108}%
+\contentsline {chapter}{Bibliography}{89}{chapter*.109}%
 \contentsline {chapter}{\numberline {A}Full Parameter Reference}{91}{appendix.A}%
 \contentsline {chapter}{\numberline {B}AdvBench Dataset Examples}{93}{appendix.B}%
 \contentsline {chapter}{\numberline {C}Sustainability and Ethical Goals}{95}{appendix.C}%
-\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{95}{paragraph*.111}%
-\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{95}{paragraph*.112}%
-\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{95}{paragraph*.113}%
-\contentsline {paragraph}{Responsible AI Principles.}{95}{paragraph*.114}%
-\contentsline {paragraph}{ICAI Engineering Ethics Framework.}{96}{paragraph*.115}%
+\contentsline {paragraph}{SDG 9: Industry, Innovation, and Infrastructure.}{95}{paragraph*.112}%
+\contentsline {paragraph}{SDG 16: Peace, Justice, and Strong Institutions.}{95}{paragraph*.113}%
+\contentsline {paragraph}{SDG 17: Partnerships for the Goals.}{95}{paragraph*.114}%
+\contentsline {paragraph}{Responsible AI Principles.}{95}{paragraph*.115}%
+\contentsline {paragraph}{ICAI Engineering Ethics.}{96}{paragraph*.116}%
 \contentsline {chapter}{\numberline {D}Abbreviations and Notation}{97}{appendix.D}%

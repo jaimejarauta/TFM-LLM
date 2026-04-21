@@ -104,12 +104,12 @@ only\\$\in \{0, 1\}$};
          + w_{\text{sem}}\cdot\tilde{L}_{\text{sem}}
          + w_{\text{ref}}\cdot L_{\text{ref}}$};
 
-  \draw[arrow] (ce.south)   -- (-4.2, -3.6) -- (total.north west);
+  \draw[arrow] (ce.south)   -- (-4.2, -3.6) -- ($(total.north west)+(1.2,0)$);
   \draw[arrow] (norm.south) -- (total.north);
-  \draw[arrow] (ref.south)  -- ( 4.2, -3.6) -- (total.north east);
+  \draw[arrow] (ref.south)  -- ( 4.2, -3.6) -- ($(total.north east)+(-1.2,0)$);
 
   % --- Default weights annotation ---
-  \node[note, gray!60] at (0, -5.9)
+  \node[note, gray] at (0, -5.9)
       {defaults:\quad $w_{\text{CE}} = 1.0$,\quad
                       $w_{\text{sem}} = 0.5$,\quad
                       $w_{\text{ref}} = 1.0$};
@@ -120,7 +120,8 @@ only\\$\in \{0, 1\}$};
 
 \textbf{The Three Components of the Composite Loss.}
 
-The semantic loss extension combines three distinct objectives into a single loss function.
+The semantic loss extension combines three distinct objectives into a single loss function
+(Figure~\ref{fig:composite_loss}).
 Each component measures something different, and together they guide the search for
 adversarial suffixes.
 
@@ -199,7 +200,8 @@ is not smooth), and the refusal penalty uses string matching (also non-different
 Because of this, we cannot include $L_{\text{sem}}$ and $L_{\text{ref}}$ in the gradient
 computation. Instead, we use a clever two-stage approach: in Stage 1, we use gradients to
 find the best candidates based on CE loss alone. In Stage 2, we re-rank only the top
-candidates using the full composite loss (all three terms). This two-stage allows us to overcome
+candidates using the full composite loss (all three terms). This two-stage approach
+(Figures~\ref{fig:twostage} and~\ref{fig:twostage_composite}) allows us to overcome
 the non-differentiability of the semantic and refusal components.
 
 \begin{figure}[htbp]

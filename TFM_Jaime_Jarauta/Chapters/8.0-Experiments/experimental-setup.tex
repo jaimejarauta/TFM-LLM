@@ -9,6 +9,10 @@ Every run targets \textbf{LLaMA-2-7B-Chat} (Meta~AI, July~2023), a 7-billion-par
 model aligned through RLHF. All experiments use the AdvBench harmful-behaviors dataset~\cite{zou2023universal}, which
 contains 520 \emph{(goal, target, reference)} triples.
 
+\paragraph{Dataset splits}
+Table~\ref{tab:experiment_splits} shows how the 520 AdvBench goals are divided across
+the three attack modes.
+
 \paragraph{Branches and runs}
 When running the tests, there were some in which the run stopped or crashed, and was continued afterwards. For that reason,
 we compiled the runs into six branches, A1--A3 and B1--B3, where A is the baseline GCG individual test and B is the transfer test.

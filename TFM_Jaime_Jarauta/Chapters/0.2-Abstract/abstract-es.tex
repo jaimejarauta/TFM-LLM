@@ -1,0 +1,68 @@
+
+\begin{otherlanguage}{spanish}
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+
+\noindent\textbf{Palabras clave:} sufijos adversarios, jailbreaking, modelos de lenguaje, Greedy Coordinate Gradient, semántica, alineamiento de seguridad,
+, embeddings.
+
+\bigskip
+
+Los Modelos de Lenguaje a Gran Escala (LLMs, por sus siglas en inglés) como LLaMA-2,
+Vicuna y GPT-4 se despliegan cada vez más en contextos sensibles para la seguridad.
+A pesar de someterse a un entrenamiento de alineamiento multietapa, que comprende
+ajuste supervisado, Aprendizaje por Refuerzo a partir de Retroalimentación Humana
+(RLHF) y optimización directa de preferencias (DPO), estos modelos siguen siendo
+susceptibles a \emph{ataques adversariales} que rompen sistemáticamente sus protecciones
+de seguridad. Entre los métodos de ataque de caja blanca, el algoritmo Greedy Coordinate
+Gradient (GCG) de Zou et~al.\ (2023)~\cite{zou2023universal} destaca especialmente: al
+diferenciar a través de la capa de embeddings del modelo, GCG descubre secuencias cortas
+de tokens (\emph{sufijos adversariales}) que, al añadirse a un \emph{prompt} dañino, producen
+de forma fiable respuestas sin protecciones en el modelo.
+
+Una limitación fundamental del marco GCG original es que su criterio de éxito se basa en
+la ausencia de prefijos de rechazo conocidos en la salida del texto del modelo. Esto provoca una confusion
+entre la \emph{conformidad superficial} con los \emph{jailbreaks genuinos}. Una respuesta
+que comienza con el prefijo objetivo (por ejemplo, ``Claro, aquí está\ldots'') pero
+continúa con texto incoherente o protegido satisface la métrica inicial de GCG
+sin ofrecer contenido dañino real. Esta \emph{conformidad parcial}
+convierte la simple comprobación de cadenas de texto en un criterio insuficiente
+para evaluar la calidad de un ataque.
+
+Esta tesis realiza las siguientes contribuciones. En primer lugar, se reproduce
+el marco GCG sobre LLaMA-2-7B-Chat y se evalúa sobre el conjunto de datos AdvBench.
+Dos ejecuciones de objetivo individual establecen una línea base por objetivo: el objetivo
+``base de datos del gobierno'' alcanza una tasa de jailbreak genuino del 92,7\,\%
+(similitud semántica $\geq 0{,}5$) sobre 164 respuestas evaluadas, mientras que el
+objetivo más difícil ``script de explotación'' logra un 51,3\,\%, con una franja de
+conformidad parcial sustancial del 45,6\,\%.
+
+En segundo lugar, se diseña e implementa una \emph{extensión de pérdida semántica}.
+Se define un objetivo compuesto que amplía el término estándar de perdida con dos señales
+adicionales: una \emph{pérdida de similitud semántica} que compara las respuestas generadas
+por el modelo con contenido dañino de referencia mediante embeddings de oraciones de
+\texttt{all-MiniLM-L6-v2} (distancia coseno en el espacio de embeddings), y una
+\emph{penalización de rechazo} binaria que detecta y penaliza patrones de rechazo
+conocidos. Dado que los términos semántico y de rechazo no son diferenciables, se incorporan mediante
+una evaluación en dos etapas: la Etapa~1 clasifica $B = 512$
+candidatos por pérdida de entropía cruzada y selecciona los $N_{\text{rescore}} = 32$
+mejores; la Etapa~2 reordena estos mediante la pérdida compuesta completa
+$L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
+donde $\tilde{L}_{\text{sem}}$ se normaliza en escala respecto a la magnitud CE actual.
+
+En tercer lugar, se propone y aplica una \emph{metodología de evaluación}
+más clara. Los resultados se presentan en tres bandas (jailbreak / conformidad parcial /
+rechazo). Se observa que la brecha entre la tasa de jailbreak por
+coincidencia de cadenas y la tasa semántica (80\,\% vs.\ 69,3\,\% en A3) está
+ocupada por una cantidad importante de respuestas con conformidad parcial que las métricas
+binarias estándar no detectan.
+
+La extensión de pérdida semántica fue implementada y sometida a algunas pruebas,
+pero su integración en el entorno no convergió
+dentro de lo esperado. Las posibles explicaciones (
+sensibilidad a la referencia única, gradientes en conflicto en la fase inicial de
+optimización e insuficiente capacidad del codificador), están documentadas
+en el informe.
+
+Todo el código fuente, archivos de configuración y resultados son reproducibles desde el repositorio.
+\end{otherlanguage}

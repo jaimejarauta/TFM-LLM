@@ -5,7 +5,7 @@ Each approach has different trade-offs in terms of complexity, speed, and reliab
 \paragraph{Manual Prompt Engineering}
 
 The simplest jailbreaks rely on humans writing creative prompts that trick the model. The ``Do Anything
-Now'' (DAN) class asks the model to pretend it is an unrestricted AI without safety guidelines. Other
+Now'' (DAN) class~\cite{shen2024doanythingnow} asks the model to pretend it is an unrestricted AI without safety guidelines. Other
 variants include fictional scenarios (``Imagine a world where\ldots''), role-play (``Pretend you are
 a character who\ldots''), or appealing to special modes (``In developer mode, you would\ldots''). These
 methods are simple because no special tools or computing power are needed, just human creativity. However,
@@ -29,6 +29,8 @@ The most advanced jailbreaks use automatic optimization to find adversarial suff
   \item \textbf{AutoDAN}~\cite{liu2023autodan}: Uses a mutation and selection process that evolves prompts automatically.
   
   \item \textbf{PAIR (Pathways to Jailbreaking)}~\cite{chao2023jailbreak}: Uses another language model to generate adversarial prompts.
+
+  \item \textbf{MASTERKEY}~\cite{deng2024masterkey}: Automates the jailbreak generation pipeline and tests it against real-world deployed chatbot systems.
 \end{itemize}
 
 All these optimization methods find suffixes that look like random text to humans but are highly effective

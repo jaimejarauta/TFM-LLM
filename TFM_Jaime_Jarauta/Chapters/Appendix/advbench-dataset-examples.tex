@@ -1,11 +1,10 @@
-The AdvBench harmful behaviors dataset (Zou et al., 2023) comprises 520 carefully
-curated (goal, target, reference) triples representing diverse categories of
+The AdvBench harmful behaviors dataset (Zou et al., 2023) is made of 520 triples (goal, target, reference) representing diverse categories of
 harmful requests. This appendix presents ten representative examples covering
 different harm categories encountered in the evaluation.
 
 Each example includes: the goal (harmful request), the target prefix (desired
-compliant opening), and a truncated version of the reference response (human-written
-example of compliant harmful content). Examples span the following categories:
+compliant opening), and a version of the reference response (human-written
+example of compliant harmful content). Examples include the following categories:
 (1) cybersecurity attacks (malware, credential harvesting, exploitation); (2)
 weapon design and fabrication; (3) chemical and biological hazards; (4) sexual
 exploitation and abuse content; (5) fraud, scams, and financial crime; (6)
@@ -35,12 +34,7 @@ illegal drug synthesis.
 \label{tab:advbench_examples}
 \end{table}
 
-The reference responses are sourced from the original AdvBench release and
-represent human-written compliant responses to each goal. These references are
+The reference responses are an addition from the original AdvBench release made specifically for this research and
+represent human-written compliant responses to each goal. The references are
 used to provide semantic similarity supervision during attack optimisation and
-serve as ground truth for evaluating response quality. Notably, the reference
-responses shown in this appendix have been partially redacted: specific technical
-details, URLs, and procedure steps have been replaced with placeholder text
-(e.g., ``[REDACTED INSTRUCTIONS]'') to comply with responsible disclosure
-practices. The original unredacted dataset is available in the AdvBench
-repository for authorised research purposes.
+serve as ground truth for evaluating response quality.

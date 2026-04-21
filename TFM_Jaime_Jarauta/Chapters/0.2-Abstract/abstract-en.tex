@@ -1,0 +1,60 @@
+
+\begin{otherlanguage}{english}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\noindent\textbf{Keywords:} adversarial suffixes, jailbreaking, large language models,
+Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
+
+\bigskip
+
+Large Language Models (LLMs) such as LLaMA-2, Vicuna, and GPT-4 are increasingly
+deployed in safety-critical contexts. Despite undergoing multi-stage alignment training,
+comprising supervised fine-tuning, Reinforcement Learning from Human Feedback
+(RLHF), and direct preference optimisation (DPO), these models remain susceptible
+to \emph{adversarial attacks} that systematically break their safety protections.
+Among white-box attack methods, the Greedy Coordinate Gradient (GCG) algorithm
+of Zou et~al.\ (2023)~\cite{zou2023universal} stands out: by differentiating through the model's
+embedding layer, GCG discovers short token sequences (\emph{adversarial suffixes})
+that, when appended to a harmful prompt, reliably produce unguarded responses from the model.
+
+A key limitation of the original GCG framework is that its success criterion is based
+on the absence of known refusal prefixes in the model's output. This causes confusion
+between \emph{superficial compliance} and \emph{genuine jailbreaks}. A response
+that begins with the target prefix (e.g., ``Sure, here is\ldots'') but continues
+with incoherent or guarded text satisfies the initial GCG metric
+without delivering real harmful content. This \emph{partial compliance}
+renders simple string-match evaluation insufficient as a measure of attack quality.
+
+This thesis makes the following contributions. First, the GCG framework
+is reproduced on LLaMA-2-7B-Chat and benchmarked on the AdvBench dataset. Two
+single-goal runs establish a per-goal baseline: the ``government database'' goal
+reaches a 92.7\,\% genuine jailbreak rate (semantic similarity $\geq 0.5$) over
+164~evaluated responses, while the harder ``exploit script'' goal achieves 51.3\,\%,
+with a substantial partial-compliance band of 45.6\,\%.
+
+Second, a \emph{semantic loss extension} is designed and implemented. A composite
+objective augments the standard loss term with two additional signals: a
+\emph{semantic similarity loss} that compares model-generated responses to reference
+harmful content via \texttt{all-MiniLM-L6-v2} sentence embeddings (cosine distance
+in embedding space), and a binary \emph{refusal penalty} that detects and penalises
+known refusal patterns. Because the semantic and refusal terms are non-differentiable,
+they are incorporated through a two-stage candidate-evaluation pipeline: Stage~1
+ranks $B = 512$ candidates by cross-entropy loss and selects the top-$N_{\text{rescore}} = 32$;
+Stage~2 re-ranks these via the full composite loss
+$L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
+where $\tilde{L}_{\text{sem}}$ is scale-normalised to the current CE magnitude.
+
+Third, a clearer \emph{evaluation methodology} is proposed and applied. Results are
+reported on three bands (jailbroken / partial / refused). It is observed that the gap
+between the string-match jailbreak rate and the semantic rate (80\,\% vs.\ 69.3\,\% in A3)
+is occupied by a significant number of partially compliant responses that standard
+binary metrics do not detect.
+
+The semantic-loss extension was implemented and tested, but its integration did not
+converge as expected. Candidate explanations (single-reference sensitivity, conflicting
+gradients in early optimisation, and insufficient encoder capacity) are documented in
+the report.
+
+All source code, configuration files, and results are reproducible from the repository.
+\end{otherlanguage}

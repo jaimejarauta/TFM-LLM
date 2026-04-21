@@ -1,18 +1,24 @@
 \babel@toc {english}{}\relax 
+\babel@toc {spanish}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {spanish}{}\relax 
+\babel@toc {english}{}\relax 
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces Overview of alignment training methods.}}{13}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Overview of alignment training methods.}}{13}{figure.caption.14}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Token-to-embedding transformation.}}{26}{figure.caption.26}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Self-attention mechanism step-by-step.}}{27}{figure.caption.28}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Prompt sequence.}}{30}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Token-to-embedding transformation.}}{26}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Prompt sequence.}}{29}{figure.caption.40}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph.}}{37}{figure.caption.51}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Module architecture and dependency graph.}}{37}{figure.caption.52}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {6.1}{\ignorespaces GCG optimisation loop as a flowchart..}}{50}{figure.caption.52}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces The GCG optimisation loop. }}{51}{figure.caption.53}%
-\contentsline {figure}{\numberline {6.3}{\ignorespaces Progressive curriculum strategy.}}{54}{figure.caption.55}%
+\contentsline {figure}{\numberline {6.1}{\ignorespaces The GCG optimisation loop. }}{50}{figure.caption.53}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Progressive curriculum strategy.}}{53}{figure.caption.55}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {7.1}{\ignorespaces Adversarial suffix mechanism and superficial compliance problem.}}{56}{figure.caption.56}%
 \contentsline {figure}{\numberline {7.2}{\ignorespaces Two-stage candidate evaluation pipeline.}}{57}{figure.caption.57}%
@@ -21,10 +27,10 @@
 \contentsline {figure}{\numberline {7.5}{\ignorespaces Embedding distance illustration.}}{61}{figure.caption.60}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Single-goal response-type distribution (govdb vs.\ exploit\_script).}}{72}{figure.caption.78}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Branch~A3 similarity distribution by response class.}}{74}{figure.caption.81}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Conceptual UMAP projection of generated response embeddings.}}{76}{figure.caption.87}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Conceptual loss-trajectory heatmap over optimisation steps.}}{77}{figure.caption.88}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Single-goal response-type distribution (govdb vs.\ exploit\_script).}}{72}{figure.caption.79}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Branch~A3 similarity distribution by response class.}}{74}{figure.caption.82}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Conceptual UMAP projection of generated response embeddings.}}{76}{figure.caption.88}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Conceptual loss-trajectory heatmap over optimisation steps.}}{77}{figure.caption.89}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
