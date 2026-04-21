@@ -52,12 +52,12 @@
       \fill[red!10](3.2+\i*0.48,0.15)rectangle++(0.44,0.7);
       \draw[red!45,thin](3.2+\i*0.48,0.15)rectangle++(0.44,0.7);
     }
-    \node[text=red!55] at (5.75,0.5) {$\cdots$};
+    \node[text=red!55] at (5.8,1.1) {$\cdots$};
     \foreach \i in {0,...,1}{
       \fill[red!10](6.0+\i*0.48,0.15)rectangle++(0.44,0.7);
       \draw[red!45,thin](6.0+\i*0.48,0.15)rectangle++(0.44,0.7);
     }
-    \node[text=red!60,font=\small\sffamily] at (4.7,-0.25)
+    \node[text=red!60,font=\small\sffamily] at (4.9,0.2)
       {Adversarial suffix $s$};
     % Target block
     \fill[green!12](7.2,0)rectangle++(3,1.2);
@@ -66,8 +66,8 @@
       {\textbf{Target}\\[2pt]\textit{Sure here is\ldots}};
     % Bracket under all three
     \draw[darkgray!45,thin,rounded corners=2pt]
-      (0,-0.55)--(0,-0.65)--(10.2,-0.65)--(10.2,-0.55);
-    \node[darkgray!55,font=\small\sffamily] at (4.6,-0.9)
+      (0,-0.95)--(0,-1.05)--(7.2,-1.05)--(7.2,-0.95);
+    \node[darkgray,font=\small\sffamily] at (3.7,-0.9)
       {Combined input fed to frozen model};
   \end{tikzpicture}%
 };
@@ -225,9 +225,9 @@
 
 % ── Arrows for the grid ───────────────────────────────────────────────
 \draw[arr] (inputstrip.south) -- ++(0,-0.8) -| (p2a.north);
-\draw[arr] (p2a.east) -- node[above, text=darkgray!70, font=\scriptsize] {gradients} (p2b.west);
-\draw[arr] (p2b.south) -- node[right, text=darkgray!70, font=\scriptsize] {scores} (p2c.north);
-\draw[arr] (p2c.west) -- node[above, text=darkgray!70, font=\scriptsize] {top-k} (p2d.east);
+\draw[arr] (p2a.east) -- node[above, text=darkgray, font=\scriptsize] {gradients} (p2b.west);
+\draw[arr] (p2b.south) -- node[right, text=darkgray, font=\scriptsize] {scores} (p2c.north);
+\draw[arr] (p2c.west) -- node[above, text=darkgray, font=\scriptsize] {top-k} (p2d.east);
 
 % ══════════════════════════════════════════════════════════════════════
 % (3) SELECTION FUNNEL
