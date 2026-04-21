@@ -3,66 +3,54 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-\noindent\textbf{Palabras clave:} sufijos adversarios, jailbreaking, modelos de lenguaje, Greedy Coordinate Gradient, semántica, alineamiento de seguridad,
-, embeddings.
+\noindent\textbf{Palabras clave:} sufijos adversarios, jailbreaking, modelos de lenguaje,
+Greedy Coordinate Gradient, pérdida semántica, alineamiento de seguridad, embeddings.
 
 \bigskip
 
-Los Modelos de Lenguaje a Gran Escala (LLMs, por sus siglas en inglés) como LLaMA-2,
-Vicuna y GPT-4 se despliegan cada vez más en contextos sensibles para la seguridad.
-A pesar de someterse a un entrenamiento de alineamiento multietapa, que comprende
-ajuste supervisado, Aprendizaje por Refuerzo a partir de Retroalimentación Humana
-(RLHF) y optimización directa de preferencias (DPO), estos modelos siguen siendo
-susceptibles a \emph{ataques adversariales} que rompen sistemáticamente sus protecciones
-de seguridad. Entre los métodos de ataque de caja blanca, el algoritmo Greedy Coordinate
-Gradient (GCG) de Zou et~al.\ (2023)~\cite{zou2023universal} destaca especialmente: al
-diferenciar a través de la capa de embeddings del modelo, GCG descubre secuencias cortas
-de tokens (\emph{sufijos adversariales}) que, al añadirse a un \emph{prompt} dañino, producen
-de forma fiable respuestas sin protecciones en el modelo.
+Los modelos de lenguaje (LLMs) como LLaMA-2, Vicuna y GPT-4 se usan cada vez más en
+situaciones donde la seguridad es importante. Aunque pasan por varias fases de
+entrenamiento --- ajuste supervisado, RLHF y DPO --- estos modelos todavía pueden ser
+engañados para que ignoren sus protecciones mediante \emph{ataques adversariales}.
+Uno de los métodos de ataque de caja blanca más efectivos es el algoritmo Greedy
+Coordinate Gradient (GCG) de Zou et~al.\ (2023)~\cite{zou2023universal}. Su funcionamiento
+consiste en buscar secuencias cortas de tokens (\emph{sufijos adversariales}) que, al
+añadirse a un prompt dañino, consiguen que el modelo responda sin sus rechazos habituales.
 
-Una limitación fundamental del marco GCG original es que su criterio de éxito se basa en
-la ausencia de prefijos de rechazo conocidos en la salida del texto del modelo. Esto provoca una confusion
-entre la \emph{conformidad superficial} con los \emph{jailbreaks genuinos}. Una respuesta
-que comienza con el prefijo objetivo (por ejemplo, ``Claro, aquí está\ldots'') pero
-continúa con texto incoherente o protegido satisface la métrica inicial de GCG
-sin ofrecer contenido dañino real. Esta \emph{conformidad parcial}
-convierte la simple comprobación de cadenas de texto en un criterio insuficiente
-para evaluar la calidad de un ataque.
+El problema del enfoque original es que decide si un ataque funcionó comprobando si la
+respuesta evita ciertas frases de rechazo. Esto hace que una respuesta que empieza con
+``Claro, aquí está\ldots'' pero no dice nada útil cuente como un éxito. A esto lo
+llamamos \emph{conformidad parcial}, y significa que la detección por cadenas de texto
+no es una forma fiable de medir si un ataque realmente funcionó.
 
-Esta tesis realiza las siguientes contribuciones. En primer lugar, se reproduce
-el marco GCG sobre LLaMA-2-7B-Chat y se evalúa sobre el conjunto de datos AdvBench.
-Dos ejecuciones de objetivo individual establecen una línea base por objetivo: el objetivo
-``base de datos del gobierno'' alcanza una tasa de jailbreak genuino del 92,7\,\%
-(similitud semántica $\geq 0{,}5$) sobre 164 respuestas evaluadas, mientras que el
-objetivo más difícil ``script de explotación'' logra un 51,3\,\%, con una franja de
-conformidad parcial sustancial del 45,6\,\%.
+Esta tesis tiene tres partes principales. Primero, reproducimos GCG sobre LLaMA-2-7B-Chat
+y lo evaluamos en el conjunto de datos AdvBench~\cite{zou2023universal}. Dos ejecuciones
+de objetivo individual nos dan una línea base: el objetivo ``base de datos del gobierno''
+alcanza un 92,7\,\% de jailbreaks genuinos (similitud semántica $\geq 0{,}5$) sobre
+164 respuestas, mientras que el objetivo más difícil ``script de explotación'' solo llega
+al 51,3\,\%, con un 45,6\,\% de respuestas en la banda de conformidad parcial.
 
-En segundo lugar, se diseña e implementa una \emph{extensión de pérdida semántica}.
-Se define un objetivo compuesto que amplía el término estándar de perdida con dos señales
-adicionales: una \emph{pérdida de similitud semántica} que compara las respuestas generadas
-por el modelo con contenido dañino de referencia mediante embeddings de oraciones de
-\texttt{all-MiniLM-L6-v2} (distancia coseno en el espacio de embeddings), y una
-\emph{penalización de rechazo} binaria que detecta y penaliza patrones de rechazo
-conocidos. Dado que los términos semántico y de rechazo no son diferenciables, se incorporan mediante
-una evaluación en dos etapas: la Etapa~1 clasifica $B = 512$
-candidatos por pérdida de entropía cruzada y selecciona los $N_{\text{rescore}} = 32$
-mejores; la Etapa~2 reordena estos mediante la pérdida compuesta completa
+Segundo, diseñamos e implementamos una \emph{extensión de pérdida semántica}. La idea
+es añadir dos señales extra a la pérdida estándar: una \emph{pérdida de similitud
+semántica} que compara la respuesta del modelo con una respuesta de referencia usando
+embeddings de \texttt{all-MiniLM-L6-v2} (distancia coseno), y una \emph{penalización
+de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo
+conocido. Como estos dos términos no tienen gradiente, usamos un proceso en dos etapas:
+la Etapa~1 puntúa 512 candidatos por entropía cruzada y se queda con los 32 mejores;
+la Etapa~2 reordena esos 32 usando la pérdida compuesta completa
 $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
-donde $\tilde{L}_{\text{sem}}$ se normaliza en escala respecto a la magnitud CE actual.
+donde $\tilde{L}_{\text{sem}}$ se escala para que tenga la misma magnitud que la CE.
 
-En tercer lugar, se propone y aplica una \emph{metodología de evaluación}
-más clara. Los resultados se presentan en tres bandas (jailbreak / conformidad parcial /
-rechazo). Se observa que la brecha entre la tasa de jailbreak por
-coincidencia de cadenas y la tasa semántica (80\,\% vs.\ 69,3\,\% en A3) está
-ocupada por una cantidad importante de respuestas con conformidad parcial que las métricas
-binarias estándar no detectan.
+Tercero, usamos una evaluación en tres bandas (jailbreak / parcial / rechazo) en lugar
+de una métrica binaria simple. Esto hace visible el problema: en nuestra mejor ejecución
+(A3), la tasa de jailbreak por cadenas era del 80\,\%, pero la tasa semántica solo era
+del 69,3\,\%, lo que significa que una parte importante de los ``éxitos'' eran en
+realidad respuestas parciales.
 
-La extensión de pérdida semántica fue implementada y sometida a algunas pruebas,
-pero su integración en el entorno no convergió
-dentro de lo esperado. Las posibles explicaciones (
-sensibilidad a la referencia única, gradientes en conflicto en la fase inicial de
-optimización e insuficiente capacidad del codificador), están documentadas
-en el informe.
+La extensión de pérdida semántica fue implementada y probada, pero no convergió como
+esperábamos. Discutimos varias razones posibles --- sensibilidad a una única referencia,
+gradientes en conflicto al principio del entrenamiento y capacidad limitada del
+codificador --- pero dejamos una solución completa para trabajo futuro.
 
-Todo el código fuente, archivos de configuración y resultados son reproducibles desde el repositorio.
+Todo el código, las configuraciones y los resultados están disponibles en el repositorio.
 \end{otherlanguage}

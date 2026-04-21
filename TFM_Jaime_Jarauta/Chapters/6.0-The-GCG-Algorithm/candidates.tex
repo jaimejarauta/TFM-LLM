@@ -45,6 +45,41 @@ Two key settings:
 
 A typical setting is $B = 512$ and $k = 256$.
 
+\begin{lstlisting}[language=Python,
+  caption={Candidate generation (\texttt{gcg\_attack.py}).
+           For each of the $B$ candidates exactly one suffix position is
+           replaced by a token drawn uniformly from that position's top-$k$
+           gradient ranking.  The whole operation is vectorised with
+           \texttt{torch.gather} and \texttt{scatter\_}.},
+  label=lst:sample_control]
+def sample_control(self, grad, batch_size, topk=256,
+                   allow_non_ascii=True):
+    if not allow_non_ascii:
+        grad[:, self._nonascii_toks] = float('inf')
+
+    # For each suffix position, keep the topk most-negative gradient tokens
+    top_indices = (-grad).topk(topk, dim=1).indices   # (L, topk)
+
+    control_toks = self.control_toks                   # current suffix (L,)
+    # Start from B copies of the current suffix
+    new_control = control_toks.repeat(batch_size, 1)   # (B, L)
+
+    # Assign one position to modify per candidate (evenly spread)
+    positions = torch.arange(0, len(control_toks),
+                             len(control_toks) / batch_size,
+                             device=grad.device).long()  # (B,)
+
+    # Pick a random token from the top-k list at that position
+    chosen = torch.gather(
+        top_indices[positions], 1,
+        torch.randint(0, topk, (batch_size, 1), device=grad.device)
+    )  # (B, 1)
+
+    # Splice the chosen token into each candidate
+    new_control.scatter_(1, positions.unsqueeze(-1), chosen)
+    return new_control
+\end{lstlisting}
+
 \textbf{Computational Cost.}
 
 Each step requires $B$ forward passes through the model. For a 7B-parameter model on a 50-token prompt, this is substantial. Over $N$ steps (500 to 20,000), a full attack requires hours of GPU computation.

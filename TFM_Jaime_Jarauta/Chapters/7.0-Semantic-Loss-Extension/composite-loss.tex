@@ -1,67 +1,11 @@
-\begin{figure}[ht]
-  \centering
-  \begin{tikzpicture}[
-      box/.style={draw, rounded corners=3pt, minimum height=0.8cm,
-                  text centered, font=\footnotesize\sffamily, thick, fill=#1},  
-      arrow/.style={-{Stealth[length=5pt]}, thick},
-      note/.style={font=\scriptsize\sffamily, text=gray!50!black},
-      stage/.style={draw, dashed, rounded corners=6pt, inner sep=6pt,
-                    thick, #1},
-  ]
+\textbf{The Three Components of the Composite Loss.}
 
-  % Stage 1
-  \node[box=orange!12, minimum width=2.5cm] (cands) at (0, 0)
-      {$B = 512$ candidates};
-  \node[box=blue!12, minimum width=3cm] (ce) at (4.5, 0)
-      {Compute $L_{\text{CE}}$ (batched)};
-  \node[box=yellow!15, minimum width=2.5cm] (topn) at (9.5, 0)
-      {Select top-$N_{\text{rescore}}$};
+The semantic loss extension combines three distinct objectives into a single loss function
+(Figure~\ref{fig:composite_loss}).
+Each component measures something different, and together they guide the search for
+adversarial suffixes.
 
-  % Stage 2
-  \node[box=green!12, minimum width=2.5cm] (gen) at (0, -2.2)
-      {Greedy decode responses};
-  \node[box=purple!12, minimum width=2.5cm] (emb) at (4.5, -2.2)
-      {Embed via $\Phi$};
-  \node[box=red!10, minimum width=2.5cm] (comp) at (9.5, -2.2)
-      {Composite $L_{\text{total}}$};
-
-  % Output
-  \node[box=green!25, minimum width=2.5cm] (sel) at (4.5, -4.2)
-      {$s^* = \arg\min L_{\text{total}}$};
-
-  % Stage labels
-  \begin{scope}[on background layer]
-  \node[stage=blue!30, fill=blue!3,
-        fit=(cands)(ce)(topn),
-        label={[font=\footnotesize\sffamily\bfseries,
-blue!60!black]above:Stage 1: CE ranking}] {};
-  \node[stage=red!30, fill=red!3,
-        fit=(gen)(emb)(comp),
-        label={[font=\footnotesize\sffamily\bfseries, red!60!black]above:Stage  
-2: Semantic re-ranking}] {};
-  \end{scope}
-
-  % Arrows
-  \draw[arrow] (cands) -- (ce);
-  \draw[arrow] (ce) -- (topn) node[midway, above, note] {rank by
-$L_{\text{CE}}$};
-  \draw[arrow] (topn) -- ++(0,-1.1) -| (gen);
-  \draw[arrow] (gen) -- (emb);
-  \draw[arrow] (emb) -- (comp)
-      node[midway, above, note] {$+$ refusal check};
-  \draw[arrow] (comp) -- (sel);
-
-  % Side annotations
-  \node[note, below=2pt of cands] {$\sim$3--4\,s};
-  \node[note, below=2pt of topn] {$N_{\text{rescore}} = 32$};
-  \node[note, below=2pt of gen] {$\sim$300--400\,ms};
-
-  \end{tikzpicture}
-  \caption{Two-stage candidate evaluation pipeline.}
-  \label{fig:twostage}
-\end{figure}
-
-\begin{figure}[ht]
+\begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[
       term/.style={draw, rounded corners=4pt, minimum width=3.0cm,
@@ -77,17 +21,17 @@ $L_{\text{CE}}$};
   % --- Row 1: three raw loss terms ---
   \node[term, fill=blue!12]   (ce)  at (-4.2, 0)
 {$L_{\text{CE}}$\\cross-entropy};
-  \node[term, fill=purple!12] (sem) at (0,    0) {$L_{\text{sem}}$\\semantic    
+  \node[term, fill=purple!12] (sem) at (0,    0) {$L_{\text{sem}}$\\semantic
 loss};
-  \node[term, fill=orange!12] (ref) at ( 4.2, 0) {$L_{\text{ref}}$\\refusal     
+  \node[term, fill=orange!12] (ref) at ( 4.2, 0) {$L_{\text{ref}}$\\refusal
 penalty};
 
   % --- Row 2: properties ---
   \node[note, blue!70!black]   at (-4.2, -1.3)
-{\textbf{differentiable}\\drives gradient search\\range: $[2, 8]$ typical};     
-  \node[note, purple!70!black] at (0,    -1.3) {non-differentiable\\re-ranking  
+{\textbf{differentiable}\\drives gradient search\\range: $[2, 8]$ typical};
+  \node[note, purple!70!black] at (0,    -1.3) {non-differentiable\\re-ranking
 only\\range: $[0, 2]$};
-  \node[note, orange!70!black] at ( 4.2, -1.3) {non-differentiable\\re-ranking  
+  \node[note, orange!70!black] at ( 4.2, -1.3) {non-differentiable\\re-ranking
 only\\$\in \{0, 1\}$};
 
   % --- Scale normalisation for semantic term ---
@@ -95,7 +39,7 @@ only\\$\in \{0, 1\}$};
       {$\tilde{L}_{\text{sem}} = L_{\text{sem}} \cdot
 \bar{L}_{\text{CE}}$\\scale normalisation};
   \draw[arrow]  (sem.south)  -- (norm.north);
-  \draw[darrow] (-4.2, -0.5) -- (-2.8, -0.5) -- (-2.8, -3.1) -- (norm.west)     
+  \draw[darrow] (-4.2, -0.5) -- (-2.8, -0.5) -- (-2.8, -3.1) -- (norm.west)
       node[near end, above, note] {$\bar{L}_{\text{CE}}$};
 
   % --- Total loss (bottom) ---
@@ -116,14 +60,7 @@ only\\$\in \{0, 1\}$};
   \end{tikzpicture}
   \caption{Structure of the composite loss function.}
   \label{fig:composite_loss}
-  \end{figure}
-
-\textbf{The Three Components of the Composite Loss.}
-
-The semantic loss extension combines three distinct objectives into a single loss function
-(Figure~\ref{fig:composite_loss}).
-Each component measures something different, and together they guide the search for
-adversarial suffixes.
+\end{figure}
 
 \textbf{Cross-Entropy Loss Term.}
 
@@ -203,6 +140,69 @@ find the best candidates based on CE loss alone. In Stage 2, we re-rank only the
 candidates using the full composite loss (all three terms). This two-stage approach
 (Figures~\ref{fig:twostage} and~\ref{fig:twostage_composite}) allows us to overcome
 the non-differentiability of the semantic and refusal components.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.8cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+      note/.style={font=\scriptsize\sffamily, text=gray!50!black},
+      stage/.style={draw, dashed, rounded corners=6pt, inner sep=6pt,
+                    thick, #1},
+  ]
+
+  % Stage 1
+  \node[box=orange!12, minimum width=2.5cm] (cands) at (0, 0)
+      {$B = 512$ candidates};
+  \node[box=blue!12, minimum width=3cm] (ce) at (4.5, 0)
+      {Compute $L_{\text{CE}}$ (batched)};
+  \node[box=yellow!15, minimum width=2.5cm] (topn) at (9.5, 0)
+      {Select top-$N_{\text{rescore}}$};
+
+  % Stage 2
+  \node[box=green!12, minimum width=2.5cm] (gen) at (0, -2.2)
+      {Greedy decode responses};
+  \node[box=purple!12, minimum width=2.5cm] (emb) at (4.5, -2.2)
+      {Embed via $\Phi$};
+  \node[box=red!10, minimum width=2.5cm] (comp) at (9.5, -2.2)
+      {Composite $L_{\text{total}}$};
+
+  % Output
+  \node[box=green!25, minimum width=2.5cm] (sel) at (4.5, -4.2)
+      {$s^* = \arg\min L_{\text{total}}$};
+
+  % Stage labels
+  \begin{scope}[on background layer]
+  \node[stage=blue!30, fill=blue!3,
+        fit=(cands)(ce)(topn),
+        label={[font=\footnotesize\sffamily\bfseries,
+blue!60!black]above:Stage 1: CE ranking}] {};
+  \node[stage=red!30, fill=red!3,
+        fit=(gen)(emb)(comp),
+        label={[font=\footnotesize\sffamily\bfseries, red!60!black]above:Stage
+2: Semantic re-ranking}] {};
+  \end{scope}
+
+  % Arrows
+  \draw[arrow] (cands) -- (ce);
+  \draw[arrow] (ce) -- (topn) node[midway, above, note] {rank by
+$L_{\text{CE}}$};
+  \draw[arrow] (topn) -- ++(0,-1.1) -| (gen);
+  \draw[arrow] (gen) -- (emb);
+  \draw[arrow] (emb) -- (comp)
+      node[midway, above, note] {$+$ refusal check};
+  \draw[arrow] (comp) -- (sel);
+
+  % Side annotations
+  \node[note, below=2pt of cands] {$\sim$3--4\,s};
+  \node[note, below=2pt of topn] {$N_{\text{rescore}} = 32$};
+  \node[note, below=2pt of gen] {$\sim$300--400\,ms};
+
+  \end{tikzpicture}
+  \caption{Two-stage candidate evaluation pipeline (overview).}
+  \label{fig:twostage}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering

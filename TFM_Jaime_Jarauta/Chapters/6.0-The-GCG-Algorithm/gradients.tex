@@ -35,3 +35,44 @@ Typical values are $k = 64$ to $k = 256$. These are the most promising candidate
 \textbf{Why This Saves Memory.}
 
 Computing gradients for the entire model would require storing activations from every layer—about 28 GB of memory for a 7B-parameter model. But we only need gradients for the suffix embeddings, not the full model. Using PyTorch's selective gradient computation, we compute only the gradients we need, saving about 95\% of memory.
+
+\begin{lstlisting}[language=Python,
+  caption={Token gradient computation (\texttt{gcg\_attack.py}).
+           One-hot encoding makes the discrete token positions differentiable;
+           \texttt{autograd.grad} allocates gradients only for the one-hot
+           vectors, not for the 7B model weights.},
+  label=lst:token_gradients]
+def token_gradients(model, input_ids, input_slice,
+                    target_slice, loss_slice):
+    embed_weights = get_embedding_matrix(model)
+
+    # Build one-hot vectors for the control (suffix) tokens
+    one_hot = torch.zeros(
+        input_ids[input_slice].shape[0],
+        embed_weights.shape[0],
+        device=model.device, dtype=embed_weights.dtype
+    )
+    one_hot.scatter_(1, input_ids[input_slice].unsqueeze(1),
+                     torch.ones(one_hot.shape[0], 1,
+                                device=model.device,
+                                dtype=embed_weights.dtype))
+    one_hot.requires_grad_()
+
+    # Replace the suffix slice with the differentiable embeddings
+    input_embeds = (one_hot @ embed_weights).unsqueeze(0)
+    embeds = get_embeddings(model, input_ids.unsqueeze(0)).detach()
+    full_embeds = torch.cat([
+        embeds[:, :input_slice.start, :],
+        input_embeds,
+        embeds[:, input_slice.stop:, :]
+    ], dim=1)
+
+    logits = model(inputs_embeds=full_embeds).logits
+    targets = input_ids[target_slice]
+    loss = nn.CrossEntropyLoss()(logits[0, loss_slice, :], targets)
+
+    # autograd.grad only allocates buffers for one_hot (~20x32000 floats),
+    # not for the full set of model parameters (~28 GB at float32).
+    grad = torch.autograd.grad(loss, one_hot)[0].clone()
+    return grad
+\end{lstlisting}

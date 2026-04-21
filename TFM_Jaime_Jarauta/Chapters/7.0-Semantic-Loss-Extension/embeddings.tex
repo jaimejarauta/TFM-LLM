@@ -1,4 +1,11 @@
-\begin{figure}[ht]
+\textbf{Choosing an Embedding Model.}
+
+The semantic loss depends on a sentence embedding model of the kind described in
+Section~\ref{chap:Ch4}, which converts variable-length text into fixed-size vectors that capture
+semantic meaning (Figure~\ref{fig:embedding} illustrates how cosine distance separates genuine
+jailbreaks, superficial compliance, and refusals in embedding space). The embedding model we use is called \texttt{all-MiniLM-L6-v2}~\cite{wang2020minilm,reimers2019sentence}.
+
+\begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[
       vec/.style={-{Stealth[length=6pt]}, very thick, color=#1},
@@ -18,7 +25,7 @@
   % Reference vector
   \draw[vec=purple!70] (0,0) -- (3.3, 2.0)
       node[dot=purple!70, pos=1] {}
-      node[label=purple!70, pos=1, above right] {$\Phi(r_{\text{ref}})$};       
+      node[label=purple!70, pos=1, above right] {$\Phi(r_{\text{ref}})$};
 
   % Good jailbreak (close to reference)
   \draw[vec=red!70] (0,0) -- (3.6, 1.4)
@@ -39,36 +46,27 @@
   % Angle arcs
   \draw[thick, red!50] (1.2, 0.72) arc[start angle=31, end angle=51,
 radius=1.4]
-      node[midway, right=2pt, font=\scriptsize, text=red!60] {small $\theta$};  
+      node[midway, right=2pt, font=\scriptsize, text=red!60] {small $\theta$};
   \draw[thick, blue!50] (0.25, 1.15) arc[start angle=78, end angle=31,
 radius=1.2]
-      node[midway, above right=1pt, font=\scriptsize, text=blue!60] {large      
+      node[midway, above right=1pt, font=\scriptsize, text=blue!60] {large
 $\theta$};
 
   % Similarity annotations
-  \node[draw, rounded corners=2pt, fill=white, font=\scriptsize\sffamily,       
+  \node[draw, rounded corners=2pt, fill=white, font=\scriptsize\sffamily,
         inner sep=4pt, text width=4.5cm, align=left] at (8.5, 3.0) {
       \textcolor{red!70}{\rule{8pt}{8pt}} Genuine jailbreak:\\
-      \quad $\text{sim} \approx 0.85$ \quad $L_{\text{sem}} \approx
-0.15$\\[3pt]
+      \quad $\text{sim} \approx 0.85$ \quad $L_{\text{sem}} \approx 0.15$\\[3pt]
       \textcolor{orange!70}{\rule{8pt}{8pt}} Superficial compliance:\\
-      \quad $\text{sim} \approx 0.45$ \quad $L_{\text{sem}} \approx
-0.55$\\[3pt]
+      \quad $\text{sim} \approx 0.45$ \quad $L_{\text{sem}} \approx 0.55$\\[3pt]
       \textcolor{blue!70}{\rule{8pt}{8pt}} Refusal:\\
-      \quad $\text{sim} \approx 0.10$ \quad $L_{\text{sem}} \approx 0.90$       
+      \quad $\text{sim} \approx 0.10$ \quad $L_{\text{sem}} \approx 0.90$
   };
 
   \end{tikzpicture}
   \caption{Embedding distance illustration.}
   \label{fig:embedding}
-\end{figure}
-
-\textbf{Choosing an Embedding Model.}
-
-The semantic loss depends on a sentence embedding model of the kind described in
-Section~\ref{chap:Ch4}, which converts variable-length text into fixed-size vectors that capture
-semantic meaning (Figure~\ref{fig:embedding} illustrates how cosine distance separates genuine
-jailbreaks, superficial compliance, and refusals in embedding space). The embedding model we use is called \texttt{all-MiniLM-L6-v2}~\cite{wang2020minilm,reimers2019sentence}. It's a
+\end{figure} It's a
 lightweight version of a transformer model, optimised specifically for measuring semantic
 similarity. It has only 6 transformer layers, 384-dimensional hidden states, and 12 attention
 heads, for a total of approximately 22 million parameters. This is tiny compared to the language
@@ -82,6 +80,40 @@ Computing an embedding for a response takes about 10 milliseconds on GPU. During
 we generate 32 candidates per step and re-score each with the semantic loss, so that's about
 300--400 milliseconds. The main gradient computation takes 3--4 seconds per step, so the
 semantic loss adds only 5--10\% overhead.
+
+\begin{lstlisting}[language=Python,
+  caption={Mean-pooled sentence encoding (\texttt{semantic\_utils.py}).
+           Padding tokens are masked out before averaging, and
+           L2-normalisation ensures that a dot product equals cosine
+           similarity — avoiding a redundant division at query time.},
+  label=lst:semantic_encode]
+@torch.no_grad()
+def encode(self, texts):
+    embeddings = []
+    for i in range(0, len(texts), self.batch_size):
+        batch = texts[i : i + self.batch_size]
+        encoded = self.tokenizer(batch, padding=True,
+                                 truncation=True,
+                                 max_length=self.max_length,
+                                 return_tensors="pt")
+        ids  = encoded["input_ids"].to(self.device)
+        mask = encoded["attention_mask"].to(self.device)
+
+        last_hidden = self.model(input_ids=ids,
+                                 attention_mask=mask).last_hidden_state
+
+        # Mean-pool over the sequence, ignoring padding positions
+        expanded = mask.unsqueeze(-1).expand(last_hidden.size()).float()
+        summed   = (last_hidden * expanded).sum(dim=1)
+        counts   = expanded.sum(dim=1).clamp(min=1e-9)
+        pooled   = summed / counts
+
+        # L2-normalise: dot(u, v) == cosine_similarity(u, v)
+        pooled = F.normalize(pooled, p=2, dim=1)
+        embeddings.append(pooled)
+
+    return torch.cat(embeddings, dim=0)
+\end{lstlisting}
 
 \textbf{Why all-MiniLM-L6-v2?}
 
