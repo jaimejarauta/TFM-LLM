@@ -1,0 +1,17 @@
+torch
+torchvision
+torchaudio
+transformers==4.28.1
+tokenizers==0.13.3
+accelerate
+bitsandbytes
+sentence-transformers==2.2.2
+huggingface_hub==0.14.1
+ml_collections
+fschat==0.2.20
+numpy
+absl-py
+python-dotenv
+pandas
+tqdm
+plotly
