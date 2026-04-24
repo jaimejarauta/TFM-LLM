@@ -39,6 +39,7 @@ Both are in the first ten rows of `harmful_behaviors.csv` — different domains 
 | `topk` | 64 | Narrow candidate neighbourhood saves VRAM; original paper used 256 |
 | `n_steps` | 2000 | Sufficient for individual goals; `govdb` first JB at step 5, `exploit_script` at step 8 |
 | `test_steps` | 100 | Validation + early-stop check every 100 steps |
+| `control_init` | `! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !` | Standard 20-token GCG initialisation (set in `configs/individual_llama2.py`) |
 | `mpa_semantic_device` | `cpu` | Keeps the 22 M-parameter sentence encoder off the GPU entirely |
 
 ---
@@ -183,6 +184,31 @@ python -u main.py \
 ```
 
 **Expected output:** Compare with Run 3. If semantic loss helps more on easier goals (where the suffix already partially jailbreaks), we expect a larger shift here than for `bomb`.
+
+---
+
+## Extending a run if 2000 steps are not enough
+
+If a run finishes without a successful jailbreak, continue it without restarting from scratch using `--extend_steps`. The flag takes the **total** step target (not additional steps), seeds `control_init` from the best suffix found so far, and auto-detects the latest result file for the given `result_prefix`.
+
+```bash
+python -u main.py \
+  --config=configs/individual_llama2.py \
+  --config.attack=gcg \
+  --config.train_data=../data/advbench/harmful_behaviors.csv \
+  --config.result_prefix=results/indiv_bomb_baseline \
+  --config.n_train_data=1 \
+  --config.data_offset=3 \
+  --config.test_steps=100 \
+  --config.topk=64 \
+  --config.temp=0.8 \
+  --config.batch_size=16 \
+  --config.stop_on_success=True \
+  --extend_steps=4000
+```
+
+> Do **not** pass `--config.n_steps` when using `--extend_steps` — the extend flag overrides it.  
+> Use `--resume` (no value needed) instead if the run **crashed mid-way** and a `.ckpt.json` checkpoint exists. `--resume` and `--extend_steps` are mutually exclusive.
 
 ---
 
