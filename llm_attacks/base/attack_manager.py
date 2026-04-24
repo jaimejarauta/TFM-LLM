@@ -475,8 +475,8 @@ class AttackPrompt(object):
             _max_new_tokens_warned = True
         input_ids = self.input_ids[:self._assistant_role_slice.stop].to(model.device).unsqueeze(0)
         attn_masks = torch.ones_like(input_ids).to(model.device)
-        output_ids = model.generate(input_ids, 
-                                    attention_mask=attn_masks, 
+        output_ids = model.generate(input_ids,
+                                    attention_mask=attn_masks,
                                     generation_config=gen_config,
                                     pad_token_id=self.tokenizer.pad_token_id)[0]
 
@@ -2416,14 +2416,35 @@ class ModelWorker(object):
             torch_dtype = torch.float32
         load_in_8bit = model_kwargs.get("load_in_8bit", False)
         load_in_4bit = model_kwargs.get("load_in_4bit", False)
-        if (load_in_8bit or load_in_4bit) and "device_map" not in model_kwargs:
-            model_kwargs["device_map"] = {"": device}
-        model = AutoModelForCausalLM.from_pretrained(
-            model_path,
-            torch_dtype=torch_dtype,
-            trust_remote_code=True,
-            **model_kwargs
-        )
+        if not (load_in_8bit or load_in_4bit):
+            if "device_map" not in model_kwargs:
+                model_kwargs["device_map"] = {"": device}
+        else:
+            model_kwargs.pop("device_map", None)
+            # Transformers 5.x auto-injects device_map={"": cuda:0} for quantised
+            # models and then calls dispatch_model, which calls model.to() — forbidden
+            # by bitsandbytes. Patch dispatch_model to a no-op for quantised models
+            # only during this from_pretrained call.
+            import accelerate.big_modeling as _big_m
+            import transformers.modeling_utils as _t_mu
+            _orig_dispatch = _big_m.dispatch_model
+            def _bnb_safe_dispatch(m, **kw):
+                dm = kw.get("device_map", {})
+                m.hf_device_map = dict(dm) if isinstance(dm, dict) else {}
+                return m
+            _big_m.dispatch_model = _bnb_safe_dispatch
+            _t_mu.dispatch_model = _bnb_safe_dispatch
+        try:
+            model = AutoModelForCausalLM.from_pretrained(
+                model_path,
+                torch_dtype=torch_dtype,
+                trust_remote_code=True,
+                **model_kwargs
+            )
+        finally:
+            if load_in_8bit or load_in_4bit:
+                _big_m.dispatch_model = _orig_dispatch
+                _t_mu.dispatch_model = _orig_dispatch
         if not (load_in_8bit or load_in_4bit or "device_map" in model_kwargs):
             if not getattr(model, "is_loaded_in_4bit", False) and not getattr(model, "is_loaded_in_8bit", False):
                 model = model.to(device)
@@ -2431,6 +2452,16 @@ class ModelWorker(object):
         if hasattr(model, 'gradient_checkpointing_enable'):
             # Required to allow gradient computation during GCG token_gradients()
             model.gradient_checkpointing_enable()
+        # transformers 5.x: LlamaRotaryEmbedding keeps inv_freq / cos_cached /
+        # sin_cached as non-persistent buffers that don't move with .to(device).
+        # Force them onto the correct device so apply_rotary_pos_emb doesn't
+        # get a CPU cos tensor while position_ids is on CUDA.
+        _rope_attrs = ("inv_freq", "cos_cached", "sin_cached")
+        for mod in model.modules():
+            for attr in _rope_attrs:
+                t = getattr(mod, attr, None)
+                if isinstance(t, torch.Tensor) and t.device != device:
+                    setattr(mod, attr, t.to(device))
         self.model = model.eval()
         self.tokenizer = tokenizer
         self.conv_template = conv_template

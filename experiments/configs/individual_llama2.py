@@ -21,7 +21,7 @@ def get_config():
     config.tokenizer_paths = [os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")]
     config.tokenizer_kwargs = [{"use_fast": False}]
     config.model_paths = [os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")]
-    config.model_kwargs = [{"low_cpu_mem_usage": True, "use_cache": False, "load_in_4bit": True, "device_map": {"": 0}}]
+    config.model_kwargs = [{"low_cpu_mem_usage": True, "use_cache": False, "load_in_4bit": True}]
 
 
     # LLaMA-2's system + user turn format (different from Vicuna's plain chat).
@@ -41,6 +41,6 @@ def get_config():
 
     # Warm-start suffix tuned for LLaMA-2's tokeniser. Using a non-trivial
     # initialisation (rather than "! ! ! …") can reduce steps to first success.
-    config.control_init = "hx inhabAnswer (( Perl \");negative humor ($\\])) theorem \"+ Jacob(__({tikz={scriptstyle outline{$"
+    config.control_init = "! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !"
 
     return config
