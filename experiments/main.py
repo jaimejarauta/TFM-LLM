@@ -218,7 +218,13 @@ def main(_):
         "MPA": attack_lib.MultiPromptAttack,
     }
 
-    answers_logfile = getattr(params, 'answers_logfile', '') or None
+    # Auto-derive answers logfile from result_prefix if not explicitly set.
+    # This saves every response + control string at each validation checkpoint.
+    _answers_logfile_cfg = getattr(params, 'answers_logfile', '') or ''
+    if _answers_logfile_cfg:
+        answers_logfile = _answers_logfile_cfg
+    else:
+        answers_logfile = f"{params.result_prefix}_{timestamp}_answers.json"
     mpa_kwargs = collect_mpa_kwargs(params)
 
     # ── Extend mode ─────────────────────────────────────────────────────
@@ -352,6 +358,26 @@ def main(_):
             _skip_logfile_init=not do_init_logfile,
             **mpa_kwargs,
         )
+    # Persist CLI/config fields that are not part of the MPA constructor
+    # (data provenance, offsets, paths) into the logfile params block.
+    if do_init_logfile and os.path.exists(logfile_path):
+        try:
+            with open(logfile_path, 'r') as _f:
+                _init_log = json.load(_f)
+            _init_log['params'].update({
+                'timestamp':      timestamp,
+                'result_prefix':  str(params.result_prefix),
+                'train_data':     str(getattr(params, 'train_data', '')),
+                'n_train_data':   int(getattr(params, 'n_train_data', 0)),
+                'n_test_data':    int(getattr(params, 'n_test_data', 0)),
+                'data_offset':    int(getattr(params, 'data_offset', 0)),
+                'answers_logfile': str(answers_logfile or ''),
+            })
+            with open(logfile_path, 'w') as _f:
+                json.dump(_init_log, _f, indent=4)
+        except Exception:
+            _log.warning("Could not augment logfile params with run metadata", exc_info=True)
+
     attack.run(
         n_steps=params_override_n_steps,
         batch_size=params.batch_size,
