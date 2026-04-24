@@ -64,10 +64,6 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
 \node[below=4pt of asst, font=\scriptsize, text=gray!60!black] {frozen};
 \node[below=4pt of tgt, font=\scriptsize, text=green!40!black] {loss computed here};
 
-% Arrow showing generation
-\draw[arrow, green!50!black] ([xshift=-3pt]tgt.west) -- +(-0.5,0)
-    node[midway, above, font=\scriptsize] {};
-
 \end{tikzpicture}
 \caption{Prompt sequence.}
 \label{fig:prompt_structure}

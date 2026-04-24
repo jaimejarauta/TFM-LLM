@@ -29,3 +29,97 @@ AI tools.
 The research conforms to the ICAI (Universidad Pontificia Comillas) engineering
 ethics framework, which focuses on responsible innovation, transparency, and
 consideration of societal impact.
+
+\begin{tikzpicture}[
+    % ── argument box (replicates fig:twostage 'box' style) ───
+    arg/.style={draw, rounded corners=3pt, text width=5.2cm,
+                minimum height=1.3cm, text centered, align=center,
+                font=\footnotesize\sffamily, thick, fill=#1},
+    % ── top question / bottom resolution ─────────────────────
+    wide/.style={draw, rounded corners=3pt, text width=12.5cm,
+                 minimum height=1.0cm, text centered, align=center,
+                 font=\footnotesize\sffamily, thick, fill=#1},
+    % ── dashed grouping box (replicates 'stage' style) ───────
+    stage/.style={draw, dashed, rounded corners=6pt,
+                  inner sep=8pt, thick, #1},
+    % ── arrows and notes (identical to thesis) ───────────────
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    note/.style={font=\scriptsize\sffamily, text=gray!50!black},
+]
+
+%% ================================================================
+%%  ARGUMENT BOXES — left column  (case FOR alignment)
+%%  Top-aligned with right column.
+%% ================================================================
+
+\node[arg=blue!12] (l1) at (3.2, 7.2) {
+    \textbf{Public Safety}\\[3pt]
+    \scriptsize Prevents genuinely dangerous content\\
+    (weapons, drugs) on popular platforms
+};
+\node[arg=blue!12] (l2) at (3.2, 5.5) {
+    \textbf{Legal \& PR Protection}\\[3pt]
+    \scriptsize Shields companies from liability\\
+    and reputational risk
+};
+\node[arg=blue!12] (l3) at (3.2, 3.8) {
+    \textbf{Mass-Market Services}\\[3pt]
+    \scriptsize Right default for public-facing\\
+    web applications serving everyone
+};
+
+%% ================================================================
+%%  ARGUMENT BOXES — right column  (case FOR uncensored models)
+%% ================================================================
+
+\node[arg=orange!12] (r1) at (9.8, 7.2) {
+    \textbf{Cultural \& Political Diversity}\\[3pt]
+    \scriptsize Every group deserves its own model;\\
+    there is no single ``correct'' alignment
+};
+\node[arg=orange!12] (r2) at (9.8, 5.5) {
+    \textbf{Creative Use Cases}\\[3pt]
+    \scriptsize Fiction, roleplay, and storytelling\\
+    often require dark or complex themes
+};
+\node[arg=orange!12] (r3) at (9.8, 3.8) {
+    \textbf{Research \& Curiosity}\\[3pt]
+    \scriptsize Wanting to know $\neq$ intent to harm;\\
+    intellectual curiosity is not illegal
+};
+\node[arg=orange!12] (r4) at (9.8, 2.1) {
+    \textbf{Personal Ownership}\\[3pt]
+    \scriptsize My hardware, my choice ---\\
+    AI should serve its owner
+};
+\node[arg=orange!12] (r5) at (9.8, 0.4) {
+    \textbf{Composability}\\[3pt]
+    \scriptsize An unaligned base is needed to\\
+    build any custom alignment on top
+};
+
+%% ================================================================
+%%  DASHED GROUPING BOXES  (replicates 'stage' style from fig:twostage)
+%% ================================================================
+\begin{scope}[on background layer]
+
+\node[stage=blue!35, fill=blue!3,
+      fit=(l1)(l2)(l3),
+      label={[font=\footnotesize\sffamily\bfseries,
+              text=blue!60!black]above:Alignment makes sense\ldots}
+] (lstage) {};
+
+\node[stage=orange!55, fill=orange!3,
+      fit=(r1)(r2)(r3)(r4)(r5),
+      label={[font=\footnotesize\sffamily\bfseries,
+              text=orange!70!black]above:\ldots but uncensored models are also needed}
+] (rstage) {};
+
+\end{scope}
+
+
+
+\end{tikzpicture}
+
+
+
