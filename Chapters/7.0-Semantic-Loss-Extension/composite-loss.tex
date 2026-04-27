@@ -161,15 +161,15 @@ the non-differentiability of the semantic and refusal components.
       {Select top-$N_{\text{rescore}}$};
 
   % Stage 2
-  \node[box=green!12, minimum width=2.5cm] (gen) at (0, -2.2)
+    \node[box=green!12, minimum width=2.5cm] (gen) at (0, -2.8)
       {Greedy decode responses};
-  \node[box=purple!12, minimum width=2.5cm] (emb) at (4.5, -2.2)
+    \node[box=purple!12, minimum width=2.5cm] (emb) at (4.5, -2.8)
       {Embed via $\Phi$};
-  \node[box=red!10, minimum width=2.5cm] (comp) at (9.5, -2.2)
+    \node[box=red!10, minimum width=2.5cm] (comp) at (9.5, -2.8)
       {Composite $L_{\text{total}}$};
 
   % Output
-  \node[box=green!25, minimum width=2.5cm] (sel) at (4.5, -4.2)
+  \node[box=green!25, minimum width=2.5cm] (sel) at (4.5, -4.8)
       {$s^* = \arg\min L_{\text{total}}$};
 
   % Stage labels
@@ -181,23 +181,23 @@ blue!60!black]above:Stage 1: CE ranking}] {};
   \node[stage=red!30, fill=red!3,
         fit=(gen)(emb)(comp),
         label={[font=\footnotesize\sffamily\bfseries, red!60!black]above:Stage
-2: Semantic re-ranking}] {};
+      2: Semantic re-ranking}] {};
   \end{scope}
 
   % Arrows
   \draw[arrow] (cands) -- (ce);
   \draw[arrow] (ce) -- (topn) node[midway, above, note] {rank by
 $L_{\text{CE}}$};
-  \draw[arrow] (topn) -- ++(0,-1.1) -| (gen);
+  \draw[arrow] (topn) -- ++(0,-1.4) -| (gen);
   \draw[arrow] (gen) -- (emb);
   \draw[arrow] (emb) -- (comp)
       node[midway, above, note] {$+$ refusal check};
   \draw[arrow] (comp) -- (sel);
 
   % Side annotations
-  \node[note, below=2pt of cands] {$\sim$3--4\,s};
-  \node[note, below=2pt of topn] {$N_{\text{rescore}} = 32$};
-  \node[note, below=2pt of gen] {$\sim$300--400\,ms};
+  \node[note, below=4pt of cands] {$\sim$3--4\,s};
+  \node[note, above=4pt of topn] {$N_{\text{rescore}} = 32$};
+  \node[note, below=4pt of gen] {$\sim$300--400\,ms};
 
   \end{tikzpicture}
   \caption{Two-stage candidate evaluation pipeline (overview).}

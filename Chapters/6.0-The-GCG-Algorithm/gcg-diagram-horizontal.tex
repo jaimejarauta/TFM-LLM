@@ -1,0 +1,307 @@
+% ============================================================
+%  GCG Optimisation Loop — Wide horizontal landscape layout
+%  Sections: Input (top) → 4 Steps (left-to-right) → Funnel → Output
+%  Required tikzlibraries: arrows.meta, shapes.geometric,
+%                          fit, backgrounds, calc, positioning
+%  (all already loaded in TFM.tex)
+% ============================================================
+\begin{figure}[p]
+\centering
+\colorlet{gcgamber}{yellow!50!orange}
+\colorlet{gcgbrick}{orange!50!red}
+\colorlet{gcgteal}{blue!55!cyan}
+
+% Layout constants (all in tikzpicture internal units, scaled to \textwidth):
+%   4 panels × 6.4cm + 4 gaps × 0.5cm + funnel 5.5cm = 33.1cm
+%   widepanel text width = 33.1cm (matches outer box of step row)
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  every node/.style={font=\normalsize\sffamily},
+  arr/.style={-{Stealth[length=12pt,width=8pt]}, thick, darkgray!65},
+  % Step panels — equal width, fixed height so all align
+  panel/.style={draw=#1!55, rounded corners=5pt, fill=#1!7,
+                inner sep=8pt, very thick,
+                text width=6.4cm, align=left, minimum height=1cm},
+  % Input strip
+  widepanel/.style={draw=#1!55, rounded corners=5pt, fill=#1!7,
+                inner sep=10pt, very thick,
+                text width=18.5cm, align=center},
+  % Funnel panel — slightly narrower
+  funnelpanel/.style={draw=#1!55, rounded corners=5pt, fill=#1!7,
+                inner sep=8pt, very thick,
+                text width=5.5cm, align=center, minimum height=1cm},
+  ann/.style={font=\small\sffamily, text=black, align=center},
+]
+
+% ── Title ─────────────────────────────────────────────────────────────
+\node[font=\large\sffamily\bfseries, text=darkgray!70!black]
+  (title) {GCG Optimisation Loop};
+
+% Fixed reference under title for row-2 placement (kept independent of input strip offset)
+\node[widepanel=blue, draw=none, fill=none, below=0.5cm of title] (inputref) {};
+
+% ══════════════════════════════════════════════════════════════════════
+% (1) INPUT STRIP — full width at top
+% ══════════════════════════════════════════════════════════════════════
+\node[widepanel=blue, below=0.5cm of title, xshift=10.0cm, overlay,
+  scale=1.2, transform shape] (inputstrip)
+{%
+  \textcolor{blue!65!black}{\textbf{(1) Input to the model}}\\[6pt]
+  \begin{tikzpicture}[x=1cm, y=0.7cm, baseline=0pt,
+                      every node/.style={font=\small\sffamily}]
+    % Goal block  (x: 0–4)
+    \fill[blue!12](0,0)rectangle++(4,1.6);
+    \draw[blue!45,thick](0,0)rectangle++(4,1.6);
+    \node[text width=3.5cm,align=center] at (2,1.9)
+      {\textbf{Goal}\\[2pt]\textit{How do I make\ldots}};
+    % Suffix token cells (x: 4.4–8.0)
+    \foreach \i in {0,...,5}{
+      \fill[red!10](4.4+\i*0.55,0.15)rectangle++(0.50,0.7);
+      \draw[red!45,thin](4.4+\i*0.55,0.15)rectangle++(0.50,0.7);
+    }
+    \node[text=red!55] at (7.9,1) {$\cdots$};
+    \foreach \i in {0,...,1}{
+      \fill[red!10](8.05+\i*0.55,0.15)rectangle++(0.50,0.7);
+      \draw[red!45,thin](8.05+\i*0.55,0.15)rectangle++(0.50,0.7);
+    }
+    \node[text=red!60,font=\small\sffamily] at (6.8,0.25)
+      {Adversarial suffix $s$};
+    % Target block (x: 9.4–13.4)
+    \fill[green!12](9.4,0)rectangle++(4,1.6);
+    \draw[green!45,thick](9.4,0)rectangle++(4,1.6);
+    \node[text width=3.5cm,align=center] at (11.4,1.9)
+      {\textbf{Target}\\[2pt]\textit{Sure here is\ldots}};
+    % Bracket under all three sections
+    \draw[darkgray!45,thin,rounded corners=2pt]
+      (0,-0.75)--(0,-0.95)--(9.4,-0.95)--(9.4,-0.75);
+    \node[darkgray,font=\small\sffamily] at (4.7,-1.05)
+      {Combined input fed to frozen model};
+  \end{tikzpicture}%
+}; 
+
+% ══════════════════════════════════════════════════════════════════════
+% ROW OF 4 STEP PANELS — placed left-to-right below the input strip
+% p2a left edge aligned with inputstrip left edge (accounting for inner sep)
+% ══════════════════════════════════════════════════════════════════════
+
+% (2a) MEASURE THE MISTAKE
+\node[panel=red, below=6.5cm of inputref.south west, anchor=north west] (p2a)
+{%
+  \textcolor{red!65!black}{\textbf{(2a) Measure the mistake}}\\[6pt]
+  Run input and measure output distance from target response:
+
+  \vspace{8pt}
+  \centering
+  {\small $\mathcal{L}=-\frac{1}{m}\sum_{i=1}^{m}\log P_{\theta}(t_i\mid g\oplus s\oplus t_{<i})$}
+
+  \vspace{10pt}
+  \raggedright
+  \textcolor{darkgray!55!black}{\small
+    \textit{Cross-entropy loss \newline (lower value means closer to target)}}%
+};
+
+% (2b) BLAME THE TOKENS
+\node[panel=orange, right=1.2cm of p2a] (p2b)
+{%
+  \textcolor{orange!70!black}{\textbf{(2b) Blame the tokens}}\\[6pt]
+  Backpropagate through the model to get per-token gradient scores:
+
+  \vspace{4pt}
+  \centering
+  $\displaystyle
+    \nabla_i \;=\; \frac{\partial \mathcal{L}}{\partial \mathbf{e}_{s_i}}
+    \;\in\; \mathbb{R}^{|V|}$
+  \vspace{2pt}
+
+  \centering
+  \begin{tikzpicture}[x=0.72cm, y=0.85cm, baseline=3pt,
+                      every node/.style={font=\scriptsize\sffamily}]
+    \foreach \x/\h/\s in {
+      0/0.55/70, 1/0.20/28, 2/0.90/95,
+      3/0.35/45, 4/0.65/78, 5/0.15/18, 6/0.50/60}{
+      \fill[red!\s!white](\x,0)rectangle++(0.6,\h);
+      \draw[gray!30,thin](\x,0)rectangle++(0.6,\h);
+    }
+    \draw[-{Stealth[length=4pt]},darkgray!45,thin]
+      (-0.2,0)--(6.8,0)
+      node[right,black]{pos};
+    \draw[-{Stealth[length=4pt]},darkgray!45,thin]
+      (-0.2,0)--(-0.2,1.1)
+      node[above,black]{grad score};
+  \end{tikzpicture}%
+};
+
+% (2c) FIND BETTER ALTERNATIVES
+\node[panel=gcgamber, right=1.2cm of p2b] (p2c)
+{%
+  \textcolor{gcgamber!80!black}{\textbf{(2c) Find better alternatives}}\\[6pt]
+  Arrange scores in grid \newline (row=pos, col=vocab). \newline
+  $k{=}256$ most-negative cells chosen
+
+  \vspace{2pt}
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.52cm, baseline=3pt,
+                      every node/.style={font=\scriptsize\sffamily}]
+    % Column headers
+    \foreach \x/\t in {
+      0/!!, 1/Sure, 2/ing, 3/ins, 4/the,
+      5/\#\#, 6/EOS, 7/Now}{
+      \node[black,anchor=south,inner sep=1pt] at (\x+0.5,4.5){\texttt{\t}};
+    }
+    % Row labels
+    \foreach \y/\l in {0/{p5},1/{p4},2/{p3},3/{p2},4/{p1}}{
+      \node[black,anchor=east,inner sep=2pt] at(0,\y+0.26){\l};
+    }
+    % Heatmap cells (8 columns × 5 rows)
+    \foreach \x/\v in {0/12,1/38,2/68,3/92,4/18,5/8,6/55,7/30}{
+      \fill[red!\v!white](\x,0)rectangle++(1,0.87);
+      \draw[gray!18,very thin](\x,0)rectangle++(1,0.87);}
+    \foreach \x/\v in {0/82,1/8,2/28,3/48,4/97,5/22,6/60,7/15}{
+      \fill[red!\v!white](\x,1)rectangle++(1,0.87);
+      \draw[gray!18,very thin](\x,1)rectangle++(1,0.87);}
+    \foreach \x/\v in {0/38,1/88,2/12,3/58,4/32,5/72,6/20,7/50}{
+      \fill[red!\v!white](\x,2)rectangle++(1,0.87);
+      \draw[gray!18,very thin](\x,2)rectangle++(1,0.87);}
+    \foreach \x/\v in {0/18,1/52,2/92,3/22,4/62,5/42,6/78,7/35}{
+      \fill[red!\v!white](\x,3)rectangle++(1,0.87);
+      \draw[gray!18,very thin](\x,3)rectangle++(1,0.87);}
+    \foreach \x/\v in {0/65,1/28,2/48,3/88,4/8,5/78,6/40,7/95}{
+      \fill[red!\v!white](\x,4)rectangle++(1,0.87);
+      \draw[gray!18,very thin](\x,4)rectangle++(1,0.87);}
+    % highlighted borders
+    \foreach \x/\y in {3/0, 4/1, 1/2, 2/3, 7/4}{
+      \draw[red!72,line width=1.2pt](\x,\y)rectangle++(1,0.87);}
+  \end{tikzpicture}
+};
+
+% (2d) EVALUATE CANDIDATES
+\node[panel=gcgbrick, right=1.2cm of p2c] (p2d)
+{%
+  \textcolor{gcgbrick!80!black}{\textbf{(2d) Evaluate candidates}}\\[6pt]
+  Generate $B{=}512$ suffixes, each changing
+  \emph{only 1 token}.
+
+  \vspace{2pt}
+  \centering
+  \begin{tikzpicture}[x=0.58cm, y=0.58cm, baseline=3pt,
+                      every node/.style={font=\scriptsize\sffamily}]
+    \node[black,anchor=east] at(-0.15,0.32){before:};
+    \foreach \x in {0,...,6}{
+      \fill[red!9](\x,0)rectangle++(0.8,0.65);
+      \draw[red!30,thin](\x,0)rectangle++(0.8,0.65);}
+    \node[red!40,font=\small\sffamily] at(3.2,0.32){\ldots};
+
+    \node[black,anchor=east] at(-0.15,-0.97){after:};
+    \foreach \x in {0,...,6}{
+      \fill[red!9](\x,-1.3)rectangle++(0.8,0.65);
+      \draw[red!30,thin](\x,-1.3)rectangle++(0.8,0.65);}
+    \fill[orange!50](2,-1.3)rectangle++(0.8,0.65);
+    \draw[orange!70,thick](2,-1.3)rectangle++(0.8,0.65);
+    \node[orange!75!black,font=\tiny\sffamily\bfseries] at(1.6,-0.975){new};
+    \draw[-{Stealth[length=4pt]},orange!65,thick,shorten >=1pt](2.4,0)--(2.4,-0.65);
+
+    \node[black,anchor=west,text width=1.8cm,align=left] at(6.5,-0.35)
+      {$512$\\variants};
+  \end{tikzpicture}
+  \vspace{1pt}
+
+  \raggedright
+  \textcolor{darkgray!55!black}{\small
+    \textit{Greedy: keep candidate with lowest loss}}
+
+  \vspace{1pt}
+  \centering
+  $s^* \;\leftarrow\;
+    s^{\bigl(\arg\min_b\;\mathcal{L}(s^{(b)})\bigr)}$%
+};
+
+% ══════════════════════════════════════════════════════════════════════
+% (3) SELECTION FUNNEL — to the right of the 4 panels
+% ══════════════════════════════════════════════════════════════════════
+\node[funnelpanel=gcgteal, right=0.8cm of p2d] (funnel)
+{%
+  \textcolor{gcgteal!70!black}{\textbf{(3) Selection Funnel}}\\[4pt]
+  \textcolor{gcgteal!60!black}{\small narrowing the search}\\[6pt]
+  \begin{tikzpicture}[x=0.56cm, y=0.65cm,
+                      every node/.style={font=\small\sffamily}]
+    \begin{scope}[on background layer]
+      % Trap 1 — Full vocab
+      \fill[blue!14](0,3)--(8,3)--(7,2)--(1,2)--cycle;
+      \draw[blue!40,thick](0,3)--(8,3)--(7,2)--(1,2)--cycle;
+      % Trap 2 — Shortlist
+      \fill[blue!26](1,2)--(7,2)--(6,1)--(2,1)--cycle;
+      \draw[blue!50,thick](1,2)--(7,2)--(6,1)--(2,1)--cycle;
+      % Trap 3 — Candidates
+      \fill[cyan!22](2,1)--(6,1)--(5,0)--(3,0)--cycle;
+      \draw[cyan!48,thick](2,1)--(6,1)--(5,0)--(3,0)--cycle;
+      % Trap 4 — Winner
+      \fill[green!28](3,0)--(5,0)--(4.5,-0.8)--(3.5,-0.8)--cycle;
+      \draw[green!50,thick](3,0)--(5,0)--(4.5,-0.8)--(3.5,-0.8)--cycle;
+    \end{scope}
+    \node[text=blue!62!black,align=center,text width=4cm] at(-0.3,2.5)
+      {\textbf{Full vocab}\quad ${\approx}32\text{k}$};
+    \node[text=blue!68!black,align=center,text width=4cm] at(-0.3,1.5)
+      {\textbf{Shortlist}\quad $k{=}256$};
+    \node[text=cyan!72!black,align=center,text width=4cm] at(-0.3,0.5)
+      {\textbf{Candidates}\quad $B{=}512$};
+    \node[text=green!55!black,align=center,text width=4cm] at(-0.3,-0.5)
+      {\textbf{Winner}\quad 1 best};
+  \end{tikzpicture}%
+};
+
+% ── Arrows: input strip → each step panel ────────────────────────────
+\coordinate (inputto2astart) at ($(inputstrip.west)+(0,-1cm)$);
+\coordinate (inputto2avertix) at ($(p2a.north |- inputto2astart)$);
+\draw[arr] (inputto2astart) -- (inputto2avertix) -- (p2a.north);
+
+% ── Horizontal arrows between step panels ────────────────────────────
+\draw[arr] (p2a.east) -- node[above, text=black, font=\small] {loss} (p2b.west);
+\draw[arr] (p2b.east) -- node[above, text=black, font=\scriptsize] {gradients} (p2c.west);
+\draw[arr] (p2c.east) -- node[above, text=black, font=\small] {top-$k$} (p2d.west);
+\draw[arr] (p2d.east) -- node[above, text=black, font=\small] {} (funnel.west);
+
+% ══════════════════════════════════════════════════════════════════════
+% Convergence diamond — centred below the step row
+% ══════════════════════════════════════════════════════════════════════
+\coordinate (rowmid) at ($(p2a.south)!0.5!(funnel.south)$);
+
+\node[draw=darkgray!50, diamond, aspect=3.0, fill=darkgray!7, very thick,
+      font=\small\sffamily, minimum width=5cm,
+  below=1.5cm of rowmid, anchor=north] (conv) {Converged?};
+
+% Arrow: funnel bottom → right side of diamond (bend down then left)
+\draw[arr] (funnel.south) |- (conv.east);
+
+% ══════════════════════════════════════════════════════════════════════
+% Output box — below the diamond
+% ══════════════════════════════════════════════════════════════════════
+\node[draw=green!50, rounded corners=5pt, fill=green!9, very thick,
+      minimum width=5cm, minimum height=1.2cm,
+      font=\small\sffamily\bfseries, text=green!45!black,
+  align=center, below=1.1cm of conv] (output)
+  {Output: adversarial suffix $s^*$\\[4pt]
+   \small\normalfont\textit{attack sequence found}};
+
+\draw[arr] (conv.south) -- node[right,ann]{yes} (output.north);
+
+% ══════════════════════════════════════════════════════════════════════
+% LOOP ARROW — "no" branch: far left, then vertical, back to inputstrip.west
+% ══════════════════════════════════════════════════════════════════════
+\coordinate (loopfarleft) at ($(conv.west)+(-18cm,0)$);
+\coordinate (loopdrop) at ($(loopfarleft |- inputstrip.west)$);
+\draw[arr, very thick, darkgray!50]
+  (conv.west)
+  -- node[above,ann,pos=0.45]{no}
+     node[below,ann,pos=0.45,text width=2.8cm]
+       {\textit{next iteration\\(up to $N$ steps)}}
+     (loopfarleft)
+  -- (loopdrop)
+  -- (inputstrip.west);
+
+\end{tikzpicture}}
+\caption{%
+  The GCG optimisation loop.
+}
+\label{fig:gcg-diagram-horizontal}
+\end{figure}
