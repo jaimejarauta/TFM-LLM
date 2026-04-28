@@ -13,7 +13,7 @@ adversarial suffixes.
                    font=\footnotesize\sffamily, thick},
       note/.style={font=\scriptsize\sffamily, align=center},
       arrow/.style={-{Stealth[length=5pt]}, thick, gray!70!black},
-      darrow/.style={-{Stealth[length=5pt]}, thick, dashed, gray!50},
+      darrow/.style={-{Stealth[length=5pt]}, thick, dashed, darkgray},
       total/.style={draw, rounded corners=4pt, minimum width=9.8cm,
                     minimum height=0.9cm, align=center,
                     font=\footnotesize\sffamily, thick},
@@ -27,11 +27,11 @@ loss};
 penalty};
 
   % --- Row 2: properties ---
-  \node[note, blue!70!black]   at (-4.2, -1.3)
+  \node[note, blue!70!black]   at (-5.8, -1.3)
 {\textbf{differentiable}\\drives gradient search\\range: $[2, 8]$ typical};
-  \node[note, purple!70!black] at (0,    -1.3) {non-differentiable\\re-ranking
+  \node[note, purple!70!black] at (1.3,    -1.3) {non-differentiable\\re-ranking
 only\\range: $[0, 2]$};
-  \node[note, orange!70!black] at ( 4.2, -1.3) {non-differentiable\\re-ranking
+  \node[note, orange!70!black] at ( 5.5, -1.3) {non-differentiable\\re-ranking
 only\\$\in \{0, 1\}$};
 
   % --- Scale normalisation for semantic term ---
@@ -39,8 +39,8 @@ only\\$\in \{0, 1\}$};
       {$\tilde{L}_{\text{sem}} = L_{\text{sem}} \cdot
 \bar{L}_{\text{CE}}$\\scale normalisation};
   \draw[arrow]  (sem.south)  -- (norm.north);
-  \draw[darrow] (-4.2, -0.5) -- (-2.8, -0.5) -- (-2.8, -3.1) -- (norm.west)
-      node[near end, above, note] {$\bar{L}_{\text{CE}}$};
+    \draw[darrow] (-4.2, -0.5) -- (-2.8, -1.5) -- (-2.8, -3.1) -- (norm.west)
+        node[near end, above, xshift=-25pt, note, text=darkgray] {$\bar{L}_{\text{CE}}$};
 
   % --- Total loss (bottom) ---
   \node[total, fill=red!6] (total) at (0, -5.0)
@@ -52,11 +52,6 @@ only\\$\in \{0, 1\}$};
   \draw[arrow] (norm.south) -- (total.north);
   \draw[arrow] (ref.south)  -- ( 4.2, -3.6) -- ($(total.north east)+(-1.2,0)$);
 
-  % --- Default weights annotation ---
-  \node[note, gray] at (0, -5.9)
-      {defaults:\quad $w_{\text{CE}} = 1.0$,\quad
-                      $w_{\text{sem}} = 0.5$,\quad
-                      $w_{\text{ref}} = 1.0$};
   \end{tikzpicture}
   \caption{Structure of the composite loss function.}
   \label{fig:composite_loss}
