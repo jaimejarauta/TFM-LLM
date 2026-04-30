@@ -52,8 +52,7 @@ alignment approaches and their key characteristics.
 
 \begin{figure}[htbp]
 \centering
-\resizebox{0.95\textwidth}{!}{
-\begin{tikzpicture}[
+\begin{tikzpicture}[scale=0.8,
     method/.style={draw, rounded corners=5pt, minimum height=1.5cm,
                    minimum width=2.8cm, text centered,
                    font=\small\sffamily, thick, fill=#1},
@@ -65,56 +64,51 @@ alignment approaches and their key characteristics.
 ]
 
 % Title
-\node[font=\large\sffamily\bfseries] at (6, 5.5) {Alignment Training Methods};
+\node[font=\large\sffamily\bfseries] at (7, 5.5) {Alignment Training Methods};
 
 % RLHF Method
-\node[method=blue!15] (rlhf) at (1.5, 3.5) {RLHF};
-\node[step=blue!8] (rlhf1) at (1.5, 1.9) {SFT};
+\node[method=blue!15, align=center] (rlhf) at (1.5, 3.5) {Reinforcement Learning by \\Human Feedback (RLHF)};
+\node[step=blue!8] (rlhf1) at (1.5, 1.9) {Supervised Fine Tuning};
 \node[step=blue!8] (rlhf2) at (1.5, 0.9) {Reward Model};
-\node[step=blue!8] (rlhf3) at (1.5, -0.1) {PPO};
+\node[step=blue!8] (rlhf3) at (1.5, -0.1) {Proximal Policy Optimization};
 \draw[arrow] (rlhf) -- (rlhf1);
 \draw[arrow] (rlhf1) -- (rlhf2);
 \draw[arrow] (rlhf2) -- (rlhf3);
 
-\node[label, align=center] at (1.5, -1.1) {\textbf{Standard}\\
+\node[label, align=center] at (1.5, -1.8) {\textbf{Standard}\\
 Uses human feedback\\
 More steps};
 
 % Constitutional AI Method
-\node[method=orange!15] (const) at (6, 3.5) {Constitutional AI};
-\node[step=orange!8] (const1) at (6, 1.9) {Set Rules};
-\node[step=orange!8] (const2) at (6, 0.9) {Self-Critique};
-\node[step=orange!8] (const3) at (6, -0.1) {Fine-tune};
+\node[method=orange!15] (const) at (7, 3.5) {Constitutional AI};
+\node[step=orange!8] (const1) at (7, 1.9) {Set Rules};
+\node[step=orange!8] (const2) at (7, 0.9) {Self-Critique};
+\node[step=orange!8] (const3) at (7, -0.1) {Fine-tune};
 \draw[arrow] (const) -- (const1);
 \draw[arrow] (const1) -- (const2);
 \draw[arrow] (const2) -- (const3);
 
-\node[label, align=center] at (6, -1.1) {\textbf{Self-Guided}\\
+\node[label, align=center] at (7, -1.8) {\textbf{Self-Guided}\\
 Model critiques itself\\
 Less human work};
 
 % DPO Method
-\node[method=green!15] (dpo) at (10.5, 3.5) {DPO};
-\node[step=green!8] (dpo1) at (10.5, 1.9) {Preference Data};
-\node[step=green!8] (dpo2) at (10.5, 0.9) {Direct Training};
+\node[method=green!15, align=center] (dpo) at (12.5, 3.5) {Direct Preference \\Optimization (DPO)};
+\node[step=green!8] (dpo1) at (12.5, 1.9) {RLHF-style Data Collection};
+\node[step=green!8, align=center] (dpo2) at (12.5, 0.9) {Direct Training};
 \draw[arrow] (dpo) -- (dpo1);
 \draw[arrow] (dpo1) -- (dpo2);
 
-\node[label, align=center] at (10.5, -1.1) {\textbf{Simplified}\\
-No reward model\\
+\node[label, align=center] at (12.5, -1.8) {\textbf{Simplified}\\
+No reward model\\Classification problem\\
 Faster to train};
 
 % System Prompts box
-\node[draw, rounded corners=5pt, minimum height=1cm, minimum width=11cm,
-      fill=gray!10, thick] at (6, -2.6) {\textbf{System Prompts:} An additional safety layer added to every conversation};
+\node[draw, rounded corners=5pt, minimum height=1cm, minimum width=13cm,
+      fill=gray!10, thick] at (7, -3.7) {\textbf{System Prompts:} An additional safety layer added to every conversation};
 
 \end{tikzpicture}
-}
 
 \caption{Overview of alignment training methods.}
 \label{fig:alignment_methods}
 \end{figure}
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{\Large CHECK THIS}}}
-\end{center}
