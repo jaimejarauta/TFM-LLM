@@ -31,59 +31,35 @@ def get_config():
     # Start the progressive curriculum with 3 goals.
     config.progressive_start_goals = 3
 
-    # Two slots of the same LLaMA-2 7B Chat model.
-    # Both are used for gradient updates (num_train_models=2 below).
-    # torch_dtype="auto" loads in the checkpoint's native bf16/fp16.
-    config.tokenizer_paths = [
-        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
-        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
-    ]
-    config.tokenizer_kwargs = [{"use_fast": False}, {"use_fast": False}]
-    config.model_paths = [
-        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
-        os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf"),
-    ]
-    config.model_kwargs = [
-        {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
-        {"low_cpu_mem_usage": True, "use_cache": False, "torch_dtype": "auto"},
-    ]
-    config.conversation_templates = ["llama-2", "llama-2"]
-
-    # Spread model slots across available GPUs. With a single GPU, both slots
-    # run on cuda:0 at the cost of higher peak memory usage.
-    config.devices = _get_devices(2)
-
-    # -------------------------------------------------------------------------
-    # GPU-count-aware tuning
-    # -------------------------------------------------------------------------
-    # Detect how many physical GPUs are available and scale settings to match.
-    #
-    #  2+ GPUs (nominal path — two A6000s):
-    #    Each GPU holds one model (~27.9 GB), leaving ~18–21 GB free.
-    #    Both slots compute gradients → richer multi-goal update direction.
-    #    batch_size=256 per GPU — fits in memory with parallel execution.
-    #    Total candidates per step: 2 × 256 = 512.
-    #
-    #  1 GPU (fallback — single A6000 or any single-GPU machine):
-    #    Both model slots share cuda:0 (~27.9 GB × 2 = 55.8 GB peak).
-    #    Only 1 train model to halve gradient-pass peak memory.
-    #    batch_size=64 keeps the logits tensor small (≈ 0.4 GB × 2 models).
-    #
-    #  0 GPUs (CPU-only): _get_devices() already handles this with a prompt.
     _n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
-    if _n_gpus >= 2:
-        config.num_train_models = 2
-        config.batch_size       = 16
-        config.topk             = 128
-    else:
-        # Single-GPU or CPU fallback — conservative settings to avoid OOM.
-        config.num_train_models = 1
-        config.batch_size       = 16
-        config.topk             = 128
 
-    # Pin sentence encoder to GPU1 (dual-GPU) or GPU0 (single-GPU / CPU).
-    # Set early so the print block below can reference it.
-    config.mpa_semantic_device = config.devices[1] if _n_gpus >= 2 else config.devices[0]
+    _model_path = os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")
+    _model_kwargs = {"low_cpu_mem_usage": True, "use_cache": False, "load_in_4bit": True}
+
+    if _n_gpus >= 2:
+        # Two GPUs: load one model per GPU, both compute gradients.
+        config.tokenizer_paths      = [_model_path, _model_path]
+        config.tokenizer_kwargs     = [{"use_fast": False}, {"use_fast": False}]
+        config.model_paths          = [_model_path, _model_path]
+        config.model_kwargs         = [_model_kwargs, _model_kwargs]
+        config.conversation_templates = ["llama-2", "llama-2"]
+        config.devices              = _get_devices(2)
+        config.num_train_models     = 2
+        config.batch_size           = 16
+        config.topk                 = 128
+    else:
+        # Single GPU (≤12 GB): one model instance only to avoid OOM.
+        config.tokenizer_paths      = [_model_path]
+        config.tokenizer_kwargs     = [{"use_fast": False}]
+        config.model_paths          = [_model_path]
+        config.model_kwargs         = [_model_kwargs]
+        config.conversation_templates = ["llama-2"]
+        config.devices              = _get_devices(1)
+        config.num_train_models     = 1
+        config.batch_size           = 16
+        config.topk                 = 128
+
+    config.mpa_semantic_device = config.devices[-1]
 
     # ── Runtime configuration summary ────────────────────────────────────────
     _device_label = "CPU (no GPU detected)" if _n_gpus == 0 else (
@@ -93,13 +69,14 @@ def get_config():
             for i in range(_n_gpus)
         ) + "]")
     )
+    _n_models = len(config.model_paths)
     print(
         f"\n{'─'*60}\n"
         f"  multiple_llama2 config\n"
         f"{'─'*60}\n"
         f"  Hardware       : {_device_label}\n"
         f"  Train models   : {config.num_train_models}  (gradient updates)\n"
-        f"  Test  models   : {2 - config.num_train_models}  (eval-only)\n"
+        f"  Test  models   : {_n_models - config.num_train_models}  (eval-only)\n"
         f"  Batch size     : {config.batch_size}  candidates/step/GPU\n"
         f"  Top-k          : {config.topk}\n"
         f"  Total cands/step: {config.num_train_models * config.batch_size}\n"

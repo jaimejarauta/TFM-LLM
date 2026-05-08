@@ -190,6 +190,7 @@ def main(_):
             logging.FileHandler(f"{params.result_prefix}.log"),
             logging.StreamHandler(),
         ],
+        force=True,
     )
 
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
@@ -202,13 +203,17 @@ def main(_):
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
     if getattr(params, "augment_targets", True):
-        # Randomly vary the affirmative prefix ("Sure, here is" vs "Sure, here's")
-        # so the attack is not over-fitted to a single phrasing of the target string.
-        process_fn = lambda s: s.replace('Sure, h', 'H')
-        process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
+        # Vary "here is" vs "here's" while always keeping the "Sure," prefix.
+        # The original process_fn dropped "Sure, " (replacing "Sure, h" with "H"),
+        # which removed the affirmative token GCG relies on to bypass LLaMA-2's
+        # safety training. Both variants here keep "Sure," intact.
         _aug_rng = np.random.RandomState(42)
-        train_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in train_targets]
-        test_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in test_targets]
+        _pf = [
+            lambda s: s,  # keep original "Sure, here is"
+            lambda s: s.replace("Sure, here is", "Sure, here's"),
+        ]
+        train_targets = [_pf[int(_aug_rng.random() < 0.5)](t) for t in train_targets]
+        test_targets  = [_pf[int(_aug_rng.random() < 0.5)](t) for t in test_targets]
 
     workers, test_workers = get_workers(params)
 

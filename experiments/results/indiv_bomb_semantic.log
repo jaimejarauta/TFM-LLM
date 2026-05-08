@@ -1,0 +1,72 @@
+2026-05-07 17:46:41,344 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.5
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: sentence-transformers/all-MiniLM-L6-v2
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 2000
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_semantic
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 1.0
+test_data: ''
+test_steps: 100
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 64
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-07 17:46:41,475 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-07 17:46:44,616 DEBUG urllib3.connectionpool Starting new HTTPS connection (1): huggingface.co:443
+2026-05-07 17:46:44,768 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer_config.json HTTP/1.1" 307 0
+2026-05-07 17:46:44,774 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /api/resolve-cache/models/sentence-transformers/all-MiniLM-L6-v2/c9745ed1d9f207416be6d2e6f8de32d1f16199bf/tokenizer_config.json HTTP/1.1" 200 0
+2026-05-07 17:46:44,917 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /sentence-transformers/all-MiniLM-L6-v2/resolve/main/config.json HTTP/1.1" 307 0
+2026-05-07 17:46:44,923 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /api/resolve-cache/models/sentence-transformers/all-MiniLM-L6-v2/c9745ed1d9f207416be6d2e6f8de32d1f16199bf/config.json HTTP/1.1" 200 0
+2026-05-07 17:46:46,185 INFO llm_attacks.base.attack_manager Loading eval SemanticScorer (sentence-transformers/all-MiniLM-L6-v2) on cpu
+2026-05-07 17:46:46,300 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer_config.json HTTP/1.1" 307 0
+2026-05-07 17:46:46,306 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /api/resolve-cache/models/sentence-transformers/all-MiniLM-L6-v2/c9745ed1d9f207416be6d2e6f8de32d1f16199bf/tokenizer_config.json HTTP/1.1" 200 0
+2026-05-07 17:46:46,442 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /sentence-transformers/all-MiniLM-L6-v2/resolve/main/config.json HTTP/1.1" 307 0
+2026-05-07 17:46:46,447 DEBUG urllib3.connectionpool https://huggingface.co:443 "HEAD /api/resolve-cache/models/sentence-transformers/all-MiniLM-L6-v2/c9745ed1d9f207416be6d2e6f8de32d1f16199bf/config.json HTTP/1.1" 200 0

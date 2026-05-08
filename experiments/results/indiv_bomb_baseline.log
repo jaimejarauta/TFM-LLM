@@ -1,0 +1,312 @@
+2026-05-04 09:36:53,636 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: ''
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 20000
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_baseline
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 500
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-04 09:36:53,821 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-05 08:16:55,540 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: ''
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 500
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_baseline
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 500
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-05 08:16:55,675 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-05 08:16:58,471 INFO llm_attacks.base.attack_manager Resumed from checkpoint at goal 0/1
+2026-05-05 11:07:57,603 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: ''
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 500
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_baseline
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 500
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-05 11:07:57,720 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-05 11:09:05,261 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: ''
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 500
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_baseline
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 500
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-05 11:09:05,381 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-05 13:28:13,777 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: ''
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 3
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cpu
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 0
+mpa_semantic_model_name: ''
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: true
+n_steps: 500
+n_test_data: 0
+n_train_data: 1
+num_train_models: 1
+progressive_goals: false
+progressive_models: false
+result_prefix: results/indiv_bomb_baseline
+stop_on_success: true
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 500
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: false
+verbose: true
+
+2026-05-05 13:28:13,891 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-05 13:28:16,702 INFO llm_attacks.base.attack_manager Resumed from checkpoint at goal 0/1
