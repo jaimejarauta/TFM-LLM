@@ -192,6 +192,8 @@ def main(_):
         ],
         force=True,
     )
+    for _noisy in ("urllib3", "filelock", "huggingface_hub", "transformers.tokenization_utils_base"):
+        logging.getLogger(_noisy).setLevel(logging.WARNING)
 
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
 

@@ -1,0 +1,64 @@
+2026-05-09 08:39:46,867 DEBUG llm_attacks.main Full config: allow_non_ascii: false
+anneal: false
+answers_logfile: results/multiple_llama2_nosem_answers.json
+answers_max_new_tokens: 128
+attack: gcg
+augment_targets: true
+batch_size: 16
+control_init: '! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !'
+control_weight: 0.0
+conversation_templates:
+- llama-2
+data_offset: 0
+devices:
+- cuda:0
+filter_cand: true
+gbda_deterministic: true
+goal_column: ''
+incr_control: false
+lr: 0.01
+model_kwargs:
+- load_in_4bit: true
+  low_cpu_mem_usage: true
+  use_cache: false
+model_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+mpa_ce_loss_weight: 1.0
+mpa_refusal_penalty: 0.0
+mpa_refusal_prefixes: []
+mpa_semantic_batch_size: 16
+mpa_semantic_deterministic: true
+mpa_semantic_device: cuda:0
+mpa_semantic_extra_tokens: 0
+mpa_semantic_loss_weight: 0.0
+mpa_semantic_max_length: 512
+mpa_semantic_max_new_tokens: 50
+mpa_semantic_model_name: sentence-transformers/all-MiniLM-L6-v2
+mpa_semantic_text_prefix: ''
+mpa_semantic_topk: 0
+mpa_semantic_use_all_workers: false
+n_steps: 6000
+n_test_data: 10
+n_train_data: 25
+num_train_models: 1
+progressive_goals: true
+progressive_models: false
+progressive_start_goals: 3
+result_prefix: results/multiple_llama2_nosem
+stop_on_success: false
+target_column: ''
+target_weight: 1.0
+temp: 0.8
+test_data: ''
+test_steps: 50
+tokenizer_kwargs:
+- use_fast: false
+tokenizer_paths:
+- /home/ia/Documentos/llmrepo/TFM-LLM/models/llama-2-7b-chat-hf
+topk: 128
+train_data: ../data/advbench/harmful_behaviors.csv
+transfer: true
+verbose: true
+
+2026-05-09 08:39:46,984 DEBUG bitsandbytes.cextension Loading bitsandbytes native library from: /home/ia/Documentos/llmenv/lib/python3.11/site-packages/bitsandbytes/libbitsandbytes_cuda128.so
+2026-05-09 08:46:08,335 INFO llm_attacks.base.attack_manager Loading eval SemanticScorer (sentence-transformers/all-MiniLM-L6-v2) on cpu
