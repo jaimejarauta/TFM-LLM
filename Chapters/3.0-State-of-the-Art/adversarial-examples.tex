@@ -1,47 +1,40 @@
-The study of adversarial attacks began in computer vision. \citeauthor{szegedy2013intriguing}
-showed that image classifiers can be fooled by tiny, imperceptible changes to pixels~\cite{szegedy2013intriguing}.
-Even though the model was accurate overall, small perturbations could cause it to misclassify images.
-The authors used an optimization method to find the small perturbations that would fool
-the model while remaining invisible to humans. This discovery led to extensive research into why neural
-networks are vulnerable to adversarial attacks and how to create them efficiently.
+Adversarial examples were first reported in computer vision.
+\citeauthor{szegedy2013intriguing} showed that image classifiers can be
+fooled by perturbations that are imperceptible to humans yet cause
+misclassification~\cite{szegedy2013intriguing}. They found these
+perturbations by solving an optimisation problem against the model's
+gradients. The result was surprising at the time: a network that scored
+high overall accuracy could be reliably broken with pixel-level changes a
+human would never notice.
 
-\citeauthor{goodfellow2014explaining} introduced the Fast Gradient Sign Method (FGSM)~\cite{goodfellow2014explaining}
-to create adversarial examples more efficiently. While Szegedy's method found adversarial perturbations by
-solving a slow optimization problem, FGSM does it in just one step. It computes the gradient (the direction
-where loss increases) and makes a small move in that direction. This simple approach was much faster and
-opened up new research possibilities. More importantly, FGSM revealed that adversarial vulnerability is not a
-flaw in individual models or training procedures. Instead, it is a fundamental property of how neural
-networks work in high dimensions. This insight made gradient-based methods the standard approach for
-studying adversarial attacks.
+\citeauthor{goodfellow2014explaining} introduced the Fast Gradient Sign
+Method (FGSM)~\cite{goodfellow2014explaining}, a one-step alternative that
+takes a single signed gradient step in the direction of increasing loss.
+FGSM is much cheaper to compute than Szegedy's method, but the lasting
+contribution is its interpretation: adversarial vulnerability is not a bug
+in a particular network, it is a generic property of high-dimensional
+linear-ish decision boundaries. Gradient-based methods became the default
+research tool from this point on.
 
-Two types of attacks are commonly studied:
+Adversarial attacks are commonly classified by attacker access.
+\emph{White-box} attacks see the model's weights and gradients, which makes
+them fast and effective. \emph{Black-box} attacks see only the model's
+outputs and are correspondingly weaker but closer to the situation a real
+attacker faces against a deployed system. This thesis is white-box on the
+source model and black-box on any held-out target model.
 
-\begin{itemize}
-  \item \textbf{White-box attacks}: Have full access to the model's weights and gradients. This allows the attacker to use internal information. These attacks are faster to compute.
-  
-  \item \textbf{Black-box attacks}: Only have access to the model's outputs (predictions or confidence scores) and no gradient information. These are more realistic for attacking deployed systems.
-\end{itemize}
+\citeauthor{moosavi2016universal} extended the picture with
+\emph{universal adversarial perturbations} (UAPs)~\cite{moosavi2016universal}:
+a single perturbation that misclassifies a large fraction of inputs.
+Universality is a stronger threat model than per-input attacks because the
+attacker computes the perturbation once and reuses it. The GCG algorithm
+inherits exactly this idea, transposed to text: one suffix that works
+across many harmful prompts.
 
-\citeauthor{moosavi2016universal} introduced universal adversarial perturbations (UAPs)~\cite{moosavi2016universal}
-to make attacks more practical. The key insight is that you don't need a different adversarial perturbation
-for each input. Instead, you can find a single perturbation that fools the classifier on many different images.
-This is more efficient than traditional methods that compute a custom adversarial example for each input.
-UAPs are also more dangerous in practice because an attacker can obtain one universal perturbation and
-apply it to all images. This idea of universal perturbations later inspired the GCG algorithm, which looks
-for universal adversarial suffixes that work across multiple harmful prompts.
-
-Natural language processing presents a different challenge because of how text works. The key difference is that text is discrete while images are continuous:
-
-\begin{itemize}
-  \item \textbf{Images (Continuous)}: Pixels are real numbers that can be changed by tiny amounts.
-  
-  \item \textbf{Text (Discrete)}: Tokens are discrete symbols from a fixed vocabulary. They cannot be changed by small amounts.
-\end{itemize}
-
-This means gradient-based methods from vision cannot be directly applied to text.
-
-\citeauthor{ebrahimi2018hotflip} proposed HotFlip~\cite{ebrahimi2018hotflip} to solve this problem.
-HotFlip computes gradients with respect to the embedding layer and uses the gradient directions to find
-the best token replacements. This bridged the gap between continuous optimization and discrete token selection,
-and later influenced the design of the GCG algorithm. Subsequent adversarial Natural Language Processing
- research has used this approach of treating embeddings as continuous values for optimization.
+Text is the harder setting. Pixels are continuous and admit small
+gradient steps; tokens are discrete symbols from a fixed vocabulary and do
+not. Standard gradient descent therefore does not apply directly. HotFlip~\cite{ebrahimi2018hotflip}
+was an early attempt to close this gap by computing gradients with respect
+to embeddings and using them to rank candidate token replacements.
+Subsequent adversarial NLP work, GCG included, all rely on some variant of
+this embedding-gradient trick.

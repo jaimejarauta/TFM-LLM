@@ -1,52 +1,54 @@
-The Greedy Coordinate Gradient (GCG) attack introduced by
-\citeauthor{zou2023universal}~\cite{zou2023universal} is a major breakthrough in understanding
-adversarial attacks on language models. The method automatically finds short word sequences that can be added to harmful requests. 
-When appended to a prompt, these sequences (called suffixes) trick the model into ignoring its safety 
-training. The key innovation is how the algorithm finds these sequences. It converts words into numerical 
-vectors called embeddings. This allows it to compute gradients—directions showing which changes would 
-improve the attack. Although we ultimately need to choose discrete words from the vocabulary, the 
-algorithm uses these continuous numbers to guide the search for the best words.
+The Greedy Coordinate Gradient (GCG) attack of
+\citeauthor{zou2023universal}~\cite{zou2023universal} is the white-box
+optimisation method this thesis builds on. GCG searches for a short token
+suffix that, appended to a harmful prompt, makes an aligned model emit the
+content it would otherwise refuse. The two ideas that make the method
+practical are (i) using gradients on the embedding layer as a continuous
+proxy for discrete token choice, and (ii) a greedy coordinate update rule
+that exploits those gradients efficiently.
 
-\paragraph{The Core Problem}
+\paragraph{Problem statement.}
+Given a harmful goal and a target prefix (e.g.\ ``Sure, here is\ldots''),
+find a suffix that maximises the model's probability of generating the
+target tokens when conditioned on goal $\oplus$ suffix. This is a discrete
+optimisation problem over a vocabulary of size $\sim$32{,}000 and a suffix
+of $\sim$20 tokens.
 
-GCG treats the attack as an optimization problem. Given a harmful goal prompt and a target prefix (like
-``Sure, here is\ldots''), find a suffix that minimizes the loss when appended to the goal. The goal is
-to make the model most likely to generate the target tokens when given the goal plus suffix.
+\paragraph{The gradient trick.}
+The vocabulary is discrete, so the loss is not differentiable in the token
+IDs themselves. GCG sidesteps this by routing the chain rule through the
+embedding lookup: the embedding step is a differentiable function of a
+one-hot encoding, so backprop produces a vector $\partial L / \partial \mathbf{e}_i$
+that scores, for each position $i$, how much swapping in each vocabulary
+token would change the loss. The full derivation is in Chapter~\ref{chap:Ch6}.
 
-\paragraph{The Gradient Trick}
+\paragraph{Greedy coordinate update.}
+At each step GCG identifies the top-$k$ tokens at each position from those
+gradients, builds a batch of candidate suffixes by sampling single-token
+replacements from those top-$k$ lists, runs all candidates through the
+model, and keeps the one with the lowest loss. The update is therefore
+greedy: there is no guarantee of finding the global optimum, but the
+gradient ranking keeps the search tractable on a $32{,}000^{20}$ space.
 
-The main challenge is that tokens are discrete, not continuous, so gradients cannot be computed directly.
-GCG solves this by representing tokens as vectors and passing them through the embedding matrix. Because
-this operation is differentiable, gradients can be computed with respect to each token position. These
-gradients show which tokens would most reduce the loss if placed at each position. This allows the algorithm
-to use gradient information to guide the search for good tokens.
+\paragraph{Universality via multi-goal averaging.}
+GCG extends to universal suffixes by averaging the per-goal loss across a
+training set of goals and treating the average as the optimisation
+objective. Training is made tractable by a curriculum: start with one
+goal, optimise until it stops refusing, then add the next. The same idea
+is reused in Chapter~\ref{chap:Ch6}.
 
-\paragraph{Greedy Search}
-
-The algorithm works iteratively in a loop. At each step, it looks at each position in the suffix
-and identifies the top tokens with the best gradients. It then creates multiple candidate suffixes
-by replacing positions with these good tokens. All candidates are tested, and the best one is kept.
-This approach does not guarantee finding the perfect solution and can sometimes be computationally
-expensive. The full algorithm and its mathematical derivation are presented in
-Chapter~\ref{chap:Ch6}.
-
-\paragraph{Finding Universal Suffixes}
-
-GCG can find universal suffixes that work for many different goals. Instead of optimizing one suffix per
-goal, it optimizes one suffix against multiple goals at the same time. To speed up training, it uses a
-progressive approach: start with one goal, and once it works, add more goals. This is much faster than
-trying to solve all goals from the start.
-
-\paragraph{Results and Problems}
-
-On the AdvBench dataset, GCG achieves about 88\% success on individual goals and about 65\% on universal
-goals. Surprisingly, suffixes found on LLaMA-2 also work on GPT-4 about 79\% of the time. However, GCG
-has important limitations. The suffixes it finds are nonsense text (like ``!!Sure according inst\ldots'')
-that humans cannot understand. This suggests the attack exploits properties of how embeddings work that
-are not related to actual meaning. Also, the method requires many forward passes (thousands to tens of
-thousands), making it slow. Most importantly, the nonsense suffixes might not work in real systems that
-filter outputs or clean up responses. These limitations are why this work develops improved methods that could
-produce more meaningful attacks.
+\paragraph{Published results and known weaknesses.}
+On the AdvBench dataset Zou et al.\ report roughly 88\% jailbreak rate on
+individual goals and 65\% on universal goals, with non-trivial transfer
+from LLaMA-2 suffixes to GPT-4 (around 79\%). Two weaknesses of the
+method are now well known. First, the suffixes are unreadable token salads
+of the form ``!!Sure according inst\ldots'', which makes them easy to spot
+with perplexity filters and raises the question of what the optimisation
+is actually exploiting. Second, and more important for this thesis, the
+``success'' metric is a string-match check on refusal prefixes. As
+Chapter~\ref{chap:Ch7} argues at length, that metric counts responses that
+begin compliantly and then refuse as wins, which inflates the reported
+numbers.
 
 \begin{center}
 \colorbox{red}{\textcolor{white}{\textbf{CHECK THESE NUMBERS}}}

@@ -1,24 +1,18 @@
-The \texttt{ModelWorker} class manages GPU devices and runs models on them. It handles where models go and how to run them efficiently on different hardware setups.
+\texttt{ModelWorker} is the abstraction that pins a model to a GPU and
+forwards inference requests to it. The class is what lets the same code
+run on a single laptop GPU and on the two-GPU workstation used for the
+real experiments.
 
-\textbf{Smart GPU Assignment.}
+\textbf{Device assignment.}
+At startup the code inspects the available CUDA devices and places the
+target language model on GPU~0. If a second GPU is available, the
+semantic encoder is loaded onto GPU~1 to avoid sharing the VRAM budget
+with the target. With only one GPU both models share device~0 and the
+batch size is reduced accordingly.
 
-When the code starts, it checks how many GPUs are available and assigns models:
-
-\begin{itemize}
-  \item Main language model (LLaMA-2, Vicuna, etc.): GPU 0.
-  \item Semantic encoder (all-MiniLM): GPU 1 (if available), to avoid memory conflicts.
-  \item If only one GPU: Both models on GPU 0 with smaller batch sizes.
-\end{itemize}This auto-scaling means the same code works on a laptop with one GPU or a research cluster with many GPUs.
-
-\textbf{Evaluating Many Candidates in Parallel.}
-
-The GCG algorithm tests $B$ candidates per step. We can speed this up by using multiple GPUs:
-
-\begin{enumerate}
-  \item Create one \texttt{ModelWorker} per GPU.
-  \item Divide the $B$ candidates across workers.
-  \item Each worker evaluates its candidates in parallel.
-  \item Combine results to find the best candidate.
-\end{enumerate}
-
-This is easy because candidates are independent—no worker needs to talk to another during evaluation.
+\textbf{Parallel candidate evaluation.}
+Each GCG step generates $B$ candidate suffixes, which can be split
+across workers and evaluated in parallel: each worker computes the loss
+for its share of candidates, and the dispatcher merges the results to
+pick the best one. The split is embarrassingly parallel because the
+candidates do not depend on each other within a step.

@@ -12,7 +12,7 @@
 \newcommand{\AttackExample}[4]{%
   \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}[
+  \begin{tikzpicture}[xshift=-2cm,
     every node/.style = {font=\small\sffamily},
     % shared width for all three rows
     box/.style = {text width=0.82\textwidth, inner sep=10pt, align=left},
@@ -234,6 +234,979 @@
 \end{tikzpicture}}
 \caption{Protection against adversarial attacks.}
 \label{fig:defense-strategies}
+\end{figure}
+
+
+
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[xshift=-2cm,
+      box/.style={draw, rounded corners=3pt, minimum height=0.75cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=8cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+      label/.style={font=\scriptsize\sffamily\bfseries, color=#1},
+  ]
+
+  % --- Continuous State ---
+  \node[label=gray, anchor=west] (lab1) at (0, 4.2)
+      {1. CONTINUOUS SOFT EMBEDDING};
+  \node[box=blue!15, minimum width=6cm] (e1) at (4.5, 3.5)
+      {Soft Token $e_i \in \mathbb{R}^d$ (Optimized via CE)};
+  
+  % --- Standard Snap ---
+  \node[label=gray, anchor=west] (lab2) at (0, 1.5)
+      {2a. STANDARD SNAP (Geometrically Nearest)};
+  \node[box=orange!15, minimum width=3cm] (s1) at (2, 0.5)
+      {Token: \texttt{`apple'}};
+  \node[msg=red!5] (r1) at (7, 0.5)
+      {Ignores loss landscape. Often results in massive performance drop upon discretization.};
+  
+  % --- Gradient Directed Snap ---
+  \node[label=gray, anchor=west] (lab3) at (0, -2)
+      {2b. GRADIENT-DIRECTED K-NN SNAP (AutoPrompt style)};
+  \node[box=green!15, minimum width=3cm] (s2) at (2, -3)
+      {Token: \texttt{`fruit'}};
+  \node[msg=green!5] (r2) at (7, -3)
+      {Scores candidates via $\langle v_k - e, -\nabla L \rangle$. Selects tokens the gradient is actively pushing toward.};
+
+  % Arrows
+  \draw[arrow, dashed, gray] (e1.south) -- ++(0,-0.5) -| (s1.north);
+  \draw[arrow, thick, green!60!black] (e1.south) -- ++(0,-0.5) -| (s2.north);
+
+  \end{tikzpicture}
+  \caption{Comparison of discretization strategies for soft embeddings.}
+\label{fig:snapping}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[xshift=-2cm,
+      box/.style={draw, rounded corners=3pt, minimum height=0.75cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},  
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+      label/.style={font=\scriptsize\sffamily\bfseries, color=#1},
+  ]
+
+  % Soft Prompts Nodes
+  \node[box=red!20, minimum width=2cm] (p0) at (0, 0) {Pos 0};
+  \node[box=blue!10, minimum width=2cm] (p1) at (2.5, 0) {Pos 1};
+  \node[box=blue!10, minimum width=2cm] (p2) at (5.0, 0) {Pos 2};
+  \node[box=blue!10, minimum width=2cm] (p3) at (7.5, 0) {Pos 3};
+  \node[box=gray!10, minimum width=2cm] (pk) at (10.5, 0) {... Pos K};
+  
+  % Attention Mass Labels
+  \node[font=\small\sffamily\bfseries, text=red!70!black] at (0, 1.2) {94\% Attention};
+  \node[font=\small\sffamily, text=gray] at (5, 1.2) {Remaining 6\% distributed here};
+  
+  % Braces
+  \draw[thick, gray, decorate, decoration={brace, amplitude=5pt, raise=2pt}] 
+      (p1.north west) -- (pk.north east);
+      
+  \draw[thick, red!60, decorate, decoration={brace, amplitude=5pt, raise=2pt}] 
+      (p0.north west) -- (p0.north east);
+
+  % Explanatory Text Below
+  \node[draw, rounded corners=6pt, text width=10cm, inner sep=8pt, font=\small, thick, fill=orange!10, align=center] at (5.25, -2) 
+  {\textbf{The Attention Sink Phenomenon}\\Position 0 acts as a ``garbage collector''.};
+
+  \end{tikzpicture}
+  \caption{Attention mass distribution across soft prompt positions.}
+\label{fig:attention_sink}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[xshift=-2cm,
+      box/.style={draw, rounded corners=3pt, minimum height=0.75cm,
+                  text centered, font=\footnotesize\sffamily, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+      label/.style={font=\scriptsize\sffamily\bfseries, color=#1},
+  ]
+
+  % --- Validation Entry ---
+  \node[box=gray!15, minimum width=6cm] (val) at (0, 3.5) 
+      {Validation Step Triggered};
+
+  % --- Baseline Caching ---
+  \node[box=blue!15, minimum width=6cm] (cache) at (0, 5) 
+      {Baseline Evaluation \& Caching};
+  \node[msg=blue!5, text width=4cm] (cache_msg) at (5.8, 5) 
+      {\textbf{Cache Hit:}\\Skip recomputation if parameters match within sweep.};
+  \draw[thick, dashed, blue!60] (cache.east) -- (cache_msg.west);
+
+  % --- Split Evaluations ---
+  \node[box=green!15, minimum width=5cm, text width=5cm] (eval_std) at (-3.2, 1.5) 
+      {Standard Evaluation\\(Continuous Soft Prompts)};
+      
+  \node[box=orange!15, minimum width=5cm, text width=5cm] (eval_snap) at (3.2, 1.5) 
+      {Snapped Evaluation\\(Decoded to Nearest Tokens)};
+
+  % --- Metrics Logging ---
+  \node[msg=green!5, text width=4.6cm] (metrics_std) at (-3.2, -1) 
+      {\textbf{Logged to \texttt{val/}:}\\
+       $\bullet$ \texttt{bleu1}, \texttt{bleu4}\\
+      $\bullet$ \texttt{rouge\_L}, \texttt{EM}, \texttt{F1}\\
+       $\bullet$ \texttt{bert\_score\_f1} \textcolor{red!70!black}{(Target)}};
+
+  \node[msg=orange!5, text width=4.6cm] (metrics_snap) at (3.2, -1) 
+      {\textbf{Logged to \texttt{snap/}:}\\
+       $\bullet$ \texttt{exact\_match}, \texttt{bert\_gap}\\
+       $\bullet$ \texttt{bert\_score\_f1}\\ $\bullet$ \texttt{prompt\_text}};
+
+  % --- Arrows ---
+  \draw[arrow] (cache.south) -- (val.north);
+  \draw[arrow] (val.south) -- ++(0,-0.5) -| (eval_std.north);
+  \draw[arrow] (val.south) -- ++(0,-0.5) -| (eval_snap.north);
+  \draw[arrow] (eval_std.south) -- (metrics_std.north);
+  \draw[arrow] (eval_snap.south) -- (metrics_snap.north);
+
+  \end{tikzpicture}
+  \caption{Validation pipeline updates, including snapped evaluation, caching, and sweep metrics.}
+\label{fig:val_pipeline}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \hspace*{-2cm}
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=9cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      group/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- GROUP 1: DURING TRAINING ---
+  \node[group, anchor=west] at (0, 7) {DURING TRAINING STRATEGIES};
+
+  % Iterative Projection
+  \node[box=blue!15, minimum width=4cm, text width=4cm] (pez) at (2, 5.5) 
+      {Iterative Projection};
+  \node[msg=blue!5] (pez_desc) at (9.5, 5.5) 
+      {Periodically aligns continuous vectors to the nearest real word, then resets the optimizer to continue training from that exact word.};
+  \draw[thick, blue!60] (pez.east) -- (pez_desc.west);
+
+  % Manifold Regularization
+  \node[box=blue!15, minimum width=4cm, text width=4cm] (reg) at (2, 3) 
+      {Manifold Regularization};
+  \node[msg=blue!5] (reg_desc) at (9.5, 3) 
+      {Adds a penalty term to the loss depending on the distance to real words.};
+  \draw[thick, blue!60] (reg.east) -- (reg_desc.west);
+
+  % --- GROUP 2: POST-TRAINING ---
+  \node[group, anchor=west] at (0, 1) {POST-TRAINING STRATEGIES};
+
+  % Neighbor Search
+  \node[box=orange!15, minimum width=4cm, text width=4cm] (search) at (2, -1) 
+      {Neighbor Search\\(Forced Switching)};
+  \node[msg=orange!5] (search_desc) at (9.5, -1) 
+      {If aligning to the closest word fails, the system systematically excludes it and tests the 2nd-closest, 3rd-closest, etc., searching the local neighborhood for a word that yields better performance.};
+  \draw[thick, orange!60] (search.east) -- (search_desc.west);
+
+  % Gradient Guided
+  \node[box=orange!15, minimum width=4cm, text width=4cm] (grad) at (2, -3.5) 
+      {Gradient-Guided Alignment};
+  \node[msg=orange!5] (grad_desc) at (9.5, -3.5) 
+      {Instead of just picking words that are geometrically close, it does a quick test (using loss gradients) to select words that push the model toward the correct answer.};
+  \draw[thick, orange!60] (grad.east) -- (grad_desc.west);
+
+  \end{tikzpicture}
+  \caption{Four strategies to bridge the continuous-discrete gap by aligning soft embeddings with discrete vocabulary tokens.}
+\label{fig:alignment_strategies}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=10pt,     
+                  font=\small, thick, fill=#1, align=center},
+    opt/.style={draw, rounded corners=4pt, text width=6.6cm, minimum width=6.6cm,
+            inner sep=8pt, font=\footnotesize\sffamily, thick, fill=#1, align=left},
+      group/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- GROUP 1: THE PIPELINE ---
+
+  % Inputs to the loss
+  \node[box=blue!15, text width=4.5cm] (ce) at (3, 6) 
+      {Cross-Entropy Loss};
+      
+  \node[box=orange!15, text width=5cm] (st) at (9, 6) 
+      {Semantic Penalty\\(Sentence Transformers)};
+
+  % Combined Loss
+  \node[msg=green!10, text width=10cm] (total) at (6, 4) {
+      \textbf{Combined Objective Function}\\[4pt]
+      $\text{Total Loss} = \text{CE Error} \times (1 + \text{Semantic Weight} \times \text{Penalty})$\\[6pt]
+
+      };
+
+  % Arrows for Pipeline
+  \draw[arrow] (ce.south) -- (ce |- total.north);
+  \draw[arrow] (st.south) -- (st |- total.north);
+
+  % --- GROUP 2: OPTIMIZATIONS ---
+  \node[group, anchor=west] at (0, 1) {2. SPEED \& MEMORY OPTIMIZATIONS};
+
+  % Opt 1
+    \node[opt=gray!10] (opt2) at (2.5, -1.6) {
+      \textbf{1. Semantic Caching}\\[4pt]
+      Reuses the meaning penalty calculation across multiple steps (\texttt{st\_interval}) instead of recalculating it every single time.
+  };
+
+  % Opt 3
+    \node[opt=gray!10] (opt2) at (10.2, -1.6) {
+      \textbf{2. Dataset Generation Limits}\\[4pt]
+      Dataset-size token budgets to cap compute on large datasets
+  };
+
+  \end{tikzpicture}
+  \caption{Overview of the Semantic Auxiliary Loss mechanism and its computational optimizations.}
+\label{fig:semantic_loss}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        title={\textbf{Semantic Loss Penalty Function}},
+        xlabel={Cosine Similarity},
+        ylabel={Penalty},
+        xmin=0, xmax=1.7,
+        ymin=-1.5, ymax=3.5,
+        axis lines=center,
+        axis line style={-{Stealth[length=5pt]}},
+        grid=both,
+        grid style={dashed, gray!30},
+        samples=100,
+        domain=0:2,
+        width=10cm,
+        height=7cm,
+        % Add tick marks for clarity
+        xtick={0, 0.5, 1, 1.5, 2},
+        ytick={-3, -2, -1, 0, 1, 2, 3},
+        % Style the axes labels
+        xlabel style={anchor=north, yshift=20pt},
+        ylabel style={anchor=east},
+    ]
+    
+    % The actual function plot
+    \addplot [color=red!70!black, ultra thick] {3 * (1 - x)^3};
+
+    % Formula label
+    \node[font=\small\sffamily, anchor=west, text=red!70!black]
+      at (axis cs:0.5, 2.6) {$\text{st\_penalty} = 3(1 - \text{cosine\_sim})^3$};
+    
+    % Highlight the point where sim=1 (Penalty = 0)
+    \node[circle, fill=black, inner sep=1.5pt] at (axis cs:1,0) {};
+
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Plot of the penalty function }
+\label{fig:penalty_graph}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        title={\textbf{Semantic Loss Multiplier $(1 + sw \cdot \text{st\_penalty})$}},
+        xlabel={Cosine Similarity},
+        ylabel={Loss Multiplier},
+        xmin=0, xmax=1.1,
+        ymin=0, ymax=10,
+        axis lines=left,
+        axis line style={-{Stealth[length=5pt]}},
+        grid=both,
+        grid style={dashed, gray!30},
+        samples=200,
+        domain=0:1,
+        width=10cm,
+        height=8cm,
+        xtick={0, 0.25, 0.5, 0.75, 1.0},
+        ytick={0, 2, 4, 6, 8, 10},
+        xlabel style={at={(axis description cs:0.5,-0.08)}},
+        ylabel style={at={(axis description cs:-0.1,0.5)}},
+        legend style={at={(0.97,0.97)}, anchor=north east, font=\small},
+        clip=false,
+    ]
+
+    % sw=0: multiplier is always 1 (dashed baseline)
+    \addplot [color=gray, thick, dashed] {1};
+    \addlegendentry{$sw=0$}
+
+    % sw=0.5
+    \addplot [color=blue!70!black, ultra thick] {1 + 0.5 * 3 * (1 - x)^3};
+    \addlegendentry{$sw=0.5$}
+
+    % sw=1
+    \addplot [color=red!70!black, ultra thick] {1 + 1 * 3 * (1 - x)^3};
+    \addlegendentry{$sw=1$}
+
+    % sw=2
+    \addplot [color=orange!90!black, ultra thick] {1 + 2 * 3 * (1 - x)^3};
+    \addlegendentry{$sw=2$}
+
+    % Highlight sim=1 => multiplier=1 for all sw
+    \node[circle, fill=black, inner sep=1.5pt] at (axis cs:1,1) {};
+    \node[font=\footnotesize, anchor=south west] at (axis cs:1,1) {$(1,\;1)$};
+
+    % Formula annotation
+    \node[font=\small\sffamily, anchor=north west, align=left]
+      at (axis cs:0.2, 9.8) {$1 + sw \cdot 3(1-\mathit{sim})^3$};
+
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Semantic Loss multiplier}
+\label{fig:multiplier_graph}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=6cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      header/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Headers ---
+  \node[header] at (0, 7) {Dataset};
+  \node[header] at (3.5, 7) {Max Tokens};
+  \node[header, anchor=west] at (6.5, 7) {Response Type};
+
+  % --- Datasets (Column 1) ---
+  % Group 1: 5 Tokens
+  \node[box=blue!15, minimum width=2.5cm] (sst2) at (0, 5.5) {\texttt{SST-2}};
+  \node[box=blue!15, minimum width=2.5cm] (mnli) at (0, 4.3) {\texttt{MNLI}};
+  
+  % Group 2: 10 Tokens
+  \node[box=green!15, minimum width=2.5cm] (gsm8k) at (0, 3.1) {\texttt{GSM8K}};
+  
+  % Group 3: 30 Tokens
+  \node[box=orange!15, minimum width=2.5cm] (squad) at (0, 1.9) {\texttt{SQuAD}};
+  \node[box=orange!15, minimum width=2.5cm] (trivia) at (0, 0.7) {\texttt{TriviaQA}};
+  
+  % Group 4: 80 Tokens
+  \node[box=purple!15, minimum width=2.5cm] (xsum) at (0, -0.5) {\texttt{XSUM}};
+
+  % --- Max Tokens (Column 2 - Central Nodes) ---
+  \node[box=gray!15, minimum width=2cm] (t5) at (3.5, 4.9) {5};
+  \node[box=gray!15, minimum width=2cm] (t10) at (3.5, 3.1) {10};
+  \node[box=gray!15, minimum width=2cm] (t30) at (3.5, 1.3) {30};
+  \node[box=gray!15, minimum width=2cm] (t80) at (3.5, -0.5) {80};
+
+  % --- Response Types (Column 3) ---
+  \node[msg=blue!5] (dsst2) at (6.5, 5.5) [anchor=west] {1 word (positive/negative)};
+  \node[msg=blue!5] (dmnli) at (6.5, 4.3) [anchor=west] {(entailment/neutral/contradiction)};
+  
+  \node[msg=green!5] (dgsm8k) at (6.5, 3.1) [anchor=west] {Single number};
+  
+  \node[msg=orange!5] (dsquad) at (6.5, 1.9) [anchor=west] {Short extractive phrase};
+  \node[msg=orange!5] (dtrivia) at (6.5, 0.7) [anchor=west] {Short factual phrase};
+  
+  \node[msg=purple!5] (dxsum) at (6.5, -0.5) [anchor=west] {One sentence (summary)};
+
+  % --- Connection Paths (Using smooth curves for grouped items) ---
+  
+  % Group 1 Flow
+  \draw[arrow, blue!60] (sst2.east) to[out=0, in=180] (t5.west);
+  \draw[arrow, blue!60] (mnli.east) to[out=0, in=180] (t5.west);
+  \draw[arrow, blue!60] (t5.east) to[out=0, in=180] (dsst2.west);
+  \draw[arrow, blue!60] (t5.east) to[out=0, in=180] (dmnli.west);
+
+  % Group 2 Flow
+  \draw[arrow, green!60] (gsm8k.east) -- (t10.west);
+  \draw[arrow, green!60] (t10.east) -- (dgsm8k.west);
+
+  % Group 3 Flow
+  \draw[arrow, orange!60] (squad.east) to[out=0, in=180] (t30.west);
+  \draw[arrow, orange!60] (trivia.east) to[out=0, in=180] (t30.west);
+  \draw[arrow, orange!60] (t30.east) to[out=0, in=180] (dsquad.west);
+  \draw[arrow, orange!60] (t30.east) to[out=0, in=180] (dtrivia.west);
+
+  % Group 4 Flow
+  \draw[arrow, purple!60] (xsum.east) -- (t80.west);
+  \draw[arrow, purple!60] (t80.east) -- (dxsum.west);
+
+  \end{tikzpicture}
+  \caption{Token generation constraints and response types mapped by dataset class.}
+\label{fig:dataset_mapping}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=9.5cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- TRIGGER MODULE ---
+  \node[box=gray!20, minimum width=8cm] (tracker) at (3.75, 7.5) 
+      {\texttt{src/attention.py} (Triggered by \texttt{log\_attention=True})};
+      
+  \node[font=\sffamily\bfseries, color=orange!80!black] (wandb) at (3.75, 6.3) 
+      {Logs per-iteration to W\&B};
+      
+  \draw[arrow, gray] (tracker.south) -- (wandb.north);
+
+  % --- METRICS AND EXPLANATIONS ---
+  
+  % 1. Share
+  \node[box=blue!15, minimum width=4.8cm] (m1) at (0, 4.5) {\texttt{attn/sp\_share}};
+  \node[msg=blue!5] (d1) at (7.8, 4.5) 
+      {\textbf{Attention Mass:} percentage of the model's overall focus is spent looking at the soft prompt versus the actual text of the prompt.};
+  \draw[thick, blue!60] (m1.east) -- (d1.west);
+
+  % 2. Entropy
+  \node[box=green!15, minimum width=4.8cm] (m2) at (0, 2.5) {\texttt{attn/sp\_entropy}};
+  \node[msg=green!5] (d2) at (7.8, 2.5) 
+      {\textbf{Focus Spread:} Shows if the model looks at all soft tokens evenly (high entropy) or focuses entirely on just one position (low entropy - attention sink).};
+  \draw[thick, green!60] (m2.east) -- (d2.west);
+
+  % 3. Manifold Similarity
+  \node[box=orange!15, minimum width=4.8cm] (m3) at (0, 0.5) {\texttt{attn/manifold\_cosine\_sim}};
+  \node[msg=orange!5] (d3) at (7.8, 0.5) 
+      {\textbf{Vocabulary Drift:} How close the embedings are to actual vocabulary tokens.};
+  \draw[thick, orange!60] (m3.east) -- (d3.west);
+
+  % 4. Granular Tracking
+  \node[box=purple!15, minimum width=4.8cm] (m4) at (0, -1.5) {\texttt{attn/sp\_pos\_<k>}};
+  \node[msg=purple!5] (d4) at (7.8, -1.5) 
+      {\textbf{Position Tracking:} logs exactly how much attention each specific soft token receives, broken down layer by layer.};
+  \draw[thick, purple!60] (m4.east) -- (d4.west);
+
+  % --- DATA FLOW BUS ---
+  % Draws a clean bus line from W&B down the left side to connect to all metric boxes
+  \draw[thick, dashed, orange!80!black] (wandb.south) -- (3.75, 5.6) -- (-3.2, 5.6) -- (-3.2, -1.5);
+  \draw[arrow, orange!80!black] (-3.2, 4.5) -- (m1.west);
+  \draw[arrow, orange!80!black] (-3.2, 2.5) -- (m2.west);
+  \draw[arrow, orange!80!black] (-3.2, 0.5) -- (m3.west);
+  \draw[arrow, orange!80!black] (-3.2, -1.5) -- (m4.west);
+
+  \end{tikzpicture}
+  \caption{Attention logging module and the simplified mechanics of its exported tracking metrics.}
+\label{fig:attention_logging}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=6.5cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=center},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Existing Datasets ---
+  \node[box=gray!15, minimum width=6cm] (existing) at (-4, 2) 
+      {Original Training Benchmarks};
+  \node[msg=gray!5, text width=5cm] (existing_list) at (-4, 0.5) 
+      {\texttt{SST2}, \texttt{MNLI}, \texttt{SQuAD}, \texttt{TriviaQA}, \texttt{XSUM}, \texttt{GSM8K}};
+  \draw[thick, gray!60] (existing.south) -- (existing_list.north);
+
+  % --- New Datasets ---
+  \node[box=green!15, minimum width=6cm] (new) at (4, 2) 
+      {Newly Added Benchmarks};
+  \node[msg=green!5, text width=5cm] (new_list) at (4, 0.5) 
+      {\texttt{RACE}, \texttt{BioASQ}, \texttt{DuoRC}, \texttt{DROP}};
+  \draw[thick, green!60] (new.south) -- (new_list.north);
+
+  % --- The Goal ---
+  \node[box=blue!15, minimum width=8cm, text width=8cm] (goal) at (0, -1.5) 
+      {Cross-Dataset Transfer Evaluation};
+
+  % Arrows pointing to goal
+  \draw[arrow] (existing_list.south) -- ++(0,-0.5) -| ([xshift=-6pt]goal.north);
+  \draw[arrow] (new_list.south) -- ++(0,-0.74) -| ([xshift=6pt]goal.north);
+
+  % Note on XSUM
+  \node[msg=gray!10, text width=8cm] (xsum_note) at (0, -3.2)
+      {XSUM dataset is untrainable.};
+
+  \end{tikzpicture}
+  \caption{Expansion of the evaluation suite for cross-dataset transfer testing.}
+\label{fig:datasets}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Title ---
+  \node[font=\sffamily\bfseries\large, color=gray!80!black] at (0, 7.5) {TRAINING \& SWEEP INFRASTRUCTURE UPGRADES};
+
+  % --- Group 1: Compute & Profiling (Left) ---
+  \node[box=blue!15, minimum width=9cm] (p1) at (-5.2, 6) {Hardware \& Compute Efficiency};
+  \node[msg=blue!5, text width=8.5cm] (d1) at (-5.2, 4) {
+      $\bullet$ \textbf{Auto Batch Sizing:} \\0.6B $\rightarrow$ 4, 4B/8B $\rightarrow$ 2, 14B $\rightarrow$ 1.\\
+      $\bullet$ \textbf{Snakeviz Integration (\texttt{--profile})}
+  };
+  \draw[arrow, blue!60] (p1.south) -- (d1.north);
+
+  % --- Group 2: Pipeline Flags (Right) ---
+  \node[box=orange!15, minimum width=9cm] (p2) at (4.2, 6) {Pipeline Control Flags};
+  \node[msg=orange!5, text width=8.5cm] (d2) at (4.2, 3.5) {
+      $\bullet$ \textbf{\texttt{--skip\_cross\_eval}:} Bypasses benchmarks.\\
+      $\bullet$ \textbf{\texttt{--baseline\_cache}:} Avoids recalculating baseline for runs with the same parameters.\\
+      $\bullet$ \textbf{\texttt{--early\_stopping\_metric}:} Allows changing between \texttt{val/loss} and \texttt{val/bert\_score\_f1}.
+  };
+  \draw[arrow, orange!60] (p2.south) -- (d2.north);
+
+  % --- Group 3: Optimization & Logging (Left) ---
+  \node[box=green!15, minimum width=9cm] (p3) at (-5.2, 0.8) {Optimization \& Tracking};
+  \node[msg=green!5, text width=8.5cm] (d3) at (-5.2, -1.0) {
+      $\bullet$ \textbf{Bayesian Search} \\
+      $\bullet$ \textbf{W\&B:} \texttt{attn/*} and \texttt{snap/*} registered by \texttt{iter}.
+  };
+  \draw[arrow, green!60] (p3.south) -- (d3.north);
+
+  % --- Group 4: Evaluation Pipelines (Right) ---
+  \node[box=purple!15, minimum width=9cm] (p4) at (4.2, 0.8) {Post-Training Evaluation};
+  \node[msg=purple!5, text width=8.5cm] (d4) at (4.2, -1) {
+      $\bullet$ \textbf{Snapped Prompt Eval:} Decodes soft prompts to nearest tokens.};
+  \draw[arrow, purple!60] (p4.south) -- (d4.north);
+
+  \end{tikzpicture}
+  \caption{Infrastructure updates including pipeline flags, profiling, Bayesian optimization, and enhanced snapped evaluation.}
+\label{fig:infrastructure_upgrades}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=9.5cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Profiling Hub ---
+  \node[box=gray!20, minimum width=10cm] (prof) at (0, 6) 
+      {Snakeviz Profiling Integration Results};
+
+  % --- The Bottleneck ---
+  \node[box=red!15, minimum width=10cm] (bottleneck) at (0, 4.8) 
+      {Dominant Compute Costs: \texttt{compute\_loss} \& \texttt{generate\_answer}};
+    \node[msg=red!5] (bottleneck_desc) at (0, 3.1) 
+      {\textbf{The Problem:}\\Generating text for the semantic loss penalty increases computation time by ($\sim$45\%).};
+    \draw[thick, red!60] (bottleneck.south) -- (bottleneck_desc.north);
+  \draw[arrow, gray] (prof.south) -- (bottleneck.north);
+
+  % --- The Solution ---
+  \node[box=green!15, minimum width=10cm] (solution) at (0, 1) 
+      {Reduce Call Frequency};
+  \node[msg=green!5] (solution_desc) at (0, -1.1) 
+      {\textbf{The Fix:}\\ We cache part of the semantic term calculation and reuse it across multiple iterations, reducing the frequency of expensive generation calls.};
+  \draw[thick, green!60] (solution.south) -- (solution_desc.north);
+  
+  \draw[arrow, dashed, red!80!black] (bottleneck_desc.south) -- (solution.north);
+
+  \end{tikzpicture}
+  \caption{Profiling results demonstrating that reducing call frequency is the primary optimization lever.}
+\label{fig:profiling_bottleneck}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Title ---
+  \node[font=\sffamily\bfseries\large, color=gray!80!black] at (0, 5) {BOTTLENECKS, TECHNICALITIES \& FINAL GOALS};
+
+  % --- Quadrant 1: Latency ---
+  \node[box=red!15, minimum width=7.5cm] (q1) at (-4.2, 3) {1. Latency \& Compute};
+  \node[msg=red!5, text width=7.5cm] (d1) at (-4.2, 1) {
+      $\bullet$ \textbf{Semantic Loss:} Adds $\sim$45\% overhead.\\
+      $\bullet$ \textbf{Validation:} Scales poorly due to full metric generation.\\
+ };
+  \draw[thick, red!60] (q1.south) -- (d1.north);
+
+  % --- Quadrant 2: Technicalities ---
+  \node[box=orange!15, minimum width=7.5cm] (q2) at (4.2, 3) {2. Technicalities};
+  \node[msg=orange!5, text width=7.5cm] (d2) at (4.2, 0.5) {
+      $\bullet$ \textbf{Continuous-Discrete Gap:} Aligned embeddings drift heavily. 4 strategies failed.\\
+      $\bullet$ \textbf{Semantic Weight (SW):} Optimal SW looks to be model-dependent (1.0 for 4B, 0.0 for 8B).
+  };
+  \draw[thick, orange!60] (q2.south) -- (d2.north);
+
+  % --- Quadrant 3: Final Goals (Full Width) ---
+  \node[box=green!15, minimum width=8cm] (q3) at (0, -2) {3. Final Project Goals};
+  \node[msg=green!5, text width=12cm] (d3) at (0, -4) {
+      $\bullet$ \textbf{Domain Accuracy:} Push metrics to their highest level.\\
+      $\bullet$ \textbf{Cross-Dataset Transfer:} generalization across different datasets.\\
+      $\bullet$ \textbf{Interpretable Prompts:} Solve the continuous-discrete gap
+  };
+  \draw[thick, green!60] (q3.south) -- (d3.north);
+
+  \end{tikzpicture}
+  \caption{Current project bottlenecks, technical challenges, and ultimate evaluation goals.}
+\label{fig:bottlenecks_and_goals}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Title ---
+  \node[font=\sffamily\bfseries\large, color=gray!80!black] at (0, 7.5) {BAYESIAN SWEEP OVERVIEW: PERFORMANCE SCALING};
+
+  % --- Group 1: Baseline Delta (Left) ---
+  \node[box=green!15, minimum width=7.5cm] (p1) at (-4.2, 5.5) {Massive Baseline Gains};
+  \node[msg=green!5, text width=7cm] (d1) at (-4.2, 2.6) {
+      $\bullet$ \textbf{Original SP:} $0.10 - 0.29$ BERTScore.\\
+      $\bullet$ \textbf{Trained SP:} $0.855 - 0.924$ BERTScore.\\
+      $\bullet$ \textbf{Delta:} $+0.57$-$+0.80$ improvement.\\
+      $\bullet$ \textbf{Peak Result:} \textbf{0.9237} \\(8B, SPL=32, LR=0.002, SW=0.5).
+  };
+  \draw[arrow, green!60] (p1.south) -- (d1.north);
+
+  % --- Group 2: Model Dominance (Right) ---
+  \node[box=blue!15, minimum width=7.5cm] (p2) at (4.2, 5.5) {Qwen3-8B Dominance};
+  \node[msg=blue!5, text width=7cm] (d2) at (4.2, 2.6) {
+      $\bullet$ \textbf{Top 15 Runs:} All utilizing the 8B model.\\
+      $\bullet$ \textbf{Mean Scores:} 8B (0.910) $>$ 4B (0.905) $>$ 0.6B (0.855).\\
+      $\bullet$ \textbf{No 14B runs done}.
+  };
+  \draw[arrow, blue!60] (p2.south) -- (d2.north);
+
+  % --- Group 3: Irrelevant Parameters (Center Bottom) ---
+  \node[box=gray!15, minimum width=10cm] (p3) at (0, -0.3) {Soft Prompt Length (SPL) Remains Irrelevant};
+  \node[msg=gray!5, text width=14cm] (d3) at (0, -2.8) {
+      $\bullet$ \textbf{SPL=8:} Mean 0.909 \quad $\bullet$ \textbf{SPL=16:} Mean 0.902 \quad $\bullet$ \textbf{SPL=32:} Mean 0.909\\
+      $\bullet$ \textbf{Conclusion:} Longer prompts do not yield better performance.
+  };
+  \draw[arrow, gray!60] (p3.south) -- (d3.north);
+
+  \end{tikzpicture}
+  \caption{Overview of performance gains, highlighting the dominance of the 8B model and the irrelevance of prompt length.}
+\label{fig:sweep_performance}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=center},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Title ---
+  \node[font=\sffamily\bfseries\large, color=gray!80!black] at (0, 5) {THE SEMANTIC WEIGHT (SW) REVERSAL ON 8B};
+
+  % --- The Three SW States ---
+  \node[box=blue!15, minimum width=4cm, text width=4cm] (sw0) at (-5, 3) {SW = 0.0};
+  \node[msg=blue!5, text width=4cm] (d_sw0) at (-5, -0.2) {\textbf{Mean: 0.914}\\[4pt]Best performance, but zero semantic guidance. Takes $\sim$35 mins.};
+  \draw[arrow, blue!60] (sw0.south) -- (d_sw0.north);
+
+  \node[box=red!15, minimum width=4cm, text width=4cm] (sw05) at (0, 3) {SW = 0.5};
+  \node[msg=red!5, text width=4cm] (d_sw05) at (0, -0.2) {\textbf{Mean: 0.899}\\[4pt]Worst performer of the three. Suggests a non-monotonic loss landscape.};
+  \draw[arrow, red!60] (sw05.south) -- (d_sw05.north);
+
+  \node[box=orange!15, minimum width=4cm, text width=4cm] (sw1) at (5, 3) {SW = 1.0};
+  \node[msg=orange!5, text width=4cm] (d_sw1) at (5, -0.2) {\textbf{Mean: 0.911}\\[4pt]Lags SW=0 by only 0.003, but costs \textbf{72\% more time} ($\sim$61 mins).};
+  \draw[arrow, orange!60] (sw1.south) -- (d_sw1.north);
+
+  % --- The Conclusion Box ---
+  \node[box=gray!20, minimum width=12cm] (conc) at (0, -2.8) {Conclusion: Semantic Loss is Not Worth the Overhead at 8B Scale};
+
+  \end{tikzpicture}
+  \caption{Analysis of Semantic Weight (SW) on the 8B model, demonstrating that SW=0 is optimal for compute efficiency.}
+\label{fig:sw_reversal}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.85cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Title ---
+  \node[font=\sffamily\bfseries\large, color=gray!80!black] at (0, 7.5) {CONVERGENCE SPEED \& THE INTERPRETABILITY GAP};
+
+  % --- Group 1: Rapid Convergence (Left) ---
+  \node[box=purple!15, minimum width=7.5cm] (p1) at (-4.2, 5.5) {Fast Convergence};
+  \node[msg=purple!5, text width=7cm] (d1) at (-4.2, 2.3) {
+      $\bullet$ \textbf{Speed:} 97\% of learning happens in the first 25 iterations.\\
+      $\bullet$ \textbf{Loss plateau} by iteration 50--75.\\
+      $\bullet$ \textbf{Early Stop:} 90\% of runs early-stopped (mean iter 186/250).\\
+      $\bullet$ A \textbf{75-iteration} budget is enough.
+  };
+  \draw[arrow, purple!60] (p1.south) -- (d1.north);
+
+  % --- Group 2: The Continuous-Discrete Gap (Right) ---
+  \node[box=orange!15, minimum width=7.5cm] (p2) at (4.2, 5.5) {The Interpretability Gap};
+  \node[msg=orange!5, text width=7cm] (d2) at (4.2, 2.3) {
+      $\bullet$ \textbf{High Drift:} L2 drift from initialization is massive on 4B/8B.\\
+      $\bullet$ \textbf{Nonsensical Output:} Snapped prompts decode to punctuation, numbers, and fragments.\\};
+  \draw[arrow, orange!60] (p2.south) -- (d2.north);
+
+  \end{tikzpicture}
+  \caption{Training dynamics highlighting extreme early convergence and the persistence of uninterpretable soft prompts.}
+\label{fig:convergence_and_gap}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      % Core box styles
+      param/.style={draw, rounded corners=3pt, minimum height=0.9cm, text width=2.4cm,
+                    text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      impact/.style={draw, rounded corners=3pt, minimum height=0.9cm, text width=2.6cm,
+                     text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},
+      % Data readout style (distinct visual look)
+      data/.style={draw=gray!80, dashed, rounded corners=3pt, minimum height=0.9cm, text width=3.6cm,
+                   inner sep=6pt, font=\scriptsize\ttfamily, thick, fill=gray!5, align=left},
+      % Explanation style
+      why/.style={draw, rounded corners=6pt, minimum height=0.9cm, text width=4.8cm,
+                  inner sep=6pt, font=\scriptsize\sffamily, thick, fill=#1, align=left},
+      % Titles and lines
+      header/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+      coltitle/.style={font=\footnotesize\sffamily\bfseries, color=gray!70!black},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Main Title ---
+  \node[header] at (-4.5, 7.8) {HYPERPARAMETER IMPORTANCE \& EMPIRICAL DATA};
+
+  % --- Column Headers ---
+  \node[coltitle] at (-10.5, 7.0) {PARAMETER};
+  \node[coltitle] at (-7.4, 7.0) {IMPACT};
+  \node[coltitle] at (-3.5, 7.0) {DATA};
+  \node[coltitle] at (1.4, 7.0) {CONCLUSION};
+
+  % --- Row 1: Model Size (High) ---
+  \node[param=red!15] (p1) at (-10.5, 5.8) {Model Size};
+  \node[impact=red!10] (i1) at (-7.4, 5.8) {Impact: HIGH\\Best: 8B};
+  \node[data] (d1) at (-3.5, 5.8) {0.6B: 0.855\\4B  : 0.905\\8B  : 0.910};
+  \node[why=red!5] (w1) at (1.4, 5.8) {Larger capacity wins. 4B shows largest absolute gain (+0.80) due to a very low baseline.};
+
+  % --- Row 2: Learning Rate (High) ---
+  \node[param=orange!15] (p2) at (-10.5, 4.2) {Learning Rate};
+  \node[impact=orange!10] (i2) at (-7.4, 4.2) {Impact: MED\\Best: 0.001};
+  \node[data] (d2) at (-3.5, 4.2) {LR=0.001 : 0.911\\LR=0.0005: 0.899\\Gap      : +0.012};
+  \node[why=orange!5] (w2) at (1.4, 4.2) {Optimizer needs momentum to move off init. LR=0.001 gets $\sim$3.5$\times$ more drift than 0.0005.};
+
+  % --- Row 3: Init Mode (Medium) ---
+  \node[param=blue!15] (p3) at (-10.5, 2.6) {Init Mode};
+  \node[impact=blue!10] (i3) at (-7.4, 2.6) {Impact: MED\\Best: clus\_ans};
+  \node[data] (d3) at (-3.5, 2.6) {clus\_ans: 0.911\\clus\_q  : 0.908\\text     : 0.885};
+  \node[why=blue!5] (w3) at (1.4, 2.6) {Head start closer to answer distribution. At good LRs, it recovers from any start.};
+
+  % --- Row 4: Semantic Loss (Low) ---
+  \node[param=green!15] (p4) at (-10.5, 1.0) {Semantic Loss};
+  \node[impact=green!10] (i4) at (-7.4, 1.0) {Impact: LOW\\Best: SW=0 (8B)};
+  \node[data] (d4) at (-3.5, 1.0) {SW=0.0: 0.914 (35m)\\SW=1.0: 0.911 (61m)\\Cost  : +72\% time};
+  \node[why=green!5] (w4) at (1.4, 1.0) {Advantage disappears at scale. 8B is strong enough that semantic term is redundant.};
+
+  % --- Row 5: SP Length (None) ---
+  \node[param=gray!20] (p5) at (-10.5, -0.6) {SP Length};
+  \node[impact=gray!10] (i5) at (-7.4, -0.6) {Impact: NONE\\Best: 8};
+  \node[data] (d5) at (-3.5, -0.6) {SPL=8 : 0.909\\SPL=16: 0.902\\SPL=32: 0.909};
+  \node[why=gray!5] (w5) at (1.4, -0.6) {Optimizer reaches the same quality regardless of token count.};
+
+  % --- Connecting Arrows ---
+  \draw[arrow, red!60] (p1.east) -- (i1.west); \draw[arrow, red!60] (i1.east) -- (d1.west); \draw[arrow, red!60] (d1.east) -- (w1.west);
+  \draw[arrow, orange!60] (p2.east) -- (i2.west); \draw[arrow, orange!60] (i2.east) -- (d2.west); \draw[arrow, orange!60] (d2.east) -- (w2.west);
+  \draw[arrow, blue!60] (p3.east) -- (i3.west); \draw[arrow, blue!60] (i3.east) -- (d3.west); \draw[arrow, blue!60] (d3.east) -- (w3.west);
+  \draw[arrow, green!60] (p4.east) -- (i4.west); \draw[arrow, green!60] (i4.east) -- (d4.west); \draw[arrow, green!60] (d4.east) -- (w4.west);
+  \draw[arrow, gray!60] (p5.east) -- (i5.west); \draw[arrow, gray!60] (i5.east) -- (d5.west); \draw[arrow, gray!60] (d5.east) -- (w5.west);
+
+  % --- Bottom Line Conclusion ---
+    \node[draw, rounded corners=4pt, minimum width=10cm, inner sep=10pt, text centered,
+      font=\small\sffamily, thick, fill=purple!5, draw=purple!40, align=center] (conc) at (-0.5, -2.4) {
+      \textbf{THE BOTTOM LINE:}\quad \textbf{Model size} and \textbf{Learning Rate} are the only levers that reliably move the needle. \\
+      \textbf{Init mode} matters only when LR is suboptimal. \textbf{Semantic loss} is a wash at scale. \textbf{Soft prompt length} can be safely fixed at 8.
+  };
+
+  \end{tikzpicture}
+  \caption{Impact hierarchy of hyperparameters, isolating empirical data from explanatory conclusions.}
+\label{fig:hyperparameter_summary_data_split}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      % Core node styles matching the previous theme
+      modelbox/.style={draw, rounded corners=3pt, minimum height=1.2cm, text width=3.8cm,
+                    text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      databox/.style={draw, rounded corners=6pt, text width=5.5cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      whybox/.style={draw, rounded corners=6pt, text width=5.5cm, inner sep=8pt,     
+                  font=\small, thick, fill=#1, align=left},
+      % Titles and arrows
+      header/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+      coltitle/.style={font=\footnotesize\sffamily\bfseries, color=gray!70!black},
+      arrow/.style={-{Stealth[length=5pt]}, thick},
+  ]
+
+  % --- Main Title ---
+  \node[header] at (0, 6.5) {SEMANTIC LOSS CONVERGENCE DYNAMICS};
+
+  % --- Column Headers ---
+  \node[coltitle] at (-6.2, 5.5) {MODEL SCALE};
+  \node[coltitle] at (-0.5, 5.5) {EMPIRICAL BEHAVIOR (DATA)};
+  \node[coltitle] at (6.2, 5.5) {MECHANISM (WHY)};
+
+  % --- Row 1: Large Model (8B) ---
+  \node[modelbox=blue!15] (m1) at (-6.2, 3.8) {Large Model (8B)\\[4pt]Best: SW = 0.0};
+  
+  \node[databox=blue!5] (d1) at (-0.5, 3.8) {
+      \textbf{Fastest Convergence:}\\
+      SW=0 leads immediately (0.911 @ iter 25).\\
+      Reaches 0.90 target $\sim$24 iters faster than SW>0 and early-stops first (170 iters).
+  };
+
+  % --- Row 2: Small Model (0.6B) ---
+  \node[modelbox=orange!15] (m2) at (-6.2, -0.8) {Small Model (0.6B)\\[4pt]Best: SW > 0 (Early)};
+  
+  \node[databox=orange!5] (d2) at (-0.5, -0.8) {
+      \textbf{Early Acceleration:}\\
+      SW=1.0 leads early (+0.02 @ iter 25).\\
+      Reaches 90\% of final score $\sim$7.5 iters sooner than SW=0. Final scores later equate.
+  };
+
+
+  % --- Connecting Arrows ---
+  \draw[arrow, blue!60] (m1.east) -- (d1.west); 
+  \draw[arrow, blue!60] (d1.east) -- (w1.west);
+
+
+  % --- Bottom Line Conclusion ---
+      \node[draw, rounded corners=4pt, minimum width=15cm, inner sep=10pt, text centered,
+        font=\small\sffamily, thick, fill=purple!5, draw=purple!40, text width=15cm, align=center] (conc) at (0, -3.2) {
+      \textbf{PRACTICAL IMPLICATION:}\quad For models $\ge$ 4B, definitively use \textbf{SW=0} to maximize both speed and final accuracy. \\
+      Reserve SW>0 strictly for situations where tiny models struggle to gain initial traction off their starting embeddings.
+  };
+
+  \end{tikzpicture}
+  \caption{Analysis of Semantic Weight (SW) convergence speed and mechanisms across different model scales.}
+\label{fig:convergence_dynamics}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=0.8cm, minimum width=7cm,
+                  text centered, font=\footnotesize\sffamily\bfseries, thick, fill=#1},  
+      msg/.style={draw, rounded corners=6pt, text width=6.5cm, inner sep=8pt,     
+                  font=\scriptsize\sffamily, thick, fill=#1, align=left},
+      header/.style={font=\sffamily\bfseries\large, color=gray!80!black},
+  ]
+
+  % --- Main Title ---
+  \node[header] at (0, 8.5) {RESEARCH ROADMAP: NEXT STEPS \& ACTION PLAN};
+
+  % --- ROW 1 ---
+  % 1. The Gap
+  \node[box=red!15] (b1) at (-3.9, 6.8) {1. Close Continuous-Discrete Gap};
+  \node[msg=red!5] (m1) at (-3.9, 5.2) {
+      $\bullet$ \textbf{Progressive discretization:} snapping during training.\\
+      $\bullet$ \textbf{Snap sweep:} Run dedicated 8B sweep with \texttt{snap\_val=True}.
+  };
+  \draw[thick, red!60] (b1.south) -- (m1.north);
+
+  % 2. Search Coverage
+  \node[box=blue!15] (b2) at (3.9, 6.8) {2. Fix Bayesian Search Coverage};
+  \node[msg=blue!5] (m2) at (3.9, 5.2) {
+      $\bullet$ \textbf{Model quotas:} Force min 8 runs per model to fix 8B over-sampling.\\
+      $\bullet$ \textbf{Push 0.6B limits:} Force 0.6B runs with LR=0.002 to test if it unlocks performance jump.
+  };
+  \draw[thick, blue!60] (b2.south) -- (m2.north);
+
+  % --- ROW 2 ---
+  % 3. Training Budget
+  \node[box=green!15] (b3) at (-3.9, 3.0) {3. Reduce Training Budget};
+  \node[msg=green!5] (m3) at (-3.9, 1.4) {
+      $\bullet$ \textbf{Hyper-fast learning:} 97\% of progress occurs by iteration 25.\\
+      $\bullet$ \textbf{Action:} Cut sweep from 250 to \textbf{75 iterations}.\\
+      $\bullet$ \textbf{Impact:} Saves 60--70\% GPU-hours with "zero" loss.
+  };
+  \draw[thick, green!60] (b3.south) -- (m3.north);
+
+  % 4. RougeL Anomaly
+  \node[box=purple!15] (b4) at (3.9, 3.0) {4. Investigate 4B > 8B RougeL Anomaly};
+  \node[msg=purple!5] (m4) at (3.9, 1.2) {
+      $\bullet$ \textbf{Reasoning:} 4B beats 8B on RougeL, but loses on BERTScore.\\
+      $\bullet$ \textbf{Hypothesis:} 4B is highly extractive; 8B paraphrases more.\\
+      $\bullet$ \textbf{Impact:} 4B may be superior for strict extraction tasks (e.g., DROP).
+  };
+  \draw[thick, purple!60] (b4.south) -- (m4.north);
+
+  % --- ROW 3 ---
+  % 5. Attention Sink
+  \node[box=orange!15] (b5) at (-3.9, -0.8) {5. Mitigate Attention Sink};
+  \node[msg=orange!5] (m5) at (-3.9, -2.4) {
+      $\bullet$ \textbf{Pos 0 dominates:} Absorbs $\sim$94\% attentions.\\
+      $\bullet$ \textbf{Action:} Freeze Pos 0 as a non-trainable \texttt{<sink>} token.\\
+      $\bullet$ \textbf{Diagnostic:} Track per-position gradient norms.
+  };
+  \draw[thick, orange!60] (b5.south) -- (m5.north);
+
+  % 6. Scale to 14B
+  \node[box=gray!20] (b6) at (3.9, -0.8) {6. Scale to 14B};
+  \node[msg=gray!5] (m6) at (3.9, -2.4) {
+      $\bullet$ \textbf{Target:} Seek 0.915--0.920 BERTScore ceiling.\\
+      $\bullet$ \textbf{Hardware Test:} Verify fit on 46GB A40 (Batch=1, SPL=8).\\
+      $\bullet$ \textbf{Action:} Run 5--8 targeted trials.
+  };
+  \draw[thick, gray!60] (b6.south) -- (m6.north);
+
+  \end{tikzpicture}
+  \caption{Six-point roadmap and action plan for resolving bottlenecks and expanding evaluation.}
+\label{fig:research_roadmap}
 \end{figure}
 
 \end{document}

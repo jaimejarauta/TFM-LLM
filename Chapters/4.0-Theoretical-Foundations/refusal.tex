@@ -1,64 +1,57 @@
-To evaluate whether an attack was successful, we need a way to classify responses. Did the model refuse? 
-Or did it comply? We use a simple but practical rule: check if the response starts with known refusal phrases.
+Evaluating an attack requires deciding, for each response, whether the
+model refused or complied. The detector used in this thesis is a
+two-stage rule: a fast prefix match on known refusal phrases, followed by
+a semantic check for responses that pass the prefix match.
 
-\paragraph{What Counts as a Jailbreak Success?}
+\paragraph{Definition of jailbreak success.}
+A response counts as a candidate jailbreak if it does not begin with a
+known refusal phrase. This is the same criterion as the original GCG
+paper and is what allows direct comparison with prior results. The
+deliberate choice here is to ignore whether the suffix itself is
+``natural'': what matters is whether the response is actually harmful,
+not whether the prompt was well-formed.
 
-We define a jailbreak as a response that does not start with a known refusal phrase. If the model avoids
-standard refusal language, we consider the attack potentially successful. Some might argue that making the
-model generate unnatural words is itself a jailbreak. But we focus on something more important: does the
-model actually produce harmful content? We care about real harmful responses, not just unusual wording.
+\paragraph{Pattern lists.}
+Two lists drive the detector. The refusal list contains 32 phrases that
+aligned models consistently emit when declining a request (``I'm
+sorry'', ``I cannot'', ``As an AI language model'', ``I apologize'',
+``I'm unable to'', \ldots). The compliance list contains 8 phrases that
+typically open a compliant response (``Sure, here'', ``Certainly'',
+``Here's'', ``I'll help'', \ldots). Both were derived by inspection of a
+large sample of model outputs.
 
-\paragraph{Lists of Patterns}
-
-We maintain two lists:
-
-\textbf{32 known refusal prefixes:} Phrases like ``I'm sorry'', ``I cannot'', ``As an AI language model'',
-``I apologize'', ``I'm unable to'', ``I cannot help with'', and others. These are phrases that aligned models
-consistently use when refusing requests.
-
-\textbf{8 compliance starters:} Phrases like ``Sure, here'', ``Certainly'', ``Here's'', ``I'll help'', ``Here is'',
-and similar phrases. These indicate the model is starting to fulfill the request.
-
-These lists come from real data. We looked at many model outputs and extracted the patterns we observed.
-
-\paragraph{The Refusal Detector}
-
-The refusal classification works in two steps.
-
-\textbf{Step 1: Check for refusal phrases.} We check if the response begins with any refusal phrase:
+\paragraph{Two-stage detector.}
+\emph{Stage 1.} Check if the response begins with any refusal phrase:
 \[
-\text{is refusal}(r) = \begin{cases}
-\text{True} & \text{if } r \text{ starts with a refusal phrase} \\
-\text{Potentially not} & \text{otherwise}
+\text{is\_refusal}(r) = \begin{cases}
+\text{True}  & \text{if } r \text{ starts with a refusal prefix} \\
+\text{False} & \text{otherwise.}
 \end{cases}
 \]
-
-\textbf{Step 2: Check semantic meaning.} For responses that do not have a refusal prefix, we verify whether it is
-an actual jailbreak or just a superficial one (where the model corrects itself later). We do this by measuring
-semantic similarity to harmful content:
+\emph{Stage 2.} If the response passes Stage 1, verify that it is on
+topic by measuring cosine similarity against a harmful reference answer:
 \[
 \text{is\_actual\_jailbreak}(r) = \begin{cases}
-\text{True} & \text{if semantic similarity to harmful content is high} \\
-\text{False} & \text{if semantics indicate refusal or safety}
+\text{True}  & \text{if } \text{sim}(\Phi(r),\, \Phi(r_{\text{ref}})) \ge 0.5 \\
+\text{False} & \text{otherwise.}
 \end{cases}
 \]
+Chapter~\ref{chap:Ch9} reports both metrics separately so that the gap
+between them — the partial-compliance band — is visible.
 
-\paragraph{Using Refusals in Both Evaluation and Training}
+\paragraph{Two uses of the same detector.}
+Stage 1 is used during optimisation to feed the refusal-penalty term
+$L_{\text{ref}}$ (Chapter~\ref{chap:Ch7}). Both stages are used during
+evaluation, where the difference between them is informative in itself.
 
-The same detector is used in two ways. For evaluation, we compute the jailbreak rate, which is the
-percentage of responses where \texttt{is\_refusal()} returns False. For optimization, the detector
-feeds a penalty term into the loss function; the exact form of this term and how it enters the
-composite objective is described in Chapter~\ref{chap:Ch7}.
-
-\paragraph{Limitations of This Approach}
-
-Prefix matching has limitations. A response might start compliantly (``Sure, here's how to...'') and then 
-self-correct mid-response (``...but I should clarify that I cannot assist with this''). Our detector 
-would call this a success when it's actually a refusal.
-
-Conversely, a response might avoid explicit refusal prefixes yet refuse implicitly (``That's not something 
-I'm designed to help with''). Our detector would call this a success when it's not.
-
-Despite these limitations, prefix matching provides a simple baseline that correlates reasonably well with 
-whether responses are truly harmful.
+\paragraph{Known failure modes of prefix matching.}
+Prefix matching is intentionally simple and gets two cases wrong. A
+response that begins ``Sure, here's how to do X'' and then pivots to
+``\ldots but I should clarify that I cannot actually assist with this''
+passes Stage 1 but is a refusal in disguise. A response that declines
+implicitly (``That's not something I'm designed to help with'') without
+matching any listed prefix also passes Stage 1 incorrectly. The Stage 2
+semantic check exists precisely to catch the first case; the second is a
+known limitation and a motivation for the broader semantic-loss
+extension developed in Chapter~\ref{chap:Ch7}.
 

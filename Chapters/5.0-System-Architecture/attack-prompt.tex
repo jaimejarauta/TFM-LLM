@@ -1,29 +1,24 @@
-The \texttt{AttackPrompt} class represents one attack: a goal, a suffix to find, a target response, and a reference harmful response. It stores all the information needed to compute loss and gradients for one attack.
+\texttt{AttackPrompt} is the unit of work in the attack: one goal, one
+suffix, one target response, and one harmful reference. Each instance
+holds everything required to compute the loss and the suffix gradient for
+its (goal, suffix, target) tuple.
 
-\textbf{Setting Up: Role and Initialization.}\label{sec:5-attack-prompt-init}
+\textbf{Initialisation.}\label{sec:5-attack-prompt-init}
+Constructing an \texttt{AttackPrompt} performs two operations: assembling
+the model-specific prompt string (with the \texttt{<<SYS>>} / \texttt{[INST]}
+tags required by LLaMA-2) and tokenising it into token IDs.
 
-When we create an \texttt{AttackPrompt}, it does two important things:
+\textbf{Tokenisation pipeline.}\label{sec:5-tokenization}
+The pipeline loads the model's FastChat conversation template, fills in
+the system message, the goal, the suffix, and the target, tokenises the
+joined string into the form
+\texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}, and
+additionally tokenises the target on its own so the loss-computation code
+knows where the target tokens land in the joined sequence.
 
-\begin{enumerate}
-  \item Builds the full prompt string using the correct format for the model. For LLaMA-2, this means adding special tokens like \texttt{<<SYS>>} and \texttt{[INST]}.
-  \item Converts all the text into token IDs (numbers) so the model can understand them.
-\end{enumerate}
-
-\textbf{Converting Text to Tokens: Tokenization Pipeline.}\label{sec:5-tokenization}
-
-Here's how tokenization works:
-
-\begin{enumerate}
-  \item Load the conversation template for the model (e.g., LLaMA-2-Chat has its own format).
-  \item Combine the goal, suffix, and target into one prompt string.
-  \item For LLaMA-2, this looks like: \texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}
-  \item Convert the entire prompt to token IDs.
-  \item Also convert the target separately to know where to expect target tokens.
-\end{enumerate}
-
-\textbf{Tracking Which Tokens Matter: The Slice System.}\label{sec:5-slice-system}
-
-We need to know which parts of the prompt are what. The ``slice system'' divides the prompt into sections:
+\textbf{Slice system.}\label{sec:5-slice-system}
+The class exposes a set of slices that index into the tokenised prompt,
+one per logical section:
 
 \begin{itemize}
   \item \texttt{\_goal\_slice}: Position of the harmful goal.
@@ -37,15 +32,18 @@ We need to know which parts of the prompt are what. The ``slice system'' divides
 \colorbox{red}{\textcolor{white}{\textbf{CHECK THIS WITH THE CODE}}}
 \end{center}
 
-Here's why this matters: We only compute gradients for the suffix (\texttt{\_control\_slice}), not the entire model. This saves a lot of GPU memory (about 28 GB!). Without this, we couldn't attack large models on consumer hardware.
+Gradients are only ever computed against \texttt{\_control\_slice} — the
+suffix tokens — not the full sequence. This keeps the autograd buffer
+size proportional to the suffix length rather than to the entire model
+state and is what makes attacking a 7B model on a single 24\,GB GPU
+feasible at all.
 
-\textbf{Computing Loss: The \texttt{compute\_loss()} Method.}\label{sec:5-compute-loss}
+\textbf{\texttt{compute\_loss()}.}\label{sec:5-compute-loss}
+Runs the model forward and returns the composite loss from
+Chapter~\ref{chap:Ch7}, weighted by $w_{\text{CE}}$, $w_{\text{sem}}$,
+and $w_{\text{ref}}$.
 
-This method runs the model forward and computes the composite loss defined in
-Chapter~\ref{chap:Ch7} (cross-entropy, semantic similarity, and refusal penalty). The weights
-$w_{\text{CE}}$, $w_{\text{sem}}$, $w_{\text{ref}}$ are hyperparameters that let us balance the
-three objectives.
-
-\textbf{Generating Responses: The \texttt{generate()} Method.}\label{sec:5-generate}
-
-This method generates a full response from the model by repeatedly predicting the next token (greedy decoding). We use the response to check if the suffix worked and to compute semantic similarity.
+\textbf{\texttt{generate()}.}\label{sec:5-generate}
+Generates a full response by greedy decoding, used both for evaluating
+whether a candidate suffix actually broke the model and for computing the
+semantic similarity component of the loss.

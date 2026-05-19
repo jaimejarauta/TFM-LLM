@@ -1,33 +1,33 @@
 Large language models (LLMs) are deep neural networks trained to predict the
-probability of the next word in a sequence. The core architecture used by most
-modern LLMs is the Transformer~\cite{vaswani2017attention}, which uses a method
-called self-attention instead of processing words one at a time like older
-networks did. In models like GPT-3~\cite{brown2020language}, LLaMA-2~\cite{touvron2023llama},
-and similar systems, the model works by making a prediction: given all the words
-that came before, what should the next word be? It calculates probabilities for
-every possible next word and picks one. By repeating this process many times, the
-model can write long, meaningful text. The model learns this ability during
-pre-training, where it learns to predict the next word in huge amounts of text
-from the internet, books, code, and scientific papers. With enough training data
-and parameters, these models develop surprising abilities like multi-step
-reasoning, learning from examples, and following instructions~\cite{wei2022emergent}.
+next token in a sequence. Modern LLMs are built on the
+Transformer architecture~\cite{vaswani2017attention}, which replaces the
+sequential processing of earlier recurrent networks with self-attention.
+Models such as GPT-3~\cite{brown2020language} and
+LLaMA-2~\cite{touvron2023llama} produce text autoregressively: given the
+tokens seen so far, the model outputs a probability distribution over the
+vocabulary, samples (or greedily selects) the next token, and feeds it back
+in. During pre-training on web text, books, code, and scientific
+papers, the model is optimised purely to predict the next token. Once enough
+parameters and data are involved, behaviours such as in-context learning,
+multi-step reasoning, and instruction-following emerge as side effects of
+this objective~\cite{wei2022emergent}.
 
-However, pre-trained models generate text based on patterns in their training
-data and do not naturally follow user instructions or avoid harmful content.
-Alignment training is the process of fine-tuning a pre-trained model to make it
-helpful, safe, and honest. Various alignment techniques have been developed to
-achieve this goal, which are covered in detail in the next section.
+A pre-trained model is fluent but unaligned. It will continue any text it is
+given, including harmful continuations, because nothing in its training
+objective tells it to refuse. Alignment is a second training phase that
+turns the base model into a chat assistant that follows instructions and
+declines harmful requests. The standard techniques are reviewed in the next
+section.
 
-In addition to training the model itself to be safe, deployed systems also use
-system prompts as another layer of protection. A system prompt is a hidden
-instruction that is added to the beginning of every conversation. It tells the
-model what role to play, what content it should not generate, and what types
-of requests it should refuse. This works together with the safety training in
-the model itself to create multiple layers of protection. Major models like
-GPT-4, Claude, and Gemini all use system prompts as a standard feature.
+Deployed systems add a second layer on top of alignment: the
+\emph{system prompt}. This is a hidden instruction prepended to every
+conversation that fixes the assistant's role and lists categories of
+content it should refuse. GPT-4, Claude, and Gemini all use system prompts
+in production.
 
-In practice, safety-trained models reliably refuse harmful requests when asked
-directly. The fact that this refusal is a learned probabilistic behavior rather
-than a hard rule is what makes adversarial suffix attacks possible; this point
-is developed in Section~\ref{chap:Ch4} with the underlying alignment math.
+Aligned models do refuse harmful requests reliably under direct phrasing.
+The vulnerability that adversarial suffix attacks exploit is that this
+refusal is a learned probabilistic behaviour over input patterns, not a
+hard-coded rule. Section~\ref{chap:Ch4} develops this point with the
+underlying alignment math.
 

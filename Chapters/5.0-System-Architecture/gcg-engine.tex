@@ -1,40 +1,31 @@
-This module implements the core Greedy Coordinate Gradient algorithm. It has three main jobs: compute gradients, generate candidate suffixes, and select the best one.
+\texttt{gcg\_attack.py} contains the core algorithm. Three pieces matter:
+gradient computation, candidate generation, and the per-step driver that
+combines them.
 
-\begin{enumerate}
+\textbf{\texttt{token\_gradients()}.}
+Implements the gradient trick from Section~\ref{chap:Ch4} and
+Chapter~\ref{chap:Ch6}: for each suffix position the function returns a
+$|V|$-dimensional gradient vector whose $j$-th entry is the directional
+derivative of the loss with respect to placing vocabulary token $j$ at
+that position. Negative entries mean ``would reduce the loss''.
 
-\item \textbf{Computing Gradients: The \texttt{token\_gradients()} Function.}
+\textbf{\texttt{get\_candidates()}.}
+Given the gradients, selects the top-$k$ tokens per position (default
+$k = 256$) and constructs $B$ candidate suffixes (default $B = 512$) by
+single-token replacements drawn from those top-$k$ lists. Restricting
+candidates to top-$k$ avoids wasting forward passes on tokens the
+gradient has already ranked as unhelpful.
 
-This function uses the gradient trick from Section 4.3. For each position in the suffix, we compute how much the loss would change if we replaced the token at that position.
+\textbf{\texttt{GCGMultiPromptAttack.step()}.}
+One iteration: compute gradients on all active prompts, average them,
+generate candidates, evaluate the batch on the model, pick the best
+candidate by total loss, and commit it as the new suffix.
 
-This gradient vector has one entry for each token in the vocabulary. If an entry is negative, that token would reduce the loss. This is how we find good token replacements without trying every token.
-
-\item \textbf{Generating Candidates: The \texttt{get\_candidates()} Function.}
-
-Once we have gradients for all positions, we generate candidate suffixes to test. For each position, we find the top-$k$ tokens with the best gradients (e.g., $k = 256$). Then we generate $B$ candidate suffixes (e.g., $B = 512$) by randomly replacing one position at a time with a token from its top-$k$ list. This explores many possibilities without wasting time on obviously bad tokens.
-
-\item \textbf{One Full Iteration: \texttt{GCGMultiPromptAttack.step()}.}
-
-The \texttt{step()} method runs one complete iteration of the algorithm:
-
-\begin{enumerate}
-  \item Compute gradients for all prompts.
-  \item Average the gradients across all prompts.
-  \item Generate $B$ candidate suffixes using \texttt{get\_candidates()}.
-  \item Evaluate all $B$ candidates on the model in parallel.
-  \item Select the candidate with the lowest total loss.
-  \item Update the suffix to this best candidate.
-\end{enumerate}
-
-\end{enumerate}
-
-\textbf{Semantic Re-Ranking.}
-
-We evaluate candidates in two stages to save computation:
-
-\begin{enumerate}
-  \item Stage 1: Compute cross-entropy loss for all $B$ candidates using fast batch evaluation.
-  \item Stage 2: For the top-$N_{\text{rescore}}$ candidates by CE loss (e.g., $N_{\text{rescore}} = 32$), generate full responses, compute semantic and refusal scores, and compute the total loss.
-  \item Select the best candidate from Stage 2.
-\end{enumerate}
-
-This two-stage approach makes semantic scoring fast by limiting it to the most promising candidates.
+\textbf{Semantic re-ranking.}
+Candidate evaluation is split into two stages so that the
+non-differentiable semantic and refusal terms add only modest overhead.
+Stage~1 batches all $B$ candidates and ranks them by cross-entropy loss
+alone. Stage~2 takes the top $N_{\text{rescore}} = 32$ from Stage~1,
+generates a full greedy-decoded response for each, computes the semantic
+similarity and refusal-penalty terms, and re-ranks under the full
+composite loss. The selected candidate is the Stage~2 best.

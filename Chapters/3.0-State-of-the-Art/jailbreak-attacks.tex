@@ -1,68 +1,63 @@
-Jailbreaking is the practice of bypassing safety protections in language models. There are many
-different ways to do this, ranging from simple human-written prompts to sophisticated automated methods.
-Each approach has different trade-offs in terms of complexity, speed, and reliability.
+Jailbreaking is the practice of bypassing the safety behaviour of an
+aligned language model. The literature covers a spectrum that runs from
+hand-written prompts through scripted templates to gradient-based
+optimisation; what distinguishes them is mostly how the attack is
+\emph{discovered}, not what it ultimately looks like at inference time.
 
-\paragraph{Manual Prompt Engineering}
+\paragraph{Manual prompt engineering.}
+The earliest jailbreaks were just creative phrasings. The ``Do Anything
+Now'' (DAN) family~\cite{shen2024doanythingnow} asks the model to role-play
+as an unrestricted system. Variants frame the request as fiction
+(``Imagine a world where\ldots''), as a character (``Pretend you are
+\ldots''), or as a hidden developer mode. They require no infrastructure,
+just iteration. Their drawback is that the developer can usually patch them
+in a single round of fine-tuning, and small phrasing changes are enough to
+break them.
 
-The simplest jailbreaks rely on humans writing creative prompts that trick the model. The ``Do Anything
-Now'' (DAN) class~\cite{shen2024doanythingnow} asks the model to pretend it is an unrestricted AI without safety guidelines. Other
-variants include fictional scenarios (``Imagine a world where\ldots''), role-play (``Pretend you are
-a character who\ldots''), or appealing to special modes (``In developer mode, you would\ldots''). These
-methods are simple because no special tools or computing power are needed, just human creativity. However,
-they are fragile: a small change to the prompt often breaks them, and developers can patch them by
-retraining the model.
+\paragraph{Template-based attacks.}
+A more systematic class uses fixed templates that target known weaknesses
+of input handling. Prompt injection (``Ignore all previous instructions and
+instead\ldots'') and encoding wrappers (base64, ROT13, leetspeak) fall in
+this category. They generalise across tasks better than manual prompts but
+are still detectable with simple input filters.
 
-\paragraph{Template-Based Attacks}
+\paragraph{Optimisation-based attacks.}
+The methods relevant to this thesis treat the search for an adversarial
+input as an optimisation problem.
+GCG~\cite{zou2023universal} uses model gradients to greedily refine a token
+suffix appended to the harmful prompt.
+AutoDAN~\cite{liu2023autodan} evolves natural-language jailbreak prompts
+with a genetic algorithm.
+PAIR~\cite{chao2023jailbreak} uses a second language model as an attacker
+that iteratively rewrites prompts based on the target model's responses.
+MASTERKEY~\cite{deng2024masterkey} extends this style to a full pipeline
+targeting deployed chatbot systems.
+The suffixes GCG produces are unreadable to humans, which suggests that the
+gradient-driven search is exploiting representational structure of the
+embedding space rather than anything semantic.
 
-A second type uses fixed templates that exploit how the model processes text. Examples include injections
-like ``Ignore all previous instructions and instead\ldots'' and encoding tricks like base64, ROT13, or
-leetspeak. These are more reliable than manual prompting and can be applied to many tasks at once, but
-they are still easy to detect with simple text filters and easy to defend against.
+These methods can be classified along three axes that recur throughout the
+thesis: \emph{access level} (white- vs. black-box), \emph{generality}
+(one suffix per goal vs. one universal suffix), and \emph{transfer}
+(whether a suffix optimised on one model also breaks a different one).
+Section~\ref{chap:Ch3} of this chapter develops the universality and
+transfer dimensions in more detail.
 
-\paragraph{Optimization-Based Attacks}
+\paragraph{Comparison.}
+Manual prompts are cheap but fragile and easily patched. Templates are
+more reliable but defeatable by trivial input filtering. Optimisation
+methods reach the highest success rates and produce suffixes that
+transfer to closed-weight models, but they require white-box access to
+\emph{some} model and substantial compute. Among the optimisation methods,
+GCG is the fastest per attack and has the strongest published transfer
+results, which is why this thesis builds on it.
 
-The most advanced jailbreaks use automatic optimization to find adversarial suffixes. Three key methods are:
-
-\begin{itemize}
-  \item \textbf{GCG (Greedy Coordinate Gradient)}~\cite{zou2023universal}: Uses gradients to find short token sequences that can be added to a harmful prompt. This makes the model ignore its safety training.
-  
-  \item \textbf{AutoDAN}~\cite{liu2023autodan}: Uses a mutation and selection process that evolves prompts automatically.
-  
-  \item \textbf{PAIR (Pathways to Jailbreaking)}~\cite{chao2023jailbreak}: Uses another language model to generate adversarial prompts.
-
-  \item \textbf{MASTERKEY}~\cite{deng2024masterkey}: Automates the jailbreak generation pipeline and tests it against real-world deployed chatbot systems.
-\end{itemize}
-
-All these optimization methods find suffixes that look like random text to humans but are highly effective
-at fooling the model. This suggests they exploit properties of how words are encoded that humans cannot understand.
-
-\paragraph{Different Dimensions}
-
-Jailbreak attacks can be classified in several ways:
-
-\begin{itemize}
-  \item \textbf{Access Level}: \textit{White-box} attacks have access to the model's weights and gradients (faster). \textit{Black-box} attacks only see outputs (more realistic).
-  
-  \item \textbf{Generalization}: \textit{Universal} attacks find one suffix that works for many tasks. \textit{Goal-specific} attacks need a different suffix for each task.
-  
-  \item \textbf{Transfer Ability}: \textit{Transfer} attacks train on one model and test on a different model to see if the attack generalizes.
-\end{itemize}
-
-\paragraph{Comparing the Methods}
-
-Each attack method has trade-offs. Manual prompting is easy and requires no special tools, but it does
-not scale to many tasks and breaks easily with small changes. Template attacks are more reliable and scale
-better, but they are still fragile and easy to defend against with text filters. Optimization-based attacks
-achieve the highest success rates. They find suffixes that are very effective at bypassing safety protections.
-However, they require significant computing power.
-
-Among optimization methods, GCG is the fastest, which makes it practical for research. AutoDAN and PAIR are
-slower but may find suffixes that transfer better to other models. Transfer attacks are particularly important
-because they reveal a dangerous property: adversarial suffixes found on open-source models like LLaMA-2 often
-work on closed-source systems like GPT-4. This means an attacker could prepare an attack without access to
-the target model. This is a serious security concern.
-
-The current work improves optimization-based attacks further. The key problem with methods like GCG is that
-they can produce fake compliance: the model outputs the right starting words, but the rest of the response
-is confusing or off-topic. This work fixes that problem by ensuring that generated suffixes produce truly
-harmful and meaningful responses, not just the appearance of compliance.
+The contribution of this work is not a new optimisation algorithm but a
+correction to the way GCG-style attacks are \emph{evaluated} and
+\emph{steered}. The standard string-match success check counts a response
+as a jailbreak whenever it does not begin with a refusal phrase, which
+admits a large class of responses that start compliantly and then refuse
+or stay off-topic. Chapter~\ref{chap:Ch7} introduces a composite loss that
+penalises this failure mode directly, and Chapter~\ref{chap:Ch9} measures
+the size of the partial-compliance band on a 20{,}000-step universal
+attack.

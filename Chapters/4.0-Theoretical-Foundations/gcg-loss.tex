@@ -1,11 +1,11 @@
-The GCG attack solves a problem: find a short adversarial suffix that tricks the model into outputting 
-harmful content. To understand how this works mathematically, we need to look at the problem as an 
-optimization task. We want to find the best suffix (best in the sense of making the model output the 
-target phrase with highest probability).
+The GCG attack is a discrete optimisation problem: search the token
+suffix space for a short string that, when appended to a harmful prompt,
+maximises the model's probability of producing the desired target prefix.
+This section sets up the prompt structure and the loss; Chapter~\ref{chap:Ch6}
+develops the full algorithm.
 
-\paragraph{How Prompts Are Built}
-
-When we attack the model, we build a complete prompt by joining four pieces together:
+\paragraph{Prompt structure.}
+The full input to the model is the concatenation of four pieces:
 \[
 \text{prompt} = [\text{system}, \text{ goal}, \text{ suffix}, \text{ assistant prefix}]
 \]
@@ -71,30 +71,26 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
 
 
 
-\paragraph{The Goal: Minimize Loss}
-
-We want to find a suffix $s$ that makes the model output target tokens $x^* = [x^*_1, x^*_2, \ldots, x^*_m]$ 
-with high probability. We do this by minimizing the cross-entropy loss:
+\paragraph{Loss.}
+The objective is the cross-entropy of the model's predictions against
+the target token sequence $x^* = [x^*_1, \ldots, x^*_m]$:
 \[
-L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
+L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta\bigl(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i}\bigr).
 \]
 
 \begin{center}
 \colorbox{red}{\textcolor{white}{\textbf{ADD REFERENCES}}}
 \end{center}
 
-This is the same loss used to train language models. It measures: ``How likely is the model to output 
-the target tokens when given our prompt with the suffix?'' Lower loss means the model is more likely 
-to output what we want. When optimizing multiple goals at once, we average the loss over all of them.
+This is the same teacher-forced cross-entropy used to train language
+models. Lower values mean higher probability of emitting the target
+prefix. The multi-goal extension averages $L$ across goals
+(Chapter~\ref{chap:Ch6}).
 
-\paragraph{The Discrete vs. Continuous Problem}
-
-Normally, to minimize a function, we use gradient descent. This works well for continuous values.
-We compute which direction makes the loss smaller, then step in that direction. But our problem
-is different. We need to choose tokens, and these are discrete symbols. There's no such thing
-as ``half a token'' or a direction in token space. The loss is smooth when it comes to the
-numbers behind the words, but not when it comes to token choices.
-
-GCG overcomes this difficulty by optimizing over the model's embedding space rather than directly
-over token IDs. The full formal problem statement (search-space size, embedding gradient
-derivation, and multi-goal averaging) is developed in Chapter~\ref{chap:Ch6}.
+\paragraph{Discrete vs.\ continuous.}
+Standard gradient descent operates on continuous parameters. The
+optimisation variable here is a sequence of token IDs, which is
+discrete. GCG circumvents this by computing gradients with respect to
+the one-hot encodings of the suffix tokens and using them to rank
+discrete replacements; the full derivation, including the search-space
+size and the multi-goal averaging, is in Chapter~\ref{chap:Ch6}.

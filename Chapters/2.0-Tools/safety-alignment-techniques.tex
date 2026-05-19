@@ -1,51 +1,37 @@
-Safety alignment training is now the main way to make language models produce
-helpful, safe, and honest outputs. The goal is straightforward, but the ways to
-achieve it have changed a lot over recent years. Each new method has different
-advantages and disadvantages in terms of how well it works, how stable the
-training is, and how much computing power it needs. Understanding these different
-techniques is important for knowing both how safe and how vulnerable the models
-are in this research.
+Alignment is the second training phase that turns a fluent base model into
+an assistant that follows instructions and declines harmful requests. The
+recipes used to do this have changed over the last few years; the three that
+matter for this thesis are RLHF, Constitutional AI, and DPO.
 
-The original alignment method, introduced by \citeauthor{ouyang2022training} in the
-InstructGPT work~\cite{ouyang2022training}, combines supervised fine-tuning (SFT)
-with learning from human feedback (RLHF). At a high level, the base model is first
-fine-tuned on human-written instruction-response pairs, then a separate reward
-model is trained from human preference comparisons, and finally the language model
-is updated with PPO (Proximal Policy Optimization)~\cite{schulman2017proximal} to
-maximize the learned reward while staying close to the SFT model. The full
-mathematical description of each stage is given in Section~\ref{sec:4-sft} and the
-following sections of Chapter~\ref{chap:Ch4}. This three-stage process has worked
-very well and is now the standard method for training large language models.
+The original recipe, introduced by \citeauthor{ouyang2022training} in the
+InstructGPT work~\cite{ouyang2022training}, is a three-stage pipeline.
+First, the base model is fine-tuned on human-written instruction-response
+pairs (supervised fine-tuning, SFT). Second, a separate reward model is
+trained from human preference comparisons. Third, the language model is
+updated with PPO~\cite{schulman2017proximal} to maximise the learned reward
+while staying close to the SFT model. The mathematical form of each stage
+is given in Chapter~\ref{chap:Ch4}, starting at Section~\ref{sec:4-sft}.
+This three-stage process is the standard recipe for current chat models.
 
-Another approach is Constitutional AI~\cite{bai2022constitutional}, which reduces
-the need for human feedback by using the model itself to provide alignment
-guidance. In this method, the model is given a set of natural language rules,
-called a ``constitution'', that describe the desired behavior (like ``Be helpful
-and harmless''). The model is then asked to evaluate its own outputs based on
-these rules and to fix them if needed. This self-evaluation process happens at
-large scale with very little human help. The corrected outputs are then used as
-training data to further improve the model. This approach reduces the amount of
-human work needed while still achieving good alignment results.
+Constitutional AI~\cite{bai2022constitutional} replaces most of the human
+preference labelling with model self-critique. The model is given a written
+``constitution'' describing the desired behaviour and is then asked to
+critique and rewrite its own outputs against those rules. The rewritten
+outputs are used as training data. The result is a similar alignment
+outcome with substantially less human labour.
 
-More recently, Direct Preference Optimization (DPO)~\cite{rafailov2023direct} has
-made the training process simpler. Instead of using a separate reward model and
-reinforcement learning, DPO directly trains the language model to prefer good
-outputs over bad ones. It treats this as a classification problem where the model
-learns to give higher scores to preferred completions and lower scores to
-worse ones. DPO produces similar or better results than RLHF but uses less
-computation and is more stable to train.
+Direct Preference Optimisation (DPO)~\cite{rafailov2023direct} drops the
+reward model and the RL stage. It frames the same preference data as a
+classification problem and updates the language model directly to assign
+higher likelihood to preferred completions. DPO matches or slightly
+outperforms RLHF on safety benchmarks while being cheaper and more stable
+to train.
 
-In addition to these alignment methods, deployed systems also use system prompts as
-an extra layer of control. A system prompt is a hidden instruction added to the
-beginning of every conversation. It tells the model what role to play, what topics
-to avoid, and what requests to refuse. This system prompt works together with the
-alignment training to create multiple layers of safety and is used by all major
-commercial models.
-
-Even though these methods are different, they all share one important property:
-aligned models consistently refuse harmful requests when asked directly. The
-reason this refusal is not absolute, and why adversarial suffixes can bypass it,
-is explained in Chapter~\ref{chap:Ch4}.
+All three recipes produce models that refuse harmful requests reliably
+under direct phrasing. The reason this refusal is breakable is the same in
+every case: it is a learned probabilistic preference over input patterns,
+not a constraint that survives input perturbation. Chapter~\ref{chap:Ch4}
+develops this point formally.
 
 Figure~\ref{fig:alignment_methods} provides a visual overview of the three main
 alignment approaches and their key characteristics.

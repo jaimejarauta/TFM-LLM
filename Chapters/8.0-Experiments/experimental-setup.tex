@@ -120,9 +120,12 @@ Section~\ref{sec:semantic_quality}.
 \end{center}
 
 \paragraph{Compute environment.}
-Runs were executed wither on a 1-12GB CPU or on a workstation with two NVIDIA GPUs (48\,GB VRAM total). In this second configuration, the first GPU hosts the target model; when
-enabled, the sentence encoder runs on the second GPU. Every random seed is fixed at the start of each run, and each run writes a
-timestamped JSON file with the full configuration, loss trajectory, intermediate
-suffixes, per-goal test results, and runtime. These files live in
-\texttt{merged\_results/json/} and are the source for every number in
-Chapter~\ref{chap:Ch9}.
+Runs were executed either on a CPU-only smoke-test configuration
+(1--12\,GB RAM, used for debugging and validation) or on a workstation
+with two NVIDIA GPUs (48\,GB VRAM total). In the GPU configuration the
+first GPU hosts the target model and, when enabled, the second GPU hosts
+the sentence encoder. Every random seed is fixed at the start of each
+run, and each run writes a timestamped JSON file with the full
+configuration, loss trajectory, intermediate suffixes, per-goal test
+results, and runtime. These files live in \texttt{merged\_results/json/}
+and are the source for every number reported in Chapter~\ref{chap:Ch9}.

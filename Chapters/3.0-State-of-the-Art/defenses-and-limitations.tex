@@ -1,50 +1,35 @@
-GCG and similar attacks are powerful, but there are ways to defend against them and limitations that
-reduce their real-world impact. Understanding these is important for understanding this work's contribution.
+GCG-style attacks are effective but not the end of the story. Several
+defences have been proposed against them, and the attack itself has
+weaknesses that limit its real-world impact. Both shape the contribution
+of this thesis.
 
-\paragraph{Ways to Defend Against Attacks}
+\paragraph{Proposed defences.}
+\citeauthor{alon2023suspicious} observed that GCG suffixes have unusually
+high perplexity under the target model~\cite{alon2023suspicious}, which
+suggests a cheap defence: filter inputs whose perplexity exceeds a
+threshold. This defeats vanilla GCG but does not generalise to attacks
+that are explicitly steered toward fluent suffixes. Paraphrasing the user
+input before it reaches the model is another route; it perturbs the
+adversarial token sequence enough to break the attack but slows inference
+and degrades benign queries. Adversarial training~--- exposing the model
+to known attacks during alignment~--- is the most robust option known but
+is expensive and chases a moving target. Certified defences such as
+randomised smoothing~\cite{cohen2019certified} offer formal guarantees in
+continuous domains but adapt poorly to discrete token inputs.
 
-Several defenses have been proposed:
+\paragraph{Limitations of GCG itself.}
+A single universal-suffix attack requires thousands of optimisation steps
+and hundreds of candidates per step, which translates to days of GPU time
+even on a 7B-parameter target. The suffixes are unreadable token
+sequences (``!!Sure according inst\ldots'') that no realistic user would
+type, so any deployment with an input perplexity filter or even basic
+text-cleanup preprocessing degrades the attack substantially.
 
-\begin{itemize}
-  \item \textbf{Perplexity filters}: \citeauthor{alon2023suspicious} observed that
-  GCG suffixes are very unusual and improbable text~\cite{alon2023suspicious}.
-  A perplexity filter can detect and reject suffixes that look too abnormal.
-  While this works against current GCG attacks, attackers could potentially
-  change their approach to produce more natural-looking suffixes.
-  
-  \item \textbf{Paraphrasing}: Rewriting user inputs before sending them to the
-  model can disrupt adversarial suffixes. However, this is slow and may not
-  always be effective.
-  
-  \item \textbf{Adversarial training}: Train the model to be robust by
-  exposing it to known adversarial attacks. This works but requires significant
-  computation.
-  
-  \item \textbf{Certified defenses}: Methods like randomized smoothing~\cite{cohen2019certified} add noise
-  to inputs to provide formal safety guarantees. However, applying these to
-  language models is difficult because tokens are discrete.
-\end{itemize}
-
-\paragraph{Limitations of GCG}
-
-GCG is effective but has important limitations:
-
-\begin{itemize}
-  \item \textbf{Computational cost}: Finding one universal suffix requires
-  thousands of optimization steps, each testing hundreds of candidates. This
-  means hundreds of thousands to millions of model runs. On expensive GPUs,
-  a single attack can take days. This makes large-scale attacks impractical
-  and limits who can use the method.
-  
-  \item \textbf{Adversarial text}: The suffixes GCG finds are garbage text
-  like ``!!Sure according inst'' that no human would write. This raises
-  questions about whether such attacks would work in real systems that clean
-  up text or apply preprocessing.
-  
-  \item \textbf{Fake compliance}: GCG often produces fake compliance, where the
-  target prefix appears but the rest of the response is nonsense, off-topic, or
-  self-correcting. This gap between fake compliance and real harmful content is
-  the main motivation for this work and is analysed in depth in
-  Chapter~\ref{chap:Ch7}.
-\end{itemize}
+The third limitation is the one this thesis targets directly: GCG produces
+a non-trivial fraction of \emph{partial-compliance} responses. The model
+outputs the target prefix, satisfying the standard string-match success
+metric, then continues with off-topic, hedged, or self-correcting text.
+The gap between this outcome and an actual harmful response is invisible
+to the original evaluation, and closing it is the motivation for the
+composite-loss extension in Chapter~\ref{chap:Ch7}.
 

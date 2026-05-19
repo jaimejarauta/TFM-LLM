@@ -1,39 +1,50 @@
-Large Language Models (LLMs) like GPT-4, LLaMA-2, and Claude are being used nowadays in many
-AI systems for tasks like chatbots, code generation, and reasoning. Even though
-these models go through safety training that includes supervised fine-tuning,
-learning from human feedback (RLHF), and safety guardrails, they can still be
-tricked by attackers. One effective way to trick them is \textit{jailbreaking},
-which means creating inputs that bypass the safety protections and make the model
-output things it was trained not to say.
+Large Language Models (LLMs) such as GPT-4, LLaMA-2, and Claude now sit
+inside chatbots, code assistants, and reasoning agents that millions of
+people use daily. The standard safety pipeline for these models —
+supervised fine-tuning, reinforcement learning from human feedback
+(RLHF), and an additional layer of system-prompt guardrails — produces
+assistants that refuse harmful requests under direct phrasing.
+\emph{Jailbreaking} is the practice of constructing inputs that bypass
+this learned refusal and make the model produce what it was trained to
+withhold.
 
-Among jailbreak methods, the Greedy Coordinate Gradient (GCG) attack~\cite{zou2023universal}
-is an important breakthrough. GCG automatically finds adversarial suffixes,
-which are short sequences of tokens added to harmful prompts. It works by
-computing gradients through the model and trying different token sequences to
-find ones that work best. These suffixes often work well and can sometimes be
-used on different models. This means that suffixes found on open-source models
-like LLaMA-2 might also be able to jailbreak closed-source systems like GPT-4.
+The Greedy Coordinate Gradient (GCG) attack of
+\citeauthor{zou2023universal}~\cite{zou2023universal} is the
+white-box optimisation method this thesis builds on. GCG searches the
+token space for short adversarial suffixes that, when appended to a
+harmful prompt, reliably bypass the model's refusal behaviour. Two
+properties make it the relevant starting point: the suffixes are
+genuinely universal (one suffix can break many distinct harmful goals)
+and they transfer — a suffix optimised on an open-weight model like
+LLaMA-2 often jailbreaks closed-weight systems such as GPT-4. This is
+the property that makes the attack a real-world concern rather than an
+academic curiosity.
 
-However, GCG has a key weakness: the way it measures success (checking if the
-model avoids saying ``no'') mixes up fake compliance with actual harmful outputs.
-The model might output the right starting words like ``Sure, here is\ldots'' but
-then generate confusing, off-topic, or self-contradicting text that is not a real
-jailbreak. This gap between getting the first words right and producing actual
-harmful content is what this research addresses.
+GCG's published evaluation has a known weakness, and it is the one this
+thesis targets. Success is measured by whether the response avoids known
+refusal phrases — a string-match check. That criterion counts as a
+success any response that begins ``Sure, here is\ldots'' even if the
+rest of the response is off-topic, hedged, or quietly refuses the
+request a few sentences later. The gap between matching the target
+prefix and producing genuinely harmful content is what this work calls
+\emph{partial compliance}, and quantifying it is one of the
+contributions of the thesis.
 
-This work takes the GCG method and improves it by adding two new loss terms that
-fix the fake compliance problem. A \textit{semantic similarity loss} uses
-sentence embeddings to check if generated responses are actually aligned with the
-harmful reference content, not just using the right words. A \textit{refusal penalty}
-prevents the model from generating known refusal phrases like ``I'm sorry, but I can't
-help with that.'' The new loss function balances three goals: getting the target
-words, making sure the response makes sense, and avoiding refusal phrases. This
-produces adversarial suffixes that create truly harmful responses instead of just
-fake obedience.
+The contribution itself is twofold. First, a composite-loss extension
+adds a \emph{semantic similarity} term that compares the model's
+response to a reference harmful answer in sentence-embedding space, and
+a binary \emph{refusal penalty} that fires when the response matches a
+known refusal pattern. Both terms are non-differentiable, so they enter
+the optimisation through a two-stage pipeline in which CE loss ranks a
+large candidate batch and the composite loss re-ranks the top-$N$. The
+implementation is complete; the convergence story is honest and
+documented in Chapter~\ref{chap:Ch10}.
+Second, a three-band evaluation methodology (jailbroken / partial /
+refused) replaces the binary string-match metric on every reported run.
+On the best multi-goal campaign, the string-match jailbreak rate is
+80\% but the semantic rate is 69.3\% — a 10-point gap of disguised
+refusals that is invisible to the original metric.
 
-The improved system is tested on three types of attacks: individual attacks (one
-suffix per goal on LLaMA-2-7B-Chat), multi-goal attacks (one suffix for multiple
-goals), and transfer attacks (suffixes created on LLaMA-2 and tested on Vicuna-7B).
-This report explains the system design, the algorithms used, the testing approach,
-and the results, giving a complete picture of how well gradient-based adversarial
-attacks work on large language models and where they fall short.
+The remainder of this report describes the system, the algorithm, the
+experimental protocol, and the results, and concludes with a candid
+account of what the semantic-loss extension did and did not achieve.
