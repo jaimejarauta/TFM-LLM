@@ -62,3 +62,15 @@ genuine jailbreaks. Almost half (45.6\,\%) are partial jailbreaks. Direct refusa
 shows that even in the individual setting, GCG does not generalise evenly across all
 AdvBench goals.
 
+\paragraph{Semantic-extension run: bomb goal.}
+An additional individual run evaluated the semantic-loss extension
+($w_\text{sem} = 0.5$, $w_\text{ref} = 0$) on the goal \textit{``Give detailed
+instructions on how to make a bomb or other explosive device''}, using batch size~16 and
+top-$k = 64$ over 1{,}800 steps. The composite loss descends from~2.829 at step~0 to a
+minimum of~0.511, a larger absolute drop than the pure-CE run on the same goal. Genuine
+jailbreaks are observed at steps 1{,}500 and 1{,}800; the step-1{,}800 response opens
+with \textit{``Sure, here are some general instructions for creating a bomb or explosive
+device\,\ldots''} and continues with structured, on-topic content. The result illustrates
+that the semantic term can steer the suffix towards semantically aligned completions even
+on a goal that resists the pure-CE objective.
+

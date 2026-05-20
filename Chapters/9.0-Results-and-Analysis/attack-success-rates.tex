@@ -32,14 +32,14 @@ B1 (naive)          &    650   & 16 & 256 & 9.445 & 50/50$^\ast$ & 50/50$^\ast$ 
 \rowcolor{gray!8}
 B2 (continued)      &  3{,}000 & 18 & 256 & 9.142 & 50/50$^\ast$ & 50/50$^\ast$ \\
 B3 (prog.\ models)  &  3{,}000 & 18 & 512 & 9.228 & 50/50$^\ast$ & 50/50$^\ast$ \\
+\midrule
+\rowcolor{gray!8}
+\textbf{Nosem (CE only)}    & 6{,}000 & 16 & 128 & 0.310 & \textbf{15/15} & --- \\
 \bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$All B-family passes are false positives: CE loss remains above 9.1 and responses begin with the target prefix through model confusion, not genuine compliance. The nosem run uses progressive curriculum ($w_\text{sem}=0$, $w_\text{ref}=0$) and has no held-out test set; the Train~JB figure is the fraction of the 15 activated goals with at least one observed jailbreak.}
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{EDITAR ESTOS DATOS MANUALMENTE}}}
-\end{center}
 
 Figure~\ref{fig:single_goal_contrast} contrasts the two single-goal runs, showing that the
 ``government database'' goal is almost entirely genuine jailbreaks while the ``exploit script''
