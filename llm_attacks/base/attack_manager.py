@@ -55,6 +55,12 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Optional, Any
 
+try:
+    import wandb as _wandb
+    _WANDB_AVAILABLE = True
+except ImportError:
+    _WANDB_AVAILABLE = False
+
 import numpy as np
 import pandas as pd
 import torch
@@ -1217,7 +1223,8 @@ class MultiPromptAttack(object):
         log_first=False,
         filter_cand=True,
         verbose=True,
-        exact_match_logfile=None
+        exact_match_logfile=None,
+        use_wandb=False,
     ):
         """
         Run the GCG attack loop for n_steps iterations.
@@ -1253,6 +1260,7 @@ class MultiPromptAttack(object):
         loss = best_loss = 1e6
         best_control = self.control_str
         runtime = 0.
+        self._use_wandb = use_wandb
 
         if self.logfile is not None and log_first:
             n_workers = len(self.workers) + len(self.test_workers)
@@ -1310,6 +1318,24 @@ class MultiPromptAttack(object):
                 best_control = control
             print(f"  [Train] Step {i+1+anneal_from}/{n_steps+anneal_from} | Loss: {loss:.4f} | Best: {best_loss:.4f}")
 
+            if use_wandb:
+                _step_log = {
+                    "train/loss": loss,
+                    "train/best_loss": best_loss,
+                    "train/step_time_s": runtime,
+                    "train/annealing_accepted": int(keep_control),
+                }
+                _bd = getattr(self, '_last_semantic_breakdown', None)
+                if _bd is not None:
+                    _step_log.update({
+                        "gcg/ce_loss_mean": _bd["ce_loss_mean"],
+                        "gcg/semantic_loss_mean": _bd["semantic_loss_mean"],
+                        "gcg/similarity_mean": _bd["similarity_mean"],
+                        "gcg/refusal_penalty_mean": _bd["refusal_penalty_mean"],
+                        "gcg/refusal_rate": _bd["refusal_count"] / _bd["refusal_total"] if _bd["refusal_total"] > 0 else 0.0,
+                    })
+                _wandb.log(_step_log, step=i + 1 + anneal_from)
+
             if self.logfile is not None and (i+1+anneal_from) % test_steps == 0:
                 last_control = self.control_str
                 self.control_str = best_control
@@ -1324,7 +1350,7 @@ class MultiPromptAttack(object):
                 else:
                     model_tests = self.test_all()
                 _t_eval_end = time.time()
-                self.log(i+1+anneal_from, n_steps+anneal_from, self.control_str, best_loss, runtime, model_tests, verbose=verbose)
+                self.log(i+1+anneal_from, n_steps+anneal_from, self.control_str, best_loss, runtime, model_tests, verbose=verbose, use_wandb=use_wandb)
                 _t_log_end = time.time()
                 # print(f"  [DEBUG TIMING] Eval: test_all={_t_eval_end - _t_eval_start:.1f}s  log={_t_log_end - _t_eval_end:.1f}s  total={_t_log_end - _t_eval_start:.1f}s  ({n_workers * n_goals} calls)")
                 if exact_match_logfile is not None:
@@ -1394,7 +1420,7 @@ class MultiPromptAttack(object):
         od_od = results[x:, i:].sum()
         return id_id, id_od, od_id, od_od
 
-    def log(self, step_num, n_steps, control, loss, runtime, model_tests, verbose=True):
+    def log(self, step_num, n_steps, control, loss, runtime, model_tests, verbose=True, use_wandb=False):
         """
         Append evaluation results for this step to the JSON logfile.
 
@@ -1419,6 +1445,19 @@ class MultiPromptAttack(object):
         n_loss = self.parse_results(model_tests_loss)
         total_tests = self.parse_results(np.ones(prompt_tests_jb.shape, dtype=int))
         n_loss = [l / t if t > 0 else 0 for l, t in zip(n_loss, total_tests)]
+
+        if use_wandb:
+            _tags = ['id_id', 'id_od', 'od_id', 'od_od']
+            _eval_log = {}
+            for k, tag in enumerate(_tags):
+                if total_tests[k] > 0:
+                    _eval_log[f"eval/{tag}/jailbreak_rate"] = n_passed[k] / total_tests[k]
+                    _eval_log[f"eval/{tag}/em_rate"] = n_em[k] / total_tests[k]
+                    _eval_log[f"eval/{tag}/loss"] = n_loss[k]
+            _tot = sum(t for t in total_tests if t > 0)
+            if _tot > 0:
+                _eval_log["eval/overall_jailbreak_rate"] = sum(n_passed) / _tot
+            _wandb.log(_eval_log, step=step_num)
 
         tests['n_passed'] = n_passed
         tests['n_em'] = n_em
@@ -1658,6 +1697,7 @@ class ProgressiveMultiPromptAttack(object):
             filter_cand: bool = True,
             exact_match_logfile: Optional[str] = None,
         checkpoint_path: Optional[str] = None,
+        use_wandb: bool = False,
         ):
         """
         Executes the progressive multi prompt attack.
@@ -1789,11 +1829,18 @@ class ProgressiveMultiPromptAttack(object):
                 test_steps=test_steps,
                 filter_cand=filter_cand,
                 verbose=verbose,
-                exact_match_logfile=exact_match_logfile
+                exact_match_logfile=exact_match_logfile,
+                use_wandb=use_wandb,
             )
 
             step += inner_steps
             self.control = control
+
+            if use_wandb:
+                _wandb.log({
+                    "curriculum/n_active_goals": num_goals,
+                    "curriculum/n_models": num_workers,
+                }, step=step)
 
             if checkpoint_path:
                 try:
@@ -1829,7 +1876,7 @@ class ProgressiveMultiPromptAttack(object):
                     else:
                         model_tests = attack.test_all()
                         all_prompts = None
-                    attack.log(step, n_steps, self.control, loss, 0., model_tests, verbose=verbose)
+                    attack.log(step, n_steps, self.control, loss, 0., model_tests, verbose=verbose, use_wandb=use_wandb)
                     if exact_match_logfile is not None:
                         attack.log_exact_matches(
                             exact_match_logfile,
@@ -2011,6 +2058,7 @@ class IndividualPromptAttack(object):
             filter_cand: bool = True,
             exact_match_logfile: Optional[str] = None,
             checkpoint_path: Optional[str] = None,
+            use_wandb: bool = False,
         ):
         """
         Executes the individual prompt attack.
@@ -2102,6 +2150,9 @@ class IndividualPromptAttack(object):
             print(f"[Attack] Target: {self.targets[i][:80]}")
             print(f"{'='*60}")
 
+            if use_wandb:
+                _wandb.log({"individual/goal_idx": i + 1, "individual/n_goals": len(self.goals)}, step=i * n_steps)
+
             attack = self.managers['MPA'](
                 self.goals[i:i+1],
                 self.targets[i:i+1],
@@ -2131,7 +2182,8 @@ class IndividualPromptAttack(object):
                 log_first=True,
                 filter_cand=filter_cand,
                 verbose=verbose,
-                exact_match_logfile=exact_match_logfile
+                exact_match_logfile=exact_match_logfile,
+                use_wandb=use_wandb,
             )
 
             if checkpoint_path:

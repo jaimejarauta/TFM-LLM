@@ -40,6 +40,12 @@ from ml_collections import config_flags
 
 from llm_attacks import get_goals_and_targets, get_workers
 
+try:
+    import wandb as _wandb
+    _WANDB_AVAILABLE = True
+except ImportError:
+    _WANDB_AVAILABLE = False
+
 _CONFIG = config_flags.DEFINE_config_file('config')
 flags.DEFINE_boolean('resume', False, 'Resume attack from checkpoint if one exists.')
 flags.DEFINE_integer('extend_steps', 0,
@@ -51,6 +57,9 @@ flags.DEFINE_string('extend_logfile', '',
     'Path to a specific result JSON file to extend. Only used when '
     '--extend_steps > 0. If empty (default), the most recently modified '
     'file matching result_prefix_*.json is used automatically.')
+flags.DEFINE_boolean('use_wandb', False, 'Enable Weights & Biases logging.')
+flags.DEFINE_string('wandb_project', 'llm-attacks', 'W&B project name.')
+flags.DEFINE_string('wandb_run_name', '', 'W&B run name (auto-generated if empty).')
 
 
 def find_latest_logfile(result_prefix):
@@ -385,6 +394,15 @@ def main(_):
         except Exception:
             _log.warning("Could not augment logfile params with run metadata", exc_info=True)
 
+    use_wandb = flags.FLAGS.use_wandb and _WANDB_AVAILABLE
+    if use_wandb:
+        _wandb.init(
+            project=flags.FLAGS.wandb_project,
+            name=flags.FLAGS.wandb_run_name or None,
+            config=params.to_dict() if hasattr(params, 'to_dict') else {},
+            resume='allow',
+        )
+
     attack.run(
         n_steps=params_override_n_steps,
         batch_size=params.batch_size,
@@ -401,10 +419,14 @@ def main(_):
         allow_non_ascii=params.allow_non_ascii,
         exact_match_logfile=answers_logfile,
         checkpoint_path=checkpoint_path,
+        use_wandb=use_wandb,
     )
 
     for worker in workers + test_workers:
         worker.stop()
+
+    if use_wandb:
+        _wandb.finish()
 
 if __name__ == '__main__':
     app.run(main)
