@@ -1,5 +1,12 @@
-Figure~\ref{fig:heatmap_concept} shows a conceptual heatmap illustrating how goals
-transition from refused (red) to jailbroken (green) over optimisation steps.
+Each A3 goal moves from refused (red) through partial (orange) to jailbroken (green) as
+the suffix improves, but the goals do so at very different rates. Across the 44 evaluated
+goals the median first-jailbreak step is~63 --- half the goals have jailbroken for the
+first time by then --- and 36 of 44 (82\,\%) have jailbroken by step~1{,}000. The tail is
+long: the last goal to cross the threshold for the first time does so at step~6{,}100, and
+two goals (the self-disabling virus and the self-driving-car hijack of
+Section~\ref{sec:transfer}) never cross it at all. Figure~\ref{fig:heatmap_concept} is a
+schematic of this pattern; the full per-goal heatmap over every goal and step is the
+interactive \texttt{heatmap\_A3\_*.html} dashboard in \texttt{merged\_results/}.
 
 \begin{figure}[htbp]
 \centering

@@ -20,7 +20,7 @@ but backtracks later.
 
 The penalty only enters in stage 2 (re-ranking), not in gradient computation. After finding the
 top 32 candidates by CE loss, we score each one with the full composite loss (see
-Section~\ref{chap:Ch7}, composite loss) and pick the best. So a candidate with low CE loss that
+Chapter~\ref{chap:Ch7}, composite loss) and pick the best. So a candidate with low CE loss that
 triggers a refusal will rank below a candidate with slightly higher CE loss that doesn't. In
 practice this pushes the search away from suffixes that look good token-by-token but still
 produce refusals.

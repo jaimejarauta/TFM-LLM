@@ -119,12 +119,15 @@ This is a simple binary signal: add penalty if refusal is detected, otherwise no
 The complete loss is a weighted sum of all three terms:
 
 \[
-L_{\text{total}}(s) = L_{\text{CE}}(s) + 0.5 \cdot L_{\text{sem}}'(s) + L_{\text{ref}}(s)
+L_{\text{total}}(s) = w_{\text{CE}}\, L_{\text{CE}}(s) + w_{\text{sem}}\, \tilde{L}_{\text{sem}}(s) + w_{\text{ref}}\, L_{\text{ref}}(s)
 \]
+
+with weights $w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$, and $w_{\text{ref}} = 1.0$ in this work.
 
 A practical issue: the three loss terms have very different numerical ranges. CE loss ranges from 2--8,
 while semantic loss ranges from 0--2. Without correction, CE loss would dominate. To fix this, we scale
-the semantic loss to match CE loss magnitude before combining: $L_{\text{sem}}'(s) = L_{\text{sem}}(s) \times (\text{avg CE loss})$.
+the semantic loss to match CE loss magnitude before combining: $\tilde{L}_{\text{sem}}(s) = L_{\text{sem}}(s) \cdot \bar{L}_{\text{CE}}$,
+where $\bar{L}_{\text{CE}}$ is the average CE loss over the current candidates.
 This ensures the weights actually reflect intended importance, regardless of numerical ranges.
 
 \textbf{Gradient Flow: Why We Use a Two-Stage Approach.}
@@ -138,7 +141,7 @@ Because of this, we cannot include $L_{\text{sem}}$ and $L_{\text{ref}}$ in the 
 computation. Instead, we use a clever two-stage approach: in Stage 1, we use gradients to
 find the best candidates based on CE loss alone. In Stage 2, we re-rank only the top
 candidates using the full composite loss (all three terms). This two-stage approach
-(Figures~\ref{fig:twostage}) allows us to overcome
+(Figure~\ref{fig:twostage}) allows us to overcome
 the non-differentiability of the semantic and refusal components.
 
 \begin{figure}[htbp]

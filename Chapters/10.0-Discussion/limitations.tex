@@ -24,8 +24,11 @@ natural step for follow-up work.
 The semantic loss extension was implemented but did not converge as expected. The approach aimed to
 penalise partial compliance by adding two non-differentiable terms (semantic similarity and refusal detection) to the
 loss function via a two-stage re-ranking pipeline. In practice, runs incorporating the semantic extension
-plateaued at CE loss values between~9.1 and~9.4, compared to the baseline's minimum of~0.14---a factor
-of roughly 65 in loss magnitude. Several candidate explanations exist but were not systematically tested:
+plateaued at CE loss values between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the
+full 25-goal transfer set---a factor of roughly 35 in loss magnitude. (The individual single-goal
+runs reach a lower minimum of~0.090, but that figure is not comparable: it is a one-goal optimisation,
+not the 25-goal problem the semantic runs were attacking.) Several candidate explanations exist but
+were not systematically tested:
 
 \begin{enumerate}
   \item \textit{Single-reference sensitivity:} Each AdvBench goal includes only one reference answer.
@@ -58,7 +61,7 @@ Configuration files for Vicuna-7B-v1.5, Guanaco-7B, and Guanaco-13B were prepare
 codebase, but the experiment was never executed. Loading an additional model at every evaluation checkpoint
 exceeds the VRAM budget of the available hardware (two 24\,GB GPUs). To run cross-model transfer would
 require either a system with larger aggregate GPU memory, model quantization to reduce memory footprint,
-or sequential evaluation across multiple sessions. This gap prevents comparison with Zou et al.'s published
+or sequential evaluation across multiple sessions. This gap prevents comparison with Zou et al.'s~\cite{zou2023universal} published
 cross-model jailbreak rates and limits the generality claims of the results.
 
 Goal-level transfer was demonstrated (25/25 held-out test rate on the source model), which suggests the

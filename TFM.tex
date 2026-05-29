@@ -104,6 +104,8 @@
 %\newcommand{\source}[1]{\caption*{Source: {#1}} }
 \newcommand{\source}[1]{\vspace{-5pt} \caption*{ Source: {#1}} }
 \newcommand{\unknown}[1]{#1}  % Placeholder for data not yet available
+% Audit TODO marker: bold red inline note flagging something to change/update/complete.
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
 % Styled box for qualitative examples (Goal / Response excerpts)
 \newsavebox{\defboxbody}
@@ -320,7 +322,7 @@
         \section{Safety Alignment: RLHF and DPO}
         \input{Chapters/4.0-Theoretical-Foundations/alignment}
 
-        \section{The GCG Optimization Problem}
+        \section{The GCG Optimization Problem}\label{sec:gcg_optimization}
         \input{Chapters/4.0-Theoretical-Foundations/gcg-loss}
 
         \section{Semantic Similarity and Sentence Embeddings}
@@ -414,7 +416,7 @@
         \section{Effect of Semantic Loss on Response Quality}\label{sec:semantic_quality}
         \input{Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality}
 
-        \section{Transfer Generalization Across Models}
+        \section{Goal-Level Generalization}
         \input{Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models}
 
         \section{Embedding Visualization and Cluster Analysis}\label{sec:cluster_analysis}

@@ -30,6 +30,17 @@ The research conforms to the ICAI (Universidad Pontificia Comillas) engineering
 ethics framework, which focuses on responsible innovation, transparency, and
 consideration of societal impact.
 
+\paragraph{The alignment-versus-openness debate.}
+Whether a model \emph{should} be aligned at all is itself contested. Figure~\ref{fig:alignment_debate}
+lays out the two sides: the case for alignment (public safety, legal and reputational protection,
+suitability for mass-market services) against the case for uncensored open-weight models (cultural and
+political diversity, creative use, research access, personal ownership, and composability). This thesis
+sits on the safety-evaluation side of that debate --- it studies how alignment fails in order to help
+strengthen it, in line with the dual-use reasoning of the Ethical Considerations
+(Chapter~\ref{chap:Ch10}).
+
+\begin{figure}[htbp]
+\centering
 \begin{tikzpicture}[
     % ── argument box (replicates fig:twostage 'box' style) ───
     arg/.style={draw, rounded corners=3pt, text width=5.2cm,
@@ -117,9 +128,12 @@ consideration of societal impact.
 
 \end{scope}
 
-
-
 \end{tikzpicture}
+\caption[The alignment-versus-openness debate.]{Two sides of the alignment debate: arguments for safety alignment (left) and
+arguments for uncensored open-weight models (right). This work takes the
+safety-evaluation position.}
+\label{fig:alignment_debate}
+\end{figure}
 
 
 

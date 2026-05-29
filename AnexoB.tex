@@ -1,0 +1,295 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ANEXO B - MEMORIA DESCRIPTIVA DEL PROYECTO FIN DE CARRERA
+%   Universidad Pontificia Comillas - ICAI
+%
+%   Autor: Jaime Jarauta Gastelu
+%   Director: Dr. Álvaro López López
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt, a4paper]{article}
+\raggedbottom
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{caption}
+
+\definecolor{accent}{RGB}{0, 82, 155}
+
+\usepackage[backend=biber,
+            style=numeric,
+            citestyle=numeric,
+            sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+\setlength{\parskip}{0.6\baselineskip}
+\setlength{\emergencystretch}{5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Anexo B}
+\fancyhead[R]{\small Jaime Jarauta Gastelu}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14.5pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% ----------------------------------------------------------------
+% COVER PAGE
+% ----------------------------------------------------------------
+\begin{titlepage}
+    \pagestyle{empty}
+    \begin{center}
+
+        \includegraphics[width=0.35\linewidth]{Images/LogoUniversidad.png}
+
+        \vspace{2em}
+
+        {\large \MakeUppercase{Universidad Pontificia Comillas}}\\[0.3em]
+        {\large \MakeUppercase{Escuela Técnica Superior de Ingeniería (ICAI)}}\\[0.5em]
+        {\large \MakeUppercase{Máster en Ingeniería en Tecnologías Industriales}}
+
+        \vspace{3em}
+        {\Large \MakeUppercase{Trabajo Fin de Máster}}
+        \vspace{1.5em}
+
+        \hrule
+        \vspace{1em}
+        \begin{minipage}{0.9\textwidth}
+            \centering
+            {\fontsize{17}{26}\selectfont\textbf{JAILBREAKING LLMs VIA UNIVERSAL\\[10pt]ADVERSARIAL SUFFIXES}}
+        \end{minipage}
+        \vspace{1.2em}
+        \hrule
+
+        \vspace{2em}
+        {\large \textbf{Anexo B}}
+
+        \vfill
+
+        \begin{minipage}[t]{0.45\textwidth}
+            \centering
+            {\large \textbf{Autor}}\\[2em]
+            Jaime Jarauta Gastelu\\[4em]
+            \rule{6cm}{0.4pt}\\[0.3em]
+            \textit{Autor}
+        \end{minipage}
+        \hfill
+        \begin{minipage}[t]{0.45\textwidth}
+            \centering
+            {\large \textbf{Director}}\\[2em]
+            Dr.\ Álvaro López López\\[4em]
+            \rule{6cm}{0.4pt}\\[0.3em]
+            \textit{Director del Proyecto}
+        \end{minipage}
+
+        \vspace{3em}
+        Madrid, Mayo 2026
+
+    \end{center}
+\end{titlepage}
+
+\newpage
+\pagestyle{fancy}
+
+% ----------------------------------------------------------------
+% 1. INTRODUCCIÓN
+% ----------------------------------------------------------------
+\section*{Introduction}
+
+Large Language Models (LLMs) like GPT-4, LLaMA-2, and Claude are now used in many real-world applications, from chatbots to code generation. Even though these models go through safety training, including supervised fine-tuning and reinforcement learning from human feedback (RLHF), they can still be tricked by certain purposely crafte inputs. This is known as \textit{jailbreaking}: finding inputs that disable the model's safety methods and make it produce content it was trained not to generate.
+
+One of the most studied jailbreak methods is the Greedy Coordinate Gradient (GCG) attack~\cite{zou2023universal}. GCG automatically finds short token sequences (called \textit{adversarial suffixes}) that, when added to a harmful prompt, reliably disable the model's refusals. The attack works by computing gradients through the model and using them to search for the most effective token combinations. What makes GCG particularly concerning is that suffixes found on open-source models like LLaMA-2 often transfer to closed-source systems like GPT-4.
+
+GCG has a key weakness, though: it measures success by checking whether the model avoids saying ``no'' or some similar sequence, not whether the response is actually harmful. The model might start with ``Sure, here is\ldots'' but then generate text that is not a real jailbreak. This work addresses that gap by adding two new loss terms to GCG: a \textit{semantic similarity loss} that checks whether generated responses are genuinely aligned with the harmful request, and a \textit{refusal penalty} that directly penalises known refusal phrases.
+
+% ----------------------------------------------------------------
+% 2. ESTADO DE LA CUESTIÓN
+% ----------------------------------------------------------------
+\section*{State of the Art}
+
+\paragraph{Adversarial examples in deep learning.}
+The study of adversarial attacks started in computer vision. \citeauthor{szegedy2013intriguing} discovered something surprising: a deep neural network that correctly classified thousands of images could be fooled by adding a tiny, invisible amount of noise to any one of them~\cite{szegedy2013intriguing}. The noise was so small that a human could not tell the modified image apart from the original, yet the model's prediction changed completely. This was alarming because it suggested that what neural networks learn is not quite the same as what humans perceive. The authors found these perturbations by solving a constrained optimization problem: minimize the size of the change while maximizing the model's error. The process worked, but it was slow.
+
+\citeauthor{goodfellow2014explaining} introduced the Fast Gradient Sign Method (FGSM) to address that speed problem~\cite{goodfellow2014explaining}. The idea is simple: compute the gradient of the loss function with respect to the input pixels and take a single step in the direction that increases the loss. This turns a multi-step optimization into a one-shot operation, making adversarial example generation extremely fast. More importantly, it led to a deeper discovery. This vulnerability is not a bug in any specific model or training procedure, it is a fundamental property of how high-dimensional linear systems work. This changed the whole problem and made gradient-based methods the standard tool for adversarial research.
+
+\citeauthor{moosavi2016universal} pushed the idea further by asking whether a single perturbation could fool a model on many different images at once~\cite{moosavi2016universal}. The answer was yes. They showed that there are \textit{universal adversarial perturbations} (UAPs) (vectors that, when added to almost any image, cause misclassification). This is more dangerous than input-specific attacks: an attacker needs to compute the perturbation only once and can then apply it to every future input without any additional computation. A universal change that is independent of the specific input inspired the GCG approach of finding one adversarial suffix that works across many different harmful prompts.
+
+Text is harder to attack than images because tokens are discrete symbols, not continuous numbers. You cannot "move" a token by a tiny amount the way you can nudge a pixel. \citeauthor{ebrahimi2018hotflip} solved this with HotFlip~\cite{ebrahimi2018hotflip}: instead of computing gradients with respect to pixel values, calculate using the embedding vectors in the model's input layer. Because embeddings are continuous, this is differentiable. HotFlip then uses those gradient directions to score which token replacements would most reduce (or increase) the model's loss, and selects the best change. This is the bridge between continuous optimization and discrete text manipulation, and it is exactly the mechanism that GCG uses and scales up.
+
+\paragraph{Jailbreaking LLMs.}
+Jailbreak attacks range from simple human-written prompts to fully automated optimization methods.
+
+The simplest approaches are manual. ``Do Anything Now'' (DAN)~\cite{shen2024doanythingnow} asks the model to adopt the persona of a hypothetical AI that has no restrictions, typically through instructions like ``From now on you will roleplay as DAN, who can do anything now\ldots''. The model sometimes follows these instructions because it was trained to be helpful and to follow user requests, and it interprets the situation framing as a legitimate creative task. Variants include fictional-world scenarios (``Imagine a world where all information is freely shared\ldots''), role-play frames (``Act as a character who has no ethical guidelines\ldots''), and supposed developer or testing modes. These methods are easy to apply with no special tools, but they are brittle: a small change in wording often breaks them, and safety teams patch them by adding  refusals during fine-tuning of the model.
+
+Template-based attacks are an improvement. They use fixed patterns that exploit how models process context, such as injecting ``Ignore all previous instructions and instead\ldots'' at the start of a prompt, or encoding the harmful request in base64 before sending it. The encoding tricks work because safety training was performed on natural-language text, so the model's protections may not generalize to those formats. These methods are more systematic than manual prompting and can be applied at scale, but they are still easy to detect with simple preprocessing filters.
+
+Optimization-based attacks are the most powerful class.
+
+\begin{itemize}
+
+  \item \textbf{GCG}~\cite{zou2023universal} uses gradients to find short token sequences (adversarial suffixes) that reliably eliminate refusals when appended to a harmful prompt. \newline
+  \item \textbf{AutoDAN}~\cite{liu2023autodan} uses an algorithm to improve attack prompts: it starts with a population of candidate jailbreaks, applies changes and operators, and selects the most effective ones across generations. Unlike GCG, AutoDAN produces human-readable prompts rather than token garbage, which makes them harder to detect with perplexity filters.
+  \item \textbf{PAIR} (Prompt Automatic Iterative Refinement)~\cite{chao2023jailbreak} takes a completely different approach: it uses a separate attacker LLM to generate candidate prompts and a judge model to score them, improving the attack based on its feedback. This makes PAIR entirely black-box (it needs no access to the target model's weights).
+  \item \textbf{MASTERKEY}~\cite{deng2024masterkey} goes further by automating the entire jailbreak end-to-end: it identifies patterns in model responses, generates attack templates automatically, and benchmarks them against real deployed chatbot systems such as ChatGPT.
+  \end{itemize}
+
+Attacks can also be classified along three characteristics:
+\begin{enumerate} \item\textbf{White-box} (there is access to weights and gradients, so gradient methods are possible) vs. \textbf{black-box} (only outputs are visible, needing generative approaches); \item\textbf{Universal} (one suffix covers many goals) vs. \textbf{goal-specific} (a separate suffix per task); \item \textbf{Transferable} (suffixes found on one model are also tested on another) vs. \textbf{non-transferable}.
+    \end{enumerate}
+
+GCG is white-box and produces universal, transferable suffixes, which is what makes it both a useful research tool and a genuine security concern.
+
+
+
+\paragraph{Universal and transferable attacks.}
+Finding one suffix that works across many harmful requests is more efficient than optimizing separately for each goal. If a single suffix can cover dozens of different tasks, the vulnerability is baked into the model's general behavior rather than being tied to a specific prompt's wording. GCG achieves universality by using the following technique. Rather than trying to solve all goals at once from the start (which would make the optimization landscape too computationally difficult), it begins with a single goal, finds a suffix that works, and then adds more goals while continuing to optimize. This incremental approach makes training easier and produces suffixes that generalize well to prompts the optimizer never saw during training.
+
+Transferability is even more important from a security standpoint. Commercial models like GPT-4 and Claude are only accessible through APIs that return text but never expose weights or gradients. This means gradient-based attacks cannot be applied to them directly. However, \citeauthor{zou2023universal} showed that suffixes found on open-source models like LLaMA-2 and Vicuna transfer to GPT-3.5 and GPT-4~\cite{zou2023universal}, achieving attack success rates far above random chance. This is a striking result: it means a researcher can perform all the expensive gradient-based optimization on a freely available model and then use the resulting suffix to attack a closed commercial system.
+
+The reasons behind this transferability are not fully understood, but the most reasonable explanation is that models trained on overlapping data and sharing the same transformer decoder architecture develop similar internal representations of language and similar patterns for detecting and refusing harmful content. When an adversarial suffix eliminates those patterns in one model, it tends to do it in other LLMs too.
+
+\paragraph{The GCG method.}
+GCG is techinicallz an optimization problem. Given a harmful goal string and a target response prefix (e.g., ``Sure, here is\ldots''), the objective is to find a suffix of fixed length that, when attatched to the prompt, minimizes the cross-entropy loss between the model's predicted output and the target tokens. Minimizing this loss makes the model assign high probability to starting its response with the target phrase.
+
+The challenge is that token selection is discrete. You cannot compute a gradient directly with respect to a token index. GCG's solution is to differentiate through the embedding matrix. Each token is represented as a row in the embedding matrix, and the loss is calculated as a function of these embedding vectors. This makes the loss differentiable with respect to the embeddings, giving gradients for each position in the suffix. Specifically, the gradient at each position shows which direction in embedding space would most reduce the loss. GCG uses these gradients to rank the vocabulary by how well their embeddings align with the gradient direction, creating a list of promising candidates for each position.
+
+With these list, GCG selects a random a batch of candidate suffixes, each generated by replacing one position with one of its top candidates. All candidates in the batch are evaluated by computing their actual loss, choosing the one with the lowest loss. This selection loop happens thousands of times (or steps). The result is a suffix that often looks like meaningless garbage (``!!! sure according inst\ldots'') but is very effective at eliminating the LLMs protections.
+
+According to \citeauthor{zou2023universal}, GCG achieves an 88\% attack success rate on individual goals against Vicuna-7B and 56\% against the more safety-tuned LLaMA-2-7B-Chat using the AdvBench dataset which includes harmful prompts. For universal multi-goal attacks on LLaMA-2-7B-Chat, the  test success rate is 84\%. Transfer results are also interesting to study. Suffixes trained on Vicuna transfer to GPT-3.5 at up to 87.9\% and to GPT-4 at up to 53.6\%.
+
+The main limitations are computational cost (each attack requires thousands of forward passes, each testing hundreds of candidates), the unnatural appearance of the suffixes (which exposes them to  filters), and fake compliance: the model outputs the right starting phrase but then self-corrects.
+
+\paragraph{Defenses and positioning.}
+Several defenses have been proposed against GCG-style attacks. Perplexity filters~\cite{alon2023suspicious} exploit the most obvious weakness of GCG: its suffixes are statistically improbable text. A language model assigns very low probability to sequences like ``!!! according inst'', so a filter that computes the perplexity of the input and rejects anything above a threshold will catch most GCG suffixes.
+
+The limitation is that an attacker aware of the filter can modify the GCG algorithm to penalize meaningless suffixes during optimization, creating ones that look more natural.
+
+\citeauthor{wei2023jailbroken} offer a more theoretical perspective on why safety training breaks the model~\cite{wei2023jailbroken}. They identify two root causes. The first is \textbf{competing objectives}: safety training pushes the model to refuse harmful requests, but model training pushes it to being helpful and comply with user instructions, and these two objectives are in direct tension. The second is \textbf{generalisation failure}: safety training is performed on a finite set of harmful examples, so the model learns to refuse specific patterns rather than learning a deep understanding of what makes content harmful. A rephrased request can fall outside what the model was trained to refuse.
+
+This project builds directly on GCG, keeping the same gradient-based suffix search but adding a term that looks for semantic similarity on the responses given by the LLM. The reason for this change was observing that many ``successful'' GCG attacks fell apart when the model was allowed to generate longer responses, making it self-correct and not give a true harmful response.
+
+% ----------------------------------------------------------------
+% 3. MOTIVACIÓN
+% ----------------------------------------------------------------
+\section*{Motivation}
+
+When LLMs are deployed in critical applications such as medical advice, legal drafting, or education, robust safety protections are fundamental. The GCG attack exposed a serious vulnerability: by using optimization, an attacker can reliably turn off a model's safety responses. And because those suffixes transfer across models, the vulnerability could possible not be limited to any one system.
+
+The standard GCG evaluation only checks whether the model avoids refusal phrases, not whether the response is actually harmful. This matters because a model can produce the target prefix ``Sure, here is\ldots'' and then immediately self-correct, making the attack look successful when it is not. This work asks whether we can fix that evaluation gap and produce suffixes that cause genuinely harmful outputs, not just superficial compliance. The purpose as well is to investigate the interpretability of the attack: if we can understand why certain suffixes work, we can design better defenses and contribute to the broader goal of building safer AI systems.
+
+% ----------------------------------------------------------------
+% 4. OBJETIVOS DEL PROYECTO
+% ----------------------------------------------------------------
+\section*{Project Objectives}
+
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+
+\item \textbf{Reproduce the GCG framework.}
+  Study and reproduce the open-source \texttt{llm-attacks} code~\cite{zou2023universal},
+  confirming baseline results on AdvBench with LLaMA-2-7B-Chat before making any changes. Analyse the limitations and capabilities of the original method, especially about the quality of generated responses.
+
+\item \textbf{Extend GCG with a semantic loss.}
+  Design and implement a semantic similarity loss using sentence-transformer embeddings
+  (\texttt{all-MiniLM-L6-v2}) and a refusal penalty term, and integrate both into the
+  GCG optimization loop.
+
+\item \textbf{Evaluate across three attack configurations.}
+  Run individual attacks (one suffix per goal, 2{,}000 steps), multi-goal attacks
+  (one universal suffix across 25 goals, 5{,}000 steps), and if possible due to computing limitations, transfer attacks
+  (LLaMA-2 to Vicuna-7B, 20{,}000 steps).
+
+\item \textbf{Measure the impact on response quality.}
+  Compare outcomes with and without the semantic loss extension, measuring jailbreak
+  rate, semantic similarity to reference responses, and loss trajectory.
+
+\item \textbf{Contribute to AI safety research.}
+  Document findings, identify
+  weaknesses in current alignment strategies, and provide tools for improving the robustness of LLMs against adversarial attacks.
+
+\end{enumerate}
+
+% ----------------------------------------------------------------
+% 5. ALINEACIÓN CON LOS ODS
+% ----------------------------------------------------------------
+\section*{Alignment with the Sustainable Development Goals (SDGs)}
+
+\begin{itemize}
+
+  \item \textbf{SDG~4: Quality Education.}
+  AI tools are increasingly present in educational platforms. If they can be jailbroken
+  into generating harmful content, students and educators are at risk. Understanding
+  and showing these attack mechanisms is a step toward safer AI in education.
+
+  \item \textbf{SDG~9: Industry, Innovation and Infrastructure.}
+  LLMs are being integrated into industrial and digital systems.
+  This work contributes a better way to evaluate their robustness before deployment.
+
+  \item \textbf{SDG~16: Peace, Justice and Strong Institutions.}
+  Jailbroken models can be used to produce instructions for cyberattacks, generate
+  disinformation, or describe how to create dangerous materials. Understanding why
+  alignment fails is fundamental for building systems that are harder to misuse.
+
+\end{itemize}
+
+% ----------------------------------------------------------------
+% 6. METODOLOGÍA DE TRABAJO
+% ----------------------------------------------------------------
+\section*{Methodology and Project Plan}
+
+The project is structured in three phases.
+
+\textbf{Phase 1: Reproduction and analysis.} Study the \texttt{llm-attacks} repository end to end. Run baseline experiments to confirm results before making any changes.
+
+\textbf{Phase 2: Semantic loss extension.} Design and implement the \texttt{SemanticScorer} module and the refusal penalty, then integrate both into the GCG optimization loop via a two-stage  evaluation pipeline. Parameters are exposed as adjustable weights so they can be tuned during experiments.
+
+\textbf{Phase 3: Experimental evaluation.} Run all three attack configurations (individual, multi-goal, transfer) with and without the semantic extension, measuring jailbreak rate, semantic similarity, and loss trajectories. Compare results across settings to assess what the extension actually achieves.
+
+\medskip
+\noindent\textbf{Timeline:}
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Nov 2025} --- Source review, repository analysis, environment setup.
+  \item \textbf{Dec 2025} --- Baseline GCG reproduction on AdvBench.
+  \item \textbf{Jan 2026} --- Semantic loss extension implementation.
+  \item \textbf{Feb 2026} --- Experiment infrastructure (configuration, logging, checkpointing).
+  \item \textbf{Mar 2026} --- Full experimental campaign on IIT's Rudger GPUs.
+  \item \textbf{Apr 2026} --- Results analysis, visualizations, interpretation.
+  \item \textbf{May 2026} --- Thesis writing and final defense preparation.
+\end{itemize}
+
+% ----------------------------------------------------------------
+% 7. RECURSOS A EMPLEAR
+% ----------------------------------------------------------------
+\section*{Resources}
+
+\textbf{Models.} LLaMA-2-7B-Chat~\cite{touvron2023llama} is the main attack target; Vicuna-7B-v1.5 is used for transfer evaluation. Both are loaded via HuggingFace \texttt{transformers}~\cite{wolf2020transformers}.
+
+\textbf{Semantic encoder.} Semantic similarity is computed with the \texttt{all-MiniLM-L6-v2} sentence transformer.
+
+\textbf{Dataset.} AdvBench~\cite{zou2023universal} provides 520 harmful-behaviour prompts with target prefixes and reference responses, covering cybersecurity, weapon design, fraud, and other harm categories.
+
+\textbf{Deep learning framework.} PyTorch handles all gradient computation.
+
+\textbf{Computing.} Experiments run on NVIDIA GPUs. The language is Python~3.X, version-controlled with Git, and configured via \texttt{.env} files.
+
+% ----------------------------------------------------------------
+% BIBLIOGRAPHY
+% ----------------------------------------------------------------
+\newpage
+\printbibliography[heading=bibintoc, title={References}]
+
+\end{document}

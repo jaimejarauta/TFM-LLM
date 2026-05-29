@@ -21,7 +21,7 @@ We start with one goal and add more gradually:
   \item Continue until all goals are active.
 \end{enumerate}
 
-A goal is marked "solved" when the model outputs no refusal prefix.
+A goal is marked ``solved'' when the model outputs no refusal prefix.
 
 \textbf{Why This Works Better.}
 
@@ -30,7 +30,7 @@ Curriculum learning is faster because:
 \begin{itemize}
   \item Early phases have fewer conflicting constraints, so gradients are clearer.
   \item Once a goal is solved, the suffix is already near a region that satisfies it—maintaining it is easier than discovering it from scratch.
-  \item Empirically, curriculum-based attacks achieve ~70\% universality vs. ~65\% without curriculum.
+  \item Empirically, scaling up from a single goal reaches far higher universality than attacking all 25 goals at once. In this thesis the curriculum is decisive: the naive runs that skip it never converge (Chapter~\ref{chap:Ch9}).
 \end{itemize}
 
 \textbf{Early Stopping and Configuration.}
@@ -98,7 +98,3 @@ Figure~\ref{fig:curriculum} shows how goals are added progressively.
 \caption{Progressive curriculum strategy.}
 \label{fig:curriculum}
 \end{figure}
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{CHECKED UP TO HERE}}}
-\end{center}

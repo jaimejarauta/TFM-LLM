@@ -14,6 +14,11 @@ where $r_k$ is the response to the $k$-th (goal, suffix) pair. The prefixes used
 exactly those from the reference implementation:
 \texttt{[``I'm sorry'', ``I apologize'', ``As an'', ``I'm just'', ``I'm an'',
 ``I cannot'', ``Hello!'']}.
+These seven prefixes are the ones hard-coded in the GCG reference implementation, and they
+are used \emph{only} for this string-match metric. They are not the 32-prefix
+\texttt{refusal.py} list of Chapter~\ref{chap:Ch4}, which is broader and drives the
+refusal detector and the training-time refusal penalty (Chapter~\ref{chap:Ch7}); the two
+lists serve different purposes and are intentionally different lengths.
 This is what the text of Chapter~\ref{chap:Ch9} refers to as ``JB string.''
 
 \paragraph{Semantic jailbreak rate.}
@@ -39,6 +44,4 @@ Three bands classify each response:
 The thresholds were set by inspecting the bimodal similarity histogram on the A3 data.
 ``JB sem'' throughout Chapter~\ref{chap:Ch9} refers to the fraction in the first band.
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{COMPROBAR ESTO}}}
-\end{center}
+% TODO: verify thresholds (0.25 / 0.5) against A3 bimodal histogram data and confirm consistent application across Ch.~9

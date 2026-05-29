@@ -17,12 +17,15 @@ building on the previous ones to form a coherent research plan.
   responses beginning with known refusal prefixes. Integrate both terms into
   the GCG optimisation loop via a two-stage candidate evaluation pipeline.
 
-\item \textbf{Evaluate attack effectiveness across three configurations.}
-  Perform experiments in three attack modes: (a) individual attacks
-  (one suffix per goal, 2{,}000 steps); (b) multi-goal progressive attacks
-  (one universal suffix across 25 training goals, 5{,}000 steps with curriculum
-  learning); and (c) transfer attacks (suffix trained on LLaMA-2-7B-Chat,
-  evaluated on Vicuna-7B-v1.5, 20{,}000 steps).
+\item \textbf{Evaluate attack effectiveness across individual and multi-goal configurations.}
+  Run experiments in two completed attack modes: (a) individual attacks
+  (two representative single-goal runs on LLaMA-2-7B-Chat providing a per-goal
+  baseline); and (b) multi-goal progressive attacks
+  (one universal suffix optimised across 25 training goals, up to 20{,}000 steps,
+  evaluated on 25 held-out test goals).
+  Cross-model transfer (suffix trained on LLaMA-2-7B-Chat, evaluated on
+  Vicuna-7B-v1.5) was prepared in the configuration files but could not be
+  executed within the available hardware budget; it is left as future work.
 
 \item \textbf{Assess the impact of semantic loss on response quality.}
   Compare attack outcomes with and without the semantic loss extension,

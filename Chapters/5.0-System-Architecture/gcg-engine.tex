@@ -4,7 +4,7 @@ This module implements the core Greedy Coordinate Gradient algorithm. It has thr
 
 \item \textbf{Computing Gradients: The \texttt{token\_gradients()} Function.}
 
-This function uses the gradient trick from Section 4.3. For each position in the suffix, we compute how much the loss would change if we replaced the token at that position.
+This function uses the gradient trick from Section~\ref{sec:gcg_optimization}. For each position in the suffix, we compute how much the loss would change if we replaced the token at that position.
 
 This gradient vector has one entry for each token in the vocabulary. If an entry is negative, that token would reduce the loss. This is how we find good token replacements without trying every token.
 

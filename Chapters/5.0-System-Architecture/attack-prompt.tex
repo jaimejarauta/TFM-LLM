@@ -33,11 +33,7 @@ We need to know which parts of the prompt are what. The ``slice system'' divides
   \item \texttt{\_assistant\_role\_slice}: Model role tokens.
 \end{itemize}
 
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{CHECK THIS WITH THE CODE}}}
-\end{center}
-
-Here's why this matters: We only compute gradients for the suffix (\texttt{\_control\_slice}), not the entire model. This saves a lot of GPU memory (about 28 GB!). Without this, we couldn't attack large models on consumer hardware.
+Here's why this matters: We only compute gradients for the suffix (\texttt{\_control\_slice}), not the entire model. This saves a large amount of GPU memory (on the order of tens of GB for a 7B model). Without this, we couldn't attack large models on consumer hardware.
 
 \textbf{Computing Loss: The \texttt{compute\_loss()} Method.}\label{sec:5-compute-loss}
 

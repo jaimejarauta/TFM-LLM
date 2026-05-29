@@ -1,0 +1,33 @@
+The third attack mode from Chapter~\ref{chap:Ch6} --- taking a suffix optimised on one
+model and running it against a different one --- was prepared for but never carried
+through to a measured result. This section documents what was set up and why no transfer
+success rate is reported, so that the gap is explicit rather than silent.
+
+\paragraph{What was prepared.}
+Configuration files for the cross-model targets (Vicuna-7B-v1.5, Guanaco-7B, and
+Guanaco-13B) were written and kept in the codebase, and the early naive baseline runs
+(Branches~B1--B3, Section~\ref{sec:multi_goal}) did load Vicuna-7B alongside LLaMA-2 as a
+\emph{joint} optimisation target. In those runs the loss never dropped out of the
+9.1--9.4 range on either model, and every goal was logged as a string-match pass --- a
+false positive caused by malformed output, not a real jailbreak (the same effect
+documented in Chapter~\ref{chap:Ch9}). The B-family was abandoned within an hour each and
+no model responses were saved for them, so there is nothing to evaluate semantically.
+
+\paragraph{Why it was not run as a dedicated experiment.}
+A clean transfer experiment needs a converged suffix from the source model and then a
+held-out evaluation pass on each target model. The \texttt{test\_models} list is empty in
+every merged logfile, which means no suffix was ever evaluated against a held-out target
+model. The blocking constraint was hardware: loading a second 7B model (let alone a 13B
+one) at every evaluation checkpoint exceeds the VRAM budget of the two 24\,GB GPUs used
+here, as discussed in the Limitations (Chapter~\ref{chap:Ch10}). Running it would require
+a machine with more aggregate GPU memory, model quantisation, or sequential evaluation
+across separate sessions.
+
+\paragraph{What the thesis does instead.}
+In place of cross-model transfer, the thesis reports \emph{goal-level} transfer on the
+source model: Branch~A3 reaches 100\,\% (25/25) string-match on its held-out test goals at
+the final checkpoint (Chapter~\ref{chap:Ch9}), which shows the suffix generalises to goals
+it never trained on. This is the goal-axis analogue of the cross-model transfer reported
+by Zou et~al.~(2023)~\cite{zou2023universal}, but it is not a substitute for it. No
+cross-model jailbreak number in this thesis is based on an original experiment, and the
+cross-model evaluation is carried forward as future work (Chapter~\ref{chap:Ch11}).

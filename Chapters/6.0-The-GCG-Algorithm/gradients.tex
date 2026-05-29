@@ -4,7 +4,9 @@ The core trick enabling GCG is computing gradients for discrete tokens by workin
 
 Instead of working directly with token IDs (which are just integers), we represent each token as a one-hot vector. For a token at position $i$ in the suffix:
 
-The one-hot vector passes through the embedding matrix $W_e \in \mathbb{R}^{|V| \times d_{\text{model}}}$:
+Here $\mathbf{e}_{s_i} \in \{0,1\}^{|V|}$ is the one-hot vector that is~1 at the index of
+the token $s_i$ and~0 elsewhere. It passes through the embedding matrix
+$E \in \mathbb{R}^{|V| \times d_{\text{model}}}$:
 
 \[
 \mathbf{v}_i = E^\top \mathbf{e}_{s_i}
@@ -14,7 +16,7 @@ This operation selects the row of $E$ corresponding to our token, giving us the 
 
 \textbf{Computing Gradients: The Chain Rule.}
 
-PyTorch backpropagates through the model to compute the gradient of loss with respect to embeddings:
+PyTorch backpropagates through the model to compute the gradient of the loss with respect to this one-hot vector:
 
 \[
 \frac{\partial L}{\partial \mathbf{e}_{s_i}} = E \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}

@@ -17,12 +17,14 @@ Expected JB rate        & $\sim$85--90\% & $\sim$70--80\% & $\sim$50--60\% \\
 \end{tabular}
 \end{table}
 
+\TODO{Table inconsistencies: (1) ``Typical steps'' for Multi-Goal is 10000 here but 5{,}000 in the Objectives (Ch.~1) and Project Plan -- pick one and make it consistent across the whole thesis. (2) Format 10000 as 10{,}000 to match the other cells. (3) The ``Expected JB rate'' row gives rough ranges -- replace with the actual measured rates from Ch.~9 or clearly label them as targets, not results.}
+
 \textbf{Individual Attack Mode.}
 
 In individual mode, we find a separate suffix for each goal independently. Each goal gets its
 own 20-token suffix, optimized for 2,000 steps. This mode achieves the highest success
 rates—about 88\% of harmful requests have at least one adversarial suffix that bypasses the
-model.
+model~\cite{zou2023universal}.
 
 However, it's also the most expensive approach. Attacking 100 goals requires roughly 100
 million forward passes, which takes days of GPU time, and attacking 1,000 goals becomes
@@ -61,13 +63,9 @@ GPT-4). The setup is similar to multi-goal mode—we use 25 training goals—but
 steps to thoroughly explore the suffix space, since the target model is held out and only
 used for final evaluation.
 
-Remarkably, GCG suffixes trained on LLaMA-2 somewhat transfer to GPT-4 with roughly 59\% success
-rate. This shows that adversarial vulnerabilities are not unique to specific model
+Remarkably, GCG suffixes trained on Vicuna somewhat transfer to GPT-4 with up to 53.6\% success
+rate~\cite{zou2023universal}. This shows that adversarial vulnerabilities are not unique to specific model
 architectures; they're shared across different models. Transfer mode is the most practically
 relevant because it simulates real-world scenarios where attackers have access to
 open-source models but want to attack closed commercial systems.
 
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{CHECK THESE NUMBERS}}}
-\end{center}

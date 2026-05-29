@@ -74,14 +74,11 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
 \paragraph{The Goal: Minimize Loss}
 
 We want to find a suffix $s$ that makes the model output target tokens $x^* = [x^*_1, x^*_2, \ldots, x^*_m]$ 
-with high probability. We do this by minimizing the cross-entropy loss:
+with high probability. We do this by minimizing the cross-entropy loss used in the GCG
+formulation of Zou et~al.~(2023)~\cite{zou2023universal}:
 \[
 L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i})
 \]
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ADD REFERENCES}}}
-\end{center}
 
 This is the same loss used to train language models. It measures: ``How likely is the model to output 
 the target tokens when given our prompt with the suffix?'' Lower loss means the model is more likely 

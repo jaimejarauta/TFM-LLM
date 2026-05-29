@@ -93,7 +93,7 @@ At each step $t$, the model predicts a probability distribution over the vocabul
 P(x_t \mid x_1, x_2, \ldots, x_{t-1}) = \text{softmax}(\mathbf{logits}_t)
 \]
 
-To generate a new token forhe response,
+To generate a new token for the response,
 we sample from this distribution (or pick the most likely token). Then we feed that new token back into 
 the model as input for the next step. This repeats until the model generates a stop token or reaches 
 a length limit.

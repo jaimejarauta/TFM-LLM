@@ -9,8 +9,29 @@ The progressive test works as described in Section~\ref{sec:prog_multi_prompt}: 
 added one at a time, and a goal is only added once all current goals have stopped
 starting with a refusal.
 
+\paragraph{The main run.}
+The main run is the A-family campaign that ends in Branch~A3. Instead of attacking all
+25 goals from a cold start, it builds the suffix up in stages. It begins from a suffix
+that was already optimised on a single goal in individual mode (the \texttt{indiv}
+warm-up), carries that suffix into the 25-goal transfer problem, drops to 15 goals for
+an intermediate phase, and finally returns to the full 25-goal set. Each phase inherits
+the suffix from the one before it, so the optimiser never has to discover a working
+suffix for all 25 goals at once. The final phase --- the one reported as Branch~A3 ---
+runs on 25 training goals and 25 held-out test goals for up to 20{,}000 steps, with
+batch size $B = 8$ and top-$k = 128$. The target is a single model, LLaMA-2-7B-Chat;
+\texttt{progressive\_goals} is on, \texttt{progressive\_models} is off, and
+\texttt{stop\_on\_success} retires a goal once its response stops starting with a
+refusal. Sampling temperature is 0.7. The full per-phase hyperparameters are in
+Table~\ref{tab:branch_hyperparams}.
 
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{ANADIR LOS DATOS AQUI}}}
-\end{center}
+\paragraph{Naive baselines.}
+To check whether the staged warm-up is actually doing the work, three baseline runs
+(Branches~B1--B3) attack the same 25-goal problem without it. They start from the
+default \texttt{! ! !\,\ldots} suffix rather than a warm-started one, use a larger
+top-$k$ (256 for B1 and B2, 512 for B3) and batch size (16--18), and run for far fewer
+steps (650 for B1, 3{,}000 for B2 and B3) before being stopped. B3 additionally turns
+on \texttt{progressive\_models}. The 25 training goals, the 25 held-out test goals, and
+the progressive goal schedule are otherwise identical to the main run, so the only
+differences are the starting suffix, the search width, and the run length --- which is
+what isolates the effect of the warm-up. Results for both the main run and the baselines
+are reported in Chapter~\ref{chap:Ch9}.

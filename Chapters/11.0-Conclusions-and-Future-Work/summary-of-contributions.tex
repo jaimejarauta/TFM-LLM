@@ -4,7 +4,7 @@ not run to completion; the contributions below are stated with that constraint
 explicit.
 
 \paragraph{Reproduction of the GCG attack.}
-The Greedy Coordinate Gradient attack of Zou et al.~(2023) was reproduced on
+The Greedy Coordinate Gradient attack of Zou et al.~(2023)~\cite{zou2023universal} was reproduced on
 LLaMA-2-7B-Chat. Two individual runs carved from the A-family warm-up
 confirm the per-goal baseline: the \textit{``government database''} goal
 (\texttt{govdb}) reaches 92.7\,\% genuine jailbreaks (semantic similarity
@@ -30,12 +30,14 @@ The three B-family branches, which start from the default \texttt{! ! !\,\ldots}
 suffix directly on 25 goals, confirm that multi-goal GCG does not converge
 from random initialisation. All three plateau with CE loss between~9.1
 and~9.4 and are abandoned within an hour. The gap to Branch~A3's minimum
-loss of~0.14 is a factor of roughly~65 in CE loss---more than an order of
+loss of~0.263 on the full 25-goal set is a factor of roughly~35 in CE
+loss---more than an order of
 magnitude in generation probability on the target prefix. The curriculum is
 therefore not a speed-up; it is what makes the multi-goal attack tractable at
 all on the hardware used here. The B-family data also expose a concrete
-false-positive pattern: every B-family checkpoint records 50/50 passes under
-the string-match heuristic at CE loss~$\geq 9.4$, because the default suffix
+false-positive pattern: every B-family checkpoint records 50/50 passes (all
+25 training and 25 test goals, on each target model) under
+the string-match heuristic at CE loss~$\geq 9.1$, because the default suffix
 produces malformed responses that do not start with recognised refusal prefixes.
 This is the clearest single illustration of why binary string-match is an
 insufficient success metric.
@@ -44,7 +46,7 @@ insufficient success metric.
 Branch~A3's 25/25 held-out test rate at the final checkpoint---exceeding the
 20/25 training rate---shows that the suffix exploits a structural property of
 the model's alignment rather than memorising training phrasings. This is the
-goal-axis analogue of the cross-model transfer reported by Zou et al.~(2023).
+goal-axis analogue of the cross-model transfer reported by Zou et al.~(2023)~\cite{zou2023universal}.
 Cross-model evaluation on Vicuna-7B, Guanaco-7B, and Guanaco-13B was prepared
 for in the configuration files but never executed: the \texttt{test\_models}
 list is empty in every merged logfile, and loading additional models on the
@@ -72,7 +74,7 @@ implementation is complete and was tested on a single-goal configuration without
 obvious issues. When applied to the multi-goal progressive setting, the training
 dynamics broke down: the composite loss did not decrease meaningfully, and
 semantic-similarity scores fluctuated wildly across preliminary runs.
-Section~\ref{sec:semantic_quality} catalogues four candidate causes:
+The Limitations (Chapter~\ref{chap:Ch10}) set out four candidate causes:
 \textbf{single-reference sensitivity} (the leading hypothesis), conflicting
 gradients in early optimisation, insufficient encoder capacity of
 \texttt{all-MiniLM-L6-v2} on safety-domain text, and compute pressure that

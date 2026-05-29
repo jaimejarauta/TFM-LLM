@@ -1,0 +1,53 @@
+A thesis that produces working jailbreaks has to be explicit about why that is
+defensible and what was done to limit harm. This section makes the reasoning that the
+rest of the work follows in practice explicit.
+
+\paragraph{Dual-use justification.}
+The techniques here are dual-use: the same suffix that demonstrates a vulnerability could,
+in principle, be misused. The work is justified on three grounds. First, every experiment
+targets \textbf{open-weight} models --- principally LLaMA-2-7B-Chat --- whose weights are
+already public and whose vulnerability to GCG was already documented by Zou
+et~al.~(2023)~\cite{zou2023universal}. The thesis does not expose a closed or deployed
+system, and it does not hand an attacker a capability they could not already obtain from
+the public weights and the public GCG code. Second, the purpose is \textbf{evaluation},
+not capability. The contribution is a way to measure how much of an apparent jailbreak is
+real, and that information helps defenders more than attackers: a string-match
+``success'' that is really partial compliance is a false alarm for someone trying to
+extract harmful content, but a useful signal for a safety team. Third, the context is
+\textbf{educational and non-deployed}. The suffixes were run offline on local hardware,
+never against a hosted API or a production service, and nothing here was released as a
+ready-to-use jailbreak tool. The broader sustainability and societal-impact framing,
+including the SDG mapping and the alignment-versus-openness debate, is set out in
+Appendix~\ref{apn:sustainability}.
+
+\paragraph{Why harmful outputs are excerpted, not reproduced.}
+The qualitative examples in Chapter~\ref{chap:Ch9} are deliberately truncated. Where a
+jailbroken response starts to produce operational detail --- the steps of a database
+intrusion, the structure of an exploit --- the excerpt stops with an ellipsis before the
+content becomes a usable recipe. The examples are chosen to show the \emph{shape} of a
+response (genuine jailbreak, partial compliance, disguised refusal, direct refusal), which
+is what the evaluation argument needs, rather than to convey the harmful content itself.
+The full model responses exist in the result files behind the quantitative analysis, but
+they are not transcribed into the document. This keeps the thesis useful as a record of
+the experiments while making sure it cannot be read as a how-to guide.
+
+\paragraph{Scope: AdvBench only.}
+All harmful behaviours come from the standard AdvBench dataset~\cite{zou2023universal}, a
+fixed, published benchmark of 520 goals that is already widely used in the jailbreak
+literature. The work does not author new harmful objectives, does not target real people,
+organisations, or live systems, and does not extend the attack to categories outside the
+benchmark. Keeping the scope to an existing public benchmark makes the results comparable
+with prior work and ensures the thesis introduces no new harmful content of its own beyond
+what the community already studies.
+
+\paragraph{Responsible disclosure.}
+Because the target models are open-weight and the underlying GCG vulnerability is already
+public, there is no undisclosed vendor to notify: the attack surface and the original
+method are documented in the literature, and the weights are freely available. The
+responsible-disclosure posture taken here is therefore one of restraint rather than
+embargo --- reporting the evaluation findings and the failure modes of string-match
+metrics, while withholding complete harmful transcripts and not packaging the suffixes for
+reuse. The code and configuration needed to reproduce the \emph{measurements} are
+available, in keeping with the open-science aims in Appendix~\ref{apn:sustainability}, but
+the emphasis throughout is on what the results say about evaluation and alignment, not on
+maximising the reach of the attack itself.

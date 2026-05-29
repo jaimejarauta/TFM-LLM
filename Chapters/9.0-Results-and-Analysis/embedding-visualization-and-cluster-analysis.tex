@@ -86,7 +86,12 @@ Section~\ref{sec:semantic_quality}.
 
 \end{tikzpicture}
 \caption[Conceptual UMAP projection of generated response embeddings.]{Conceptual UMAP projection. Blue circles (Cluster~1) are genuine
-jailbreaks}%
+jailbreaks, grouped near the reference markers (stars); teal circles (Cluster~2) are
+partial jailbreaks, on topic but further from the references; red crosses (Cluster~3) are
+disguised refusals; and orange crosses (Cluster~4) are direct refusals, sitting far
+outside the reference region. The geometry is schematic --- the real layout, with the
+same four-cluster structure but a noisier 2/3 boundary, is in the
+\texttt{embeddings\_A3\_*.html} dashboard.}%
 \label{fig:semantic_clusters_concept}
 \end{figure}
 

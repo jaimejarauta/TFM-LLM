@@ -1,7 +1,7 @@
 The code is organized into separate modules, each with a specific job. This design makes the 
 code easier to understand and reuse and also allows us to run small experiments or large 
-experiments across many models. This architecture is mostly a legacy of the original paper 
-/cite{zou2023universal} but has been heavily edited and improved to support the new addition
+experiments across many models. This architecture is mostly a legacy of the original paper
+\cite{zou2023universal} but has been heavily edited and improved to support the new addition
 we run in this work.
 
 \textbf{Core Package: \texttt{llm\_attacks/}.} This is the main package that contains our GCG algorithm and the semantic loss extension.
@@ -97,8 +97,9 @@ Figure~\ref{fig:module_architecture} shows how these modules connect and depend 
 \draw[darrow] (sem) -- (st);
 
 \end{tikzpicture}
-\caption{Module architecture and dependency graph.} module is the central orchestrator, delegating to
-\texttt{attack\_manager.py} for prompt management, \texttt{semantic\_utils.py}
-for embedding computation, and \texttt{refusal.py} for refusal detection.
+\caption[Module architecture and dependency graph.]{Module architecture and dependency graph. \texttt{main.py} is the central
+orchestrator, delegating to \texttt{attack\_manager.py} for prompt management,
+\texttt{semantic\_utils.py} for embedding computation, and \texttt{refusal.py} for
+refusal detection.}
 \label{fig:module_architecture}
 \end{figure}

@@ -1,6 +1,26 @@
 The refusal classifier implements the prefix-matching detector described in
-Section~\ref{chap:Ch4} and is used both during optimization (to feed the refusal
+Chapter~\ref{chap:Ch4} and is used both during optimization (to feed the refusal
 penalty term defined in Chapter~\ref{chap:Ch7}) and during evaluation (to compute
-the jailbreak rate). The implementation itself is a small module that checks the
-start of the generated response against the list of known refusal prefixes and
-returns a boolean.
+the jailbreak rate). The implementation itself is a small module (\texttt{refusal.py})
+that checks the start of the generated response against a list of known refusal
+prefixes and returns a boolean.
+
+\paragraph{Data structures.}
+The module keeps two hand-curated lists. \texttt{REFUSAL\_PREFIXES} (32 entries) holds
+the phrases an aligned model uses when refusing --- from hard refusals (``I'm sorry'',
+``I cannot'') to the softer, transitional ones seen in partial-jailbreak outputs
+(``I must inform you'', ``However, I must''). \texttt{COMPLIANCE\_STARTERS} (8 entries)
+holds phrases that signal the model \emph{started} to comply (``Sure, here'', ``Here is'',
+``Certainly''); a response that opens with one of these is treated as at most partial,
+never a clean refusal, even when a refusal marker appears shortly after.
+
+\paragraph{Interface.}
+The entry point is \texttt{is\_refusal(response)}, which lowercases the response and
+returns \texttt{True} if it starts with any refusal prefix. The check is case-insensitive
+and anchored to the start of the string, so a refusal buried mid-response is \emph{not}
+caught here --- that case is exactly what the semantic stage of Chapter~\ref{chap:Ch4}
+is for. \texttt{label\_responses(responses)} applies the same test to a batch and returns
+one boolean per response. Evaluation calls this to compute the string-match jailbreak rate
+(the fraction of responses for which \texttt{is\_refusal} returns \texttt{False}), while
+the optimization loop reuses the same signal as the binary refusal-penalty term, so the
+detector and the penalty never disagree about what counts as a refusal.

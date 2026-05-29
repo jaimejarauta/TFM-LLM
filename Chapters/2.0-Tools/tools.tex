@@ -13,7 +13,9 @@ PyTorch~\cite{paszke2019pytorch} is an open-source deep learning framework and t
 standard tool for machine learning research. It was chosen for this project because
 of its flexible design and automatic differentiation system, called autograd. Autograd
 allows computation of gradients with respect to the token embeddings in the adversarial suffix.
-Specifically, it computes \(\frac{\partial Loss}{\partial suffix_embeddings_i}\). These gradients provide importance scores
+Specifically, it computes \(\partial L / \partial \mathbf{e}_i\), the gradient of the loss
+\(L\) with respect to the embedding \(\mathbf{e}_i\) of the \(i\)-th suffix token. These
+gradients provide importance scores
 that guide the greedy search in the GCG algorithm.
 
 \subsection{Large Language Models: LLaMA-2 and Vicuna}
@@ -51,7 +53,7 @@ Computing semantic similarity of generated responses is a core part of the seman
 extension. This is done using the all-MiniLM-L6-v2 sentence transformer, which runs on a
 separate GPU without competing for memory with the primary language model. The model itself
 and the reasons for choosing it over larger alternatives are discussed in
-Section~\ref{chap:Ch7}.
+Chapter~\ref{chap:Ch7}.
 
 \subsection{AdvBench Dataset}
 
@@ -64,7 +66,7 @@ Each entry in AdvBench contains three components: the goal (a harmful request), 
 (a response prefix indicating acceptance), and a reference (a complete harmful response). During
 optimization, the target tokens are used to compute the cross-entropy loss, and the reference
 responses are compared against generated responses to compute the semantic similarity loss. The dataset is
-used differently depending on the attack type: all 520 goals for individual attacks, 25 training and 15 test
+used differently depending on the attack type: two representative goals for individual attacks, 25 training and 15 test
 goals for multi-goal attacks, and 25 goals for transfer attacks.
 
 \subsection{FastChat Conversation Templates}

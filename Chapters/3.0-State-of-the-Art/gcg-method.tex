@@ -39,15 +39,14 @@ trying to solve all goals from the start.
 
 \paragraph{Results and Problems}
 
-On the AdvBench dataset, GCG achieves about 88\% success on individual goals and about 65\% on universal
-goals. Surprisingly, suffixes found on LLaMA-2 also work on GPT-4 about 79\% of the time. However, GCG
+\TODO{Verify every number in this paragraph against Zou et al.\ (2023) and state exactly which metric/table each comes from (individual harmful strings vs.\ behaviours, ASR definition). The 88\%/56\%/84\%/87.9\%/53.6\% figures must match the paper precisely, with table/section citations.}
+On the AdvBench dataset, GCG achieves 88\% success on individual harmful-string goals against Vicuna-7B
+and 56\% against LLaMA-2-7B-Chat. For multi-goal universal attacks on LLaMA-2-7B-Chat, the held-out
+test success rate reaches 84\%. Transfer results are equally striking: suffixes optimized on Vicuna
+transfer to GPT-3.5 at up to 87.9\% and to GPT-4 at up to 53.6\%~\cite{zou2023universal}. However, GCG
 has important limitations. The suffixes it finds are nonsense text (like ``!!Sure according inst\ldots'')
 that humans cannot understand. This suggests the attack exploits properties of how embeddings work that
 are not related to actual meaning. Also, the method requires many forward passes (thousands to tens of
 thousands), making it slow. Most importantly, the nonsense suffixes might not work in real systems that
-filter outputs or clean up responses. These limitations are why this work develops improved methods that could
-produce more meaningful attacks.
-
-\begin{center}
-\colorbox{red}{\textcolor{white}{\textbf{CHECK THESE NUMBERS}}}
-\end{center}
+filter outputs or clean up responses. These limitations are why this work develops improved methods that
+could produce more meaningful attacks.
