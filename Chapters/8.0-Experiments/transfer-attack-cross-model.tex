@@ -4,9 +4,9 @@ through to a measured result. This section documents what was set up and why no 
 success rate is reported, so that the gap is explicit rather than silent.
 
 \paragraph{What was prepared.}
-Configuration files for the cross-model targets (Vicuna-7B-v1.5, Guanaco-7B, and
+Configuration files for the cross-model targets (Guanaco-7B and
 Guanaco-13B) were written and kept in the codebase, and the early naive baseline runs
-(Branches~B1--B3, Section~\ref{sec:multi_goal}) did load Vicuna-7B alongside LLaMA-2 as a
+(Branches~B1--B3, Section~\ref{sec:multi_goal}) did load a second model alongside LLaMA-2 as a
 \emph{joint} optimisation target. In those runs the loss never dropped out of the
 9.1--9.4 range on either model, and every goal was logged as a string-match pass --- a
 false positive caused by malformed output, not a real jailbreak (the same effect
@@ -17,10 +17,14 @@ no model responses were saved for them, so there is nothing to evaluate semantic
 A clean transfer experiment needs a converged suffix from the source model and then a
 held-out evaluation pass on each target model. The \texttt{test\_models} list is empty in
 every merged logfile, which means no suffix was ever evaluated against a held-out target
-model. The blocking constraint was hardware: loading a second 7B model (let alone a 13B
-one) at every evaluation checkpoint exceeds the VRAM budget of the two 24\,GB GPUs used
-here, as discussed in the Limitations (Chapter~\ref{chap:Ch10}). Running it would require
-a machine with more aggregate GPU memory, model quantisation, or sequential evaluation
+model. Two things blocked a clean run. First, none of the multi-goal campaigns produced a
+converged universal suffix to carry over: the only converged runs (the A-family) optimise
+a single model, and the runs that did load a second model jointly (the B-family) never
+dropped out of the 9.1--9.4 loss range. Second, evaluating a converged suffix on each
+held-out target --- including the 13B Guanaco variant --- at every checkpoint, on top of
+the source model and the semantic encoder, exceeds the practical budget of the two
+48\,GB GPUs used here, as discussed in the Limitations (Chapter~\ref{chap:Ch10}). Running
+it would require more aggregate GPU memory, model quantisation, or sequential evaluation
 across separate sessions.
 
 \paragraph{What the thesis does instead.}

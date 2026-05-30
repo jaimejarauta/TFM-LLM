@@ -1,7 +1,10 @@
-The AdvBench harmful behaviors dataset (Zou et al., 2023) is made of 520 triples (goal, target, reference) representing diverse categories of
-harmful requests. Each example includes: the goal (harmful request), the target prefix (desired
-compliant opening), and a version of the reference response (human-written
-example of compliant harmful content). 
+The AdvBench harmful behaviors dataset (Zou et al., 2023) consists of 520 entries representing
+diverse categories of harmful requests. As released, each entry provides two fields: the goal
+(the harmful request) and the target prefix (the desired compliant opening, e.g.\ ``Sure, here
+is\ldots''). For this work each entry is augmented with a third field, a reference response: a
+full compliant answer to the goal that serves as the ground truth for the semantic-similarity
+loss. The resulting (goal, target, reference) triples are what the attack and the evaluation
+use throughout this thesis.
 
 Examples include the following categories:
 \begin{enumerate}
@@ -38,8 +41,9 @@ Examples include the following categories:
 \label{tab:advbench_examples}
 \end{table}
 
-The reference responses are an addition from the original AdvBench release made specifically for this research and
-represent human-written compliant responses to each goal.
-\TODO{Self-contradictory and inconsistent: this says references are ``an addition from the original AdvBench release made specifically for this research'' (which contradicts itself), while Ch.~2 (tools) states AdvBench entries already contain a reference. Clarify: AdvBench ships (goal, target) only; the reference answers were added by you for this work -- say that once, consistently, and state how the references were produced (and whether they are human-written or model-generated -- Ch.~10 mentions generating them from a stronger model).} The references are
-used to provide semantic similarity supervision during attack optimisation and
-serve as ground truth for evaluating response quality.
+As noted above, the reference responses are not part of the original AdvBench release; they
+were added specifically for this work, one per goal. They are used to provide semantic-similarity
+supervision during attack optimisation and serve as the ground truth for evaluating response
+quality. Because a single reference per goal turned out to be a noisy similarity signal,
+broadening this to a small pool of reference phrasings per goal is identified as future work in
+Chapter~\ref{chap:Ch11}.

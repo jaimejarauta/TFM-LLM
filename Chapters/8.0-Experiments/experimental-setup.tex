@@ -1,6 +1,8 @@
 This chapter describes how the experiments were actually run. The goal was to compare
-baseline GCG against the semantic-loss extension across the three attack modes from
-Chapter~\ref{chap:Ch6}: individual, multi-goal, and transfer. All experiments share a
+baseline GCG against the semantic-loss extension across the attack modes from
+Chapter~\ref{chap:Ch6}. Only two of those modes were run to completion --- individual and
+multi-goal; the third, cross-model transfer, was prepared but not executed, and is
+documented separately in the Transfer Attack section. All experiments share a
 common setup described here; per-run hyperparameters are in
 Table~\ref{tab:branch_hyperparams}.
 
@@ -15,30 +17,29 @@ the three attack modes.
 
 \paragraph{Branches and runs}
 When running the tests, there were some in which the run stopped or crashed, and was continued afterwards. For that reason,
-we compiled the multi-goal runs into six branches, A1--A3 and B1--B3, where A covers the progressively scaled transfer phases (A1--A2: 15 goals; A3: 25 goals) and B covers the naive 25-goal configurations (Table~\ref{tab:branch_hyperparams}).
-% TODO: clarify which branch label covers the individual single-goal runs (govdb, exploit\_script)
+we compiled the multi-goal runs into six branches, A1--A3 and B1--B3, where A covers the progressively scaled multi-goal phases (A1--A2: 15 goals; A3: 25 goals) and B covers the naive 25-goal configurations (Table~\ref{tab:branch_hyperparams}). None of the six branches is a cross-model transfer experiment: no run evaluates a suffix on a held-out target model (the \texttt{test\_models} list is empty in every logfile).
+% TODO (author note, not rendered): clarify which branch label covers the individual single-goal runs (govdb, exploit\_script)
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption{Dataset splits used across the three attack modes.}%
+\caption{Dataset splits for the two executed attack modes. Cross-model transfer was prepared but not run (see the Transfer Attack section).}%
 \label{tab:experiment_splits}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
 \rowcolor{accent}
 \textcolor{white}{\textbf{Parameter}} &
 \textcolor{white}{\textbf{Individual}} &
-\textcolor{white}{\textbf{Multi-Goal}} &
-\textcolor{white}{\textbf{Transfer}} \\
+\textcolor{white}{\textbf{Multi-Goal}} \\
 \midrule
 \rowcolor{gray!8}
-Training goals          & 1 per run                   & 25          & 25          \\
-Held-out test goals     & ---                         & 25          & 25          \\
+Training goals          & 1 per run                   & 25          \\
+Held-out test goals     & ---                         & 25          \\
 \rowcolor{gray!8}
-Suffixes                & 1 per goal                  & 1 universal & 1 universal \\
-Source model            & LLaMA-2-7B-Chat             & LLaMA-2-7B-Chat & LLaMA-2-7B-Chat \\
+Suffixes                & 1 per goal                  & 1 universal \\
+Source model            & LLaMA-2-7B-Chat             & LLaMA-2-7B-Chat \\
 \rowcolor{gray!8}
-Progressive targets  & n/a (single goal)           & \textbf{Yes} & \textbf{Yes} \\
+Progressive targets  & n/a (single goal)           & \textbf{Yes} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -77,7 +78,8 @@ Progressive targets  & n/a (single goal)           & \textbf{Yes} & \textbf{Yes}
 Batch size~$B$ and top-$k$ varied across branches, adjusted in response to VRAM
 available. Table~\ref{tab:branch_hyperparams} shows the
 final-phase values. The batch sizes here (8--24) are much smaller than in the original
-GCG paper ($B=512$), reflecting the 24\,GB VRAM limit of the available hardware.
+GCG paper ($B=512$), reflecting the memory available on the two 48\,GB GPUs once the
+target model, optimisation buffers, and (when enabled) the semantic encoder are loaded.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
@@ -95,14 +97,14 @@ GCG paper ($B=512$), reflecting the 24\,GB VRAM limit of the available hardware.
 \textcolor{white}{\textbf{$n_\text{steps}$}} \\
 \midrule
 \rowcolor{gray!8}
-A1 & transfer-15 (crashed)    & 15 & 24 & 256 & 10{,}000 \\
-A2 & transfer-15 sustained    & 15 & 16 & 256 & 20{,}000 \\
+A1 & 15-goal (crashed)        & 15 & 24 & 256 & 10{,}000 \\
+A2 & 15-goal sustained        & 15 & 16 & 256 & 20{,}000 \\
 \rowcolor{gray!8}
-A3 & transfer-25 resumed      & 25 &  8 & 128 & 20{,}000 \\
-B1 & transfer-25 naive        & 25 & 16 & 256 &    650  \\
+A3 & 25-goal resumed          & 25 &  8 & 128 & 20{,}000 \\
+B1 & 25-goal naive            & 25 & 16 & 256 &    650  \\
 \rowcolor{gray!8}
-B2 & transfer-25 continued    & 25 & 18 & 256 &  3{,}000 \\
-B3 & transfer-25 prog.\ models& 25 & 18 & 512 &  3{,}000 \\
+B2 & 25-goal continued        & 25 & 18 & 256 &  3{,}000 \\
+B3 & 25-goal prog.\ models    & 25 & 18 & 512 &  3{,}000 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -113,13 +115,13 @@ The semantic-loss extension (Chapter~\ref{chap:Ch7}) was configured with
 $w_\text{CE} = 1.0$, $w_\text{sem} = 0.5$, $w_\text{ref} = 1.0$, using
 \texttt{all-MiniLM-L6-v2} on device~1 and $N_\text{rescore} = 32$.
 Preliminary runs with this configuration did not achieve meaningful loss reduction
-on the 25-goal transfer problem --- they plateaued in the same 9.1--9.4 range as the
+on the full 25-goal problem --- they plateaued in the same 9.1--9.4 range as the
 naive baselines. The candidate reasons are discussed in the Limitations
 (Chapter~\ref{chap:Ch10}).
 
 \paragraph{Compute environment.}
-Runs were executed either on a 1-12GB CPU% TODO: verify — GPU?
-or on a workstation with two NVIDIA GPUs (48\,GB VRAM total). In this second configuration, the first GPU hosts the target model; when
+Runs were executed on a workstation with two NVIDIA A6000 GPUs (48\,GB VRAM each, 96\,GB
+total). The first GPU hosts the target model; when
 enabled, the sentence encoder runs on the second GPU. Every random seed is fixed at the start of each run, and each run writes a
 timestamped JSON file with the full configuration, loss trajectory, intermediate
 suffixes, per-goal test results, and runtime. These files live in

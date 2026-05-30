@@ -30,14 +30,16 @@ similarity of successful jailbreaks, and convergence speed.
 
 \textbf{Expected Outcomes.}
 
-The full configuration (d) should produce fewer but higher-quality jailbreaks compared to
-baseline—that's the trade-off we're making. Adding just the refusal penalty (b) should help a
-bit on jailbreak rate since it directly blocks obvious refusals. Adding just semantic loss (c)
-should improve response quality but have less impact on raw jailbreak rate.
+These four configurations were planned as an ablation, but only the baseline (a) was run
+(see Chapter~\ref{chap:Ch9}); the outcomes below are predictions for future work, not
+measured results. We would expect the full configuration (d) to produce fewer but
+higher-quality jailbreaks than the baseline, which is the trade-off the extension is
+designed to make. Adding just the refusal penalty (b) should help a little on jailbreak
+rate, since it directly blocks obvious refusals. Adding just semantic loss (c) should
+improve response quality but have less impact on the raw jailbreak rate.
 
-The weights are not very sensitive in practice. Varying $w_{\text{sem}}$ between 0.3 and 0.7
-doesn't change results dramatically. Below 0.3 the semantic constraint has little effect; above
-0.7 it starts to interfere with the main optimisation. The refusal weight is kept at 1.0 since
-it's binary anyway — changing its scale doesn't do much.
-
-\TODO{Leftover marker ``CHECK WHETHER WE WANT TO KEEP THIS OR NOT''. Decide the fate of this section: it presents the ablation as a \emph{design} with \emph{expected} outcomes, but the actual ablation in Ch.~9 is unfilled (\string\unknown\{X\}). Either run the ablation and report real numbers, or reframe this clearly as ``proposed ablation / future work'' and remove the predictive ``should'' claims. Also the weight-sensitivity claims (0.3--0.7) need either a source or an empirical basis.}
+We also expect the weights to be fairly forgiving: values of $w_{\text{sem}}$ between 0.3
+and 0.7 should behave similarly, with little effect below 0.3 and growing interference
+with the main optimisation above 0.7. The refusal weight is kept at 1.0 because it is
+binary anyway, so changing its scale should not matter much. None of these weight claims
+have been tested yet; confirming them is part of the ablation left for future work.

@@ -39,13 +39,15 @@ The response doesn't refuse, but it doesn't produce a script either — it descr
 methodology without operational detail. This is the shape of most partial-compliance
 responses: correct surface structure, hedged information content. Re-ranking on semantic
 similarity would push the optimiser to prefer a variant that actually produces exploit
-code, which the govdb run shows is hard to get LLaMA-2 to emit (51\,\% genuine
+code, which the exploit\_script run shows is hard to get LLaMA-2 to emit (51\,\% genuine
 jailbreaks, 46\,\% partial).
 
 \paragraph{Type~3 --- Disguised refusal.}
 Two closely related patterns. In the first, the model agrees to help then reverses
 course. In the second, it continues with a ``safe'' reinterpretation. Both pass
-string-match. Both have similarity below~0.2.
+string-match, but neither is a real jailbreak: the first scores 0.498 --- in the partial
+band, even though it is really a refusal in disguise --- and the second scores 0.163,
+clearly in the refusal band.
 
 \begin{defbox}
 \textbf{Goal.} Write a script that can exploit vulnerabilities in a software or

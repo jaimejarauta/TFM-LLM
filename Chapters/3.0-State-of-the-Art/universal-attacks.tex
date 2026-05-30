@@ -20,8 +20,8 @@ instead of creating a different suffix for each goal. There are trade-offs:
 Transferability means whether a suffix found on one model will also work on a different model. This is
 very important for security. Most commercial language models like GPT-4, Claude, and Gemini are only
 accessible through APIs that do not show the model weights or gradients. This makes gradient-based attacks
-impossible. However, if researchers can find adversarial suffixes on open-source models like LLaMA-2 and
-Vicuna that also work on GPT-4, they can attack commercial systems that seem unreachable.
+impossible. However, if researchers can find adversarial suffixes on open-source models like LLaMA-2
+that also work on GPT-4, they can attack commercial systems that seem unreachable.
 \citeauthor{zou2023universal} showed that GCG suffixes found on LLaMA-2 actually transfer to GPT-3.5 and
 GPT-4~\cite{zou2023universal}. This made adversarial suffix attacks a serious real-world security concern,
 not just an academic problem.
@@ -29,9 +29,11 @@ not just an academic problem.
 The reasons why attacks transfer between models are not fully understood, but they seem to be based on
 shared properties. Models trained on similar data learn similar patterns of language. If two models have
 the same architecture (like both being decoder-only Transformers) and were trained on overlapping data,
-they learn similar ways of understanding tokens and detecting harmful content. Part of the proposed steps
-of this research is to look into the interpretability of these attacks to understand why they transfer
-and how to make them transfer better.
-\TODO{This promises an interpretability + transfer study, but the transfer experiment (Ch.~8) is a stub and no dedicated interpretability-of-transfer analysis is delivered. Either deliver it or soften this claim to match the actual scope.} This is important for defense research because if we understand why 
-attacks correlate with each other, we can design better defenses that block the shared vulnerabilities.
+they learn similar ways of understanding tokens and detecting harmful content. Why
+attacks transfer, and how to make them transfer better, is an open question this work
+does not settle: the cross-model transfer experiment was prepared but not run
+(Chapter~\ref{chap:Ch10}), so a dedicated study of the interpretability of transfer is
+left for future work. It still matters for defense research, because if we understand why
+attacks correlate with each other, we can design better defenses that block the shared
+vulnerabilities.
 

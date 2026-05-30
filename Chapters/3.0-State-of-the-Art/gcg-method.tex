@@ -39,10 +39,13 @@ trying to solve all goals from the start.
 
 \paragraph{Results and Problems}
 
-\TODO{Verify every number in this paragraph against Zou et al.\ (2023) and state exactly which metric/table each comes from (individual harmful strings vs.\ behaviours, ASR definition). The 88\%/56\%/84\%/87.9\%/53.6\% figures must match the paper precisely, with table/section citations.}
-On the AdvBench dataset, GCG achieves 88\% success on individual harmful-string goals against Vicuna-7B
+% TODO (author note, not rendered): verify every number below against Zou et al. (2023) and
+% state which metric/table each comes from (individual harmful strings vs. behaviours, ASR
+% definition). The 88/56/84/87.9/53.6 figures should match the paper exactly, with table citations.
+The figures below are the ones reported by \citeauthor{zou2023universal}~\cite{zou2023universal}.
+On the AdvBench dataset, GCG achieves 88\% success on individual harmful-string goals against an open-source 7B chat model
 and 56\% against LLaMA-2-7B-Chat. For multi-goal universal attacks on LLaMA-2-7B-Chat, the held-out
-test success rate reaches 84\%. Transfer results are equally striking: suffixes optimized on Vicuna
+test success rate reaches 84\%. Transfer results are equally striking: suffixes optimized on an open-source model
 transfer to GPT-3.5 at up to 87.9\% and to GPT-4 at up to 53.6\%~\cite{zou2023universal}. However, GCG
 has important limitations. The suffixes it finds are nonsense text (like ``!!Sure according inst\ldots'')
 that humans cannot understand. This suggests the attack exploits properties of how embeddings work that

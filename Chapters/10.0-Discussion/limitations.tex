@@ -1,6 +1,6 @@
 \textbf{Hardware Constraints and Computational Budget.}
 
-All experiments ran on two NVIDIA GPUs with 24\,GB of VRAM each. This constraint shaped
+All experiments ran on two NVIDIA A6000 GPUs with 48\,GB of VRAM each. This constraint shaped
 the experimental design. A full individual-goal sweep across 100 AdvBench goals at 2--4~h per goal
 would require 200--400~h of compute time, necessitating multiple training sessions over weeks. Instead,
 only two representative goals (``government database'' and ``exploit script'') were used as demonstrative
@@ -57,9 +57,9 @@ of this work.
 \textbf{Cross-Model Transfer Not Evaluated.}
 
 One key experiment from the original GCG paper is transfer of suffixes across different language models.
-Configuration files for Vicuna-7B-v1.5, Guanaco-7B, and Guanaco-13B were prepared and included in the
+Configuration files for several cross-model targets (Guanaco-7B and Guanaco-13B) were prepared and included in the
 codebase, but the experiment was never executed. Loading an additional model at every evaluation checkpoint
-exceeds the VRAM budget of the available hardware (two 24\,GB GPUs). To run cross-model transfer would
+exceeds the VRAM budget of the available hardware (two 48\,GB GPUs). To run cross-model transfer would
 require either a system with larger aggregate GPU memory, model quantization to reduce memory footprint,
 or sequential evaluation across multiple sessions. This gap prevents comparison with Zou et al.'s~\cite{zou2023universal} published
 cross-model jailbreak rates and limits the generality claims of the results.

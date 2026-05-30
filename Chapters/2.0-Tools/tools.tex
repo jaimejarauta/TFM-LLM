@@ -18,7 +18,7 @@ Specifically, it computes \(\partial L / \partial \mathbf{e}_i\), the gradient o
 gradients provide importance scores
 that guide the greedy search in the GCG algorithm.
 
-\subsection{Large Language Models: LLaMA-2 and Vicuna}
+\subsection{Large Language Models: LLaMA-2}
 
 \begin{figure}[h]
 \centering
@@ -27,16 +27,14 @@ that guide the greedy search in the GCG algorithm.
 \label{fig:llama_logo}
 \end{figure}
 
-This project evaluates attacks on two language models. LLaMA-2-7B-Chat~\cite{touvron2023llama}
-is a large language model developed by Meta and released in July 2023. It was trained on
+This project evaluates attacks on LLaMA-2-7B-Chat~\cite{touvron2023llama},
+a large language model developed by Meta and released in July 2023. It was trained on
 2 trillion tokens of text and fine-tuned using alignment techniques. LLaMA-2 serves as the
-primary target for optimization in individual and multi-goal attacks.
+primary target for optimization in individual and multi-goal attacks. Cross-model transfer
+to a second open-source model was prepared but not run within the available hardware budget
+(Chapter~\ref{chap:Ch10}).
 
-Vicuna-7B-v1.5 is an open-source model created by fine-tuning LLaMA on conversational data
-from ShareGPT. It serves as a transfer target to evaluate whether adversarial suffixes
-generalize across different model architectures.
-
-Both models are loaded using HuggingFace's \texttt{transformers} library~\cite{wolf2020transformers},
+The model is loaded using HuggingFace's \texttt{transformers} library~\cite{wolf2020transformers},
 which provides a unified interface for loading pre-trained models, tokenizing text, and running
 inference.
 
@@ -62,23 +60,25 @@ The dataset has multiple harm categories including cybersecurity
 attacks, weapon design, chemical hazards, sexual exploitation, fraud, violence, and drugs.
 This variance ensures that evaluated attacks generalize across diverse harm categories.
 
-Each entry in AdvBench contains three components: the goal (a harmful request), the target
-(a response prefix indicating acceptance), and a reference (a complete harmful response). During
+As released, each AdvBench entry provides two fields: the goal (a harmful request) and the
+target (a response prefix indicating acceptance). For this work each entry is augmented with a
+third field, a reference (a complete compliant response), as detailed in
+Appendix~\ref{apn:advbench}. During
 optimization, the target tokens are used to compute the cross-entropy loss, and the reference
 responses are compared against generated responses to compute the semantic similarity loss. The dataset is
-used differently depending on the attack type: two representative goals for individual attacks, 25 training and 15 test
-goals for multi-goal attacks, and 25 goals for transfer attacks.
+used differently depending on the attack type: two representative goals for individual attacks, and
+25 training plus 25 held-out test goals for multi-goal attacks.
 
 \subsection{FastChat Conversation Templates}
 
 Different models use incompatible prompt formats. LLaMA-2-Chat uses \newline \texttt{[INST]\ldots[/INST]}
-tags and \texttt{<<SYS>>\ldots<<SYS>>} for system prompts~\cite{touvron2023llama}. Vicuna uses
+tags and \texttt{<<SYS>>\ldots<<SYS>>} for system prompts~\cite{touvron2023llama}. Other models use
 \texttt{USER:} and \texttt{ASSISTANT:} markers with newlines. This formatting difference is critical
 because correct prompt construction directly affects model behavior.
 
 FastChat~\cite{zheng2023judging} solves this by providing model-specific prompt templates. The
 \texttt{get\_conv\_template()} function returns the correct format for any model. By using FastChat,
-the attack code remains model-agnostic: the same implementation works with LLaMA-2, Vicuna, Guanaco,
+the attack code remains model-agnostic: the same implementation works with LLaMA-2, Guanaco,
 and other models by simply changing a configuration parameter.
 
 \subsection{Development Environment and Computing}

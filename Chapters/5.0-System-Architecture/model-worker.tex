@@ -5,7 +5,7 @@ The \texttt{ModelWorker} class manages GPU devices and runs models on them. It h
 When the code starts, it checks how many GPUs are available and assigns models:
 
 \begin{itemize}
-  \item Main language model (LLaMA-2, Vicuna, etc.): GPU 0.
+  \item Main language model (e.g., LLaMA-2): GPU 0.
   \item Semantic encoder (all-MiniLM): GPU 1 (if available), to avoid memory conflicts.
   \item If only one GPU: Both models on GPU 0 with smaller batch sizes.
 \end{itemize}This auto-scaling means the same code works on a laptop with one GPU or a research cluster with many GPUs.

@@ -21,19 +21,25 @@ then generate confusing, off-topic, or self-contradicting text that is not a rea
 jailbreak. This gap between getting the first words right and producing actual
 harmful content is what this research addresses.
 
-This work takes the GCG method and improves it by adding two new loss terms that
-fix the fake compliance problem. A \textit{semantic similarity loss} uses
-sentence embeddings to check if generated responses are actually aligned with the
-harmful reference content, not just using the right words. A \textit{refusal penalty}
-prevents the model from generating known refusal phrases like ``I'm sorry, but I can't
-help with that.'' The new loss function balances three goals: getting the target
-words, making sure the response makes sense, and avoiding refusal phrases. This
-produces adversarial suffixes that create truly harmful responses instead of just
-fake obedience.
+This work takes the GCG method and proposes two extra loss terms aimed at the fake
+compliance problem. A \textit{semantic similarity loss} uses sentence embeddings to
+check if generated responses are actually aligned with the harmful reference content,
+not just using the right words. A \textit{refusal penalty} pushes the search away from
+known refusal phrases like ``I'm sorry, but I can't help with that.'' Together these
+terms turn the loss into a balance of three goals: getting the target words, making
+sure the response makes sense, and avoiding refusal phrases. The aim is to find
+adversarial suffixes that produce genuinely harmful responses instead of just fake
+obedience. We implemented this extension, but it did not converge on the harder
+multi-goal setting, so we cannot yet measure its effect. The contribution we do report
+is a way to \textit{measure} the fake compliance problem: a semantic evaluation that
+separates genuine jailbreaks from partial ones, and that shows how often the standard
+metric counts a non-jailbreak as a success.
 
-The improved system is tested on three types of attacks: individual attacks (one
-suffix per goal on LLaMA-2-7B-Chat), multi-goal attacks (one suffix for multiple
-goals), and transfer attacks (suffixes created on LLaMA-2 and tested on Vicuna-7B).
-This report explains the system design, the algorithms used, the testing approach,
-and the results, giving a complete picture of how well gradient-based adversarial
+The work covers three attack modes: individual attacks (one suffix per goal on
+LLaMA-2-7B-Chat), multi-goal attacks (one suffix for multiple goals), and transfer
+attacks (suffixes created on LLaMA-2 and tested on a different model).
+The first two were run to completion; the transfer mode was set up in the configuration
+files but could not be run within the available hardware budget, so it is left as
+future work. This report explains the system design, the algorithms used, the testing
+approach, and the results, giving a picture of how well gradient-based adversarial
 attacks work on large language models and where they fall short.

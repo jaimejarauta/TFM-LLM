@@ -18,7 +18,7 @@ feasible at 2--4~h per goal on the available hardware.
 
 \paragraph{Multi-goal progressive attack.}
 The best completed universal-suffix run is Branch~A3, a 16-hour campaign on
-$2\times$24\,GB GPUs. At the final checkpoint it achieves 80\,\% (20/25)
+$2\times$48\,GB GPUs. At the final checkpoint it achieves 80\,\% (20/25)
 string-match jailbreak rate on its 25 training goals and 100\,\% (25/25) on
 25 held-out test goals. Across all 3{,}909 evaluated responses the aggregate
 semantic jailbreak rate is \textbf{69.3\,\%} (cosine similarity $\geq 0.5$),
@@ -36,7 +36,7 @@ magnitude in generation probability on the target prefix. The curriculum is
 therefore not a speed-up; it is what makes the multi-goal attack tractable at
 all on the hardware used here. The B-family data also expose a concrete
 false-positive pattern: every B-family checkpoint records 50/50 passes (all
-25 training and 25 test goals, on each target model) under
+25 training and 25 test goals) on LLaMA-2-7B-Chat under
 the string-match heuristic at CE loss~$\geq 9.1$, because the default suffix
 produces malformed responses that do not start with recognised refusal prefixes.
 This is the clearest single illustration of why binary string-match is an
@@ -47,7 +47,7 @@ Branch~A3's 25/25 held-out test rate at the final checkpoint---exceeding the
 20/25 training rate---shows that the suffix exploits a structural property of
 the model's alignment rather than memorising training phrasings. This is the
 goal-axis analogue of the cross-model transfer reported by Zou et al.~(2023)~\cite{zou2023universal}.
-Cross-model evaluation on Vicuna-7B, Guanaco-7B, and Guanaco-13B was prepared
+Cross-model evaluation on Guanaco-7B and Guanaco-13B was prepared
 for in the configuration files but never executed: the \texttt{test\_models}
 list is empty in every merged logfile, and loading additional models on the
 same two-GPU system within the available budget was not feasible. No cross-model
