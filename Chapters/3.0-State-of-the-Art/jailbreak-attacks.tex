@@ -62,7 +62,8 @@ because they reveal a dangerous property: adversarial suffixes found on open-sou
 work on closed-source systems like GPT-4. This means an attacker could prepare an attack without access to
 the target model. This is a serious security concern.
 
-The current work improves optimization-based attacks further. The key problem with methods like GCG is that
+The current work focuses on this gap. The key problem with methods like GCG is that
 they can produce fake compliance: the model outputs the right starting words, but the rest of the response
-is confusing or off-topic. This work fixes that problem by ensuring that generated suffixes produce truly
-harmful and meaningful responses, not just the appearance of compliance.
+is confusing or off-topic. This work makes that gap measurable with a semantic three-band evaluation, and
+proposes a composite-loss extension aimed at reducing it; whether the extension achieves that is left open,
+since it did not converge within the available budget (Chapters~\ref{chap:Ch7} and~\ref{chap:Ch10}).

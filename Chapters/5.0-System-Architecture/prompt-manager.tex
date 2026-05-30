@@ -1,52 +1,37 @@
-One \texttt{AttackPrompt} represents one attack. But we want to find one suffix that works against many goals (a universal suffix). For this, we need the \texttt{PromptManager} and \texttt{MultiPromptAttack} classes.
+An \texttt{AttackPrompt} represents one (goal, suffix, target) triple.
+Universal suffixes require attacking many such triples with one shared
+suffix, which is what \texttt{PromptManager} and
+\texttt{MultiPromptAttack} provide.
 
-\textbf{Managing Multiple Prompts: \texttt{PromptManager}.}
+\textbf{\texttt{PromptManager}.}
+A \texttt{PromptManager} owns a list of \texttt{AttackPrompt} objects
+that all share the same suffix. Updates to the suffix propagate to every
+contained prompt; only one copy of the suffix is stored. The manager also
+exposes batched helpers for initialisation, suffix updates, and
+per-prompt loss queries.
 
-A \texttt{PromptManager} holds a list of \texttt{AttackPrompt} objects. They all share the same suffix. When we update the suffix, all prompts automatically get the new one. This is efficient: we only store one suffix, not one per goal.
+\textbf{\texttt{MultiPromptAttack.step()}.}
+One iteration of multi-goal GCG runs the following sequence: compute the
+per-prompt gradient, average across prompts, take the top-$k$ token
+replacements at each suffix position, generate $B$ single-position
+candidate suffixes, evaluate them in batch, and keep the candidate with
+the lowest total loss. The suffix is then updated for the next step.
 
-The manager also provides helper methods for:
-\begin{itemize}
-  \item Initializing all prompts.
-  \item Updating the suffix for all prompts.
-  \item Getting the loss from each prompt.
-\end{itemize}
-
-\textbf{One Iteration of Multi-Goal GCG: \texttt{MultiPromptAttack.step()}.}
-
-This method runs one complete iteration of the algorithm:
-
-\begin{enumerate}
-  \item Compute gradients for each prompt.
-  \item Average the gradients across all prompts.
-  \item Find the top-$k$ best tokens for each position.
-  \item Generate $B$ candidate suffixes.
-  \item Evaluate all candidates in parallel.
-  \item Select the candidate with the lowest total loss.
-  \item Update the suffix.
-\end{enumerate}
-
-\textbf{Combining Loss from Multiple Goals.}
-
-When we have $K$ goals, we average the loss:
-
+\textbf{Loss aggregation.}
+For $K$ goals the per-step loss is the unweighted mean,
 \[
-L_{\text{agg}} = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
+L_{\text{agg}}(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s),
 \]
+and the suffix that minimises this aggregate is the one selected.
 
-This means we optimize for all goals together. The suffix that reduces average loss is selected as the new suffix.
-
-\textbf{Easier Optimization: Curriculum Learning with \newline \texttt{ProgressiveMultiPromptAttack}.}
-
-Optimizing against all $K$ goals at once is hard. Some goals are harder than others. The \texttt{ProgressiveMultiPromptAttack} class uses ``curriculum learning'': start easy, then get harder.
-
-Here's how it works:
-
-\begin{enumerate}
-  \item Start with one random goal.
-  \item Run the GCG algorithm to find a suffix for this goal.
-  \item Every $N$ steps, check all training goals: which ones does the suffix work for?
-  \item Add new goals to the active set as the suffix solves them.
-  \item Continue until all goals are solved.
-\end{enumerate}
-
-This approach is faster because the optimizer can focus on a few goals at a time instead of fighting all of them simultaneously. Once all training goals are solved, we can stop or spend more steps refining the suffix quality.
+\textbf{\texttt{ProgressiveMultiPromptAttack}.}
+Optimising against all $K$ goals from the start often does not converge:
+the per-goal gradients can point in conflicting directions and the
+gradient signal becomes noisy. The progressive variant introduces goals
+one at a time. It starts with a single goal, optimises until the model
+stops refusing it, then adds the next goal and continues. A periodic
+re-evaluation against the full training set decides which goals can be
+added to the active set. The curriculum is what makes the multi-goal
+attack tractable on the hardware used in this thesis;
+Chapter~\ref{chap:Ch9} shows that runs without it plateau at much higher
+loss values.

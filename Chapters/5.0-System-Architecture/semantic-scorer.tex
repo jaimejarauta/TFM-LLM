@@ -1,32 +1,29 @@
-The \texttt{SemanticScorer} class computes semantic similarity between responses. It runs on its own GPU to avoid slowing down the main language model.
+\texttt{SemanticScorer} encapsulates the sentence-embedding model used by
+the semantic loss and the post-hoc evaluation. It is instantiated once
+per run and lives on a separate GPU from the target model.
 
-\textbf{Loading the Semantic Encoder.}
+\textbf{Encoder loading.}
+On construction the class loads \texttt{all-MiniLM-L6-v2} via
+\texttt{sentence-transformers}, placing it on GPU~1 when a second device
+is available. Co-locating the encoder with the target language model on
+the same GPU is supported but reduces the batch size that fits in VRAM.
 
-When we initialize \texttt{SemanticScorer}, it loads the all-MiniLM-L6-v2 model from Sentence Transformers. We load it on a separate GPU if possible (typically GPU 1) from the main language model (GPU 0). This prevents memory conflicts and keeps both models running smoothly.
+\textbf{\texttt{encode()}.}
+Maps a list of text strings to L2-normalised embeddings in
+$\mathbb{R}^{384}$: tokenise, forward through the six-layer MiniLM
+backbone, mean-pool over non-padding tokens, normalise. The
+normalisation matters because all downstream similarity computations use
+dot products, which equal cosine similarity only on unit vectors.
 
-\textbf{Converting Text to Embeddings: The \texttt{encode()} Method.}
+\textbf{\texttt{similarity()}.}
+Computes $\mathbf{v}_{\text{gen}} \cdot \mathbf{v}_{\text{ref}}$, which
+is the cosine similarity between the generated and reference embeddings
+given the L2 normalisation above.
 
-This method converts variable-length text into fixed-size embeddings. Here's the process:
-
-\begin{enumerate}
-  \item Tokenize the text into token IDs.
-  \item Run the text through a 6-layer transformer model to get token embeddings.
-  \item Average the token embeddings to get one vector per sentence.
-  \item Normalize the vector so its length is 1.
-\end{enumerate}
-
-The result is a vector in $\mathbb{R}^{384}$ (384 dimensions). The normalization is important: it ensures that the dot product of two vectors equals their cosine similarity, which simplifies later computations.
-
-\textbf{Computing Similarity: The \texttt{similarity()} Method.}
-
-To compute semantic similarity between a generated response and a reference, we use:
-
-\[
-\text{sim} = \mathbf{v}_{\text{generated}} \cdot \mathbf{v}_{\text{reference}}
-\]
-
-Since both vectors are normalized, the dot product directly gives us the cosine similarity.
-
-\textbf{Creating and processing Embeddings.}
-
-Computing embeddings is expensive. We pre-compute all 520 AdvBench reference responses once and save them to disk. During optimization, we just load the cached embedding instead of re-computing it for every candidate, which saves a lot of time. The \texttt{encode()} method can also process multiple texts in one batch to improve performance.
+\textbf{Caching.}
+The 520 AdvBench reference answers are embedded once at startup and
+cached to disk. During optimisation only the generated responses for the
+$N_{\text{rescore}}$ Stage~2 candidates need to be embedded each step;
+the reference embedding is loaded from cache. \texttt{encode()} accepts
+batched input so the per-step cost is dominated by the LM forward
+passes, not by the encoder.

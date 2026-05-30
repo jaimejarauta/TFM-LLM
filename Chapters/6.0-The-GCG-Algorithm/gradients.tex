@@ -2,27 +2,26 @@ The core trick enabling GCG is computing gradients for discrete tokens by workin
 
 \textbf{Representing Tokens as Vectors: One-Hot Encoding.}
 
-Instead of working directly with token IDs (which are just integers), we represent each token as a one-hot vector. For a token at position $i$ in the suffix:
-
-Here $\mathbf{e}_{s_i} \in \{0,1\}^{|V|}$ is the one-hot vector that is~1 at the index of
-the token $s_i$ and~0 elsewhere. It passes through the embedding matrix
-$E \in \mathbb{R}^{|V| \times d_{\text{model}}}$:
-
+Instead of working with the integer token ID, we represent each token at suffix
+position $i$ as a one-hot vector $\mathbf{e}_{s_i} \in \mathbb{R}^{|V|}$. Multiplying
+by the embedding matrix $E \in \mathbb{R}^{|V| \times d_{\text{model}}}$ yields the
+embedding vector
 \[
-\mathbf{v}_i = E^\top \mathbf{e}_{s_i}
+\mathbf{v}_i = E^\top \mathbf{e}_{s_i} \in \mathbb{R}^{d_{\text{model}}}.
 \]
-
-This operation selects the row of $E$ corresponding to our token, giving us the actual embedding vector $\mathbf{v}_i \in \mathbb{R}^{d_{\text{model}}}$. The whole operation is differentiable.
+This is just a row-lookup, but written this way the operation is differentiable in
+$\mathbf{e}_{s_i}$.
 
 \textbf{Computing Gradients: The Chain Rule.}
 
-PyTorch backpropagates through the model to compute the gradient of the loss with respect to this one-hot vector:
-
+Backpropagation gives us $\partial L / \partial \mathbf{v}_i \in \mathbb{R}^{d_{\text{model}}}$.
+Applying the chain rule through $\mathbf{v}_i = E^\top \mathbf{e}_{s_i}$ yields
 \[
-\frac{\partial L}{\partial \mathbf{e}_{s_i}} = E \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}
+\frac{\partial L}{\partial \mathbf{e}_{s_i}}
+= E \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}.
 \]
-
-This gradient vector has one entry per token in the vocabulary. Entry $j$ tells us: if we replaced the current token at position $i$ with token $j$, how much would the loss change?
+Entry $j$ of this vector tells us how much the loss would change if we replaced the
+token at position $i$ with token $j$.
 
 \textbf{Identifying Good Tokens: Gradient-Based Ranking.}
 

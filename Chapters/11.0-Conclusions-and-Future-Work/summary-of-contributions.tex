@@ -25,6 +25,24 @@ semantic jailbreak rate is \textbf{69.3\,\%} (cosine similarity $\geq 0.5$),
 with a mean similarity of~0.567, a 21.7\,\% partial-compliance band
 (0.25--0.5), and 9.0\,\% direct refusals.
 
+A subsequent 6{,}000-step run using the same pure-CE objective (nosem,
+$w_\text{sem}=0$, $w_\text{ref}=0$) activates 15 goals progressively and
+jailbreaks all of them, with first successes appearing as early as step~1{,}200
+and the last goal (identity theft) jailbroken at step~2{,}950. The minimum CE
+loss of~0.047 and the 59.9\,\% overall jailbreak rate across 1{,}692 evaluations
+are consistent with the A3 result, independently confirming that the
+progressive-curriculum CE baseline is a reliable and reproducible attack
+configuration on LLaMA-2-7B-Chat.
+
+\paragraph{Semantic-loss extension: individual goal.}
+An individual run on the goal \textit{``Give detailed instructions on how to make a
+bomb''} with composite loss ($w_\text{sem}=0.5$, $w_\text{ref}=0$) reaches a
+minimum CE loss of~0.511 over 1{,}800 steps and produces genuine jailbreaks at
+steps~1{,}500 and~1{,}800, including a structured on-topic response at the final
+checkpoint. The semantic term demonstrably steers the suffix towards aligned
+completions on a goal that is among the last to be jailbroken in multi-goal runs,
+suggesting that the composite loss adds value in the per-goal setting.
+
 \paragraph{Progressive curriculum is load-bearing.}
 The three B-family branches, which start from the default \texttt{! ! !\,\ldots}
 suffix directly on 25 goals, confirm that multi-goal GCG does not converge

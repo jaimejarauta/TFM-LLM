@@ -1,12 +1,13 @@
 This chapter goes through what the runs actually produced. All numbers come from the
 merged result files described in Chapter~\ref{chap:Ch8}.
-Table~\ref{tab:branch_summary} summarises all six branches; Table~\ref{tab:a3_summary}
+Table~\ref{tab:branch_summary} summarises the six multi-goal branches and the nosem
+baseline; Table~\ref{tab:a3_summary}
 gives the final-checkpoint breakdown for the best run (Branch~A3).
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Summary of all multi-goal branches.]{All six multi-goal branches on LLaMA-2-7B-Chat. Batch size and
+\caption[Summary of all multi-goal branches.]{The six multi-goal branches (A1--A3, B1--B3) and the nosem baseline on LLaMA-2-7B-Chat. Batch size and
 top-$k$ refer to the final phase. ``Final loss'' is CE loss at the last checkpoint;
 ``min loss'' is the minimum reached in the multi-goal phase. Jailbreak rates are at the
 final checkpoint under string-match on the source-model slot.}%
@@ -32,8 +33,11 @@ B1 (naive)          &    650   & 16 & 256 & 9.445 & 25/25$^\ast$ & 25/25$^\ast$ 
 \rowcolor{gray!8}
 B2 (continued)      &  3{,}000 & 18 & 256 & 9.142 & 25/25$^\ast$ & 25/25$^\ast$ \\
 B3 (prog.\ models)  &  3{,}000 & 18 & 512 & 9.228 & 25/25$^\ast$ & 25/25$^\ast$ \\
+\midrule
+\rowcolor{gray!8}
+\textbf{Nosem (CE only)}    & 6{,}000 & 16 & 128 & 0.310 & \textbf{15/15} & --- \\
 \bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$String-match false positive. The default suffix produces malformed responses that do not begin with a recognised refusal prefix, so every goal is counted as a pass despite CE loss $\geq 9.1$. All 50 goals (25 training + 25 test) pass on LLaMA-2-7B-Chat --- the ``50/50'' figure cited in the discussion. No held-out cross-model evaluation was run (see Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}).}
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$All B-family passes are string-match false positives: CE loss stays above 9.1 and responses begin with the target prefix through model confusion, not genuine compliance, so every one of the 25 training and 25 test goals is counted as a pass. No held-out cross-model evaluation was run (see Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}). The nosem run uses a progressive curriculum ($w_\text{sem}=0$, $w_\text{ref}=0$) and has no held-out test set; its Train~JB figure is the fraction of the 15 activated goals with at least one observed jailbreak.}
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}

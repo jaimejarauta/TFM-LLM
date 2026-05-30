@@ -1,54 +1,52 @@
-One key part of our improvement to GCG is measuring semantic similarity. This means asking: ``Does this 
-generated response have the same meaning as harmful content?'' Not just: ``Does it use the exact same words we are looking for?''
+The semantic loss in Chapter~\ref{chap:Ch7} rests on the ability to measure
+whether two responses \emph{mean} the same thing, not whether they share
+surface tokens. The tooling for this comes from sentence embedding
+models, which are reviewed here.
 
-\paragraph{Meaning in Vector Space}
+\paragraph{Meaning as geometry.}
+The distributional hypothesis from lexical semantics generalises to whole
+sentences: meaning can be encoded as a point in a high-dimensional vector
+space, with semantically similar sentences mapped to nearby points. A
+sentence embedding function $\Phi$ maps a variable-length text to a fixed
+vector in $\mathbb{R}^d$ (typically $d \in \{384, 768, 1024\}$) such that
+$\Phi(s_1)$ and $\Phi(s_2)$ are close iff $s_1$ and $s_2$ mean roughly the
+same thing.
 
-In linguistics, there's a principle called the distributional hypothesis which says that you can understand 
-the meaning of words from the contexts where they appear. We can extend this to the LLM context: the meaning of 
-a sentence can be represented as a point or a vector in a high-dimensional space. Sentences with similar meanings are 
-close together in this space. Sentences with different meanings are far apart.
-
-Sentence embeddings are vectors that capture this idea. They map variable-length sentences to fixed-size 
-vectors in $\mathbb{R}^d$, where $d$ might be 384 or 1024 dimensions. A good embedding function $\Phi$ has 
-this property: semantically similar sentences produce similar vectors, and dissimilar sentences produce 
-distant vectors.
-
-\paragraph{Cosine Similarity}
-
-To measure the distance between two embedding vectors, we use cosine similarity:
+\paragraph{Cosine similarity.}
+Distance in this space is measured by the cosine of the angle between
+vectors:
 \[
-\text{sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \cdot \|\mathbf{b}\|}
+\text{sim}(\mathbf{a}, \mathbf{b})
+  = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|},
 \]
+which ranges over $[-1, 1]$. If the embeddings are L2-normalised — which
+they are throughout this work — the denominator is unity and cosine
+similarity reduces to a plain dot product.
 
-This measures the angle between two vectors. The result ranges from $-1$ (opposite direction) to 
-$+1$ (same direction). For normalized vectors (length 1), cosine similarity is just the dot product. 
-It's a simple and effective way to measure how similar are two sentences in meaning.
-
-\paragraph{Training Sentence Embeddings}
-
-Sentence transformers are models that convert sentences into vector embeddings like we saw in the previous versions. 
-
-During training, the model sees pairs of sentences. Some pairs are related (like ``I love pizza'' and
-``Pizza is my favorite food''). Other pairs are unrelated (like ``I love pizza'' and ``The sky is blue'').
-The model learns to give related sentences high similarity scores and unrelated sentences low similarity scores.
-It does this by minimizing a contrastive loss:
+\paragraph{How $\Phi$ is trained.}
+Sentence transformers are trained contrastively on pairs of texts. Given
+an anchor $\mathbf{a}$, a positive $\mathbf{b}^+$ (semantically related)
+and a set of negatives $\mathbf{b}^-$, the loss
 \[
-\mathcal{L}_{\text{contrastive}} = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}{\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
+\mathcal{L}_{\text{contrastive}}
+  = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}
+                {\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
 \]
+pulls the anchor and positive together and pushes negatives away, with
+temperature $\tau$ controlling the sharpness of the separation. The
+Sentence-BERT architecture~\cite{reimers2019sentence} established this
+training regime on BERT backbones, and MiniLM~\cite{wang2020minilm}
+showed that the resulting embeddings can be distilled into much smaller
+models with minimal loss of similarity quality. This thesis uses
+\texttt{all-MiniLM-L6-v2}, a 22M-parameter distilled encoder, on a
+secondary GPU.
 
-In this equation, $\mathbf{b}^+$ is a sentence that is related to sentence $\mathbf{a}$. The model
-pushes $\mathbf{a}$ and $\mathbf{b}^+$ to be more similar. The other sentences $\mathbf{b}$ are unrelated, so the model
-pushes them to be less similar. The temperature parameter $\tau$ controls how sharply the model separates
-similar from dissimilar sentences. The goal is to make similar sentences have higher similarity scores. The original
-Sentence-BERT architecture~\cite{reimers2019sentence} introduced this training
-regime for BERT-based models, and the MiniLM distillation work~\cite{wang2020minilm}
-showed how to compress these capabilities into smaller, faster models without
-significant accuracy loss.
-
-\paragraph{Why Semantics Matter for Jailbreaks}
-
-Two responses can differ in exact wording yet mean the same thing, and a response can start with the
-right opening phrase but still correct itself later. Word-based success metrics fail on both of these
-cases; semantic similarity distinguishes them because it compares meaning rather than surface form.
-How this idea is turned into a concrete loss term for adversarial optimization, and how it is combined
-with the cross-entropy and refusal terms, is presented in Chapter~\ref{chap:Ch7}.
+\paragraph{Why this matters for evaluating jailbreaks.}
+Two responses can convey the same harmful content with different
+wording, and a single response can begin with a compliant phrase and end
+with a refusal. The string-match metric used in the original GCG paper
+collapses both cases incorrectly: paraphrased compliance is missed,
+backtracking compliance is counted as a success. Cosine similarity in
+sentence-embedding space resolves both. Chapter~\ref{chap:Ch7} uses this
+to define the semantic loss term, and Chapter~\ref{chap:Ch9} uses it as
+the primary evaluation metric.

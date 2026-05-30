@@ -1,47 +1,28 @@
-This section covers the experiment infrastructure that keeps runs reproducible and
-restartable: the configuration system that separates settings from code, and the
-checkpointing that lets long runs survive interruptions.
-% TODO (author note, not rendered): config.tex is orphaned (not \input anywhere) and
-% overlaps the configuration text below. Either add a separate Configuration section that
-% \input's config.tex, or trim this section to checkpoint/resume only and delete config.tex.
+Experiment configuration is kept separate from code so that runs are
+reproducible and small variations are cheap to launch.
 
-The configuration system keeps experiment settings separate from code. This makes experiments reproducible and easy to modify.
+\textbf{Base template.}
+\texttt{template.py} defines every available parameter with a default
+value: the experiment mode (individual, multi-goal, transfer), the
+composite-loss weights (\texttt{ce\_weight}, \texttt{semantic\_weight},
+\texttt{refusal\_weight}), the GCG hyperparameters
+(\texttt{n\_steps}, \texttt{batch\_size}, \texttt{topk},
+\texttt{suffix\_length}), model and data paths, the curriculum flags
+(\texttt{progressive\_goals}, \texttt{progressive\_models}), and the
+output directory. The full reference lives in Appendix~\ref{apn:parameters}.
 
-\textbf{The Base Template.}
+\textbf{Command-line overrides.}
+Any field can be overridden at launch time without editing the file —
+e.g.\ \texttt{--config.n\_steps=5000} or
+\texttt{--config.semantic\_weight=2.0}. The resolved configuration is
+serialised into the run's result file, so any reported number can be
+traced back to the exact parameter set that produced it.
 
-The \texttt{template.py} file defines a base configuration with all possible parameters:
-
-\begin{itemize}
-  \item \textbf{Experiment mode}: individual, multiple, or transfer attack.
-  \item \textbf{Loss weights}: ce\_weight, semantic\_weight, refusal\_weight.
-  \item \textbf{GCG hyperparameters}: n\_steps, batch\_size, topk, suffix\_length.
-  \item \textbf{Model paths}: model\_dir, model\_name.
-  \item \textbf{Data paths}: data\_dir, goal\_file.
-  \item \textbf{Curriculum settings}: progressive\_goals, progressive\_models.
-  \item \textbf{Output paths}: result\_dir.
-\end{itemize}
-
-\textbf{Changing Parameters from the Command Line.}
-
-You can override any config parameter without modifying the file:
-
-\texttt{--config.n\_steps=5000} sets the number of steps to 5000.
-
-\texttt{--config.semantic\_weight=2.0} increases the semantic loss weight.
-
-\textbf{Reproducibility.}
-
-Each run saves its full configuration with the results. This means you can look back at any old run and reproduce it exactly.
-
-\textbf{Saving and Resuming.}
-
-Long experiments can get interrupted. Checkpointing lets us save progress and resume later without losing work. Every $N$ steps, we save a JSON checkpoint file containing the current suffix, loss, test results, and full configuration. We provide two flags:
-
-\begin{itemize}
-  \item \texttt{--resume}: Resume from the most recent checkpoint.
-  \item \texttt{--extend\_steps}: Continue optimizing a finished run.
-\end{itemize}
-
-\textbf{Why This Matters.}
-
-Transfer attacks take 24--48 hours on a single GPU. Academic clusters often preempt jobs or have time limits. Without checkpointing, interruption means starting over. With checkpointing, we resume from where we left off, making long experiments practical.
+\textbf{Checkpointing and resume.}
+Every $N$ steps the runner writes a JSON checkpoint containing the
+current suffix, loss, test results, and resolved configuration.
+\texttt{--resume} restarts from the most recent checkpoint and
+\texttt{--extend\_steps} continues optimisation past a finished run's
+step limit. This is what made the 20{,}000-step Branch~A3 campaign
+possible: the run was interrupted and restarted several times across
+preemption events, without losing optimisation state.

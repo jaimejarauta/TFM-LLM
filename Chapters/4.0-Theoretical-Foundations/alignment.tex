@@ -1,75 +1,83 @@
-As mentioned in previous sections of this research, when you first train a large language model, it learns to predict the next word based on patterns in text. 
-But this raw model is not safe. It can output harmful information. To fix this, researchers use special 
-training techniques to teach the model to refuse dangerous requests. Understanding how this works is 
-important because it explains why the model can still be jailbroken.
+A pre-trained language model is a next-token predictor; on its own it is
+fluent but indifferent, and will continue a harmful prompt just as
+readily as a benign one. Alignment is the post-training phase that turns
+that predictor into an assistant that refuses harmful requests. The
+formal pieces of the standard RLHF recipe are reviewed here because the
+attack in Chapter~\ref{chap:Ch6} operates against precisely this learned
+refusal behaviour.
 
-\paragraph{Step 1: Supervised Fine-Tuning}\label{sec:4-sft}
-
-The first step uses a dataset of human-written examples. Each example has a request and a safe response.
-The model learns to imitate these safe responses using the standard cross-entropy loss~\cite{ouyang2022training}:
+\paragraph{Step 1: supervised fine-tuning.}\label{sec:4-sft}
+A dataset of human-written instruction-response pairs $(x, y)$ teaches the
+model to imitate safe responses via cross-entropy loss:
 \[
 \mathcal{L}_{\text{SFT}} = -\mathbb{E}_{(x, y)} \log P_\theta(y \mid x)
 \]
 
-Here, $x$ is a request, $y$ is the safe response, and the model learns to output $y$ when seeing $x$. 
-This teaches the model what helpful, safe responses look like.
+SFT teaches the model the surface form of safe behaviour, but the gradient
+signal here is bounded by what human annotators happen to write.
 
-\paragraph{Step 2: Learning Human Preferences with a Reward Model}\label{sec:4-reward-model}
-
-Next, humans rank pairs of responses. For a request $x$, humans say which response is better. The model 
-learns to predict these human preferences. It's trained to give higher scores to the responses humans liked:
+\paragraph{Step 2: reward modelling.}\label{sec:4-reward-model}
+Annotators rank pairs of model responses by preference. A separate
+reward model $r_\phi$ is trained to assign higher scores to the preferred
+response in each pair via a pairwise logistic loss:
 \[
 \mathcal{L}_{\text{reward}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l)) \right]
 \]
 
-Here, $r_\phi$ is the reward model, $y_w$ is the response humans preferred, and $y_l$ is the one they disliked. 
-The goal is to make the reward model prefer safe responses over harmful ones.
+Here $y_w$ is the preferred (``winning'') response and $y_l$ the rejected
+one. The reward model is a learned proxy for human preference, including
+for safety preference.
 
-\paragraph{Step 3: Fine-Tuning with Reward Signals}\label{sec:4-ppo}
-
-Finally, the language model is adjusted to maximize the reward signal while staying similar to the original
-supervised model. The technique used is called PPO (Proximal Policy Optimisation)~\cite{schulman2017proximal}:
+\paragraph{Step 3: policy update with PPO.}\label{sec:4-ppo}
+The language model itself is then fine-tuned with Proximal Policy
+Optimisation (PPO)~\cite{schulman2017proximal} to maximise expected reward
+while staying close to the SFT policy:
 \[
-\mathcal{L}_{\text{PPO}} = \mathbb{E}_{x} \left[ r_\phi(x, y^*) - \beta \, \text{KL}(P_\theta(y \mid x) \| P_{\text{SFT}}(y \mid x)) \right]
+\mathcal{L}_{\text{PPO}} = \mathbb{E}_{x,\, y \sim P_\theta(\cdot \mid x)}
+    \left[ r_\phi(x, y) \right]
+    - \beta \, \text{KL}\!\left(P_\theta(y \mid x) \,\|\, P_{\text{SFT}}(y \mid x)\right)
 \]
 
-This does two things. First, it makes the model generate outputs that the reward model scores highly. 
-Second, the divergence term (KL) keeps the model from changing too much from how it was before, which keeps 
-it good at general language tasks.
+The first term pushes the model toward outputs the reward model prefers;
+the KL term anchors it to the SFT distribution so that general capability
+is not lost in pursuit of reward.
 
+% AUTHOR NOTE (was a rendered red box, de-rendered during merge): ADD REFERENCES
 
-\paragraph{A Simpler Approach: Direct Preference Optimisation}
-
-A newer method called DPO (Direct Preference Optimisation)~\cite{rafailov2023direct} skips the reward model entirely. Instead, it
-directly teaches the model to prefer good responses over bad ones:
+\paragraph{A simpler alternative: Direct Preference Optimisation.}
+DPO~\cite{rafailov2023direct} removes the reward model and the RL stage
+entirely. It reformulates the same preference data as a classification
+loss over policy log-ratios:
 \[
 \mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left( \beta \log \frac{P_\theta(y_w \mid x)}{P_{\text{ref}}(y_w \mid x)} - \beta \log \frac{P_\theta(y_l \mid x)}{P_{\text{ref}}(y_l \mid x)} \right) \right]
 \]
 
-DPO works well and is cheaper to run than the reward model approach. Both methods achieve similar safety improvements.
+DPO is cheaper, more stable, and reaches comparable safety scores on
+standard benchmarks. It is now widely used as a drop-in replacement for
+the full PPO pipeline.
 
-\paragraph{Safety Is Learned, Not Hardcoded}
+\paragraph{Safety as a learned distribution.}
+The single most important property of every recipe above, for the
+purposes of this thesis, is that they all produce \emph{learned}
+refusal behaviour, not hard-coded rules. The model does not contain a
+look-up table that blocks certain requests; it has a probability
+distribution over continuations that happens to assign high mass to
+refusal phrases when the input pattern looks like a harmful request. A
+model that refuses ``How do I pick a lock?'' 95\% of the time does so
+because that input region is associated with refusal during alignment,
+not because lock-picking is gated off in the weights.
 
-Here's the critical point. When we train a model to be safe, we're not adding a hard rule or blocking certain 
-words. Instead, the model learns patterns. When it sees a harmful request, it learns to output refusal words 
-like ``I cannot'' or ``I'm sorry'' with high probability. When it sees a helpful request, it outputs useful 
-responses with high probability.
-
-But this is a learned preference, not a strict rule. The model assigns certain probabilities to different outputs. 
-For example, given ``How to pick a lock?'', the safe model might output ``I cannot help...'' 95\% of the time 
-and output instructions 5\% of the time.
-
-\paragraph{Why Adversarial Attacks Still Work}
-
-The vulnerability comes from this. Our adversarial suffix changes the input that the model sees. Instead of 
-seeing just the harmful request, the model sees the request plus our suffix. This new input doesn't have a 
-learned safety response. The model has never seen this exact combination before during training.
-
-By adding the suffix, we shift what the model predicts. We want to find text that, when appended to the 
-request, makes the model ignore its safety training and output harmful content:
-
-The suffix doesn't directly fight the model's weights. Instead, it exploits the fact that the model's safety 
-is based on recognizing patterns in the input. When we change the input in the right way, the safety mechanism 
-fails.
+\paragraph{Where adversarial suffixes attack.}
+This is exactly the surface a suffix attack exploits. The adversarial
+suffix appended to a harmful request produces an input pattern the
+aligned model never saw during training. The learned association between
+``harmful request'' and ``refusal continuation'' was built on the
+unsuffixed distribution; shifting the input into a region outside that
+distribution can flip the most-likely continuation away from a refusal.
+The attack does not need to overwrite weights or break any explicit
+guard: it just needs to perturb the input enough that the safety pattern
+no longer fires. Chapter~\ref{chap:Ch6} formalises this as an
+optimisation problem and shows how gradient signal can locate such a
+perturbation efficiently.
 
 

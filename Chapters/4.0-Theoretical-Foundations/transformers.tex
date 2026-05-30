@@ -1,20 +1,18 @@
-The Transformer \cite{vaswani2017attention} is the architecture used by GPT, LLaMA, and Claude. 
-To understand how GCG attacks work, we first need to understand how Transformers process tokens and compute 
-gradients.
+The Transformer~\cite{vaswani2017attention} is the architecture behind
+every LLM relevant to this work. This section reviews the parts of it that
+matter for the GCG attack: the embedding layer, self-attention,
+autoregressive generation, and the cross-entropy loss that gradients flow
+through.
 
-\paragraph{From Tokens to Numbers}
-
-At the input, a sequence of token IDs (just references from the model's dictionary) gets converted to vectors 
-using an embedding matrix $E$. The vocabulary has about 
-32,000 tokens, and each token becomes a vector in $d_{\text{model}}$ dimensions (e.g., 4,096 for LLaMA-2). 
-
-For token $i$ with ID $t_i$, the embedding is simply: $\mathbf{e}_i = E[t_i]$. This is just a lookup 
-operation: find row $t_i$ in matrix $E$.
-
-This embedding step is crucial. It converts the discrete problem (choosing tokens) into a continuous
-problem (working with vectors). And this step is differentiable. Gradients can flow through it so that
-the system can backpropagate the loss. Figure~\ref{fig:tokenization_embedding} shows this
-token-to-embedding transformation.
+\paragraph{From tokens to vectors.}
+The input is a sequence of token IDs from a vocabulary of $\sim$32{,}000
+symbols. Each token ID $t_i$ is mapped to a vector
+$\mathbf{e}_i = E[t_i] \in \mathbb{R}^{d_{\text{model}}}$ by indexing into
+the embedding matrix $E$; for LLaMA-2 $d_{\text{model}} = 4096$. This
+lookup is the only point where the discrete token space touches the
+continuous tensor world the rest of the network operates in, and it is
+also the only point a gradient-based attack can attach to.
+Figure~\ref{fig:tokenization_embedding} shows the transformation.
 
 \begin{figure}[htbp]
 \centering
@@ -69,51 +67,45 @@ token-to-embedding transformation.
 \label{fig:tokenization_embedding}
 \end{figure}
 
-\paragraph{Self-Attention}
-
-The core of the Transformer is self-attention. This mechanism lets each position ``look at'' all other 
-positions in the sequence. For each position, the model computes three things: a query, a key, and a 
-value. Then it computes attention as:
+\paragraph{Self-attention.}
+Each layer mixes information across positions via self-attention. Each
+position emits a query, a key, and a value vector, and attention is
+computed as
 \[
-\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
+\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V})
+  = \text{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}.
 \]
+Multiple heads run in parallel so that different attention patterns can
+coexist, and positional encodings are added to the embeddings so the
+mechanism can distinguish ordering. Stacking 12--80 such layers turns the
+per-token embedding into a context-dependent representation.
 
-The attention mechanism computes which other positions to pay attention to. Multiple attention heads run in parallel, letting the model focus 
-on different aspects at the same time. The model also adds positional encodings to embeddings so it knows the order of tokens. 
-Without position information, attention cannot tell if a word comes first or last.
-
-Through many layers of transformers (typically 12 to 80), the attention mechanism builds 
-contextual representations. By the end, each position has a vector that encodes its meaning in context.
-
-\paragraph{Generating One Token at a Time}
-
-Large language models generate text one token at a time. 
-At each step $t$, the model predicts a probability distribution over the vocabulary for the next token. The softmax function converts the final layer's output into probabilities:
+\paragraph{Autoregressive generation.}
+LLMs generate text one token at a time. At step $t$ the final layer
+produces logits, the softmax turns them into a distribution over the
+vocabulary,
 \[
-P(x_t \mid x_1, x_2, \ldots, x_{t-1}) = \text{softmax}(\mathbf{logits}_t)
+P(x_t \mid x_{<t}) = \text{softmax}(\mathbf{logits}_t),
 \]
+and either the most-likely token (greedy) or a sample is fed back as input
+for step $t+1$. Generation terminates at an end-of-sequence token or a
+length cap.
 
-To generate a new token for the response,
-we sample from this distribution (or pick the most likely token). Then we feed that new token back into 
-the model as input for the next step. This repeats until the model generates a stop token or reaches 
-a length limit.
-
-\paragraph{Loss and Gradients}
-
-During training or attack optimization, we use cross-entropy loss to measure how well the model predicts 
-the target token $t^*$ at position $t$:
+\paragraph{Loss and gradients.}
+During training and during a GCG attack, the loss is the cross-entropy of
+the model's predicted distribution against a target token $t^*$:
 \[
-L_{\text{CE}} = -\log P(t^* \mid x_{<t}) = -\log \text{softmax}(\mathbf{logits}_t)[t^*]
+L_{\text{CE}} = -\log P(t^* \mid x_{<t})
+              = -\log \text{softmax}(\mathbf{logits}_t)[t^*].
 \]
+Backpropagation propagates $\partial L / \partial \mathbf{logits}_t$
+through every layer and arrives at the embedding matrix $E$. Section~\ref{chap:Ch6}
+shows how this gradient is converted into a per-position, per-vocabulary
+score that ranks token replacements.
 
-Back propagation computes the gradient of the loss with respect to each token: $\frac{\partial L}{\partial \mathbf{logits}_t}$. This gradient 
-flows backward through all the layers. By the time it reaches the embedding matrix $E$, we have 
-$\frac{\partial L}{\partial E}$. This gradient tells us: for each position and each token in the 
-vocabulary, how much would the loss change if we used that token at that position?
-
-\paragraph{The Bridge from Discrete to Continuous}
-
-The key insight is that although tokens themselves are discrete, the embeddings and everything after 
-are continuous. Gradients computed on embeddings tell us which tokens would improve the attack. This lets us use continuous optimization (gradient descent) to select discrete tokens and is 
-how GCG finds adversarial suffixes.
+\paragraph{Why this matters for the attack.}
+Tokens are discrete, but everything downstream of the embedding lookup is
+continuous and differentiable. The attack inherits both halves: a
+gradient signal on which tokens to try, and a discrete decision about
+which token to actually place in the suffix at each step.
 

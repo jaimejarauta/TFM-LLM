@@ -4,7 +4,7 @@
 
 As discussed in Section~\ref{sec:hyperparams}, we designed a four-way ablation to isolate the effects of the refusal penalty ($w_{\text{ref}}$) and the semantic similarity loss ($w_{\text{sem}}$). This minimum experiment aimed to clarify whether the reduction in the partial-compliance band is driven purely by blocking refusals, or whether the semantic constraint actively enforces better stylistic alignment.
 
-Due to hardware constraints and the computational expense of the multi-goal attacks, only the baseline configuration (a) was fully executed. The remaining configurations are theoretically sound but currently unmeasured. The expected ablation results are summarized in Table~\ref{tab:ablation_results}.
+Configuration~(a), the pure-CE baseline ($w_\text{sem}=0$, $w_\text{ref}=0$), has been measured in two independent runs: the Branch~A3 universal attack (3{,}909 responses, 20{,}000 steps) and the more recent nosem run (1{,}692 responses, 6{,}000 steps, Table~\ref{tab:nosem_windows}). Both confirm that the baseline regime produces a stable jailbreak rate in the 60--70\,\% range with a small partial-compliance band once the suffix has converged, and a minimum CE loss well below~0.1. The remaining three configurations are theoretically motivated but have not been measured within the scope of this work. Table~\ref{tab:ablation_results} summarises all four.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]

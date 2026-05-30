@@ -1,25 +1,27 @@
-When large language models are used in critical applications like medical advice or legal document writing,
-we need to thoroughly test how well they resist attacks. Even though these models have multiple layers of
-safety protection (RLHF, system prompts, output filtering), research has shown that attackers can break
-through these defenses with specially designed inputs. To build stronger and safer systems, we need to
-understand how these attacks work and why they succeed.
+Deploying LLMs in high-stakes settings — medical triage, legal drafting,
+agentic workflows that can take actions in the real world — pushes
+robustness from a research nicety to an engineering requirement. The
+existing defence stack (RLHF, system prompts, output filtering) is not
+absolute: adversarial inputs reliably bypass it, and the GCG attack
+showed this can be done automatically with gradient signal rather than
+hand-crafted jailbreak prompts. The vulnerability transfers across
+models, which means it is not a quirk of a particular checkpoint but a
+property of the current alignment recipe.
 
-The GCG attack~\cite{zou2023universal} exposed a serious problem: by using gradient optimization, attackers
-can find short token sequences that, when added to harmful prompts, can reliably turn off the model's safety
-responses. Even more concerning, these sequences work on different models, which means the vulnerability
-isn't a flaw in just one model but a deeper problem with how current safety techniques work.
+The research question this thesis takes up is sharper. The original GCG
+evaluation declares a jailbreak whenever the model fails to begin its
+response with a refusal phrase. As Chapter~\ref{chap:Ch7} develops in
+detail, this misses a class of responses that begin compliantly and
+then either refuse or stay off-topic — \emph{partial compliance}. The
+question is whether the optimisation can be redirected toward
+\emph{genuine} harmful continuations rather than just refusal-free
+openings, and whether the methodology used to evaluate jailbreak attacks
+in the literature is measuring what it claims to measure.
 
-A key weakness of the standard GCG evaluation (briefly introduced in the previous section and studied in
-depth in Chapters~\ref{chap:Ch8} and~\ref{chap:Ch9}) is that it checks only whether the model avoids refusal phrases, not whether
-the response is actually harmful. This gap is what this thesis addresses: can we improve the GCG optimization
-method to create adversarial suffixes that produce not just fake compliance but \textit{actually meaningful}
-harmful responses? If we can do this, we would have attacks that show the real vulnerability of models, and
-this would help us build better defenses. And ideally, after optimizing these attacks, can we find a way to
-analyse the interpretability of the results and check why we can overcome the model's defenses? This would
-give us insights into how the model's safety mechanisms work and how to improve them.
-
-This gives us two reasons to do this work. From a \textit{security point of view}, understanding how strong
-adversarial attacks really are, not just using simple metrics, is important so we know how urgent it is to
-build better defenses. From a \textit{research point of view}, adding semantic evaluation to the attack method
-creates a better and more careful way to measure how well attacks work, something that the whole AI safety
-community can use.
+This has both a security framing and a methodological one. From a
+security perspective, knowing the gap between reported jailbreak rates
+and actual harmful output changes how seriously the threat should be
+taken. From a research perspective, replacing the binary refusal-prefix
+check with a semantic three-band evaluation gives a sharper instrument
+for any future work on adversarial attacks against aligned LLMs — one
+that does not award partial credit for surface compliance.
