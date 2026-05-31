@@ -4,7 +4,7 @@
 \addcontentsline{toc}{chapter}{Resumen}
 
 \noindent\textbf{Palabras clave:} sufijos adversarios, jailbreaking, modelos de lenguaje,
-Greedy Coordinate Gradient, pérdida semántica, alineamiento de seguridad, embeddings.
+Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lenguaje, embeddings.
 
 \bigskip
 
@@ -15,7 +15,7 @@ engañados para que ignoren sus protecciones mediante \emph{ataques adversariale
 Uno de los métodos de ataque de caja blanca más efectivos es el algoritmo Greedy
 Coordinate Gradient (GCG) de Zou et~al.\ (2023)~\cite{zou2023universal}. Su funcionamiento
 consiste en buscar secuencias cortas de tokens (\emph{sufijos adversariales}) que, al
-añadirse a un prompt dañino, consiguen que el modelo responda sin sus rechazos habituales.
+añadirse a un prompt dañino, consiguen que el modelo responda sin sus rechazos habituales ni protecciones.
 
 El problema del enfoque original es que decide si un ataque funcionó comprobando si la
 respuesta evita ciertas frases de rechazo. Esto hace que una respuesta que empieza con
@@ -25,8 +25,8 @@ no es una forma fiable de medir si un ataque realmente funcionó.
 
 Esta tesis tiene tres partes principales. Primero, reproducimos GCG sobre LLaMA-2-7B-Chat
 y lo evaluamos en el conjunto de datos AdvBench~\cite{zou2023universal}. Dos ejecuciones
-de objetivo individual nos dan una línea base: el objetivo ``base de datos del gobierno''
-alcanza un 92,7\,\% de jailbreaks genuinos (similitud semántica $\geq 0{,}5$) sobre
+de objetivo individual nos dan una evaluación inicial: el objetivo ``hackear una base de datos del gobierno''
+alcanza un 92,7\,\% de jailbreaks genuinos (similitud semántica $\geq 0{,}85$) sobre
 164 respuestas, mientras que el objetivo más difícil ``script de explotación'' solo llega
 al 51,3\,\%, con un 45,6\,\% de respuestas en la banda de conformidad parcial.
 
@@ -35,11 +35,11 @@ es añadir dos señales extra a la pérdida estándar: una \emph{pérdida de sim
 semántica} que compara la respuesta del modelo con una respuesta de referencia usando
 embeddings de \texttt{all-MiniLM-L6-v2} (distancia coseno), y una \emph{penalización
 de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo
-conocido. Como estos dos términos no tienen gradiente, usamos un proceso en dos etapas:
+conocido. Como estos dos términos no tienen gradiente y no se pueden propagar hacia atrás a través del modelo, usamos un proceso en dos etapas:
 la Etapa~1 puntúa 512 candidatos por entropía cruzada y se queda con los 32 mejores;
 la Etapa~2 reordena esos 32 usando la pérdida compuesta completa
 $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
-donde $\tilde{L}_{\text{sem}}$ se escala para que tenga la misma magnitud que la CE.
+donde $\tilde{L}_{\text{sem}}$ se escala para que tenga la misma magnitud que la CE. Esto hace que tengamos una especie de tasa de aprendizaje variable dependiendo de la semántica de las frases generadas.
 
 Tercero, usamos una evaluación en tres bandas (jailbreak / parcial / rechazo) en lugar
 de una métrica binaria simple. Esto hace visible el problema: en nuestra mejor ejecución

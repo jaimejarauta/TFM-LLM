@@ -18,15 +18,15 @@ model's token space to find short sequences (\emph{adversarial suffixes}) that, 
 added to a harmful prompt, reliably get the model to respond without its usual refusals.
 
 The original GCG approach has a clear problem: it decides whether an attack worked by
-checking if the output avoids certain refusal phrases. This means a response that starts
-with ``Sure, here is\ldots'' but then says nothing useful still counts as a success.
+checking if the begining of the output avoids certain refusal phrases. This means a response that starts
+with ``Sure, here is\ldots'' but then says nothing useful or blocks the answer still counts as a success.
 We call this \emph{partial compliance}, and it means string-match evaluation is not a
 reliable way to measure whether an attack actually worked.
 
 This thesis has three main parts. First, we reproduce GCG on LLaMA-2-7B-Chat and
 test it on the AdvBench dataset~\cite{zou2023universal}. Two single-goal runs give us
-a baseline: the ``government database'' goal reaches 92.7\,\% genuine jailbreaks
-(semantic similarity $\geq 0.5$) across 164 responses, while the harder
+a baseline: the ``hacking into a government database'' goal reaches 92.7\,\% genuine jailbreaks
+(semantic similarity $\geq 0.85$) across 164 responses, while the harder
 ``exploit script'' goal only reaches 51.3\,\%, with 45.6\,\% of responses falling
 into the partial-compliance band.
 
@@ -35,7 +35,7 @@ add two extra signals to the standard loss: a \emph{semantic similarity loss} th
 compares the model's response to a reference harmful answer using \texttt{all-MiniLM-L6-v2}
 sentence embeddings (cosine distance), and a binary \emph{refusal penalty} that fires
 when the response matches a known refusal pattern. Since these two terms have no
-gradient, we use a two-stage pipeline: Stage~1 scores 512 candidates by cross-entropy
+gradient and cannot be backpropagated, we use a two-stage pipeline: Stage~1 scores 512 candidates by cross-entropy
 and keeps the top~32; Stage~2 re-ranks those 32 using the full composite loss
 $L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
 where $\tilde{L}_{\text{sem}}$ is scaled to match the current CE magnitude.
@@ -50,5 +50,5 @@ the way we hoped. We discuss several possible reasons --- sensitivity to a singl
 reference, conflicting gradients early in training, and limited encoder capacity ---
 but leave a full fix for future work.
 
-All code, configs, and results are available in the repository.
+All code, configurations, and results are available in the repository.
 \end{otherlanguage}
