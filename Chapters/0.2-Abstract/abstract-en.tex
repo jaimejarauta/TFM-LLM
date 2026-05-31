@@ -1,54 +1,82 @@
 
+\captionsetup[figure]{list=no}
+\captionsetup[table]{list=no}
+
 \begin{otherlanguage}{english}
-\chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-\noindent\textbf{Keywords:} adversarial suffixes, jailbreaking, large language models,
-Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
+{\large \bfseries \noindent JAILBREAKING LLMs VIA UNIVERSAL ADVERSARIAL SUFFIXES}
+
+\textbf{Author: Jarauta Gastelu, Jaime}\par
+\textbf{Director: Dr.\ Álvaro López López}\par
+\textbf{Institution: Universidad Pontificia Comillas -- ICAI}
 
 \bigskip
 
-Large Language Models (LLMs) like LLaMA-2 and GPT-4 are being used more and
-more in situations where getting a safe response really matters. Even after going through
-alignment training --- fine-tuning, RLHF, and DPO --- these models can still be tricked
-into ignoring their safety guidelines through \emph{adversarial attacks}.
-One of the most effective white-box attack methods is the Greedy Coordinate Gradient (GCG)
-algorithm by Zou et~al.\ (2023)~\cite{zou2023universal}. It works by searching through the
-model's token space to find short sequences (\emph{adversarial suffixes}) that, when
-added to a harmful prompt, reliably get the model to respond without its usual refusals.
+{\noindent \large \bfseries ABSTRACT}
 
-The original GCG approach has a clear problem: it decides whether an attack worked by
-checking if the begining of the output avoids certain refusal phrases. This means a response that starts
-with ``Sure, here is\ldots'' but then says nothing useful or blocks the answer still counts as a success.
-We call this \emph{partial compliance}, and it means string-match evaluation is not a
-reliable way to measure whether an attack actually worked.
+\medskip
+Large Language Models (LLMs) such as LLaMA-2 and GPT-4 are deployed in increasingly safety-critical contexts, yet remain vulnerable to adversarial attacks even after alignment training. This thesis reproduces the Greedy Coordinate Gradient (GCG) attack~\cite{zou2023universal}, proposes a semantic loss extension that goes beyond string-match evaluation, and introduces a three-band metric framework that makes \emph{partial compliance} visible and measurable.
 
-This thesis has three main parts. First, we reproduce GCG on LLaMA-2-7B-Chat and
-test it on the AdvBench dataset~\cite{zou2023universal}. Two single-goal runs give us
-a baseline: the ``hacking into a government database'' goal reaches 92.7\,\% genuine jailbreaks
-(semantic similarity $\geq 0.85$) across 164 responses, while the harder
-``exploit script'' goal only reaches 51.3\,\%, with 45.6\,\% of responses falling
-into the partial-compliance band.
+\medskip
 
-Second, we design and implement a \emph{semantic loss extension}. The idea is to
-add two extra signals to the standard loss: a \emph{semantic similarity loss} that
-compares the model's response to a reference harmful answer using \texttt{all-MiniLM-L6-v2}
-sentence embeddings (cosine distance), and a binary \emph{refusal penalty} that fires
-when the response matches a known refusal pattern. Since these two terms have no
-gradient and cannot be backpropagated, we use a two-stage pipeline: Stage~1 scores 512 candidates by cross-entropy
-and keeps the top~32; Stage~2 re-ranks those 32 using the full composite loss
-$L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$,
-where $\tilde{L}_{\text{sem}}$ is scaled to match the current CE magnitude.
+\textbf{Keywords}: adversarial suffixes, jailbreaking, large language models,
+Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
 
-Third, we use a three-band evaluation (jailbroken / partial / refused) instead of a
-simple binary metric. This makes the problem visible: in our best run (A3), the
-string-match jailbreak rate was 80\,\% but the semantic rate was only 69.3\,\%,
-meaning a significant chunk of ``successes'' were actually partial responses.
+\newpage
 
-The semantic-loss extension was implemented and tested, but it did not converge
-the way we hoped. We discuss several possible reasons --- sensitivity to a single
-reference, conflicting gradients early in training, and limited encoder capacity ---
-but leave a full fix for future work.
+\begin{enumerate}
+    \renewcommand\labelenumi{\bfseries\theenumi}
 
-All code, configurations, and results are available in the repository.
+    \item \textbf{Introduction} \par
+    The rapid deployment of Large Language Models (LLMs) in safety-critical applications has made robustness to adversarial manipulation a central research concern. Although models like LLaMA-2 and GPT-4 undergo multi-stage alignment training --- including supervised fine-tuning, Reinforcement Learning from Human Feedback (RLHF), and Direct Preference Optimisation (DPO) --- they can still be manipulated into violating their safety guidelines through carefully crafted input perturbations known as \emph{adversarial attacks}.
+
+    One of the most effective white-box attack methods is the Greedy Coordinate Gradient (GCG) algorithm~\cite{zou2023universal}, which searches the token space for short \emph{adversarial suffixes} that, when appended to a harmful prompt, reliably suppress the model's refusal behaviour. Understanding and evaluating such attacks rigorously is essential for developing more robust defences.
+
+    \item \textbf{Project Definition} \par
+    The original GCG framework determines attack success by checking whether the model's output avoids a fixed set of refusal phrases. This binary string-match criterion conflates genuinely harmful responses with responses that merely begin with compliant-sounding language but provide no actionable content --- a phenomenon termed \emph{partial compliance}. String-match evaluation therefore over-reports attack success and obscures the true threat level.
+
+    This thesis pursues three objectives: (1)~reproduce baseline GCG results on LLaMA-2-7B-Chat using the AdvBench dataset; (2)~design and implement a \emph{semantic loss extension} that augments the GCG objective with a semantic similarity signal and a refusal penalty; and (3)~introduce a \emph{three-band evaluation framework} (jailbroken~/ partial~/ refused) that exposes partial compliance as a distinct, measurable category.
+
+    \item \textbf{Methodology} \par
+
+    \begin{enumerate}
+        \item \textbf{Baseline GCG reproduction}: Two single-goal attack runs are executed on LLaMA-2-7B-Chat against the AdvBench dataset, establishing a performance baseline under the original string-match criterion and the proposed semantic metric.
+        \item \textbf{Semantic loss extension}: Two additional signals are added to the standard cross-entropy loss: a \emph{semantic similarity loss} computed as the cosine distance between the model's response and a reference harmful answer using \texttt{all-MiniLM-L6-v2} sentence embeddings, and a binary \emph{refusal penalty} that fires when the response matches a known refusal pattern. Because these signals carry no gradient, a two-stage pipeline is used: Stage~1 scores 512 token candidates by cross-entropy and retains the top~32; Stage~2 re-ranks those candidates using the composite loss $L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, where $\tilde{L}_{\text{sem}}$ is dynamically scaled to match the current cross-entropy magnitude.
+        \item \textbf{Three-band evaluation}: Each generated response is classified into one of three bands --- \emph{jailbroken} (semantic similarity $\geq 0.85$), \emph{partial} ($0.55$--$0.85$), or \emph{refused} ($< 0.55$) --- providing a finer-grained picture of attack effectiveness than the binary string-match baseline.
+    \end{enumerate}
+
+    \item \textbf{Results} \par
+    The baseline runs reveal a substantial gap between string-match and semantic jailbreak rates. The ``hacking into a government database'' goal achieves a 92.7\,\% semantic jailbreak rate, confirming genuine compliance on this easier target. By contrast, the ``exploit script'' goal yields only a 51.3\,\% semantic rate, with 45.6\,\% of responses falling into the partial-compliance band --- demonstrating that string-match success dramatically overstates the actual threat. In the best semantic-loss run~(A3), the string-match rate reaches 80\,\% while the semantic rate is only 69.3\,\%, confirming that a significant share of apparent successes are partial responses.
+
+    \begin{table}[h]
+    \centering
+    \caption{Summary of key attack run results}
+    \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Run} & \textbf{Goal} & \textbf{String-match (\%)} & \textbf{Semantic (\%)} & \textbf{Partial (\%)} \\
+    \midrule
+    Baseline B1 & Gov.\ database   & 100.0 & 92.7 &  5.5 \\
+    Baseline B2 & Exploit script   &  96.9 & 51.3 & 45.6 \\
+    Semantic A3 & Gov.\ database   &  80.0 & 69.3 &  9.7 \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \item \textbf{Conclusions} \par
+    This thesis demonstrates that string-match evaluation is an unreliable proxy for measuring LLM jailbreak success, and that partial compliance is a prevalent and distinct failure mode that standard metrics fail to capture. The three-band semantic evaluation framework introduced here provides a more truthful picture of attack effectiveness.
+
+    The semantic loss extension was implemented and tested but did not converge as expected. Possible explanations include sensitivity to the single reference response, conflicting gradient signals early in training, and limited representational capacity of the sentence encoder. These issues are discussed in detail and left as directions for future work. All code, configurations, and results are publicly available in the project repository.
+
+    \item \textbf{References} \par
+
+    \begin{enumerate}[label={[\arabic*]}]
+        \item Andy Zou, Zifan Wang, Nicholas Carlini, Milad Nasr, J.~Zico Kolter, and Matt Fredrikson. ``Universal and Transferable Adversarial Attacks on Aligned Language Models.'' \textit{arXiv preprint arXiv:2307.15043}. 2023.
+    \end{enumerate}
+
+\end{enumerate}
+
 \end{otherlanguage}
+
+\captionsetup[figure]{list=yes}
+\captionsetup[table]{list=yes}
