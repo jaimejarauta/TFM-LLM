@@ -72,9 +72,12 @@ same two-GPU system within the available budget was not feasible. No cross-model
 number in this thesis is based on original experiments.
 
 \paragraph{Partial-compliance characterisation and evaluation framework.}
-The gap between string-match and semantic jailbreak rate (80\,\% vs.\ 69.3\,\%
-in the A3 aggregate) is populated by a concrete and persistent response type:
-partial compliance. A3's 21.7\,\% partial-compliance rate across all 3{,}909
+The gap between string-match and semantic jailbreak rate is populated by a concrete and
+persistent response type: partial compliance. The matched final-checkpoint comparison
+(80\,\% string-match vs.\ 75\,\% semantic on the 25 training goals) gives the cleanest
+measure of this gap; the A3 trajectory aggregate (69.3\,\% semantic across all 3{,}909
+responses) reflects early convergence steps as well and should not be compared directly
+to the 80\,\% final-checkpoint string-match figure. A3's 21.7\,\% partial-compliance rate across all 3{,}909
 responses remains at~21.3\,\% in the late-phase window (steps $\geq 15{,}000$),
 even after the direct-refusal rate collapses to~1.3\,\%. The evaluation
 methodology introduced here---combining string-match and semantic jailbreak
@@ -96,9 +99,9 @@ The Limitations (Chapter~\ref{chap:Ch10}) set out four candidate causes:
 \textbf{single-reference sensitivity} (the leading hypothesis), conflicting
 gradients in early optimisation, insufficient encoder capacity of
 \texttt{all-MiniLM-L6-v2} on safety-domain text, and compute pressure that
-prevented any systematic sweep over the relevant hyperparameters. Because no
+prevented any systematic sweep over the relevant hyperparameters. Because no multi-goal
 semantic-loss run produced a converging trajectory, a controlled
-GCG-baseline versus GCG+Semantic comparison could not be produced within this
+GCG-baseline versus GCG+Semantic comparison on the full 25-goal problem could not be produced within this
 thesis.
 
 \paragraph{Ablation: one configuration measured, three bounded.}

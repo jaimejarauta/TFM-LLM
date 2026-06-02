@@ -2,11 +2,24 @@ This thesis builds on the GCG framework introduced by \citeauthor{zou2023univers
 It uses the same core approach of optimizing suffixes using gradients but adds new loss terms to fix a
 fundamental problem with how GCG measures success.
 
-The main problem we aim to fix is that GCG measures success by checking if the response avoids
+The main problem we aim to address is that GCG measures success by checking if the response avoids
 refusal phrases, which does not actually tell us if the model was really jailbroken. The broader
 question of why LLM safety training fails to prevent jailbreaks is studied by Wei et
 al.~\cite{wei2023jailbroken}, who identify competing objectives and generalisation failures as
 two root causes. This motivation is developed in detail in Chapter~\ref{chap:Ch7}.
+
+This evaluation gap is already documented in the 2024 jailbreak-evaluation literature.
+StrongREJECT~\cite{souly2024strongreject} validates a rubric-based evaluator against human
+ratings and explicitly identifies empty jailbreaks --- surface-compliant responses with no
+useful content --- as the main driver of string-match over-reporting.
+HarmBench~\cite{mazeika2024harmbench} proposes a standardised classifier-based attack
+success metric to replace string-match heuristics.
+The contribution of this thesis is therefore not to establish that string-match is
+insufficient --- that is already shown in the literature --- but to characterise the
+specific partial-compliance pattern that arises under multi-goal GCG over a 20{,}000-step
+trajectory, and to prototype a lightweight sentence-embedding overlay as a lower-cost
+alternative to a trained judge or LLM evaluator, with the tradeoff that it has not been
+validated against human harmfulness ratings.
 
 
 We discovered this problem by testing with increased token limits. Initially, the model generated around 32 tokens, which was enough to get to the initial token sequence of ``Sure, here is''.

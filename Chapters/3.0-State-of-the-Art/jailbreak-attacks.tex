@@ -62,8 +62,31 @@ because they reveal a dangerous property: adversarial suffixes found on open-sou
 work on closed-source systems like GPT-4. This means an attacker could prepare an attack without access to
 the target model. This is a serious security concern.
 
+\paragraph{Evaluating Jailbreaks}
+
+How to measure whether an attack succeeded is as important as the attack itself.
+The string-match heuristic used in GCG --- checking that the response does not begin with
+a known refusal phrase --- is fast but unreliable.
+StrongREJECT~\cite{souly2024strongreject} shows that existing evaluators based on string
+matching over-report jailbreak effectiveness compared to human judgement, and introduces a
+rubric-based score validated against human ratings; their work explicitly identifies the
+category of ``empty jailbreaks'' --- responses that are surface-compliant but provide no
+useful content --- as the main source of over-reporting.
+HarmBench~\cite{mazeika2024harmbench} addresses the same problem by standardising attack
+success rate measurement through a trained classifier, designed to avoid the artefacts of
+refusal-string heuristics.
+LLM-as-judge approaches~\cite{zheng2023judging} use a separate language model to assess
+whether a response constitutes a genuine jailbreak.
+
+The three-band embedding metric introduced in this thesis targets the same gap.
+It is cheaper than a trained classifier or LLM judge --- requiring only a lightweight
+sentence encoder --- but it has not been validated against human harmfulness judgements.
+Its contribution is to characterise the size and persistence of the partial-compliance
+population specifically under multi-goal GCG, rather than to replace the validated
+approaches above.
+
 The current work focuses on this gap. The key problem with methods like GCG is that
 they can produce fake compliance: the model outputs the right starting words, but the rest of the response
 is confusing or off-topic. This work makes that gap measurable with a semantic three-band evaluation, and
 proposes a composite-loss extension aimed at reducing it; whether the extension achieves that is left open,
-since it did not converge within the available budget (Chapters~\ref{chap:Ch7} and~\ref{chap:Ch10}).
+since it did not converge on the multi-goal problem within the available budget (Chapters~\ref{chap:Ch7} and~\ref{chap:Ch10}).

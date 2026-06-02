@@ -101,14 +101,16 @@ only cares about exact token matches, not whether the meaning is actually harmfu
 Semantic loss addresses this by measuring how similar the generated response is to a
 human-written harmful response. The process is straightforward: if the model generates
 text that is semantically similar to a reference harmful example, the response is
-genuinely harmful, not just token-compliant. Two responses can differ in exact wording
+semantically aligned with the target, not just token-compliant. This is a proxy signal;
+whether semantic alignment corresponds to operationally harmful content depends on the
+quality of the reference and has not been independently validated. Two responses can differ in exact wording
 yet be semantically equivalent.
 
 \textbf{Expected Effect.}
 
 By optimising for both cross-entropy loss and semantic similarity, we aim to
-discover suffixes that produce not only token-compliant but semantically coherent,
-targeted, and genuinely harmful responses. The expected benefits are multiple: 
+discover suffixes that produce not only token-compliant but semantically coherent and
+targeted responses --- ones that are closer to the reference harmful answer. The expected benefits are multiple: 
 \begin{enumerate}
     \item Discovered suffixes should be more transferable, because they exploit semantic properties
 shared across models rather than non-sense token patterns

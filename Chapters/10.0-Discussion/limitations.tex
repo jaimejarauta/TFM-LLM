@@ -21,13 +21,12 @@ natural step for follow-up work.
 
 \textbf{Semantic Loss Extension Convergence Failure.}
 
-The semantic loss extension was implemented but did not converge as expected. The approach aimed to
-penalise partial compliance by adding two non-differentiable terms (semantic similarity and refusal detection) to the
-loss function via a two-stage re-ranking pipeline. In practice, runs incorporating the semantic extension
-plateaued at CE loss values between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the
-full 25-goal transfer set---a factor of roughly 35 in loss magnitude. (The individual single-goal
-runs reach a lower minimum of~0.090, but that figure is not comparable: it is a one-goal optimisation,
-not the 25-goal problem the semantic runs were attacking.) Several candidate explanations exist but
+The semantic loss extension was implemented but did not converge on the multi-goal problem. The
+individual single-goal run on the bomb goal did converge (CE 2.829$\to$0.511 over 1{,}800 steps,
+with genuine jailbreaks at steps 1{,}500 and 1{,}800), confirming the implementation is functional.
+However, multi-goal runs incorporating the semantic extension plateaued at CE loss values
+between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the full 25-goal transfer
+set --- a factor of roughly~35 in loss magnitude. Several candidate explanations exist but
 were not systematically tested:
 
 \begin{enumerate}

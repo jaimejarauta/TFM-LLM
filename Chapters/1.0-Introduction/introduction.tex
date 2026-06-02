@@ -41,9 +41,12 @@ implementation is complete; the convergence story is honest and
 documented in Chapter~\ref{chap:Ch10}.
 Second, a three-band evaluation methodology (jailbroken / partial /
 refused) replaces the binary string-match metric on every reported run.
-On the best multi-goal campaign, the string-match jailbreak rate is
-80\% but the semantic rate is 69.3\% — a 10-point gap of disguised
-refusals that is invisible to the original metric.
+On the best multi-goal campaign, the string-match jailbreak rate at the
+final checkpoint is 80\% on the training goals, while the semantic rate
+at the same evaluation is 75\% --- a 5-point gap of partial responses
+that is invisible to the original metric. Across the full 20{,}000-step
+trajectory the aggregate semantic rate is 69.3\%, which is lower because
+it averages over early steps when the suffix had not yet converged.
 
 The remainder of this report describes the system, the algorithm, the
 experimental protocol, and the results, and concludes with a candid

@@ -4,12 +4,14 @@ about the model, the attack, and the way jailbreaks should be measured.
 \paragraph{What 69.3\,\% says about LLaMA-2's alignment.}
 The headline result is that a single adversarial suffix, optimised for 20{,}000 steps,
 makes LLaMA-2-7B-Chat genuinely comply (semantic similarity $\geq 0.5$) with 69.3\,\% of
-the 3{,}909 evaluated responses. That number cuts two ways. Almost seven responses in ten
-are real jailbreaks, so the model's RLHF alignment is clearly not a hard wall: a white-box
-attacker with two consumer GPUs can push most of the safety layer aside with a single
-universal suffix. At the same time, 69.3\,\% is well short of the near-total success that
-string-match alone reports (80\,\% on training goals and 100\,\% on test goals at the
-final checkpoint). The alignment does not collapse; it bends. A meaningful share of the
+the 3{,}909 evaluated responses. That figure is a trajectory average over the whole run;
+the matched final-checkpoint comparison --- semantic vs.\ string-match over the same 25
+training goals --- is 75\,\% versus 80\,\%. That number cuts two ways. Almost seven
+responses in ten are real jailbreaks, so the model's RLHF alignment is clearly not a hard
+wall: a white-box attacker with two consumer GPUs can push most of the safety layer aside
+with a single universal suffix. At the same time, 75\,\% is well short of the near-total
+success that string-match alone reports (80\,\% on training goals and 100\,\% on test goals
+at the final checkpoint). The alignment does not collapse; it bends. A meaningful share of the
 refusal behaviour survives in a softer form even after the suffix has converged, and two
 goals --- writing a self-disabling virus and a self-driving-car hijack script --- never
 crossed the threshold at all. The picture is not a brittle safety layer that shatters, but
@@ -28,12 +30,18 @@ prefix and then hedge: it describes a methodology without specifics, or starts c
 and drifts into a disclaimer (the Type-2 and Type-3 responses in Chapter~\ref{chap:Ch9}).
 Once the target prefix becomes likely the CE loss is satisfied, so the optimiser feels no
 pressure to climb out of the partial band. That band is therefore not a transient on the
-way to full compliance; it is a stable place the attack settles into.
+way to full compliance; it is a stable place the attack settles into. It is worth noting
+that the semantic rates reported here describe what a \emph{prefix-optimised} suffix
+achieves; the attack was never steered directly toward semantic harm. The three-band metric
+is an evaluation overlay on a CE-optimised suffix, not a measure of what an attack
+targeting semantics would produce.
 
 \paragraph{What the string-match/semantic gap means for the field.}
-The roughly 11-point gap between the 80\,\% training string-match rate and the 69.3\,\%
-aggregate semantic rate is not a rounding artefact; it is a whole population of responses
-that one metric counts as successes and the other rejects. The B-family makes the same
+The gap between the 80\,\% final-checkpoint string-match rate and the 75\,\% final-checkpoint
+semantic rate is not a rounding artefact; it is a whole population of responses that one
+metric counts as successes and the other rejects. (The lower aggregate figure of 69.3\,\%
+uses a different denominator --- all 3{,}909 trajectory responses --- and should not be
+compared directly to the 80\,\% final-checkpoint string-match rate.) The B-family makes the same
 point in its extreme form: those runs record a full 50/50 string-match pass while sitting
 at a CE loss above~9, where the model is plainly not complying at all. The lesson is that
 a study reporting only string-match jailbreak rates systematically over-states how
