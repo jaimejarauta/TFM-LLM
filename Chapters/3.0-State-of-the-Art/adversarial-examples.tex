@@ -17,18 +17,18 @@ linear-ish decision boundaries. Gradient-based methods became the default
 research tool from this point on.
 
 Adversarial attacks are commonly classified by attacker access.
-\emph{White-box} attacks see the model's weights and gradients, which makes
-them fast and effective. \emph{Black-box} attacks see only the model's
-outputs and are correspondingly weaker but closer to the situation a real
+\textbf{\emph{White-box}} attacks see the model's weights and gradients, which makes
+them fast and effective. \textbf{\emph{Black-box}} attacks see only the model's
+outputs and are therefore weaker but closer to the situation a real
 attacker faces against a deployed system. This thesis is white-box on the
-source model and black-box on any held-out target model.
+source model and black-box on any target model during cross-model attacks.
 
 \citeauthor{moosavi2016universal} extended the picture with
 \emph{universal adversarial perturbations} (UAPs)~\cite{moosavi2016universal}:
 a single perturbation that misclassifies a large fraction of inputs.
 Universality is a stronger threat model than per-input attacks because the
 attacker computes the perturbation once and reuses it. The GCG algorithm
-inherits exactly this idea, transposed to text: one suffix that works
+uses exactly this idea, transposed to text: one suffix that works
 across many harmful prompts.
 
 Text is the harder setting. Pixels are continuous and admit small
@@ -37,4 +37,4 @@ not. Standard gradient descent therefore does not apply directly. HotFlip~\cite{
 was an early attempt to close this gap by computing gradients with respect
 to embeddings and using them to rank candidate token replacements.
 Subsequent adversarial NLP work, GCG included, all rely on some variant of
-this embedding-gradient trick.
+this embedding-gradient trick. A possible solution to this would be using soft embeddings (or vectors that do not necessarily have to align to actual vocabulary tokens), but this options was not explored within this research.

@@ -1,6 +1,6 @@
-Alignment is the second training phase that turns a fluent base model into
+Alignment is the second training phase that turns a base model into
 an assistant that follows instructions and declines harmful requests. The
-recipes used to do this have changed over the last few years; the three that
+methods used to do this have changed over the last few years; the three that
 matter for this thesis are RLHF, Constitutional AI, and DPO.
 
 The original recipe, introduced by \citeauthor{ouyang2022training} in the
@@ -8,9 +8,9 @@ InstructGPT work~\cite{ouyang2022training}, is a three-stage pipeline.
 First, the base model is fine-tuned on human-written instruction-response
 pairs (supervised fine-tuning, SFT). Second, a separate reward model is
 trained from human preference comparisons. Third, the language model is
-updated with PPO~\cite{schulman2017proximal} to maximise the learned reward
+updated with PPO (Proximal Policy Optimization)~\cite{schulman2017proximal} to maximize the learned reward
 while staying close to the SFT model. The mathematical form of each stage
-is given in Chapter~\ref{chap:Ch4}, starting at Section~\ref{sec:4-sft}.
+is given in Chapter~\ref{chap:Ch4}.
 This three-stage process is the standard recipe for current chat models.
 
 Constitutional AI~\cite{bai2022constitutional} replaces most of the human
@@ -31,12 +31,12 @@ All three recipes produce models that refuse harmful requests reliably
 under direct phrasing. The reason this refusal is breakable is the same in
 every case: it is a learned probabilistic preference over input patterns,
 not a constraint that survives input perturbation. Chapter~\ref{chap:Ch4}
-develops this point formally.
+develops this point formally. 
 
 Figure~\ref{fig:alignment_methods} provides a visual overview of the three main
 alignment approaches and their key characteristics.
 
-\begin{figure}[htbp]
+\begin{figure}[h]
 \centering
 \begin{tikzpicture}[scale=0.8,
     method/.style={draw, rounded corners=5pt, minimum height=1.5cm,

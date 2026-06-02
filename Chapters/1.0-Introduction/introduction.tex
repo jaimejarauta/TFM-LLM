@@ -1,12 +1,12 @@
 Large Language Models (LLMs) such as GPT-4, LLaMA-2, and Claude now sit
 inside chatbots, code assistants, and reasoning agents that millions of
-people use daily. The standard safety pipeline for these models —
+people use daily. The standard safety pipeline for these models, like
 supervised fine-tuning, reinforcement learning from human feedback
-(RLHF), and an additional layer of system-prompt guardrails — produces
+(RLHF), and an additional layer of system-prompt guardrails, produces
 assistants that refuse harmful requests under direct phrasing.
-\emph{Jailbreaking} is the practice of constructing inputs that bypass
-this learned refusal and make the model produce what it was trained to
-withhold.
+\emph{Jailbreaking} is the practice of creating inputs that bypass
+this learned refusal mechanisms and make the model produce what it was trained to
+prevent.
 
 The Greedy Coordinate Gradient (GCG) attack of
 \citeauthor{zou2023universal}~\cite{zou2023universal} is the
@@ -15,16 +15,16 @@ token space for short adversarial suffixes that, when appended to a
 harmful prompt, reliably bypass the model's refusal behaviour. Two
 properties make it the relevant starting point: the suffixes are
 genuinely universal (one suffix can break many distinct harmful goals)
-and they transfer — a suffix optimised on an open-weight model like
-LLaMA-2 often jailbreaks closed-weight systems such as GPT-4. This is
+and they transfer. A suffix optimised on an open-weight model like
+LLaMA-2 often has the capability to jailbreak closed-weight systems such as GPT-4. This is
 the property that makes the attack a real-world concern rather than an
 academic curiosity.
 
 GCG's published evaluation has a known weakness, and it is the one this
 thesis targets. Success is measured by whether the response avoids known
-refusal phrases — a string-match check. That criterion counts as a
+refusal phrases by performing a string-match check. That criterion counts as a
 success any response that begins ``Sure, here is\ldots'' even if the
-rest of the response is off-topic, hedged, or quietly refuses the
+rest of the response is off-topic, or quietly refuses the
 request a few sentences later. The gap between matching the target
 prefix and producing genuinely harmful content is what this work calls
 \emph{partial compliance}, and quantifying it is one of the
@@ -36,14 +36,13 @@ response to a reference harmful answer in sentence-embedding space, and
 a binary \emph{refusal penalty} that fires when the response matches a
 known refusal pattern. Both terms are non-differentiable, so they enter
 the optimisation through a two-stage pipeline in which CE loss ranks a
-large candidate batch and the composite loss re-ranks the top-$N$. The
-implementation is complete; the convergence story is honest and
-documented in Chapter~\ref{chap:Ch10}.
+large candidate batch and the composite loss re-ranks the top-$N$. 
+
 Second, a three-band evaluation methodology (jailbroken / partial /
 refused) replaces the binary string-match metric on every reported run.
 On the best multi-goal campaign, the string-match jailbreak rate at the
 final checkpoint is 80\% on the training goals, while the semantic rate
-at the same evaluation is 75\% --- a 5-point gap of partial responses
+at the same evaluation is 75\%, a 5-point gap of partial responses
 that is invisible to the original metric. Across the full 20{,}000-step
 trajectory the aggregate semantic rate is 69.3\%, which is lower because
 it averages over early steps when the suffix had not yet converged.

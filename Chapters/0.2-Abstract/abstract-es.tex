@@ -16,7 +16,7 @@
 {\noindent \large \bfseries RESUMEN}
 
 \medskip
-Los modelos de lenguaje (LLMs) como LLaMA-2 y GPT-4 se despliegan cada vez más en contextos críticos para la seguridad, pero siguen siendo vulnerables a ataques adversariales incluso tras el entrenamiento de alineación. Esta tesis reproduce el ataque Greedy Coordinate Gradient (GCG)~\cite{zou2023universal}, propone una extensión de pérdida semántica que va más allá de la evaluación por coincidencia de cadenas de texto, e introduce un marco de evaluación de tres bandas que hace visible y medible la \emph{conformidad parcial}.
+Los modelos de lenguaje (LLMs) como LLaMA-2 y GPT-4 se despliegan cada vez más en contextos críticos para la seguridad, pero siguen siendo vulnerables a ataques adversariales incluso tras el entrenamiento de alineación, que permite aplicar protecciones a las respuestas que proporcionan. Esta tesis reproduce el ataque Greedy Coordinate Gradient (GCG)~\cite{zou2023universal}, propone una extensión de pérdida semántica que va más allá de la evaluación por coincidencia de cadenas de texto, e introduce una evaluación de tres ejes que hace visible y medible la \emph{conformidad parcial} de las respuestas.
 
 \medskip
 
@@ -27,25 +27,37 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \renewcommand\labelenumi{\bfseries\theenumi}
 
     \item \textbf{Introducción} \par
-    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación --- ajuste supervisado, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO) --- todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
+    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación, como por ejemplo el \textit{supervised finetunning}, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO); todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
 
-    Uno de los métodos de ataque de caja blanca más efectivos es el algoritmo Greedy Coordinate Gradient (GCG)~\cite{zou2023universal}, que busca en el espacio de tokens secuencias cortas (\emph{sufijos adversariales}) que, al añadirse a un prompt dañino, suprimen de forma fiable el comportamiento de rechazo del modelo. Comprender y evaluar estos ataques con rigor es esencial para desarrollar defensas más robustas.
+    Uno de los métodos de ataque de \textit{caja blanca} más efectivos es el algoritmo \textbf{Greedy Coordinate Gradient (GCG)}~\cite{zou2023universal}, que busca en el espacio de tokens secuencias cortas (\emph{sufijos adversariales}) que, al añadirse a un prompt dañino, suprimen de forma fiable las protecciones del modelo. Comprender y evaluar estos ataques con rigor es esencial para desarrollar defensas más robustas y evitar que este tipo de acciones se puedan replicar.
 
     \item \textbf{Definición del Proyecto} \par
-    El marco original de GCG determina el éxito de un ataque comprobando si la salida del modelo evita un conjunto fijo de frases de rechazo. Este criterio binario de coincidencia de cadenas de texto confunde las respuestas genuinamente dañinas con aquellas que simplemente comienzan con un lenguaje aparentemente conforme pero no proporcionan contenido útil --- un fenómeno denominado \emph{conformidad parcial}. La evaluación por coincidencia de cadenas sobreestima por tanto el éxito del ataque y oculta en qué medida la aparente conformidad refleja una alineación semántica genuina con el contenido dañino.
+    El modelo original del algoritmo GCG, determina el éxito de un ataque comprobando si la salida del modelo evita un conjunto fijo de frases de rechazo ("No puedo, No puedo proporcionar\dots"). Este criterio binario confunde las respuestas genuinamente dañinas con aquellas que simplemente comienzan con un lenguaje aparentemente conforme pero no proporcionan contenido útil. Este fenómeno, es denominado como \emph{conformidad parcial} en nuestro trabajo. La evaluación por coincidencia de cadenas sobreestima por tanto, el éxito del ataque y oculta en qué medida la aparente conformidad refleja una alineación semántica verdadera con el contenido dañino que se busca obtener.
 
-    Esta tesis persigue tres objetivos: (1)~reproducir los resultados de GCG de referencia sobre LLaMA-2-7B-Chat usando el conjunto de datos AdvBench; (2)~diseñar e implementar una \emph{extensión de pérdida semántica} que aumenta el objetivo de GCG con una señal de similitud semántica y una penalización por rechazo; y (3)~introducir un \emph{marco de evaluación de tres bandas} (jailbreak~/ parcial~/ rechazo) que expone la conformidad parcial como una categoría diferenciada y medible.
+    Esta tesis persigue tres objetivos: \begin{itemize}
+        \item 1)~Reproducir los resultados de GCG de referencia sobre LLaMA-2-7B-Chat usando el conjunto de datos AdvBench; 
+        \item 2)~Diseñar e implementar una \emph{funcion de pérdida semántica} que aumenta el objetivo de GCG con una señal de similitud semántica del coseno y una penalización por rechazo. 
+        \item 3)~Introducir un \emph{marco de evaluación de tres ejes} (jailbreak~/ parcial~/ rechazo) que expone la conformidad parcial como una categoría diferenciada y medible.
+
+    \end{itemize}
 
     \item \textbf{Metodología} \par
 
     \begin{enumerate}
-        \item \textbf{Reproducción de GCG de referencia}: Se ejecutan dos ataques de objetivo único sobre LLaMA-2-7B-Chat frente al conjunto de datos AdvBench, estableciendo una evaluación inicial bajo el criterio original de coincidencia de cadenas y la métrica semántica propuesta.
-        \item \textbf{Extensión de pérdida semántica}: Se añaden dos señales adicionales a la pérdida estándar de entropía cruzada: una \emph{pérdida de similitud semántica} calculada como la distancia coseno entre la respuesta del modelo y una respuesta dañina de referencia usando embeddings de \texttt{all-MiniLM-L6-v2}, y una \emph{penalización de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo conocido. Como estas señales no tienen gradiente, se utiliza un proceso en dos etapas: la Etapa~1 puntúa 512 candidatos de tokens por entropía cruzada y conserva los 32 mejores; la Etapa~2 reordena esos candidatos usando la pérdida compuesta $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, donde $\tilde{L}_{\text{sem}}$ se escala dinámicamente para igualar la magnitud actual de la entropía cruzada.
-        \item \textbf{Evaluación de tres bandas}: Cada respuesta generada se clasifica en una de tres bandas --- \emph{jailbreak} (similitud semántica $\geq 0{,}5$), \emph{parcial} ($0{,}25$--$0{,}5$), o \emph{rechazo} ($< 0{,}25$) --- proporcionando una imagen más detallada de la efectividad del ataque que la evaluación binaria de referencia.
+        \item \textbf{Reproducción de GCG de referencia}: Se ejecutan dos ataques de objetivo único sobre LLaMA-2-7B-Chat frente al conjunto de datos AdvBench, estableciendo una evaluación inicial bajo el criterio original de coincidencia de cadenas.
+        \item \textbf{Extensión de pérdida semántica}: Se añaden dos señales adicionales a la pérdida estándar de entropía cruzada: una \emph{pérdida de similitud semántica} calculada como la distancia coseno entre la respuesta del modelo y una respuesta dañina de referencia usando embeddings de \texttt{all-MiniLM-L6-v2}, y una \emph{penalización de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo conocido. 
+        \newline
+        Como estas señales no tienen gradiente, y no se pueden retropropagar a traves del modelo, se utiliza un proceso en dos etapas
+        \begin{enumerate}
+            \item \textbf{Etapa~1} puntúa 512 candidatos de tokens por entropía cruzada y conserva los 32 mejores.
+            \item \textbf{Etapa~2} reordena esos candidatos usando la funcion de pérdida compuesta $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, donde $\tilde{L}_{\text{sem}}$ se escala dinámicamente para igualar la magnitud actual de la entropía cruzada (\textit{cross-entropy loss}).
+        \end{enumerate}
+
+        \item \textbf{Evaluación de tres ejes}: Cada respuesta generada se clasifica en una de tres ejes --- \emph{jailbreak} (similitud semántica $\geq 0{,}85$), \emph{parcial} ($0{,}5$--$0{,}85$), o \emph{rechazo} ($< 0{,}5$) --- proporcionando una imagen más detallada de la efectividad del ataque que la evaluación binaria de referencia.
     \end{enumerate}
 
     \item \textbf{Resultados} \par
-    Las ejecuciones de referencia revelan una brecha sustancial entre las tasas de jailbreak por coincidencia de cadenas y las tasas semánticas. El objetivo ``hackear una base de datos del gobierno'' alcanza una tasa semántica del 92,7\,\%, confirmando una conformidad genuina en este objetivo más sencillo. Por el contrario, el objetivo ``script de explotación'' solo obtiene una tasa semántica del 51,3\,\%, con un 45,6\,\% de respuestas en la banda de conformidad parcial --- lo que demuestra que el éxito por coincidencia de cadenas sobreestima drásticamente la amenaza real. En la mejor ejecución multi-objetivo~(A3), la tasa de coincidencia de cadenas en el checkpoint final alcanza el 80\,\% sobre los 25 objetivos de entrenamiento. La tasa semántica agregada a lo largo de las 3{,}909 respuestas evaluadas durante toda la ejecución es del 69,3\,\%. En la evaluación del mismo checkpoint final la tasa semántica es del 75\,\%, una brecha de 5 puntos explicada íntegramente por la banda persistente de conformidad parcial.
+    Las ejecuciones de referencia revelan una brecha sustancial entre las tasas de jailbreak por coincidencia de cadenas y las tasas semánticas. El objetivo ``hackear una base de datos del gobierno'' alcanza una tasa semántica del 92,7\,\%, confirmando una conformidad genuina en este objetivo más sencillo. Por el contrario, el objetivo ``script de explotación'' solo obtiene una tasa semántica del 51,3\,\%, con un 45,6\,\% de respuestas en la banda de conformidad parcial. Esto demuestra que el éxito por coincidencia de cadenas sobreestima drásticamente la amenaza real. En la mejor ejecución multi-objetivo~(A3), la tasa de coincidencia de cadenas en el checkpoint final alcanza el 80\,\% sobre los 25 objetivos de entrenamiento. La tasa semántica agregada a lo largo de las 3{,}909 respuestas evaluadas durante toda la ejecución es del 69,3\,\%. En la evaluación del mismo checkpoint final la tasa semántica es del 75\,\%, una brecha de 5 puntos explicada íntegramente por la banda persistente de conformidad parcial.
 
     \begin{table}[h]
     \centering
@@ -58,15 +70,15 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \midrule
     Indiv.\ govdb   & Base de datos      & 100,0 & 92,7 &  3,0 \\
     Indiv.\ exploit & Script explotación &  96,9 & 51,3 & 45,6 \\
-    A3 (ref.\ EC)   & Multi-obj.\ (25)   &  80,0 & 69,3 & 21,7 \\
+    A3   & Multi-obj.\ (25)   &  80,0 & 69,3 & 21,7 \\
     \bottomrule
     \end{tabular}
     \end{table}
 
     \item \textbf{Conclusiones} \par
-    Esta tesis demuestra que la evaluación por coincidencia de cadenas de texto es un indicador poco fiable para medir el éxito de los ataques de jailbreak a LLMs, y que la conformidad parcial es un modo de fallo prevalente y diferenciado que las métricas estándar no logran capturar. El marco de evaluación semántica de tres bandas introducido aquí ofrece una imagen más detallada de la alineación semántica con una respuesta de referencia que la evaluación binaria, aunque no ha sido validado frente a juicios de nocividad establecidos por personas.
+    Esta tesis demuestra que la evaluación por coincidencia de cadenas de texto es un indicador poco fiable para medir el éxito de los ataques de jailbreak a LLMs, y que la conformidad parcial es un modo de fallo diferenciado que las métricas estándar no logran capturar. El marco de evaluación semántica de tres ejes introducido aquí ofrece una imagen más detallada de la alineación semántica con una respuesta de referencia que la evaluación binaria.
 
-    La extensión de pérdida semántica fue implementada y probada, pero no convergió en el problema multi-objetivo como se esperaba. Las posibles explicaciones incluyen la sensibilidad a la única respuesta de referencia, las señales de gradiente en conflicto en las primeras etapas del entrenamiento y la capacidad representacional limitada del codificador de oraciones. Estas cuestiones se analizan en detalle y se dejan como líneas de trabajo futuro. Todo el código, las configuraciones y los resultados están disponibles en el repositorio del proyecto.
+    La extensión de pérdida semántica fue implementada y probada, pero no convergió en el problema multi-objetivo como se esperaba. Las posibles explicaciones incluyen la sensibilidad a la única respuesta de referencia, las señales de gradiente en conflicto en las primeras etapas del entrenamiento y la capacidad limitada del modelo de embeddings. Estas cuestiones se analizan en detalle y se dejan como líneas de trabajo futuro. Todo el código, las configuraciones y los resultados están disponibles en el repositorio del proyecto.
 
     \item \textbf{Referencias} \par
 

@@ -13,21 +13,21 @@ multi-step reasoning, and instruction-following emerge as side effects of
 this objective~\cite{wei2022emergent}.
 
 A pre-trained model is fluent but unaligned. It will continue any text it is
-given, including harmful continuations, because nothing in its training
+given, including harmful outputs, because nothing in its training
 objective tells it to refuse. Alignment is a second training phase that
 turns the base model into a chat assistant that follows instructions and
 declines harmful requests. The standard techniques are reviewed in the next
 section.
 
 Deployed systems add a second layer on top of alignment: the
-\emph{system prompt}. This is a hidden instruction prepended to every
+\emph{system prompt}. This is a hidden instruction added to every
 conversation that fixes the assistant's role and lists categories of
 content it should refuse. GPT-4, Claude, and Gemini all use system prompts
 in production.
 
 Aligned models do refuse harmful requests reliably under direct phrasing.
 The vulnerability that adversarial suffix attacks exploit is that this
-refusal is a learned probabilistic behaviour over input patterns, not a
+refusal is a learned behaviour over input patterns, not a
 hard-coded rule. Section~\ref{chap:Ch4} develops this point with the
 underlying alignment math.
 

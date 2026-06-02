@@ -6,7 +6,7 @@ building on the previous ones to form a coherent research plan.
 \item \textbf{Reproduce and understand the GCG attack framework.}
   Study the open-source \texttt{llm-attacks} repository~\cite{zou2023universal},
   understand its architecture (gradient computation through one-hot embeddings,
-  greedy coordinate search, multi-prompt orchestration), and reproduce baseline
+  greedy coordinate search etc.), and reproduce baseline
   attack results on the AdvBench dataset using LLaMA-2-7B-Chat.
 
 \item \textbf{Extend the framework with a semantic loss function.}
@@ -25,29 +25,27 @@ building on the previous ones to form a coherent research plan.
   evaluated on 25 held-out test goals).
   Cross-model transfer (suffix trained on LLaMA-2-7B-Chat, evaluated on
   a different target model) was prepared in the configuration files but could not be
-  executed within the available hardware budget; it is left as future work.
+  executed within the available hardware.
 
 \item \textbf{Assess the impact of semantic loss on response quality.}
   Compare attack outcomes with and without the semantic loss extension,
   measuring not only jailbreak rate (absence of refusal prefixes) but also
   semantic similarity to reference responses, to determine whether the
   extension produces qualitatively better jailbreaks. The semantic evaluation
-  used for this comparison is delivered and applied throughout the experiments;
-  the with/without comparison itself could not be completed on the multi-goal problem, because the
-  extension did not converge there, and is left as future work.
+  used for this comparison is delivered and applied throughout the experiments.
 
 \item \textbf{Analyse transferability and universality.}
-  Investigate whether suffixes generalise across diverse harmful goals
+  Investigate whether suffixes generalize across diverse harmful goals
   (universality) and across model architectures (transferability), testing the
   idea that the vulnerability is a shared property rather than a model-specific
-  token pattern. Goal-level universality was measured on held-out goals;
-  cross-model transferability was prepared in the configuration files but not
+  token pattern. Goal-level universality was measured on some goals.
+  Cross-model transferability was prepared in the configuration files but not
   run, and whether the semantic loss extension improves either property is left
   open, since the extension did not converge on the multi-goal problem.
 
 \item \textbf{Contribute to AI safety research.}
   Document findings in the context of AI safety and responsible disclosure,
   identifying concrete vulnerabilities in current alignment strategies and
-  providing insights that may inform the development of more robust defences.
+  providing insights that may inform the development of more robust defenses.
 
 \end{enumerate}

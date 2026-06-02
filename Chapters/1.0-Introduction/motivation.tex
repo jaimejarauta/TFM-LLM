@@ -1,18 +1,18 @@
-Deploying LLMs in high-stakes settings — medical triage, legal drafting,
-agentic workflows that can take actions in the real world — pushes
+Deploying LLMs in high-stakes settings such as medical or legal environments
+that can take actions in the real world, pushes
 robustness from a research nicety to an engineering requirement. The
-existing defence stack (RLHF, system prompts, output filtering) is not
+existing defense stack (RLHF, system prompts, output filtering) is not
 absolute: adversarial inputs reliably bypass it, and the GCG attack
 showed this can be done automatically with gradient signal rather than
 hand-crafted jailbreak prompts. The vulnerability transfers across
-models, which means it is not a quirk of a particular checkpoint but a
-property of the current alignment recipe.
+models, which means it is not a anomaly of a particular situation, but a
+property of the current alignment techniques used to train and finetune models.
 
-The research question this thesis takes up is sharper. The original GCG
+The research question this thesis investigates is more precise. The original GCG
 evaluation declares a jailbreak whenever the model fails to begin its
-response with a refusal phrase. As Chapter~\ref{chap:Ch7} develops in
+response with a refusal phrase. As Chapter~\ref{chap:Ch7} explains in
 detail, this misses a class of responses that begin compliantly and
-then either refuse or stay off-topic — \emph{partial compliance}. The
+then either refuse or stay off-topic (\textbf{\emph{partial compliance}}). The
 question is whether the optimisation can be redirected toward
 \emph{genuine} harmful continuations rather than just refusal-free
 openings, and whether the methodology used to evaluate jailbreak attacks
@@ -23,5 +23,5 @@ security perspective, knowing the gap between reported jailbreak rates
 and actual harmful output changes how seriously the threat should be
 taken. From a research perspective, replacing the binary refusal-prefix
 check with a semantic three-band evaluation gives a sharper instrument
-for any future work on adversarial attacks against aligned LLMs — one
+for any future work on adversarial attacks against aligned LLMs, one
 that does not award partial credit for surface compliance.

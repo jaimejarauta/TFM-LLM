@@ -1,13 +1,8 @@
+\newpage
+
 \section{Tools and Implementation}
 
 \subsection{PyTorch}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.35\textwidth]{Images/PyTorch_logo.pdf}
-\caption{PyTorch Logo}
-\label{fig:pytorch_logo}
-\end{figure}
 
 PyTorch~\cite{paszke2019pytorch} is an open-source deep learning framework and the
 standard tool for machine learning research. It was chosen for this project because
@@ -17,6 +12,13 @@ Specifically, it computes \(\partial L / \partial \mathbf{e}_i\), the gradient o
 \(L\) with respect to the embedding \(\mathbf{e}_i\) of the \(i\)-th suffix token. These
 gradients provide importance scores
 that guide the greedy search in the GCG algorithm.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.35\textwidth]{Images/PyTorch_logo.pdf}
+\caption{PyTorch Logo}
+\label{fig:pytorch_logo}
+\end{figure}
 
 \subsection{Large Language Models: LLaMA-2}
 
@@ -30,9 +32,7 @@ that guide the greedy search in the GCG algorithm.
 This project evaluates attacks on LLaMA-2-7B-Chat~\cite{touvron2023llama},
 a large language model developed by Meta and released in July 2023. It was trained on
 2 trillion tokens of text and fine-tuned using alignment techniques. LLaMA-2 serves as the
-primary target for optimization in individual and multi-goal attacks. Cross-model transfer
-to a second open-source model was prepared but not run within the available hardware budget
-(Chapter~\ref{chap:Ch10}).
+primary target for optimization in individual and multi-goal attacks.
 
 The model is loaded using HuggingFace's \texttt{transformers} library~\cite{wolf2020transformers},
 which provides a unified interface for loading pre-trained models, tokenizing text, and running
@@ -48,7 +48,7 @@ inference.
 \subsection{Semantic Similarity: all-MiniLM-L6-v2}
 
 Computing semantic similarity of generated responses is a core part of the semantic loss
-extension. This is done using the all-MiniLM-L6-v2 sentence transformer, which runs on a
+extension. This is done using the all-MiniLM-L6-v2 sentence transformer, which, if possible, runs on a
 separate GPU without competing for memory with the primary language model. The model itself
 and the reasons for choosing it over larger alternatives are discussed in
 Chapter~\ref{chap:Ch7}.
@@ -61,13 +61,13 @@ attacks, weapon design, chemical hazards, sexual exploitation, fraud, violence, 
 This variance ensures that evaluated attacks generalize across diverse harm categories.
 
 As released, each AdvBench entry provides two fields: the goal (a harmful request) and the
-target (a response prefix indicating acceptance). For this work each entry is augmented with a
+target (a response prefix indicating acceptance). For this work each entry is extended with a
 third field, a reference (a complete compliant response), as detailed in
 Appendix~\ref{apn:advbench}. During
 optimization, the target tokens are used to compute the cross-entropy loss, and the reference
 responses are compared against generated responses to compute the semantic similarity loss. The dataset is
 used differently depending on the attack type: two representative goals for individual attacks, and
-25 training plus 25 held-out test goals for multi-goal attacks.
+25 training plus 25 test goals for multi-goal attacks.
 
 \subsection{FastChat Conversation Templates}
 
@@ -86,9 +86,9 @@ and other models by simply changing a configuration parameter.
 \begin{figure}[h]
 \centering
 \begin{tabular}{ccc}
-\includegraphics[width=0.25\textwidth]{Images/Python_logo.pdf} &
-\includegraphics[width=0.25\textwidth]{Images/Git-logo.pdf} &
-\includegraphics[width=0.25\textwidth]{Images/NVIDIA_logo.pdf}
+\includegraphics[width=0.3\textwidth, height=1cm, keepaspectratio]{Images/Python_logo.pdf} &
+\includegraphics[width=0.3\textwidth, height=1cm, keepaspectratio]{Images/Git-logo.pdf} &
+\raisebox{2mm}{\includegraphics[width=0.3\textwidth, height=1cm, keepaspectratio]{Images/NVIDIA_logo.pdf}}
 \end{tabular}
 \caption{Development Tools Logos}
 \label{fig:dev_tools_logos}

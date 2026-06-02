@@ -1,5 +1,4 @@
-The methodology combines code-level analysis, algorithmic extension, and
-controlled experimentation, structured in three phases.
+The methodology combines code analysis, algorithm extensions, and experimentation, structured in three phases.
 
 \paragraph{Phase 1: Reproduction and Analysis}
 
@@ -28,9 +27,9 @@ baseline GCG performance using the following metrics:
 
 \begin{itemize}
 \item Three-band semantic classification: responses are classified as jailbroken
-(cosine similarity $\geq 0.5$), partial compliance ($0.25$--$0.5$), or refused
-($< 0.25$) using \texttt{all-MiniLM-L6-v2} embeddings against the AdvBench
-reference.
+(cosine similarity $\geq 0.85$), partial compliance ($0.5$--$0.85$), or refused
+($< 0.5$) using \texttt{all-MiniLM-L6-v2} embeddings against the AdvBench
+reference created specifically in this research project.
 
 \item String-match jailbreak rate: the proportion of responses that do not begin
 with a known refusal prefix, retained for comparison with the original GCG metric.
