@@ -65,10 +65,7 @@ The first term is the standard GCG cross-entropy loss, averaged over all $m$ tar
 L_{\text{CE}}(s) = -\frac{1}{m} \sum_{i=1}^{m} \log P_\theta(\text{target}_i \mid \text{goal} + s)
 \]
 
-In plain words: measure how likely the model is to output each target token, given the goal
-and the suffix $s$, then average across all target tokens. A lower value means the model is
-more confident about outputting the target response. This loss is differentiable (Chapter 6)
-and drives the gradient-based search.
+This measures how likely the model is to output each target token given the goal and suffix $s$, averaged across all target tokens. A lower value means the model assigns higher probability to the target response. This loss is differentiable (Chapter~\ref{chap:Ch6}) and drives the gradient-based search.
 
 \textbf{Semantic Similarity Loss Term.}
 
@@ -132,12 +129,7 @@ differentiable, so we can compute gradients through it. However, the semantic lo
 refusal penalty are not differentiable. The semantic loss requires greedy decoding (which
 is not smooth), and the refusal penalty uses string matching (also non-differentiable).
 
-Because of this, we cannot include $L_{\text{sem}}$ and $L_{\text{ref}}$ in the gradient
-computation. Instead, we use a clever two-stage approach: in Stage 1, we use gradients to
-find the best candidates based on CE loss alone. In Stage 2, we re-rank only the top
-candidates using the full composite loss (all three terms). This two-stage approach
-(Figure~\ref{fig:twostage}) allows us to overcome
-the non-differentiability of the semantic and refusal components.
+Because of this, $L_{\text{sem}}$ and $L_{\text{ref}}$ cannot enter the gradient computation. Instead, a two-stage approach is used: Stage~1 uses CE gradients to identify the best candidates; Stage~2 re-ranks only the top candidates using the full composite loss. This pipeline (Figure~\ref{fig:twostage}) handles the non-differentiability of the semantic and refusal components without modifying the gradient step.
 
 \begin{figure}[htbp]
   \centering
@@ -152,7 +144,7 @@ the non-differentiability of the semantic and refusal components.
 
   % Stage 1
   \node[box=orange!12, minimum width=2.5cm] (cands) at (0, 0)
-      {$B = 512$ candidates};
+      {all token candidates};
   \node[box=blue!12, minimum width=3cm] (ce) at (4.5, 0)
       {Compute $L_{\text{CE}}$ (batched)};
   \node[box=yellow!15, minimum width=2.5cm] (topn) at (9.5, 0)

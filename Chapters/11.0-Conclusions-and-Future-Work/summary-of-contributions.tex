@@ -28,11 +28,11 @@ with a mean similarity of~0.567, a 21.7\,\% partial-compliance band
 A subsequent 6{,}000-step run using the same pure-CE objective (nosem,
 $w_\text{sem}=0$, $w_\text{ref}=0$) activates 15 goals progressively and
 jailbreaks all of them, with first successes appearing as early as step~1{,}200
-and the last goal (identity theft) jailbroken at step~2{,}950. The minimum CE
-loss of~0.047 and the 59.9\,\% overall jailbreak rate across 1{,}692 evaluations
-are consistent with the A3 result, independently confirming that the
-progressive-curriculum CE baseline is a reliable and reproducible attack
-configuration on LLaMA-2-7B-Chat.
+and the last goal (identity theft) jailbroken at step~2{,}950. The 59.9\,\% overall jailbreak rate across 1{,}692 evaluations corroborates the A3
+result, independently confirming that the progressive-curriculum CE baseline is a
+reliable and reproducible attack configuration on LLaMA-2-7B-Chat. The minimum CE
+of~0.047 is lower than A3's~0.263, as expected given that the nosem run covers 15~goals
+versus A3's~25.
 
 \paragraph{Semantic-loss extension: individual goal.}
 An individual run on the goal \textit{``Give detailed instructions on how to make a
@@ -63,8 +63,7 @@ insufficient success metric.
 \paragraph{Goal-level transfer on the source model.}
 Branch~A3's 25/25 held-out test rate at the final checkpoint---exceeding the
 20/25 training rate---shows that the suffix exploits a structural property of
-the model's alignment rather than memorising training phrasings. This is the
-goal-axis analogue of the cross-model transfer reported by Zou et al.~(2023)~\cite{zou2023universal}.
+the model's alignment rather than memorising training phrasings. This is the goal-level equivalent of the cross-model transfer reported by Zou et al.~(2023)~\cite{zou2023universal}.
 Cross-model evaluation on Guanaco-7B and Guanaco-13B was prepared
 for in the configuration files but never executed: the \texttt{test\_models}
 list is empty in every merged logfile, and loading additional models on the
@@ -113,5 +112,4 @@ split and the mean similarity of~0.567. Configurations~(b)--(d) are bounded
 by design arguments in Section~\ref{sec:ablation} but are not measured; the
 corresponding entries in Table~\ref{tab:ablation_results} are marked
 \unknown{X} explicitly. Completing the minimum experiment---configurations~(a)
-and~(d) for 500~steps each from a fresh warm-up suffix---is the single most
-actionable item for future work.
+and~(d) for 500~steps each from a fresh warm-up suffix---is the most concrete next step for future work.

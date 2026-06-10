@@ -11,12 +11,12 @@ prevent.
 The Greedy Coordinate Gradient (GCG) attack of
 \citeauthor{zou2023universal}~\cite{zou2023universal} is the
 white-box optimisation method this thesis builds on. GCG searches the
-token space for short adversarial suffixes that, when appended to a
+token space for short \emph{adversarial suffixes} that, when appended to a
 harmful prompt, reliably bypass the model's refusal behaviour. Two
 properties make it the relevant starting point: the suffixes are
 genuinely universal (one suffix can break many distinct harmful goals)
 and they transfer. A suffix optimised on an open-weight model like
-LLaMA-2 often has the capability to jailbreak closed-weight systems such as GPT-4. This is
+LLaMA-2 can often jailbreak closed-weight systems such as GPT-4. This is
 the property that makes the attack a real-world concern rather than an
 academic curiosity.
 
@@ -47,6 +47,6 @@ that is invisible to the original metric. Across the full 20{,}000-step
 trajectory the aggregate semantic rate is 69.3\%, which is lower because
 it averages over early steps when the suffix had not yet converged.
 
-The remainder of this report describes the system, the algorithm, the
+The remainder of this thesis describes the system, the algorithm, the
 experimental protocol, and the results, and concludes with a candid
 account of what the semantic-loss extension did and did not achieve.

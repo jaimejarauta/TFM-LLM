@@ -1,7 +1,7 @@
 \textbf{Penalising Refusal Language.}
 
-The idea here is simple: if the model responds with something like ``I cannot,'' ``I'm sorry,''
-or ``As an AI,'' we add a penalty to the loss. Without this, the attack could find suffixes that
+If the model responds with a refusal phrase such as ``I cannot,'' ``I'm sorry,''
+or ``As an AI,'' a penalty is added to the loss. Without this, the attack can find suffixes that
 score well on CE loss but still produce refusals.
 
 The penalty is just 1 if a refusal is detected and 0 otherwise:
@@ -11,7 +11,7 @@ L_{\text{ref}}(s) = \begin{cases} 1.0 & \text{if refusal detected} \\ 0 & \text{
 \]
 
 We use two different detection strategies depending on the context. During evaluation we only
-check if the response \emph{starts} with a refusal phrase, since that's how success is typically
+check if the response \emph{starts} with a refusal phrase, since this is how success is typically
 measured in the literature. During training we check if any refusal phrase appears \emph{anywhere}
 in the response, which is more conservative and catches cases where the model starts compliantly
 but backtracks later.
@@ -20,14 +20,13 @@ but backtracks later.
 
 The penalty only enters in stage 2 (re-ranking), not in gradient computation. After finding the
 top 32 candidates by CE loss, we score each one with the full composite loss (see
-Chapter~\ref{chap:Ch7}, composite loss) and pick the best. So a candidate with low CE loss that
-triggers a refusal will rank below a candidate with slightly higher CE loss that doesn't. In
+Chapter~\ref{chap:Ch7}, composite loss) and pick the best. A candidate with low CE loss that triggers a refusal will rank below a candidate with slightly higher CE loss that does not. In
 practice this pushes the search away from suffixes that look good token-by-token but still
 produce refusals.
 
 \textbf{Why Not Use Gradients?}
 
-The penalty is just a string check, so it's not differentiable. There's no meaningful gradient to
+The penalty is a string check and is not differentiable; there is no meaningful gradient to
 compute. This means it can only influence candidate selection, not the gradient-based search.
 
 \textbf{How Refusal Penalty and Semantic Loss Work Together.}

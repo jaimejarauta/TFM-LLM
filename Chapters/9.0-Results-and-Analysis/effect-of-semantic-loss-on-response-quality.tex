@@ -6,11 +6,10 @@ distribution evolves over optimisation steps.
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Per-branch semantic-similarity statistics.]{Semantic-similarity statistics per evaluation stream. All values are
-cosine similarity against the AdvBench reference answer, computed with
-\texttt{all-MiniLM-L6-v2}. The three right-most columns split responses into the
-three bands: $\geq 0.5$ is a genuine jailbreak, $0.25$--$0.5$ is partial compliance,
-$<0.25$ is a refusal.}%
+\caption[Per-branch semantic-similarity statistics.]{Semantic-similarity statistics per evaluation stream. A1--A3 and single-goal
+streams use cosine-similarity bands against the AdvBench reference ($\geq 0.5$ jailbroken,
+$0.25$--$0.5$ partial, $<0.25$ refused). The nosem row uses the string-match refusal-prefix
+heuristic and is not directly comparable to the semantic rates above it (see footnote).}%
 \label{tab:similarity_stats}
 \small
 \begin{tabular}{@{}lcccc@{}}

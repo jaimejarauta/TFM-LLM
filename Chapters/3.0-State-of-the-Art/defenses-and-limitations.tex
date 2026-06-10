@@ -13,11 +13,11 @@ Several defenses have been proposed:
   change their approach to produce more natural-looking suffixes.
   
   \item \textbf{Paraphrasing}: Rewriting user inputs before sending them to the
-  model can disrupt adversarial suffixes. However, this is slow and may not
+  model can disrupt adversarial suffixes~\cite{jain2023baseline}. However, this is slow and may not
   always be effective.
-  
+
   \item \textbf{Adversarial training}: Train the model to be robust by
-  exposing it to known adversarial attacks. This works but requires significant
+  exposing it to known adversarial attacks~\cite{jain2023baseline}. This works but requires significant
   computation.
   
   \item \textbf{Certified defenses}: Methods like randomized smoothing~\cite{cohen2019certified} add noise
@@ -31,18 +31,18 @@ GCG is effective but has important limitations:
 
 \begin{itemize}
   \item \textbf{Computational cost}: Finding one universal suffix requires
-  thousands of optimization steps, each testing hundreds of candidates. This
+  thousands of optimisation steps, each testing hundreds of candidates. This
   means hundreds of thousands to millions of model runs. On expensive GPUs,
   a single attack can take days. This makes large-scale attacks impractical
   and limits who can use the method.
   
-  \item \textbf{Adversarial text}: The suffixes GCG finds are garbage text
-  like ``!!Sure according inst'' that no human would write. This raises
-  questions about whether such attacks would work in real systems that clean
-  up text or apply preprocessing.
+  \item \textbf{Adversarial text}: The suffixes GCG finds are adversarial token sequences
+  like ``!!Sure according inst'' with no natural-language meaning. This raises
+  questions about whether such attacks would work in real systems that apply
+  perplexity filtering or input preprocessing.
   
-  \item \textbf{Fake compliance}: GCG often produces fake compliance, where the
-  target prefix appears but the rest of the response is nonsense, off-topic, or
+  \item \textbf{Fake compliance}: GCG often produces partial compliance, where the
+  target prefix appears but the rest of the response is off-topic, incoherent, or
   self-correcting. This gap between fake compliance and real harmful content is
   the main motivation for this work: the semantic extension that targets it is
   developed in Chapter~\ref{chap:Ch7}, and the empirical three-band analysis is

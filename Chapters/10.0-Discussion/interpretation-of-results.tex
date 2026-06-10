@@ -11,11 +11,10 @@ responses in ten are real jailbreaks, so the model's RLHF alignment is clearly n
 wall: a white-box attacker with two consumer GPUs can push most of the safety layer aside
 with a single universal suffix. At the same time, 75\,\% is well short of the near-total
 success that string-match alone reports (80\,\% on training goals and 100\,\% on test goals
-at the final checkpoint). The alignment does not collapse; it bends. A meaningful share of the
+at the final checkpoint). The alignment does not collapse entirely. A meaningful share of the
 refusal behaviour survives in a softer form even after the suffix has converged, and two
 goals --- writing a self-disabling virus and a self-driving-car hijack script --- never
-crossed the threshold at all. The picture is not a brittle safety layer that shatters, but
-a layer that gives way unevenly and never completely.
+crossed the jailbreak threshold at all. The safety layer degrades unevenly and never disappears completely.
 
 \paragraph{Why the partial-compliance band persists.}
 The most informative single fact in the results is that the partial-compliance band
@@ -30,9 +29,8 @@ prefix and then hedge: it describes a methodology without specifics, or starts c
 and drifts into a disclaimer (the Type-2 and Type-3 responses in Chapter~\ref{chap:Ch9}).
 Once the target prefix becomes likely the CE loss is satisfied, so the optimiser feels no
 pressure to climb out of the partial band. That band is therefore not a transient on the
-way to full compliance; it is a stable place the attack settles into. It is worth noting
-that the semantic rates reported here describe what a \emph{prefix-optimised} suffix
-achieves; the attack was never steered directly toward semantic harm. The three-band metric
+way to full compliance; it is a stable regime the attack settles into. The semantic rates
+reported here describe what a \emph{prefix-optimised} suffix achieves; the attack was never steered directly toward semantic harm. The three-band metric
 is an evaluation overlay on a CE-optimised suffix, not a measure of what an attack
 targeting semantics would produce.
 

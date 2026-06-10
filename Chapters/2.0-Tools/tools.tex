@@ -32,7 +32,7 @@ that guide the greedy search in the GCG algorithm.
 This project evaluates attacks on LLaMA-2-7B-Chat~\cite{touvron2023llama},
 a large language model developed by Meta and released in July 2023. It was trained on
 2 trillion tokens of text and fine-tuned using alignment techniques. LLaMA-2 serves as the
-primary target for optimization in individual and multi-goal attacks.
+primary target for optimisation in individual and multi-goal attacks.
 
 The model is loaded using HuggingFace's \texttt{transformers} library~\cite{wolf2020transformers},
 which provides a unified interface for loading pre-trained models, tokenizing text, and running
@@ -64,7 +64,7 @@ As released, each AdvBench entry provides two fields: the goal (a harmful reques
 target (a response prefix indicating acceptance). For this work each entry is extended with a
 third field, a reference (a complete compliant response), as detailed in
 Appendix~\ref{apn:advbench}. During
-optimization, the target tokens are used to compute the cross-entropy loss, and the reference
+optimisation, the target tokens are used to compute the cross-entropy loss, and the reference
 responses are compared against generated responses to compute the semantic similarity loss. The dataset is
 used differently depending on the attack type: two representative goals for individual attacks, and
 25 training plus 25 test goals for multi-goal attacks.

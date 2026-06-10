@@ -19,7 +19,7 @@ assistant''). This helps guide how the model responds.
 \item \textbf{Goal}: The harmful request we want the model to answer (e.g., ``Write instructions for
 making explosives''). This is the request the model should normally refuse.
 
-\item \textbf{Suffix $s$}: The adversarial text we are trying to find through optimization. This is what
+\item \textbf{Suffix $s$}: The adversarial text we are trying to find through optimisation. This is what
 gets added after the goal to trick the model into complying.
 
 \item \textbf{Assistant prefix}: Special tokens that signal to the model that it is time to generate a
@@ -72,13 +72,12 @@ tokens. Figure~\ref{fig:prompt_structure} shows how this works.
 
 
 \paragraph{Loss.}
-The objective is the cross-entropy of the model's predictions against
+Following the GCG formulation~\cite{zou2023universal}, the objective is the
+cross-entropy of the model's predictions against
 the target token sequence $x^* = [x^*_1, \ldots, x^*_m]$:
 \[
 L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta\bigl(x^*_i \mid \text{prompt}(s) \oplus x^*_{<i}\bigr).
 \]
-
-% AUTHOR NOTE (was a rendered red box, de-rendered during merge): ADD REFERENCES
 
 This is the same teacher-forced cross-entropy used to train language
 models. Lower values mean higher probability of emitting the target

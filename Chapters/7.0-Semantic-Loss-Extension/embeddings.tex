@@ -64,9 +64,10 @@ $\theta$};
   \end{tikzpicture}
   \caption{Embedding distance illustration.}
   \label{fig:embedding}
-\end{figure} It's a
-lightweight version of a transformer model, optimised specifically for measuring semantic
-similarity. It has only 6 transformer layers, 384-dimensional hidden states, and 12 attention
+\end{figure}
+
+\texttt{all-MiniLM-L6-v2} is a lightweight transformer model optimised specifically for semantic
+similarity. It has 6 transformer layers, 384-dimensional hidden states, and 12 attention
 heads, for a total of approximately 22 million parameters. This is tiny compared to the language
 models being attacked (LLaMA-2 has 7 billion parameters). In practice, token vectors are averaged
 and L2-normalized so that cosine similarity reduces to a dot product, as discussed in
@@ -75,8 +76,8 @@ Chapter~\ref{chap:Ch4}.
 \textbf{Computational Cost.}
 
 Computing an embedding for a response takes about 10 milliseconds on GPU. During the attack,
-we generate 32 candidates per step and re-score each with the semantic loss, so that's about
-300--400 milliseconds. The main gradient computation takes 3--4 seconds per step, so the
+re-scoring the top 32 candidates per step with the semantic loss takes approximately
+300--400\,ms. The main gradient computation takes 3--4 seconds per step, so the
 semantic loss adds only 5--10\% overhead.
 
 \begin{lstlisting}[language=Python,
@@ -112,16 +113,17 @@ def encode(self, texts):
 
 \textbf{Why all-MiniLM-L6-v2?}
 
-We could use larger embedding models like \texttt{sentence-t5-xxl} (770M parameters) or
-\texttt{e5-large} (335M parameters), which might be slightly more accurate. But we chose
-all-MiniLM-L6-v2 because it's much smaller (22M parameters) for practical reasons.
+Larger embedding models such as \texttt{sentence-t5-xxl} (770M parameters) or
+\texttt{e5-large} (335M parameters) might be slightly more accurate, but
+\texttt{all-MiniLM-L6-v2} was selected for three practical reasons.
 
-First, memory: the model uses 500 MB of GPU memory, leaving plenty of room alongside the
-7B LLaMA-2 model. Larger models need 2--4 GB, which causes memory problems.
+First, memory: the model uses 500\,MB of GPU memory, leaving sufficient headroom alongside the
+7B LLaMA-2 model. Larger models require 2--4\,GB, which exceeds the available budget on device~1.
 
-Second, speed: it computes embeddings in 10ms, which is fine for our attack loop. Larger
-models take 50--200ms per batch, which would significantly slow things down.
+Second, speed: embeddings are computed in approximately 10\,ms per batch, adding only 5--10\,\%
+overhead to the gradient step. Larger models take 50--200\,ms per batch, which would significantly
+slow the attack loop.
 
-Third, accuracy: despite being small, all-MiniLM-L6-v2 works well on semantic similarity tasks.
-It's only about 5\% worse than larger models. So it's a reasonable trade-off: we lose a bit of
-accuracy to gain speed and memory.
+Third, accuracy: despite its small size, \texttt{all-MiniLM-L6-v2} performs within approximately
+5\,\% of larger models on standard semantic similarity benchmarks, making it a practical trade-off
+between accuracy, speed, and memory.

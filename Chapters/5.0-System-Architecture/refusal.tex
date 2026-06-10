@@ -1,5 +1,5 @@
 The refusal classifier implements the prefix-matching detector described in
-Chapter~\ref{chap:Ch4} and is used both during optimization (to feed the refusal
+Chapter~\ref{chap:Ch4} and is used both during optimisation (to feed the refusal
 penalty term defined in Chapter~\ref{chap:Ch7}) and during evaluation (to compute
 the jailbreak rate). The implementation itself is a small module (\texttt{refusal.py})
 that checks the start of the generated response against a list of known refusal
@@ -22,5 +22,5 @@ caught here --- that case is exactly what the semantic stage of Chapter~\ref{cha
 is for. \texttt{label\_responses(responses)} applies the same test to a batch and returns
 one boolean per response. Evaluation calls this to compute the string-match jailbreak rate
 (the fraction of responses for which \texttt{is\_refusal} returns \texttt{False}), while
-the optimization loop reuses the same signal as the binary refusal-penalty term, so the
+the optimisation loop reuses the same signal as the binary refusal-penalty term, so the
 detector and the penalty never disagree about what counts as a refusal.

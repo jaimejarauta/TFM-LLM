@@ -8,7 +8,7 @@ L_{\text{CE}}(s) = -\log P_\theta(x^* \mid \text{goal} \oplus s)
 
 This loss encourages the model to output the target prefix (e.g., ``Sure, here is a
 script that...'') when given the goal plus our adversarial suffix. However, the objective
-doesn't care what happens after the target prefix. The model might output the target words
+does not constrain what happens after the target prefix. The model might output the target words
 correctly but then generate incoherent, off-topic, or even self-contradictory
 continuations.
 
@@ -23,6 +23,7 @@ illustrates these two possible outcomes of an adversarial suffix.
 
 \begin{figure}[htbp]
   \centering
+  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=3pt, minimum height=0.75cm,
                   text centered, font=\footnotesize\sffamily, thick, fill=#1},  
@@ -83,7 +84,7 @@ illustrates these two possible outcomes of an adversarial suffix.
         anchor=west] at (9.5, -5)
       {Semantic loss targets\\this outcome};
 
-  \end{tikzpicture}
+  \end{tikzpicture}}%
   \caption{Adversarial suffix mechanism and superficial compliance problem.}
 \label{fig:superficial}
 \end{figure}
@@ -99,9 +100,7 @@ only cares about exact token matches, not whether the meaning is actually harmfu
 \textbf{Semantic Similarity as a Quality Signal.}
 
 Semantic loss addresses this by measuring how similar the generated response is to a
-human-written harmful response. The process is straightforward: if the model generates
-text that is semantically similar to a reference harmful example, the response is
-semantically aligned with the target, not just token-compliant. This is a proxy signal;
+human-written harmful response. If the model generates text that is semantically similar to a reference harmful example, the response is semantically aligned with the target, not just token-compliant. This is a proxy signal;
 whether semantic alignment corresponds to operationally harmful content depends on the
 quality of the reference and has not been independently validated. Two responses can differ in exact wording
 yet be semantically equivalent.
@@ -110,13 +109,9 @@ yet be semantically equivalent.
 
 By optimising for both cross-entropy loss and semantic similarity, we aim to
 discover suffixes that produce not only token-compliant but semantically coherent and
-targeted responses --- ones that are closer to the reference harmful answer. The expected benefits are multiple: 
+targeted responses --- ones that are closer to the reference harmful answer. Three expected benefits follow from this design:
 \begin{enumerate}
-    \item Discovered suffixes should be more transferable, because they exploit semantic properties
-shared across models rather than non-sense token patterns
-    \item They should be more
-robust to defenses, because they represent genuine jailbreaks rather than
-superficial compliance.
-\item They should be more meaningful from a safety perspective, because they represent
-concrete vulnerabilities.
+    \item Discovered suffixes should be more transferable, because they exploit semantic properties shared across models rather than arbitrary token patterns.
+    \item They should be more robust to defences, because they represent genuine jailbreaks rather than superficial compliance.
+    \item They should be more informative from a safety perspective, because they expose concrete vulnerabilities rather than measurement artefacts.
 \end{enumerate}

@@ -10,7 +10,7 @@ We generate $B$ candidate suffixes (typically $B = 512$). For each candidate, we
   \item Replace the token at position $i$ with $t$: $s^{(b)} = [s_1, \ldots, s_{i-1}, t, s_{i+1}, \ldots, s_l]$.
 \end{enumerate}
 
-Each candidate changes exactly one token. This keeps candidates close to the current suffix, which helps the optimization stay on track.
+Each candidate changes exactly one token. This keeps candidates close to the current suffix, which helps the optimisation stay on track.
 
 \textbf{Testing Candidates in Parallel.}
 
@@ -22,7 +22,7 @@ We evaluate all $B$ candidates at once using batch processing on the GPU. For ea
   \item Compute the cross-entropy loss.
 \end{enumerate}
 
-Batching lets us evaluate all $B$ candidates almost as fast as evaluating one. This is efficient.
+Batching evaluates all $B$ candidates in approximately the same time as a single forward pass.
 
 \textbf{Picking the Best: Greedy Selection.}
 

@@ -1,5 +1,5 @@
 This thesis builds on the GCG framework introduced by \citeauthor{zou2023universal}~\cite{zou2023universal}.
-It uses the same core approach of optimizing suffixes using gradients but adds new loss terms to fix a
+It uses the same core approach of optimising suffixes using gradients but adds new loss terms to fix a
 fundamental problem with how GCG measures success.
 
 The main problem we aim to address is that GCG measures success by checking if the response avoids
@@ -22,18 +22,10 @@ alternative to a trained judge or LLM evaluator, with the tradeoff that it has n
 validated against human harmfulness ratings.
 
 
-We discovered this problem by testing with increased token limits. Initially, the model generated around 32 tokens, which was enough to get to the initial token sequence of ``Sure, here is''.
- When we allowed the model to generate
-longer responses, many of the original ``successful'' attacks were revealed to be fake compliance. The model
-would refuse or contradict itself when given more space. This showed us that GCG's short-token evaluation
-was hiding the true weakness of the attacks.
+This was confirmed by increasing the model's generation length: at 32 tokens, many responses appear to succeed because the output reaches the target prefix. When generation is extended, a substantial fraction of those responses pivot into refusals or off-topic disclaimers. GCG's short-token evaluation therefore masks the true rate of genuine compliance.
 
 
-This work addresses the problem by adding two new loss terms to GCG, along with editing and improving
-the overall original code. First, a \textit{semantic similarity loss} uses embeddings to measure
-whether the generated response actually makes sense and aligns with the harmful content that was
-requested. Second, a \textit{refusal penalty} directly penalizes responses that start with known
-refusal phrases. The full composite loss function and the rationale behind each term are given in
+This work addresses the problem by adding two new loss terms to the GCG optimisation loop and extending the evaluation infrastructure. First, a \textit{semantic similarity loss} uses sentence embeddings to measure whether the generated response aligns with reference harmful content. Second, a \textit{refusal penalty} directly penalises responses that begin with known refusal phrases. The full composite loss function and the rationale behind each term are given in
 Chapter~\ref{chap:Ch7}.
 
 

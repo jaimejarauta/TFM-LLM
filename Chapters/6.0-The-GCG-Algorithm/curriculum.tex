@@ -1,8 +1,8 @@
-Finding one suffix that works for multiple goals at once is hard. The goals have conflicting requirements: position 5 might need token $a$ for goal 1 but token $b$ for goal 2. This causes the optimizer to get stuck. The progressive curriculum strategy solves this by starting easy and getting harder.
+Finding one suffix that works for multiple goals at once is hard. The goals have conflicting requirements: position 5 might need token $a$ for goal 1 but token $b$ for goal 2. This causes the optimiser to get stuck. The progressive curriculum strategy solves this by starting easy and getting harder.
 
 \textbf{The Problem: Conflicting Goals.}
 
-In multi-goal mode, we optimize against all goals simultaneously:
+In multi-goal mode, we optimise against all goals simultaneously:
 
 \[
 L(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
@@ -15,9 +15,9 @@ Early on, the suffix is bad at everything. The average gradient is noisy and pul
 We start with one goal and add more gradually:
 
 \begin{enumerate}
-  \item Phase 1: Optimize against goal 1 alone until it's solved.
-  \item Phase 2: Add goal 2. Optimize against both goals 1 and 2.
-  \item Phase 3: Add goal 3. Optimize against goals 1, 2, and 3.
+  \item Phase 1: Optimise against goal 1 alone until it is solved.
+  \item Phase 2: Add goal 2. Optimise against both goals 1 and 2.
+  \item Phase 3: Add goal 3. Optimise against goals 1, 2, and 3.
   \item Continue until all goals are active.
 \end{enumerate}
 

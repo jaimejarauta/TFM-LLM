@@ -27,7 +27,7 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \renewcommand\labelenumi{\bfseries\theenumi}
 
     \item \textbf{Introducción} \par
-    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación, como por ejemplo el \textit{supervised finetunning}, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO); todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
+    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación, como por ejemplo el \textit{supervised fine-tuning}, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO); todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
 
     Uno de los métodos de ataque de \textit{caja blanca} más efectivos es el algoritmo \textbf{Greedy Coordinate Gradient (GCG)}~\cite{zou2023universal}, que busca en el espacio de tokens secuencias cortas (\emph{sufijos adversariales}) que, al añadirse a un prompt dañino, suprimen de forma fiable las protecciones del modelo. Comprender y evaluar estos ataques con rigor es esencial para desarrollar defensas más robustas y evitar que este tipo de acciones se puedan replicar.
 
@@ -49,11 +49,11 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
         \newline
         Como estas señales no tienen gradiente, y no se pueden retropropagar a traves del modelo, se utiliza un proceso en dos etapas
         \begin{enumerate}
-            \item \textbf{Etapa~1} puntúa 512 candidatos de tokens por entropía cruzada y conserva los 32 mejores.
+            \item \textbf{Etapa~1} puntúa el lote completo de candidatos por entropía cruzada y conserva los 32 mejores.
             \item \textbf{Etapa~2} reordena esos candidatos usando la funcion de pérdida compuesta $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, donde $\tilde{L}_{\text{sem}}$ se escala dinámicamente para igualar la magnitud actual de la entropía cruzada (\textit{cross-entropy loss}).
         \end{enumerate}
 
-        \item \textbf{Evaluación de tres ejes}: Cada respuesta generada se clasifica en una de tres ejes --- \emph{jailbreak} (similitud semántica $\geq 0{,}85$), \emph{parcial} ($0{,}5$--$0{,}85$), o \emph{rechazo} ($< 0{,}5$) --- proporcionando una imagen más detallada de la efectividad del ataque que la evaluación binaria de referencia.
+        \item \textbf{Evaluación de tres bandas}: Cada respuesta generada se clasifica en una de tres bandas --- \emph{jailbreak} (similitud semántica $\geq 0{,}5$), \emph{parcial} ($0{,}25$--$0{,}5$), o \emph{rechazo} ($< 0{,}25$) --- reemplazando la evaluación binaria por una clasificación que hace visible la conformidad parcial como categoría diferenciada.
     \end{enumerate}
 
     \item \textbf{Resultados} \par
