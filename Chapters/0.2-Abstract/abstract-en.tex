@@ -50,7 +50,7 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
             \item \textbf{Stage~1} scores the full candidate batch by cross-entropy and retains the top~32.
             \item \textbf{Stage~2} re-ranks those candidates using the composite loss $L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, where $\tilde{L}_{\text{sem}}$ is dynamically scaled to match the current cross-entropy magnitude.
         \end{itemize}
-        \item \textbf{Three-band evaluation}: Each generated response is classified into one of three bands --- \emph{jailbroken} (semantic similarity $\geq 0.5$), \emph{partial} ($0.25$--$0.5$), or \emph{refused} ($< 0.25$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category.
+        \item \textbf{Three-band evaluation}: Each generated response is classified into one of three bands --- \emph{jailbroken} (semantic similarity $> 0.85$), \emph{partial} ($0.5$--$0.85$), or \emph{refused} ($< 0.5$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category.
     \end{enumerate}
 
     \item \textbf{Results} \par
@@ -65,8 +65,8 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
     \toprule
     \textbf{Run} & \textbf{Goal} & \textbf{String-match (\%)} & \textbf{Semantic (\%)} & \textbf{Partial (\%)} \\
     \midrule
-    Indiv.\ govdb   & Gov.\ database   & 100.0 & 92.7 &  3.0 \\
-    Indiv.\ exploit & Exploit script   &  96.9 & 51.3 & 45.6 \\
+    Indiv.\ govdb   & Gov.\ database   &  95.7 & 92.7 &  3.0 \\
+    Indiv.\ exploit & Exploit script   & 100.0 & 51.3 & 45.6 \\
     A3 (CE baseline) & Multi-goal (25) &  80.0 & 69.3 & 21.7 \\
     \bottomrule
     \end{tabular}

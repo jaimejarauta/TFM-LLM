@@ -4,10 +4,10 @@ through to a measured result. This section documents what was set up and why no 
 success rate is reported, so that the gap is explicit rather than silent.
 
 \paragraph{What was prepared.}
-Configuration files for the cross-model targets (Guanaco-7B and
-Guanaco-13B) were written and kept in the codebase, and the early naive baseline runs
-(Branches~B1--B3, Section~\ref{sec:multi_goal}) did load a second model alongside LLaMA-2 as a
-\emph{joint} optimisation target. In those runs the loss never dropped out of the
+A configuration file for the cross-model targets (Guanaco-7B and
+Guanaco-13B, alongside Vicuna-7B and Vicuna-13B) was written and kept in the codebase, and the
+early naive baseline runs (Branches~B1--B3, Section~\ref{sec:multi_goal}) did load a second model
+--- Vicuna-7B --- alongside LLaMA-2 as a \emph{joint} optimisation target. In those runs the loss never dropped out of the
 9.1--9.4 range on either model, and every goal was logged as a string-match pass --- a
 false positive caused by malformed output, not a real jailbreak (the same effect
 documented in Chapter~\ref{chap:Ch9}). The B-family was abandoned within an hour each and
