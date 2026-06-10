@@ -25,7 +25,7 @@
 \usepackage{graphicx} % Graphics import and tools
 \usepackage{geometry} % To modify the geometry of pages (margins and other lengths)
 \usepackage{booktabs} % To create beautiful tables
-\usepackage{hyperref} % "Advance" and easier referencing
+\usepackage[hidelinks]{hyperref} % "Advance" and easier referencing
 \usepackage{listings} % To add and format code. See
 \usepackage{xcolor} % Adds more colors to the available list
 \usepackage{colortbl} % Adds \rowcolor for table row coloring
@@ -37,17 +37,6 @@
 \definecolor{mygray}{rgb}{0.5, 0.5, 0.5}
 \definecolor{accent}{RGB}{0, 82, 155}    % University blue (table headers, charts)
 \definecolor{chapgray}{gray}{0.45}       % Medium gray (axis labels)
-\definecolor{citegreen}{RGB}{0, 110, 80} % Dark green (citations)
-\definecolor{urlpurple}{RGB}{125, 40, 130} % Dark purple (external URLs)
-
-% Hyperlink styling: colored text, no boxes, distinct color per link type
-\hypersetup{
-  colorlinks=true,
-  linkcolor=accent,      % internal refs: sections, figures, tables, equations, ToC
-  citecolor=citegreen,   % bibliography citations
-  urlcolor=urlpurple,    % external URLs
-  filecolor=urlpurple,
-}
 
 \lstset{
   backgroundcolor=\color{backgray},   % choose the background color; you must add \usepackage{color} or \usepackage{xcolor}; should come as last argument
