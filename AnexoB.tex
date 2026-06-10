@@ -25,6 +25,17 @@
 \usepackage{caption}
 
 \definecolor{accent}{RGB}{0, 82, 155}
+\definecolor{citegreen}{RGB}{0, 110, 80}   % Dark green (citations)
+\definecolor{urlpurple}{RGB}{125, 40, 130} % Dark purple (external URLs)
+
+% Hyperlink styling: colored text, no boxes, distinct color per link type
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=citegreen,
+  urlcolor=urlpurple,
+  filecolor=urlpurple,
+}
 
 \usepackage[backend=biber,
             style=numeric,
