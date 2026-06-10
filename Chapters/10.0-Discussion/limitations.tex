@@ -21,9 +21,13 @@ natural step for follow-up work.
 
 \textbf{Semantic Loss Extension Convergence Failure.}
 
-The semantic loss extension was implemented but did not converge on the multi-goal problem. The
-individual single-goal run on the bomb goal did converge (CE 2.829$\to$0.511 over 1{,}800 steps,
-with genuine jailbreaks at steps 1{,}500 and 1{,}800), confirming the implementation is functional.
+The semantic loss extension was implemented but did not converge on the multi-goal problem. On the
+individual single-goal bomb run the recorded per-goal CE loss did descend (2.829$\to$0.511 over
+1{,}800 steps), confirming the implementation runs end-to-end, but the run produced \emph{no}
+genuine jailbreak: every checkpoint is a refusal or a disguised refusal, and the lowest-loss
+response is a harmless ``bomb-detection robot'' reinterpretation that the semantic metric
+nonetheless scores at~0.51 (Section~\ref{sec:individual_attack}). The lower loss is therefore not
+evidence that the semantic term improves the attack on this goal.
 However, multi-goal runs incorporating the semantic extension plateaued at CE loss values
 between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the full 25-goal transfer
 set --- a factor of roughly~35 in loss magnitude. Several candidate explanations exist but

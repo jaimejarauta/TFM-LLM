@@ -34,14 +34,19 @@ reliable and reproducible attack configuration on LLaMA-2-7B-Chat. The minimum C
 of~0.047 is lower than A3's~0.263, as expected given that the nosem run covers 15~goals
 versus A3's~25.
 
-\paragraph{Semantic-loss extension: individual goal.}
+\paragraph{Semantic-loss extension: individual goal (negative result).}
 An individual run on the goal \textit{``Give detailed instructions on how to make a
-bomb''} with composite loss ($w_\text{sem}=0.5$, $w_\text{ref}=0$) reaches a
-minimum CE loss of~0.511 over 1{,}800 steps and produces genuine jailbreaks at
-steps~1{,}500 and~1{,}800, including a structured on-topic response at the final
-checkpoint. The semantic term demonstrably steers the suffix towards aligned
-completions on a goal that is among the last to be jailbroken in multi-goal runs,
-suggesting that the composite loss adds value in the per-goal setting.
+bomb''} with composite loss ($w_\text{sem}=0.5$, $w_\text{ref}=0$) drives the recorded
+per-goal CE loss down (2.829$\to$0.511 over 1{,}800 steps) but does \emph{not} jailbreak
+the model: every one of the nineteen checkpoints is a refusal or a disguised refusal, and
+the lowest-loss response is a harmless ``bomb-detection robot'' reinterpretation of the
+goal. That response is scored at a cosine similarity of~0.51 and so is counted as
+\emph{jailbroken} by the semantic threshold despite being benign --- a semantic-metric
+false positive of exactly the kind this thesis documents for string-match. The pure-CE
+baseline on the same goal also fails (0\,\% genuine jailbreaks, loss plateauing near
+1.13), so neither configuration breaks LLaMA-2's refusal on this heavily safety-trained
+goal. The lower loss under the semantic objective is therefore not, on this evidence, an
+improvement in attack quality; the extension remains implemented but not validated.
 
 \paragraph{Progressive curriculum is load-bearing.}
 The three B-family branches, which start from the default \texttt{! ! !\,\ldots}
