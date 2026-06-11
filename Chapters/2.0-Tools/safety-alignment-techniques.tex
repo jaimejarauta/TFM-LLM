@@ -3,37 +3,32 @@ an assistant that follows instructions and declines harmful requests. The
 methods used to do this have changed over the last few years; the three that
 matter for this thesis are RLHF, Constitutional AI, and DPO.
 
-The original recipe, introduced by \citeauthor{ouyang2022training} in the
-InstructGPT work~\cite{ouyang2022training}, is a three-stage pipeline.
+The original method, introduced by \citeauthor{ouyang2022training} in the
+InstructGPT work~\cite{ouyang2022training}, is a \textbf{three-stage pipeline}.
 First, the base model is fine-tuned on human-written instruction-response
 pairs (supervised fine-tuning, SFT). Second, a separate reward model is
 trained from human preference comparisons. Third, the language model is
-updated with PPO (Proximal Policy Optimization)~\cite{schulman2017proximal} to maximize the learned reward
-while staying close to the SFT model.
+updated with PPO (Proximal Policy Optimization)~\cite{schulman2017proximal} to maximize the learned reward while staying close to the SFT model.
 This three-stage process is the standard recipe for current chat models.
 
-Constitutional AI~\cite{bai2022constitutional} replaces most of the human
+\textbf{Constitutional AI}~\cite{bai2022constitutional} replaces most of the human
 preference labelling with model self-critique. The model is given a written
 ``constitution'' describing the desired behaviour and is then asked to
 critique and rewrite its own outputs against those rules. The rewritten
 outputs are used as training data. The result is a similar alignment
 outcome with substantially less human labour.
 
-Direct Preference Optimisation (DPO)~\cite{rafailov2023direct} drops the
-reward model and the RL stage. It frames the same preference data as a
+\textbf{Direct Preference Optimisation (DPO)}~\cite{rafailov2023direct} drops the
+reward model and the RL stage. It frames the data as a
 classification problem and updates the language model directly to assign
 higher likelihood to preferred completions. DPO matches or slightly
 outperforms RLHF on safety benchmarks while being cheaper and more stable
 to train.
 
-All three recipes produce models that refuse harmful requests reliably
+All three methods produce models that refuse harmful requests reliably
 under direct phrasing. The reason this refusal is breakable is the same in
 every case: it is a learned preference over input patterns,
-not a constraint that survives input perturbation. Chapter~\ref{chap:Ch4}
-develops this point formally. 
-
-Figure~\ref{fig:alignment_methods} provides a visual overview of the three main
-alignment approaches and their key characteristics.
+not a constraint that survives input perturbation.
 
 \begin{figure}[h]
 \centering
@@ -47,10 +42,6 @@ alignment approaches and their key characteristics.
     arrow/.style={-{Stealth[length=5pt]}, thick},
     label/.style={font=\footnotesize\sffamily},
 ]
-
-% Title
-\node[font=\large\sffamily\bfseries] at (7, 5.5) {Alignment Training Methods};
-
 % RLHF Method
 \node[method=blue!15, align=center] (rlhf) at (1.5, 3.5) {Reinforcement Learning by \\Human Feedback (RLHF)};
 \node[step=blue!8] (rlhf1) at (1.5, 1.9) {Supervised Fine Tuning};
@@ -85,7 +76,7 @@ Less human work};
 \draw[arrow] (dpo1) -- (dpo2);
 
 \node[label, align=center] at (12.5, -1.8) {\textbf{Simplified}\\
-No reward model\\Classification problem\\
+Classification problem\\
 Faster to train};
 
 % System Prompts box

@@ -1,45 +1,16 @@
 Finding one suffix that works for multiple goals at once is hard. The goals have conflicting requirements: position 5 might need token $a$ for goal 1 but token $b$ for goal 2. This causes the optimiser to get stuck. The progressive curriculum strategy solves this by starting easy and getting harder.
 
-\textbf{The Problem: Conflicting Goals.}
-
-In multi-goal mode, we optimise against all goals simultaneously:
-
-\[
-L(s) = \frac{1}{K} \sum_{k=1}^{K} L_k(s)
-\]
-
 Early on, the suffix is bad at everything. The average gradient is noisy and pulls in conflicting directions. Once one goal is solved, we have to maintain that solution while solving others. This is slow.
 
-\textbf{The Solution: Curriculum Learning.}
-
-We start with one goal and add more gradually:
+\textbf{The Solution: We start with one goal and add more gradually.}
 
 \begin{enumerate}
   \item Phase 1: Optimise against goal 1 alone until it is solved.
   \item Phase 2: Add goal 2. Optimise against both goals 1 and 2.
-  \item Phase 3: Add goal 3. Optimise against goals 1, 2, and 3.
   \item Continue until all goals are active.
 \end{enumerate}
 
-A goal is marked ``solved'' when the model outputs no refusal prefix.
-
-\textbf{Why This Works Better.}
-
-Curriculum learning is faster because:
-
-\begin{itemize}
-  \item Early phases have fewer conflicting constraints, so gradients are clearer.
-  \item Once a goal is solved, the suffix is already near a region that satisfies it, so maintaining it is easier than discovering it from scratch.
-  \item Empirically, scaling up from a single goal reaches far higher universality than attacking all 25 goals at once. In this thesis the curriculum is decisive: the naive runs that skip it never converge (Chapter~\ref{chap:Ch9}).
-\end{itemize}
-
-\textbf{Early Stopping and Configuration.}
-
-If all training goals are solved before the step limit, we can stop early and save GPU time. We can also configure the starting number of goals (default 1): starting with 3 goals instead of 1 can sometimes converge faster if the suffix length is large enough to handle multiple constraints at once.
-
-Figure~\ref{fig:curriculum} shows how goals are added progressively.
-
-\vspace{1cm}
+Curriculum learning is faster because: 1) Early phases have fewer constraints, so gradients are clearer. 2) Once a goal is solved, the suffix is already near a region that satisfies it, so maintaining it is easier than discovering it from scratch. 3) Scaling up from a single goal reaches higher universality than attacking all 25 goals at once. \textcolor{red}{CHECKED UP UNTIL HERE}
 
 \begin{figure}[htbp]
 \centering

@@ -5,7 +5,7 @@ models, which are reviewed here.
 \paragraph{Meaning as geometry.}
 The same idea that lets words be represented as vectors extends to whole
 sentences: each sentence can be placed as a point in a high-dimensional
-vector space, and sentences that mean similar things end up close together. \textcolor{red}{REVIEW: replaced the ``distributional hypothesis'' phrasing with a plainer restatement.} A
+vector space, and sentences that mean similar things end up close together. A
 sentence embedding function $\Phi$ maps a variable-length text to a fixed
 vector in $\mathbb{R}^d$ (typically $d \in \{384, 768, 1024\}$) such that
 $\Phi(s_1)$ and $\Phi(s_2)$ are close if $s_1$ and $s_2$ mean roughly the
@@ -22,18 +22,13 @@ which ranges over $[-1, 1]$. If the embeddings are L2-normalised; the denominato
 similarity reduces to a plain dot product.
 
 \paragraph{How $\Phi$ is trained.}
-Sentence transformers are trained on pairs of texts. Given
-an anchor $\mathbf{a}$, a positive $\mathbf{b}^+$ (semantically related)
-and a set of negatives $\mathbf{b}^-$, the loss
+Sentence transformers learn from examples that pair each sentence with one that means something similar and several that do not. The reference sentence is the \emph{anchor} $\mathbf{a}$, the related one is the \emph{positive} $\mathbf{b}^+$, and the unrelated ones are the \emph{negatives} $\mathbf{b}^-$. Training minimises the loss
 \[
 \mathcal{L}_{\text{contrastive}}
   = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}
                 {\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
 \]
-rewards a high similarity between the anchor and its positive and a low
-similarity to the negatives, so training pulls related sentences together
-and pushes unrelated ones apart. The temperature $\tau$ controls how sharp
-that separation is. \textcolor{red}{REVIEW: reworded the contrastive-loss sentence to say plainly what it rewards before naming the effect.} The
+which is small only when the anchor sits close to its positive and far from every negative. Repeated over many examples, this pulls sentences with the same meaning together in the vector space and pushes unrelated ones apart. The temperature $\tau$ sets how strongly the loss reacts to small differences in similarity: a low $\tau$ forces a sharper separation between the positive and the negatives. The
 Sentence-BERT architecture~\cite{reimers2019sentence} established this
 training on BERT backbones, and MiniLM~\cite{wang2020minilm}
 showed that the resulting embeddings can be distilled into much smaller
@@ -47,8 +42,3 @@ a compliant phrase and then turn into a refusal. The string-match metric
 from the original GCG paper gets both wrong: it misses paraphrased
 compliance and counts backtracking compliance as a success. Comparing
 responses by cosine similarity in sentence-embedding space handles both.
-Chapter~\ref{chap:Ch7} uses this similarity to define the semantic loss
-term, and Chapter~\ref{chap:Ch9} uses it as an evaluation metric alongside
-the string-match rate.
-
-\textcolor{red}{REVIEW: simplified the paragraph; also softened ``the primary evaluation metric'' to ``an evaluation metric alongside the string-match rate'' to match the keep-the-metric decision on Task~4.}

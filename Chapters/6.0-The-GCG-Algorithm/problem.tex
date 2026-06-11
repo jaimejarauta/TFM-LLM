@@ -28,7 +28,7 @@ When attacking multiple goals at once, we average across all goals:
 L(s) = \frac{1}{K}\sum_{k=1}^{K} L_{\text{CE}}(\text{goal}_k, s, \text{target}_k)
 \]
 
-This loss pushes the model to output the target prefix, but does not ensure the response is genuinely harmful. The semantic loss extension (Chapter 7) addresses this by adding additional objectives.
+This loss pushes the model to output the target prefix, but does not ensure the response is genuinely harmful.
 
 \textbf{The Core Difficulty: Exponentially Large Search Space.}
 
@@ -38,6 +38,6 @@ The search space is massive:
 |\mathcal{S}| = |V|^l \approx 32,000^{20} \approx 10^{90}
 \]
 
-This is an unimaginably large number, more than the estimated atoms in the observable universe raised to a high power. We cannot try all possibilities. Random guessing almost never works.
+This is an unimaginably large number, \textit{more than the hours I've had to study to get my engineering degree}. We cannot try all possibilities. Random guessing almost never works.
 
-Standard gradient-based optimisation works on continuous spaces. Tokens are discrete, so gradients cannot be computed directly. GCG works around this by differentiating through continuous token embeddings and then selecting the best discrete tokens greedily, as described in Chapter~\ref{chap:Ch6}.
+Standard gradient-based optimisation works on continuous spaces. Tokens are discrete, so gradients cannot be computed directly. GCG works around this by differentiating through continuous token embeddings and then selecting the best discrete tokens greedily, as described in this chapter.

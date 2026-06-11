@@ -8,7 +8,6 @@ Chapter~\ref{chap:Ch6}. For each position in the suffix it returns one
 score per vocabulary token: how much the loss would change if that token
 were placed at that position. A negative score means the token would lower
 the loss, so it is a promising replacement.
-\textcolor{red}{REVIEW: reworded to ``one score per vocabulary token'' instead of ``$|V|$-dimensional directional derivative''; changed ``Section'' to ``Chapter'' for Ch.~4.}
 
 \textbf{\texttt{get\_candidates()}.}
 Given the gradients, selects the top-$k$ tokens per position (default
@@ -32,5 +31,3 @@ similarity and refusal-penalty terms, and re-ranks under the full
 composite loss. The selected candidate is the Stage~2 best.
 Figure~\ref{fig:gcg-diagram} shows where these stages sit within one full
 GCG iteration.
-
-\textcolor{red}{REVIEW: added a cross-reference to Figure~\ref{fig:gcg-diagram} (the end-to-end GCG iteration in Ch.~6). Confirm this is the figure you meant rather than Figure~\ref{fig:module_architecture} (the module diagram in this chapter).}

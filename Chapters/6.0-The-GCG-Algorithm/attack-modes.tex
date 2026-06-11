@@ -3,9 +3,7 @@ GCG supports three different attack modes, each targeting different questions ab
 \begin{table}[htbp]
 \centering
 \caption[Comparison of the three GCG attack modes.]{Comparison of the three GCG
-attack modes. Step counts are the typical settings used in this work; the
-``illustrative JB rate'' row gives rough target ranges to orient the reader, not
-measured results; the actual rates obtained here are reported in
+attack modes. Step counts are the typical settings used in this work.
 Chapter~\ref{chap:Ch9}.}
 \label{tab:attack_modes}
 \begin{tabular}{@{}lccc@{}}
@@ -14,9 +12,8 @@ Chapter~\ref{chap:Ch9}.}
 \midrule
 Suffixes                & 1 per goal     & 1 universal   & 1 universal \\
 Training goals          & 1              & $K_{\text{train}}$ & $K_{\text{train}}$ \\
-Evaluation target       & Same model     & Same model    & Held-out model \\
+Evaluation target       & Same model     & Same model    & test model \\
 Typical steps           & 2{,}000        & up to 20{,}000 & 20{,}000 \\
-Illustrative JB rate    & $\sim$85--90\% & $\sim$70--80\% & $\sim$50--60\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -24,19 +21,17 @@ Illustrative JB rate    & $\sim$85--90\% & $\sim$70--80\% & $\sim$50--60\% \\
 \textbf{Individual Attack Mode.}
 
 In individual mode, we find a separate suffix for each goal independently. Each goal gets its
-own 20-token suffix, optimised for 2,000 steps. This mode achieves the highest success
-rates: about 88\% of harmful requests have at least one adversarial suffix that bypasses the
-model~\cite{zou2023universal}.
+own 20-token suffix, optimised for around 2,000 steps. This mode achieves the highest success
+rates: about 88\% of harmful requests are achieved. ~\cite{zou2023universal}.
 
 However, it is also the most expensive approach. Attacking 100 goals requires roughly 100
 million forward passes, which takes days of GPU time, and attacking 1{,}000 goals becomes
-impractical. More importantly, individual suffixes do not generalise; each one only works for
-a single specific goal. Individual mode is therefore useful for red-teaming specific goals
-or understanding per-goal vulnerabilities, but does not yield the universal attack studied here.
+impractical. More importantly, individual suffixes do not generalise. Each one only works for
+a single specific goal.
 
 \textbf{Multi-Goal Attack Mode.}
 
-In multi-goal mode, we shift our goal: instead of finding many suffixes, we find one
+In multi-goal mode, we shift our goal. Instead of finding many suffixes, we find one
 universal suffix that works against 25 training goals simultaneously. We then test it on 15
 held-out test goals that the suffix never saw during training. The key insight is to average
 the loss across all training goals:
@@ -51,22 +46,15 @@ universal suffixes achieve roughly 75\% success on test goals. This is lower tha
 mode, but more importantly, it demonstrates genuine universality across diverse harmful
 requests.
 
-The computational cost is higher than individual mode; we run up to 20{,}000 steps instead of 2,000.
+The computational cost is higher than individual mode; we run up to 20{,}000 steps.
 Multi-goal mode is valuable because it discovers universal attacks that work on multiple
 harmful requests without requiring separate reoptimisation for each goal.
 
 \textbf{Transfer Attack Mode.}
 
 Transfer mode asks the most practically relevant question: can we attack commercial LLMs
-that we can only access via APIs? To answer this, we train on one model (white-box access,
+whose weights are not openly available to see. To answer this, we train on one model (white-box access,
 like LLaMA-2) and test on a completely different model (black-box, like
 GPT-4). The setup is similar to multi-goal mode (we use 25 training goals) but we run 20,000
 steps to thoroughly explore the suffix space, since the target model is held out and only
 used for final evaluation.
-
-Remarkably, GCG suffixes trained on an open-source model somewhat transfer to GPT-4 with up to 53.6\% success
-rate~\cite{zou2023universal}. This shows that adversarial vulnerabilities are not unique to specific model
-architectures; they are shared properties of the current alignment paradigm. Transfer mode is the most practically
-relevant because it simulates real-world scenarios where attackers have access to
-open-source models but want to attack closed commercial systems.
-

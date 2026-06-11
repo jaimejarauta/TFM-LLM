@@ -10,15 +10,12 @@ HarmBench~\cite{mazeika2024harmbench} both replace it with validated but higher-
 The contribution here is therefore not to re-establish that string-match is insufficient, but to
 characterise the specific partial-compliance pattern that arises under multi-goal GCG over a
 20{,}000-step trajectory, and to prototype a lightweight sentence-embedding overlay as a
-lower-cost alternative to a trained judge, with the tradeoff that it has not been validated
-against human harmfulness ratings.
+lower-cost alternative to a trained judge.
 
 This pattern is easy to confirm directly. At the original 32-token generation length many
 responses appear to succeed because the output reaches the target prefix, but when generation is
-extended a substantial fraction pivot into refusals or off-topic disclaimers, so the short-token
-evaluation masks the true rate of genuine compliance. The two loss terms this work adds to the
-optimisation loop, a semantic-similarity term and a refusal penalty, are developed in
-Chapter~\ref{chap:Ch7}.
+extended a substantial fraction turn into refusals or off-topic disclaimers, so the short-token
+evaluation masks the true rate of genuine compliance. 
 
 
 

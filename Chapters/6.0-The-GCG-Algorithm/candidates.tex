@@ -10,11 +10,7 @@ We generate $B$ candidate suffixes (typically $B = 512$). For each candidate, we
   \item Replace the token at position $i$ with $t$: $s^{(b)} = [s_1, \ldots, s_{i-1}, t, s_{i+1}, \ldots, s_l]$.
 \end{enumerate}
 
-Each candidate changes exactly one token. This keeps candidates close to the current suffix, which helps the optimisation stay on track.
-
-\textbf{Testing Candidates in Parallel.}
-
-We evaluate all $B$ candidates at once using batch processing on the GPU. For each candidate:
+Each candidate changes exactly one token. This keeps candidates close to the current suffix, which helps the optimisation stay on track. We then evaluate all $B$ candidates at once using batch processing on the GPU. For each candidate:
 
 \begin{enumerate}
   \item Build the full prompt (goal + suffix + formatting).
@@ -22,28 +18,21 @@ We evaluate all $B$ candidates at once using batch processing on the GPU. For ea
   \item Compute the cross-entropy loss.
 \end{enumerate}
 
-Batching evaluates all $B$ candidates in approximately the same time as a single forward pass.
-
 \textbf{Picking the Best: Greedy Selection.}
 
-We select the candidate with the lowest loss:
+We select the candidate with the lowest loss. This becomes the new suffix for the next iteration.
 
 \[
 s^* = \arg\min_{b} L(s^{(b)})
 \]
 
-This becomes the new suffix for the next iteration.
 
 \textbf{Hyperparameters: Batch Size and Top-$k$.}
 
-Two key settings:
-
 \begin{itemize}
   \item Batch size $B$: Number of candidates per step. Larger $B$ (up to 512) explores more but costs more GPU time. Smaller $B$ is faster but explores less.
-  \item Top-$k$: Number of best tokens per position. Larger $k$ (up to 256) gives more options; smaller $k$ narrows focus.
+  \item Top-$k$: Number of best tokens per position. Larger $k$ (up to 256) gives more options.
 \end{itemize}
-
-A typical setting is $B = 512$ and $k = 256$.
 
 \begin{lstlisting}[language=Python,
   caption={Candidate generation (\texttt{gcg\_attack.py}).},
@@ -79,7 +68,6 @@ def sample_control(self, grad, batch_size, topk=256,
 \textbf{Computational Cost.}
 
 Each step requires $B$ forward passes through the model. For a 7B-parameter model on a 50-token prompt, this is substantial. Over $N$ steps (500 to 20,000), a full attack requires hours of GPU computation.
-Figure~\ref{fig:gcg-diagram} shows the complete end-to-end flow of one GCG iteration.
 
 \input{Chapters/6.0-The-GCG-Algorithm/gcg-diagram.tex}
 

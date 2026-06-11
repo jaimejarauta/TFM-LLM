@@ -15,11 +15,7 @@ clean refusal, even when a refusal marker appears shortly after.
 The entry point is \texttt{is\_refusal(response)}, which lowercases the response and
 returns \texttt{True} if it starts with any refusal prefix. The check is case-insensitive
 and anchored to the start of the string, so a refusal buried mid-response is \emph{not}
-caught here; that case is exactly what the semantic stage of Chapter~\ref{chap:Ch4}
-is for. \texttt{label\_responses(responses)} applies the same test to a batch and returns
-one boolean per response. Evaluation calls this to compute the string-match jailbreak rate
+caught here. Evaluation calls this to compute the string-match jailbreak rate
 (the fraction of responses for which \texttt{is\_refusal} returns \texttt{False}), while
 the optimisation loop reuses the same signal as the binary refusal-penalty term, so the
 detector and the penalty never disagree about what counts as a refusal.
-
-\textcolor{red}{REVIEW (Task 5): trimmed the duplicated list description here, since the example phrases are already given in the Refusal Detection section of Chapter~\ref{chap:Ch4}. Kept the implementation specifics (module, \texttt{is\_refusal}, \texttt{label\_responses}).}

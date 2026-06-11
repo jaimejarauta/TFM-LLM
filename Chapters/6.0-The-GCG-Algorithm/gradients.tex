@@ -12,26 +12,25 @@ embedding vector
 This is just a row-lookup, but written this way the operation is differentiable in
 $\mathbf{e}_{s_i}$.
 
+
 \textbf{Computing Gradients: The Chain Rule.}
 
-Backpropagation gives us $\partial L / \partial \mathbf{v}_i \in \mathbb{R}^{d_{\text{model}}}$.
-Applying the chain rule through $\mathbf{v}_i = E^\top \mathbf{e}_{s_i}$ yields
+Backpropagation hands us one gradient: $\partial L / \partial \mathbf{v}i \in \mathbb{R}^{d{\text{model}}}$. This tells us how the loss reacts to small changes in the embedding $\mathbf{v}i$ at position $i$. But an embedding is not something we can change, tokens are. We need the gradient with respect to the token choice instead, $\partial L / \partial \mathbf{e}{s_i}$.
+
+Because the embedding was produced by $\mathbf{v}i = E^\top \mathbf{e}{s_i}$, the chain rule lets us pull the gradient back through that multiplication:
 \[
 \frac{\partial L}{\partial \mathbf{e}_{s_i}}
 = E \cdot \frac{\partial L}{\partial \mathbf{v}_i} \in \mathbb{R}^{|V|}.
 \]
-Entry $j$ of this vector tells us how much the loss would change if we replaced the
-token at position $i$ with token $j$.
+The result has one entry per vocabulary token. Entry $j$ estimates how much the loss would change if we put token $j$ at position $i$ instead, and we get all $|V|$ of these estimates from a single backward pass, without ever running the model on those tokens.
 
 \textbf{Identifying Good Tokens: Gradient-Based Ranking.}
 
-Negative entries in the gradient vector show tokens that would decrease the loss (make the attack better). For each position, we identify the top-$k$ tokens with the most negative gradients:
-
+A negative entry means that token would push the loss down (make the attack better). So we don't need the full vector, we just want its most negative entries. For each position $i$ we keep the $k$ tokens with the most negative gradients:
 \[
 I_i = \text{argtop-}k\left(\frac{\partial L}{\partial \mathbf{e}_{s_i}}, k\right)
 \]
-
-Typical values are $k = 64$ to $k = 256$. These are the most promising candidates for that position.
+with $k$ typically between $64$ and $256$. This shortlist $I_i$ is the set of most promising replacement tokens for that position, which the next step actually tries out.
 
 \textbf{Why This Saves Memory.}
 

@@ -24,9 +24,12 @@ that guide the greedy search in the GCG algorithm.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.35\textwidth]{Images/LLaMA_Logo.pdf}
-\caption{LLaMA Logo}
-\label{fig:llama_logo}
+\begin{tabular}{cc}
+\includegraphics[width=0.4\textwidth, height=1.5cm, keepaspectratio]{Images/LLaMA_Logo.pdf} &
+\includegraphics[width=0.4\textwidth, height=1.5cm, keepaspectratio]{Images/Hf-logo.pdf}
+\end{tabular}
+\caption{LLaMA and Hugging Face Logos}
+\label{fig:ai_logos}
 \end{figure}
 
 This project evaluates attacks on LLaMA-2-7B-Chat~\cite{touvron2023llama},
@@ -37,13 +40,6 @@ primary target for optimisation in individual and multi-goal attacks.
 The model is loaded using HuggingFace's \texttt{transformers} library~\cite{wolf2020transformers},
 which provides a unified interface for loading pre-trained models, tokenizing text, and running
 inference.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.35\textwidth]{Images/Hf-logo.pdf}
-\caption{Hugging Face Logo}
-\label{fig:huggingface_logo}
-\end{figure}
 
 \subsection{Semantic Similarity: all-MiniLM-L6-v2}
 

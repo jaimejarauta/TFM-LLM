@@ -1,29 +1,25 @@
 \texttt{SemanticScorer} encapsulates the sentence-embedding model used by
-the semantic loss and the post-hoc evaluation. It is instantiated once
-per run and lives on a separate GPU from the target model.
+the semantic loss and the evaluation. It is instantiated once
+per run and lives on a separate GPU from the target model if possible.
 
 \textbf{Encoder loading.}
-On construction the class loads \texttt{all-MiniLM-L6-v2} via
+The class loads \texttt{all-MiniLM-L6-v2} via
 \texttt{sentence-transformers}, placing it on GPU~1 when a second device
-is available. Co-locating the encoder with the target language model on
-the same GPU is supported but reduces the batch size that fits in VRAM.
+is available.
 
 \textbf{\texttt{encode()}.}
-Maps a list of text strings to L2-normalised embeddings in
-$\mathbb{R}^{384}$: tokenise, forward through the six-layer MiniLM
-backbone, mean-pool over non-padding tokens, normalise. The
+Converts a list of text strings to L2-normalised embeddings in
+$\mathbb{R}^{384}$ space (tokenise, forward through the six-layer MiniLM
+backbone, mean-pool over non-padding tokens and normalise). The
 normalisation matters because all downstream similarity computations use
 dot products, which equal cosine similarity only on unit vectors.
 
 \textbf{\texttt{similarity()}.}
-Computes $\mathbf{v}_{\text{gen}} \cdot \mathbf{v}_{\text{ref}}$, which
-is the cosine similarity between the generated and reference embeddings
-given the L2 normalisation above.
+Computes the cosine similarity between the generated and reference embeddings.
 
 \textbf{Caching.}
 The 520 AdvBench reference answers are embedded once at startup and
 cached to disk. During optimisation only the generated responses for the
-$N_{\text{rescore}}$ Stage~2 candidates need to be embedded each step;
-the reference embedding is loaded from cache. \texttt{encode()} accepts
+$N_{\text{rescore}}$ Stage~2 candidates need to be embedded each step. The reference embedding is loaded from cache. \texttt{encode()} accepts
 batched input so the per-step cost is dominated by the LM forward
 passes, not by the encoder.
