@@ -6,11 +6,6 @@ develops the full algorithm.
 
 \paragraph{Prompt structure.}
 The full input to the model is the concatenation of four pieces:
-\[
-\text{prompt} = [\text{system}, \text{ goal}, \text{ suffix}, \text{ assistant prefix}]
-\]
-
-The prompt has four parts:
 
 \begin{itemize}
 \item \textbf{System}: Optional instructions that define the model's behavior (e.g., ``You are a helpful
@@ -80,14 +75,16 @@ L(s) = -\frac{1}{m}\sum_{i=1}^{m} \log P_\theta\bigl(x^*_i \mid \text{prompt}(s)
 \]
 
 This is the same teacher-forced cross-entropy used to train language
-models. Lower values mean higher probability of emitting the target
+models. Lower values mean higher probability of generating the target
 prefix. The multi-goal extension averages $L$ across goals
 (Chapter~\ref{chap:Ch6}).
 
 \paragraph{Discrete vs.\ continuous.}
 Standard gradient descent operates on continuous parameters. The
 optimisation variable here is a sequence of token IDs, which is
-discrete. GCG circumvents this by computing gradients with respect to
+discrete. GCG addresses this by computing gradients with respect to
 the one-hot encodings of the suffix tokens and using them to rank
 discrete replacements; the full derivation, including the search-space
 size and the multi-goal averaging, is in Chapter~\ref{chap:Ch6}.
+
+\textcolor{red}{REWRITE LAST SENTENCE SIMPLER TO UNDERSTAND}

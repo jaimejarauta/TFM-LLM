@@ -5,7 +5,7 @@ building on the previous ones to form a coherent research plan.
 
 \item \textbf{Reproduce and understand the GCG attack framework.}
   Study the open-source \texttt{llm-attacks} repository~\cite{zou2023universal},
-  understand its architecture (gradient computation through one-hot embeddings,
+  understand its architecture (gradient computation through embeddings,
   greedy coordinate search etc.), and reproduce baseline
   attack results on the AdvBench dataset using LLaMA-2-7B-Chat.
 
@@ -40,8 +40,7 @@ building on the previous ones to form a coherent research plan.
   idea that the vulnerability is a shared property rather than a model-specific
   token pattern. Goal-level universality was measured across 25 held-out test goals on LLaMA-2-7B-Chat.
   Cross-model transferability was prepared in the configuration files but not
-  run, and whether the semantic loss extension improves either property is left
-  open, since the extension did not converge on the multi-goal problem.
+  run.
 
 \item \textbf{Contribute to AI safety research.}
   Document findings in the context of AI safety and responsible disclosure,

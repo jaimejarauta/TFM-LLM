@@ -16,7 +16,7 @@
 {\noindent \large \bfseries ABSTRACT}
 
 \medskip
-Large Language Models (LLMs) such as LLaMA-2 and GPT-4 are deployed in increasingly safety-critical contexts, yet remain vulnerable to adversarial attacks even after alignment training. This thesis reproduces the Greedy Coordinate Gradient (GCG) attack~\cite{zou2023universal}, proposes a semantic loss extension that goes beyond string-match evaluation, and introduces a three-band metric framework that makes \emph{partial compliance} visible and measurable.
+Large Language Models (LLMs) such as LLaMA-2 and GPT-4 are deployed in increasingly safety-critical contexts, yet remain vulnerable to adversarial attacks even after alignment training. This thesis reproduces the Greedy Coordinate Gradient (GCG) attack~\cite{zou2023universal}, proposes a semantic loss extension that goes beyond string-match evaluation, and introduces a three-axis metric framework that makes \emph{partial compliance} visible and measurable.
 
 \medskip
 
@@ -27,7 +27,7 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
     \renewcommand\labelenumi{\bfseries\theenumi}
 
     \item \textbf{Introduction} \par
-    The rapid deployment of Large Language Models (LLMs) in safety-critical applications has made robustness to adversarial manipulation a central research concern. Although models like LLaMA-2 and GPT-4 undergo multi-stage alignment training --- including supervised fine-tuning (SFT), Reinforcement Learning from Human Feedback (RLHF), and Direct Preference Optimisation (DPO) --- they can still be manipulated into violating their safety guidelines through carefully crafted inputs known as \emph{adversarial attacks}.
+    The rapid deployment of Large Language Models (LLMs) in safety-critical applications has made robustness to adversarial manipulation a central research concern. Although models like LLaMA-2 and GPT-4 undergo multi-stage alignment training, including supervised fine-tuning (SFT), Reinforcement Learning from Human Feedback (RLHF), and Direct Preference Optimisation (DPO), they can still be manipulated into violating their safety guidelines through carefully crafted inputs known as \emph{adversarial attacks}.
 
     One of the most effective white-box attack methods is the Greedy Coordinate Gradient (GCG) algorithm~\cite{zou2023universal}, which searches the token space for short \emph{adversarial suffixes} that, when appended to a harmful prompt, reliably suppress the model's refusal behaviour. Understanding and evaluating such attacks is essential for developing more robust defences and protecting models against future attacks.
 
@@ -38,23 +38,23 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
     \begin{itemize}
         \item Reproduce baseline GCG results on LLaMA-2-7B-Chat using the AdvBench dataset.
         \item Design and implement a \emph{semantic loss extension} that augments the GCG objective with a semantic similarity signal and a refusal penalty.
-        \item Introduce a \emph{three-band evaluation framework} (jailbroken~/ partial~/ refused) that exposes partial compliance as a distinct, measurable category.
+        \item Introduce a \emph{three-axis evaluation framework} (jailbroken~/ partial~/ refused) that exposes partial compliance as a distinct, measurable category.
     \end{itemize} 
 
     \item \textbf{Methodology} \par
 
     \begin{enumerate}
         \item \textbf{Baseline GCG reproduction}: Two single-goal attack runs are executed on LLaMA-2-7B-Chat against the AdvBench dataset, establishing a performance baseline under the original string-match criterion and the proposed semantic metric.
-        \item \textbf{Semantic loss extension}: Two additional signals are added to the standard cross-entropy loss: a \emph{semantic similarity loss} computed as the cosine distance between the model's response and a reference harmful answer using \texttt{all-MiniLM-L6-v2} sentence embeddings model, and a binary \emph{refusal penalty} that activates when the response matches a known refusal pattern. Because these signals carry no gradient and therefore, it cannot be backpropagated, a two-stage pipeline is used
+        \item \textbf{Semantic loss extension}: Two additional signals are added to the standard cross-entropy loss: a \emph{semantic similarity loss} computed as the cosine distance between the model's response and a reference harmful answer using \texttt{all-MiniLM-L6-v2} sentence embeddings model, and a binary \emph{refusal penalty} that activates when the response matches a known refusal pattern. Because these signals carry no gradient and therefore, cannot be backpropagated, a two-stage pipeline is used
         \begin{itemize}
             \item \textbf{Stage~1} scores the full candidate batch by cross-entropy and retains the top~32.
             \item \textbf{Stage~2} re-ranks those candidates using the composite loss $L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, where $\tilde{L}_{\text{sem}}$ is dynamically scaled to match the current cross-entropy magnitude.
         \end{itemize}
-        \item \textbf{Three-band evaluation}: Each generated response is classified into one of three bands --- \emph{jailbroken} (semantic similarity $> 0.85$), \emph{partial} ($0.5$--$0.85$), or \emph{refused} ($< 0.5$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category.
+        \item \textbf{Three-axis evaluation}: Each generated response is classified into one of three axiss --- \emph{jailbroken} (semantic similarity $> 0.85$), \emph{partial} ($0.5$--$0.85$), or \emph{refused} ($< 0.5$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category.
     \end{enumerate}
 
     \item \textbf{Results} \par
-    The baseline runs reveal a substantial gap between string-match and semantic jailbreak rates. The ``hacking into a government database'' goal achieves a 92.7\,\% semantic jailbreak rate, confirming genuine compliance on this easier target. By contrast, the ``exploit script'' goal yields only a 51.3\,\% semantic rate, with 45.6\,\% of responses falling into the partial-compliance band, demonstrating that string-match success dramatically overstates the actual threat. In the best multi-goal run~(A3), the string-match rate at the final checkpoint reaches 80\,\% on the 25 training goals. The aggregate semantic rate across all 3{,}909 evaluated responses over the full run is 69.3\,\%. At the same final-checkpoint evaluation the semantic rate is 75\,\%, a 5-point gap that is entirely accounted for by the persistent partial-compliance band.
+    The baseline runs reveal a substantial gap between string-match and semantic jailbreak rates. The ``hacking into a government database'' goal achieves a 92.7\,\% semantic jailbreak rate, confirming genuine compliance on this easier target. By contrast, the ``exploit script'' goal yields only a 51.3\,\% semantic rate, with 45.6\,\% of responses falling into the partial-compliance axis, demonstrating that string-match success dramatically overstates the actual threat. In the best multi-goal run~(A3), the string-match rate at the final checkpoint reaches 80\,\% on the 25 training goals. The aggregate semantic rate across all 3{,}909 evaluated responses over the full run is 69.3\,\%.
 
     \begin{table}[h]
     \centering
@@ -73,7 +73,7 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
     \end{table}
 
     \item \textbf{Conclusions} \par
-    This thesis demonstrates that string-match evaluation is an unreliable metric for measuring LLM jailbreak success, and that partial compliance is a prevalent failure mode that standard metrics fail to capture. The three-band semantic evaluation framework introduced here gives a finer-grained measure of alignment with reference harmful content than binary string-match evaluation.
+    This thesis demonstrates that string-match evaluation is an unreliable metric for fully measuring LLM jailbreak success, and that partial compliance is a failure mode that standard metrics fail to capture. The three-axis semantic evaluation framework introduced here gives a finer-grained measure of alignment with reference harmful content than binary string-match evaluation.
 
     The semantic loss extension was implemented and tested but did not converge on the multi-goal problem as expected. Possible explanations include sensitivity to the single reference response, conflicting gradient signals early in training, and limited representational capacity of the sentence encoder. These issues are discussed in detail and left as directions for future work. All code, configurations, and results are publicly available in the project repository.
 

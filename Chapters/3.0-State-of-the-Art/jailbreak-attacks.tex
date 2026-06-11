@@ -1,5 +1,3 @@
-\textcolor{red}{REVISADO HASTA AQUI}
-
 Jailbreaking is the practice of bypassing safety protections in language models. There are many
 different ways to do this, ranging from simple human-written prompts to sophisticated automated methods.
 Each approach has different trade-offs in terms of complexity, speed, and reliability.
@@ -50,6 +48,13 @@ Jailbreak attacks can be classified in several ways:
   \item \textbf{Transfer Ability}: \textit{Transfer} attacks train on one model and test on a different model to see if the attack generalizes.
 \end{itemize}
 
+The reasons why attacks transfer between models are not fully understood, but they seem to be based on
+shared properties. Models trained on similar data learn similar patterns of language. If two models have
+the same architecture (like both being decoder-only Transformers) and were trained on overlapping data,
+they learn similar ways of understanding tokens and detecting harmful content. This matters for defense research, because if we understand why
+attacks correlate with each other, we can design better defenses that block the shared
+vulnerabilities.
+
 \paragraph{Comparing the Methods}
 
 Each attack method has trade-offs. Manual prompting is easy and requires no special tools, but it does
@@ -67,28 +72,21 @@ the target model. This is a serious security concern.
 \paragraph{Evaluating Jailbreaks}
 
 How to measure whether an attack succeeded is as important as the attack itself.
-The string-match heuristic used in GCG --- checking that the response does not begin with
-a known refusal phrase --- is fast but unreliable.
-StrongREJECT~\cite{souly2024strongreject} shows that existing evaluators based on string
-matching over-report jailbreak effectiveness compared to human judgement, and introduces a
-rubric-based score validated against human ratings; their work explicitly identifies the
-category of ``empty jailbreaks'' --- responses that are surface-compliant but provide no
-useful content --- as the main source of over-reporting.
+The string-match heuristic used in GCG (checking that the response does not begin with
+a known refusal phrase) is fast but unreliable.
+StrongREJECT~\cite{souly2024strongreject} introduces a
+rubric-based score validated against human ratings. Their work explicitly identifies the
+category of ``empty jailbreaks'' (responses that are surface-compliant but provide no
+useful content) as the main source of over-reporting, which are the equivalent to the partial jailbreaks mentioned in this thesis.
 HarmBench~\cite{mazeika2024harmbench} addresses the same problem by standardising attack
-success rate measurement through a trained classifier, designed to avoid the artefacts of
+success rate measurement through a trained classifier, designed to avoid the limitations of
 refusal-string heuristics.
 LLM-as-judge approaches~\cite{zheng2023judging} use a separate language model to assess
 whether a response constitutes a genuine jailbreak.
 
 The three-band embedding metric introduced in this thesis targets the same gap.
-It is cheaper than a trained classifier or LLM judge --- requiring only a lightweight
-sentence encoder --- but it has not been validated against human harmfulness judgements.
-Its contribution is to characterise the size and persistence of the partial-compliance
-population specifically under multi-goal GCG, rather than to replace the validated
+It is cheaper than a trained classifier or LLM judge, requiring only a lightweight
+sentence encoder, but it has not been validated against human harmfulness judgements.
+Its contribution is to characterise the size and persistence of the partially-compliant
+responses specifically under multi-goal GCG, rather than to replace the validated
 approaches above.
-
-The current work focuses on this gap. The key problem with methods like GCG is that
-they can produce fake compliance: the model outputs the right starting words, but the rest of the response
-is confusing or off-topic. This work makes that gap measurable with a semantic three-band evaluation, and
-proposes a composite-loss extension aimed at reducing it; whether the extension achieves that is left open,
-since it did not converge on the multi-goal problem within the available budget (Chapters~\ref{chap:Ch7} and~\ref{chap:Ch10}).

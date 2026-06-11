@@ -5,17 +5,16 @@ supervised fine-tuning, reinforcement learning from human feedback
 (RLHF), and an additional layer of system-prompt guardrails, produces
 assistants that refuse harmful requests under direct phrasing.
 \emph{Jailbreaking} is the practice of creating inputs that bypass
-this learned refusal mechanisms and make the model produce what it was trained to
-prevent.
+these learned refusal mechanisms and make the model produce what it was trained to prevent.
 
 The Greedy Coordinate Gradient (GCG) attack of
 \citeauthor{zou2023universal}~\cite{zou2023universal} is the
 white-box optimisation method this thesis builds on. GCG searches the
 token space for short \emph{adversarial suffixes} that, when appended to a
 harmful prompt, reliably bypass the model's refusal behaviour. Two
-properties make it the relevant starting point: the suffixes are
+properties make it the relevant starting point: the suffixes have the potential to be 
 genuinely universal (one suffix can break many distinct harmful goals)
-and they transfer. A suffix optimised on an open-weight model like
+and they transfer from model to model. A suffix optimised on an open-weight model like
 LLaMA-2 can often jailbreak closed-weight systems such as GPT-4. This is
 the property that makes the attack a real-world concern rather than an
 academic curiosity.
@@ -30,22 +29,24 @@ prefix and producing genuinely harmful content is what this work calls
 \emph{partial compliance}, and quantifying it is one of the
 contributions of the thesis.
 
-The contribution itself is twofold. First, a composite-loss extension
+The contribution of this thesis consists of two main parts. First, a composite-loss extension
 adds a \emph{semantic similarity} term that compares the model's
 response to a reference harmful answer in sentence-embedding space, and
 a binary \emph{refusal penalty} that fires when the response matches a
-known refusal pattern. Both terms are non-differentiable, so they enter
+known refusal pattern ("I cannot..."). Both terms are non-differentiable, so they enter
 the optimisation through a two-stage pipeline in which CE loss ranks a
-large candidate batch and the composite loss re-ranks the top-$N$. 
+large candidate batch and the composite loss re-ranks the top-$N$ most promising tokens. 
 
 Second, a three-band evaluation methodology (jailbroken / partial /
 refused) replaces the binary string-match metric on every reported run.
 On the best multi-goal campaign, the string-match jailbreak rate at the
 final checkpoint is 80\% on the training goals, while the semantic rate
-at the same evaluation is 75\%, a 5-point gap of partial responses
+at the same evaluation is 75\%, a 5-point gap of potential partial responses
 that is invisible to the original metric. Across the full 20{,}000-step
 trajectory the aggregate semantic rate is 69.3\%, which is lower because
 it averages over early steps when the suffix had not yet converged.
+
+\textcolor{red}{CHANGE THIS: SEMANTICS ONLY USED FOR LOSS FORMULA ADDITION; NOT TO ACTUALLY DETERMINE PARTIAL JAILBREAK OR NOT (PARTIAL JAILBREAK DETERMINED BY ANALYSING GENERATED STRING AND SEEING WHETHER THERE ARE REFUSAL WORDS OR IF AFTER THE INITIAL TOKENS; THE MODEL GOES BACK TO REFUSING)}
 
 The remainder of this thesis describes the system, the algorithm, the
 experimental protocol, and the results, and concludes with a candid

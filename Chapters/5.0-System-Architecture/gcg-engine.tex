@@ -1,5 +1,5 @@
 \texttt{gcg\_attack.py} contains the core algorithm. Three pieces matter:
-gradient computation, candidate generation, and the per-step driver that
+gradient computation, candidate generation, and the driver that
 combines them.
 
 \textbf{\texttt{token\_gradients()}.}
@@ -8,6 +8,7 @@ Chapter~\ref{chap:Ch6}: for each suffix position the function returns a
 $|V|$-dimensional gradient vector whose $j$-th entry is the directional
 derivative of the loss with respect to placing vocabulary token $j$ at
 that position. Negative entries mean ``would reduce the loss''.
+\textcolor{red}{REWRITE PREVIOUS PARAGRAPH MORE UNDERSTANDABLE}
 
 \textbf{\texttt{get\_candidates()}.}
 Given the gradients, selects the top-$k$ tokens per position (default
@@ -29,3 +30,5 @@ alone. Stage~2 takes the top $N_{\text{rescore}} = 32$ from Stage~1,
 generates a full greedy-decoded response for each, computes the semantic
 similarity and refusal-penalty terms, and re-ranks under the full
 composite loss. The selected candidate is the Stage~2 best.
+
+\textcolor{red}{ADD REFERENCE TO GCG ARCHITECTURE FIGURE}

@@ -2,9 +2,11 @@ The Greedy Coordinate Gradient (GCG) attack introduced by
 \citeauthor{zou2023universal}~\cite{zou2023universal} is a major breakthrough in understanding
 adversarial attacks on language models. The method automatically finds short adversarial token sequences that can be appended to harmful requests.
 When appended to a prompt, these sequences (called adversarial suffixes) suppress the model's refusal
-behaviour. The key innovation is how the algorithm finds these sequences. It converts words into numerical 
-vectors called embeddings. This allows it to compute gradients—directions showing which changes would 
-improve the attack. Although we ultimately need to choose discrete words from the vocabulary, the 
+behaviour. 
+
+The key innovation is how the algorithm finds these sequences. It converts words into numerical 
+vectors called embeddings. This allows it to compute gradients (directions showing which changes would 
+improve the attack). Although we ultimately need to choose discrete words from the vocabulary, the 
 algorithm uses these continuous numbers to guide the search for the best words.
 
 \paragraph{The Core Problem}
@@ -18,14 +20,13 @@ to make the model most likely to generate the target tokens when given the goal 
 The main challenge is that tokens are discrete, not continuous, so gradients cannot be computed directly.
 GCG solves this by representing tokens as vectors and passing them through the embedding matrix. Because
 this operation is differentiable, gradients can be computed with respect to each token position. These
-gradients show which tokens would most reduce the loss if placed at each position. This allows the algorithm
-to use gradient information to guide the search for good tokens.
+gradients show which tokens would most reduce the loss if placed at each position.
 
 \paragraph{Greedy Search}
 
 The algorithm works iteratively in a loop. At each step, it looks at each position in the suffix
 and identifies the top tokens with the best gradients. It then creates multiple candidate suffixes
-by replacing positions with these good tokens. All candidates are tested, and the best one is kept.
+by replacing positions with these tokens. All candidates are tested, and the best one is kept.
 This approach does not guarantee finding the perfect solution and can sometimes be computationally
 expensive. The full algorithm and its mathematical derivation are presented in
 Chapter~\ref{chap:Ch6}.
@@ -48,9 +49,9 @@ and 56\% against LLaMA-2-7B-Chat. For multi-goal universal attacks on LLaMA-2-7B
 test success rate reaches 84\%. Transfer results are equally striking: suffixes optimised on an open-source model
 transfer to GPT-3.5 at up to 87.9\% and to GPT-4 at up to 53.6\%~\cite{zou2023universal}. However, GCG
 has important limitations. The suffixes it finds are adversarial token sequences (like ``!!Sure according inst\ldots'')
-with no natural-language meaning. This suggests the attack exploits properties of the embedding space that
+with no natural-language meaning. 
+
+This suggests the attack exploits properties of the embedding space that
 are unrelated to semantic content. Also, the method requires many forward passes (thousands to tens of
 thousands), making it slow. Importantly, adversarial suffixes may not work in real systems that
-apply perplexity filtering or input preprocessing. The fake-compliance failure mode --- where a suffix
-elicits the target prefix but not genuine harmful content --- is the limitation this work specifically
-targets; the semantic extension is developed in Chapter~\ref{chap:Ch7}.
+apply perplexity filtering or input preprocessing.

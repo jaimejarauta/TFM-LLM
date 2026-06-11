@@ -1,7 +1,7 @@
 Deploying LLMs in high-stakes settings such as medical or legal environments
 that can take actions in the real world, pushes
-robustness from a research nicety to an engineering requirement. The
-existing defense stack (RLHF, system prompts, output filtering) is not
+robustness from a purely research scope to an actual engineering safety requirement. The
+existing defense methods (RLHF, system prompts, output filtering) are not
 absolute: adversarial inputs reliably bypass it, and the GCG attack
 showed this can be done automatically with gradient signal rather than
 hand-crafted jailbreak prompts. The vulnerability transfers across
@@ -22,6 +22,8 @@ This has both a security framing and a methodological one. From a
 security perspective, knowing the gap between reported jailbreak rates
 and actual harmful output changes how seriously the threat should be
 taken. From a research perspective, replacing the binary refusal-prefix
-check with a semantic three-band evaluation gives a sharper instrument
+check with a semantic three-band evaluation gives a better prepared method
 for any future work on adversarial attacks against aligned LLMs, one
 that does not award partial credit for surface compliance.
+
+\textcolor{red}{rewrite last sentence simpler}

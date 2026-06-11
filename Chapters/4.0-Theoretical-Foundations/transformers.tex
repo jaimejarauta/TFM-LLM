@@ -1,6 +1,6 @@
 The Transformer~\cite{vaswani2017attention} is the architecture behind
 every LLM relevant to this work. This section reviews the parts of it that
-matter for the GCG attack: the embedding layer, self-attention,
+matter for the GCG attack, such as the embedding layer, self-attention,
 autoregressive generation, and the cross-entropy loss that gradients flow
 through.
 
@@ -10,8 +10,7 @@ symbols. Each token ID $t_i$ is mapped to a vector
 $\mathbf{e}_i = E[t_i] \in \mathbb{R}^{d_{\text{model}}}$ by indexing into
 the embedding matrix $E$; for LLaMA-2 $d_{\text{model}} = 4096$. This
 lookup is the only point where the discrete token space touches the
-continuous tensor world the rest of the network operates in, and it is
-also the only point a gradient-based attack can attach to.
+continuous tensor world the rest of the network operates in.
 Figure~\ref{fig:tokenization_embedding} shows the transformation.
 
 \begin{figure}[htbp]
@@ -76,8 +75,7 @@ computed as
   = \text{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}.
 \]
 Multiple heads run in parallel so that different attention patterns can
-coexist, and positional encodings are added to the embeddings so the
-mechanism can distinguish ordering. Stacking 12--80 such layers turns the
+coexist. Stacking 12--80 such layers turns the
 per-token embedding into a context-dependent representation.
 
 \paragraph{Autoregressive generation.}
@@ -105,7 +103,7 @@ score that ranks token replacements.
 
 \paragraph{Why this matters for the attack.}
 Tokens are discrete, but everything downstream of the embedding lookup is
-continuous and differentiable. The attack inherits both halves: a
+continuous and differentiable. The attack uses both parts: a
 gradient signal on which tokens to try, and a discrete decision about
 which token to actually place in the suffix at each step.
 

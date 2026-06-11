@@ -17,8 +17,7 @@ Here's how tokenization works:
   \item Load the conversation template for the model (e.g., LLaMA-2-Chat has its own format).
   \item Combine the goal, suffix, and target into one prompt string.
   \item For LLaMA-2, this looks like: \texttt{<<SYS>> [system] <</SYS>> [INST] goal suffix [/INST]}
-  \item Convert the entire prompt to token IDs.
-  \item Also convert the target separately to know where to expect target tokens.
+  \item Convert the entire prompt to token IDs..
 \end{enumerate}
 
 \textbf{Tracking Which Tokens Matter: The Slice System.}\label{sec:5-slice-system}

@@ -26,14 +26,5 @@ that also work on GPT-4, they can attack commercial systems that seem unreachabl
 GPT-4~\cite{zou2023universal}. This made adversarial suffix attacks a serious real-world security concern,
 not just an academic problem.
 
-The reasons why attacks transfer between models are not fully understood, but they seem to be based on
-shared properties. Models trained on similar data learn similar patterns of language. If two models have
-the same architecture (like both being decoder-only Transformers) and were trained on overlapping data,
-they learn similar ways of understanding tokens and detecting harmful content. Why
-attacks transfer, and how to make them transfer better, is an open question this work
-does not settle: the cross-model transfer experiment was prepared but not run
-(Chapter~\ref{chap:Ch10}), so a dedicated study of the interpretability of transfer is
-left for future work. It still matters for defense research, because if we understand why
-attacks correlate with each other, we can design better defenses that block the shared
-vulnerabilities.
+
 

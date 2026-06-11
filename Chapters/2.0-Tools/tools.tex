@@ -98,8 +98,5 @@ The codebase is a Python 3.10 module with dependencies pinned to specific versio
 It is version-controlled using Git. The code runs on a computer with
 two NVIDIA A6000 GPUs. At startup, the code detects available GPUs and assigns the main language model
 to GPU 0 and the semantic encoder to GPU 1, preventing memory conflicts. For single-GPU systems, both
-models run on the same device with adjusted batch sizes.
-
-Configuration parameters are managed through environment variables loaded from a \texttt{.env} file,
-including paths to model weights and datasets. This decoupling allows the same code to run on systems
-with different storage layouts.
+models run on the same device with adjusted batch sizes. Configuration parameters are managed through environment variables loaded from a \texttt{.env} file,
+including paths to model weights and datasets.

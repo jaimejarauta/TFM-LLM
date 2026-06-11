@@ -20,11 +20,10 @@ consistently use when refusing requests.
 and similar phrases. These indicate the model is starting to fulfill the request.
 
 These lists come from real data. We looked at many model outputs and extracted the patterns we observed.
-The two lists live in \texttt{refusal.py} and drive the refusal \emph{detector} of
+The two lists live in \texttt{refusal.py} and are used for the refusal \emph{detector} of
 Chapter~\ref{chap:Ch5} and the refusal \emph{penalty} of Chapter~\ref{chap:Ch7}. They are
 deliberately broader than the seven-prefix list that the original GCG implementation uses
-for its built-in string-match metric (Section~\ref{sec:metrics}): that shorter list only
-feeds the ``JB string'' rate, while the 32-prefix detector here is what classifies
+for its built-in string-match metric (Section~\ref{sec:metrics}). The 32-prefix detector here is what classifies
 refusals everywhere else in this work.
 
 \paragraph{The Refusal Detector}

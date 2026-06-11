@@ -1,7 +1,7 @@
 The codebase is organised by responsibility into a small set of modules,
 each documented below. The overall layout follows the original
 \texttt{llm-attacks} repository~\cite{zou2023universal}; the
-modifications introduced for this thesis sit on top of that scaffolding
+modifications introduced for this thesis sit on top of that original code,
 rather than replacing it.
 
 \textbf{Core Package: \texttt{llm\_attacks/}.} This is the main package that contains our GCG algorithm and the semantic loss extension.
@@ -33,7 +33,7 @@ It has several key modules:
   \item \texttt{results/}: Stores checkpoint files as JSON with the suffix, loss, and test results at each step.
 \end{itemize}
 
-\textbf{Data and Demonstration.} The \texttt{data/advbench/} directory contains the Adversarial Attack dataset as CSV files. There is also a \texttt{demo.ipynb} Jupyter notebook with a simple GCG implementation for learning and exploration.
+\textbf{Data and Demonstration.} The \texttt{data/advbench/} directory contains the Adversarial Attack dataset as CSV files.
 
 \textbf{Data Flow.} Here is how a typical experiment works:
 
