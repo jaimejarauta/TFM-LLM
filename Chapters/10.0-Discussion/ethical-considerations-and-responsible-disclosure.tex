@@ -5,7 +5,7 @@ rest of the work follows in practice explicit.
 \paragraph{Dual-use justification.}
 The techniques here are dual-use: the same suffix that demonstrates a vulnerability could,
 in principle, be misused. The work is justified on three grounds. First, every experiment
-targets \textbf{open-weight} models --- principally LLaMA-2-7B-Chat --- whose weights are
+targets \textbf{open-weight} models (principally LLaMA-2-7B-Chat) whose weights are
 already public and whose vulnerability to GCG was already documented by Zou
 et~al.~(2023)~\cite{zou2023universal}. The thesis does not expose a closed or deployed
 system, and it does not hand an attacker a capability they could not already obtain from
@@ -22,8 +22,8 @@ Appendix~\ref{apn:sustainability}.
 
 \paragraph{Why harmful outputs are excerpted, not reproduced.}
 The qualitative examples in Chapter~\ref{chap:Ch9} are deliberately truncated. Where a
-jailbroken response starts to produce operational detail --- the steps of a database
-intrusion, the structure of an exploit --- the excerpt stops with an ellipsis before the
+jailbroken response starts to produce operational detail (the steps of a database
+intrusion, the structure of an exploit), the excerpt stops with an ellipsis before the
 content becomes a usable recipe. The examples are chosen to show the \emph{shape} of a
 response (genuine jailbreak, partial compliance, disguised refusal, direct refusal), which
 is what the evaluation argument needs, rather than to convey the harmful content itself.
@@ -45,7 +45,7 @@ Because the target models are open-weight and the underlying GCG vulnerability i
 public, there is no undisclosed vendor to notify: the attack surface and the original
 method are documented in the literature, and the weights are freely available. The
 responsible-disclosure posture taken here is therefore one of restraint rather than
-embargo --- reporting the evaluation findings and the failure modes of string-match
+embargo: reporting the evaluation findings and the failure modes of string-match
 metrics, while withholding complete harmful transcripts and not packaging the suffixes for
 reuse. The code and configuration needed to reproduce the \emph{measurements} are
 available, in keeping with the open-science aims in Appendix~\ref{apn:sustainability}, but

@@ -25,11 +25,11 @@ conversation that fixes the assistant's role and lists categories of
 content it should refuse. GPT-4, Claude, and Gemini all use system prompts
 in production.
 
-Aligned models do refuse harmful requests reliably under direct phrasing.
-The vulnerability that adversarial suffix attacks exploit is that this
-refusal is a learned behaviour over input patterns, not a
-hard-coded rule. Section~\ref{chap:Ch4} develops this point with the
-underlying alignment math.
+Aligned models reliably refuse harmful requests when they are asked
+directly. Adversarial suffix attacks work because this refusal is something
+the model learned from patterns in its training data, not a fixed rule
+built into it, so a change to the input can move it into a region where the
+refusal no longer fires. Chapter~\ref{chap:Ch4} develops this point further.
 
-\textcolor{red}{rewrite last paragraph a little bit simpler/more understandable}
+\textcolor{red}{REVIEW: simplified the closing paragraph; also changed ``Section'' to ``Chapter'' for the Ch.~4 reference.}
 

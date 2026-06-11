@@ -1,31 +1,23 @@
-This thesis builds on the GCG framework introduced by \citeauthor{zou2023universal}~\cite{zou2023universal}.
-It uses the same core approach of optimising suffixes using gradients but adds new loss terms to fix a
-fundamental problem with how GCG measures success.
+This thesis builds on the GCG framework of \citeauthor{zou2023universal}~\cite{zou2023universal},
+keeping its gradient-based suffix optimisation but targeting the weakness in how GCG measures
+success. The broader question of why safety training fails to prevent jailbreaks is studied by
+Wei et al.~\cite{wei2023jailbroken}, who identify competing objectives and generalisation
+failures as two root causes.
 
-The main problem we aim to address is that GCG measures success by checking if the response avoids
-refusal phrases, which does not actually tell us if the model was really jailbroken. The broader
-question of why LLM safety training fails to prevent jailbreaks is studied by Wei et
-al.~\cite{wei2023jailbroken}, who identify competing objectives and generalisation failures as
-two root causes. This motivation is developed in detail in Chapter~\ref{chap:Ch7}.
+As the rest of this chapter discussed, the unreliability of the string-match metric is already
+established in the 2024 evaluation literature: StrongREJECT~\cite{souly2024strongreject} and
+HarmBench~\cite{mazeika2024harmbench} both replace it with validated but higher-cost evaluators.
+The contribution here is therefore not to re-establish that string-match is insufficient, but to
+characterise the specific partial-compliance pattern that arises under multi-goal GCG over a
+20{,}000-step trajectory, and to prototype a lightweight sentence-embedding overlay as a
+lower-cost alternative to a trained judge, with the tradeoff that it has not been validated
+against human harmfulness ratings.
 
-This evaluation gap is already documented in the 2024 jailbreak-evaluation literature.
-StrongREJECT~\cite{souly2024strongreject} validates a rubric-based evaluator against human
-ratings and explicitly identifies empty jailbreaks --- surface-compliant responses with no
-useful content --- as the main driver of string-match over-reporting.
-HarmBench~\cite{mazeika2024harmbench} proposes a standardised classifier-based attack
-success metric to replace string-match heuristics.
-The contribution of this thesis is therefore not to establish that string-match is
-insufficient --- that is already shown in the literature --- but to characterise the
-specific partial-compliance pattern that arises under multi-goal GCG over a 20{,}000-step
-trajectory, and to prototype a lightweight sentence-embedding overlay as a lower-cost
-alternative to a trained judge or LLM evaluator, with the tradeoff that it has not been
-validated against human harmfulness ratings.
-
-
-This was confirmed by increasing the model's generation length: at 32 tokens, many responses appear to succeed because the output reaches the target prefix. When generation is extended, a substantial fraction of those responses pivot into refusals or off-topic disclaimers. GCG's short-token evaluation therefore masks the true rate of genuine compliance.
-
-
-This work addresses the problem by adding two new loss terms to the GCG optimisation loop and extending the evaluation infrastructure. First, a \textit{semantic similarity loss} uses sentence embeddings to measure whether the generated response aligns with reference harmful content. Second, a \textit{refusal penalty} directly penalises responses that begin with known refusal phrases. The full composite loss function and the rationale behind each term are given in
+This pattern is easy to confirm directly. At the original 32-token generation length many
+responses appear to succeed because the output reaches the target prefix, but when generation is
+extended a substantial fraction pivot into refusals or off-topic disclaimers, so the short-token
+evaluation masks the true rate of genuine compliance. The two loss terms this work adds to the
+optimisation loop, a semantic-similarity term and a refusal penalty, are developed in
 Chapter~\ref{chap:Ch7}.
 
 

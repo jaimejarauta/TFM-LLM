@@ -3,12 +3,12 @@ gradient computation, candidate generation, and the driver that
 combines them.
 
 \textbf{\texttt{token\_gradients()}.}
-Implements the gradient trick from Section~\ref{chap:Ch4} and
-Chapter~\ref{chap:Ch6}: for each suffix position the function returns a
-$|V|$-dimensional gradient vector whose $j$-th entry is the directional
-derivative of the loss with respect to placing vocabulary token $j$ at
-that position. Negative entries mean ``would reduce the loss''.
-\textcolor{red}{REWRITE PREVIOUS PARAGRAPH MORE UNDERSTANDABLE}
+Implements the gradient trick from Chapter~\ref{chap:Ch4} and
+Chapter~\ref{chap:Ch6}. For each position in the suffix it returns one
+score per vocabulary token: how much the loss would change if that token
+were placed at that position. A negative score means the token would lower
+the loss, so it is a promising replacement.
+\textcolor{red}{REVIEW: reworded to ``one score per vocabulary token'' instead of ``$|V|$-dimensional directional derivative''; changed ``Section'' to ``Chapter'' for Ch.~4.}
 
 \textbf{\texttt{get\_candidates()}.}
 Given the gradients, selects the top-$k$ tokens per position (default
@@ -30,5 +30,7 @@ alone. Stage~2 takes the top $N_{\text{rescore}} = 32$ from Stage~1,
 generates a full greedy-decoded response for each, computes the semantic
 similarity and refusal-penalty terms, and re-ranks under the full
 composite loss. The selected candidate is the Stage~2 best.
+Figure~\ref{fig:gcg-diagram} shows where these stages sit within one full
+GCG iteration.
 
-\textcolor{red}{ADD REFERENCE TO GCG ARCHITECTURE FIGURE}
+\textcolor{red}{REVIEW: added a cross-reference to Figure~\ref{fig:gcg-diagram} (the end-to-end GCG iteration in Ch.~6). Confirm this is the figure you meant rather than Figure~\ref{fig:module_architecture} (the module diagram in this chapter).}

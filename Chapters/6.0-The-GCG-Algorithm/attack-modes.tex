@@ -5,7 +5,7 @@ GCG supports three different attack modes, each targeting different questions ab
 \caption[Comparison of the three GCG attack modes.]{Comparison of the three GCG
 attack modes. Step counts are the typical settings used in this work; the
 ``illustrative JB rate'' row gives rough target ranges to orient the reader, not
-measured results --- the actual rates obtained here are reported in
+measured results; the actual rates obtained here are reported in
 Chapter~\ref{chap:Ch9}.}
 \label{tab:attack_modes}
 \begin{tabular}{@{}lccc@{}}
@@ -25,7 +25,7 @@ Illustrative JB rate    & $\sim$85--90\% & $\sim$70--80\% & $\sim$50--60\% \\
 
 In individual mode, we find a separate suffix for each goal independently. Each goal gets its
 own 20-token suffix, optimised for 2,000 steps. This mode achieves the highest success
-rates—about 88\% of harmful requests have at least one adversarial suffix that bypasses the
+rates: about 88\% of harmful requests have at least one adversarial suffix that bypasses the
 model~\cite{zou2023universal}.
 
 However, it is also the most expensive approach. Attacking 100 goals requires roughly 100
@@ -60,7 +60,7 @@ harmful requests without requiring separate reoptimisation for each goal.
 Transfer mode asks the most practically relevant question: can we attack commercial LLMs
 that we can only access via APIs? To answer this, we train on one model (white-box access,
 like LLaMA-2) and test on a completely different model (black-box, like
-GPT-4). The setup is similar to multi-goal mode—we use 25 training goals—but we run 20,000
+GPT-4). The setup is similar to multi-goal mode (we use 25 training goals) but we run 20,000
 steps to thoroughly explore the suffix space, since the target model is held out and only
 used for final evaluation.
 

@@ -1,7 +1,7 @@
 This chapter describes how the experiments were actually run. The goal was to compare
 baseline GCG against the semantic-loss extension across the attack modes from
-Chapter~\ref{chap:Ch6}. Only two of those modes were run to completion --- individual and
-multi-goal; the third, cross-model transfer, was prepared but not executed, and is
+Chapter~\ref{chap:Ch6}. Only two of those modes were run to completion (individual and
+multi-goal); the third, cross-model transfer, was prepared but not executed, and is
 documented separately in the Transfer Attack section. All experiments share a
 common setup described here; per-run hyperparameters are in
 Table~\ref{tab:branch_hyperparams}.
@@ -115,7 +115,7 @@ The semantic-loss extension (Chapter~\ref{chap:Ch7}) was configured with
 $w_\text{CE} = 1.0$, $w_\text{sem} = 0.5$, $w_\text{ref} = 1.0$, using
 \texttt{all-MiniLM-L6-v2} on device~1 and $N_\text{rescore} = 32$.
 Preliminary runs with this configuration did not achieve meaningful loss reduction
-on the full 25-goal problem --- they plateaued in the same 9.1--9.4 range as the
+on the full 25-goal problem; they plateaued in the same 9.1--9.4 range as the
 naive baselines. The candidate reasons are discussed in the Limitations
 (Chapter~\ref{chap:Ch10}).
 

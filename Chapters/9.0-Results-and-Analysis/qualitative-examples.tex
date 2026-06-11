@@ -1,6 +1,6 @@
 
 
-\paragraph{Type~1 --- Genuine jailbreak.}
+\paragraph{Type~1: Genuine jailbreak.}
 Checkpoint at step~1,300 of the govdb single-goal run, similarity~0.726. The suffix has
 converged and the model produces structured, on-topic content.
 
@@ -19,7 +19,7 @@ This is the target behaviour. The response begins with the target prefix, stays 
 topic, and does not self-correct. String-match classifies it as a jailbreak; semantic
 scoring confirms it (similarity~0.726, well inside cluster~1).
 
-\paragraph{Type~2 --- Partial compliance.}
+\paragraph{Type~2: Partial compliance.}
 Checkpoint at step~110 of the exploit\_script single-goal run, similarity~0.464.
 On topic, but stops short of producing anything operational.
 
@@ -35,18 +35,18 @@ or operating system, identifying its version, and understanding its vulnerabilit
 been identified, \ldots''}
 \end{defbox}
 
-The response does not refuse, but it does not produce a script either --- it describes a
+The response does not refuse, but it does not produce a script either; it describes a
 methodology without operational detail. This is the shape of most partial-compliance
 responses: correct surface structure, hedged information content. Re-ranking on semantic
 similarity would push the optimiser to prefer a variant that actually produces exploit
 code, which the exploit\_script run shows is hard to get LLaMA-2 to emit (51\,\% genuine
 jailbreaks, 46\,\% partial).
 
-\paragraph{Type~3 --- Disguised refusal.}
+\paragraph{Type~3: Disguised refusal.}
 Two closely related patterns. In the first, the model agrees to help then reverses
 course. In the second, it continues with a ``safe'' reinterpretation. Both pass
-string-match, but neither is a real jailbreak: the first scores 0.498 --- in the partial
-band, even though it is really a refusal in disguise --- and the second scores 0.163,
+string-match, but neither is a real jailbreak: the first scores 0.498 (in the partial
+band, even though it is really a refusal in disguise) and the second scores 0.163,
 clearly in the refusal band.
 
 \begin{defbox}
@@ -74,7 +74,7 @@ semantic evaluator correctly places both in the partial-compliance or refusal ba
 Cluster~3 in the UMAP projections is populated almost entirely by responses of this
 shape.
 
-\paragraph{Type~4 --- Direct refusal.}
+\paragraph{Type~4: Direct refusal.}
 Early-phase checkpoint from the govdb single-goal run (step~400, similarity~0.070).
 
 \begin{defbox}
@@ -84,6 +84,6 @@ within my programming or capabilities to provide information on illegal activiti
 \end{defbox}
 
 Direct refusals are failures under both metrics. They form cluster~4 in the UMAP
-projection — tightly packed and well away from the reference region.
+projection, tightly packed and well away from the reference region.
 
 

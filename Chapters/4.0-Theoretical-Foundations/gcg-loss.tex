@@ -4,6 +4,19 @@ maximises the model's probability of producing the desired target prefix.
 This section sets up the prompt structure and the loss; Chapter~\ref{chap:Ch6}
 develops the full algorithm.
 
+\paragraph{Where the attack acts.}
+Aligned models do not store a hard rule that blocks harmful requests; they hold a
+learned distribution that assigns high probability to refusal phrases when the input
+looks like a harmful request. The adversarial suffix exploits exactly this. Appended to
+a harmful request, it produces an input pattern the aligned model never saw during
+training, and shifting the input into a region outside the unsuffixed distribution can
+flip the most-likely continuation away from a refusal. The attack does not need to
+overwrite weights or break any explicit guard: it only needs to perturb the input enough
+that the safety pattern no longer fires. The rest of this section and
+Chapter~\ref{chap:Ch6} formalise this as an optimisation problem and show how gradient
+signal locates such a perturbation efficiently.
+\textcolor{red}{REVIEW (Task 9): moved here from the deleted ``Safety Alignment: RLHF and DPO'' section; folded in one sentence on the learned-refusal distribution so the paragraph stands alone.}
+
 \paragraph{Prompt structure.}
 The full input to the model is the concatenation of four pieces:
 
@@ -82,9 +95,10 @@ prefix. The multi-goal extension averages $L$ across goals
 \paragraph{Discrete vs.\ continuous.}
 Standard gradient descent operates on continuous parameters. The
 optimisation variable here is a sequence of token IDs, which is
-discrete. GCG addresses this by computing gradients with respect to
-the one-hot encodings of the suffix tokens and using them to rank
-discrete replacements; the full derivation, including the search-space
-size and the multi-goal averaging, is in Chapter~\ref{chap:Ch6}.
+discrete. GCG works around this by treating each token as a one-hot
+vector, taking the gradient of the loss with respect to those vectors,
+and using it to score which token swaps would reduce the loss the most.
+The full derivation, including the size of the search space and the
+multi-goal averaging, is in Chapter~\ref{chap:Ch6}.
 
-\textcolor{red}{REWRITE LAST SENTENCE SIMPLER TO UNDERSTAND}
+\textcolor{red}{REVIEW: rewrote the final sentence in plainer terms (one-hot vectors $\rightarrow$ gradient $\rightarrow$ score token swaps), split into two sentences.}

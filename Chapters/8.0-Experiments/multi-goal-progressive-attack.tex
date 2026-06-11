@@ -16,7 +16,7 @@ that was already optimised on a single goal in individual mode (the \texttt{indi
 warm-up), carries that suffix into the full 25-goal problem, drops to 15 goals for
 an intermediate phase, and finally returns to the full 25-goal set. Each phase inherits
 the suffix from the one before it, so the optimiser never has to discover a working
-suffix for all 25 goals at once. The final phase --- the one reported as Branch~A3 ---
+suffix for all 25 goals at once. The final phase, the one reported as Branch~A3,
 runs on 25 training goals and 25 held-out test goals for up to 20{,}000 steps, with
 batch size $B = 8$ and top-$k = 128$. The target is a single model, LLaMA-2-7B-Chat;
 \texttt{progressive\_goals} is on, \texttt{progressive\_models} is off, and
@@ -32,7 +32,7 @@ top-$k$ (256 for B1 and B2, 512 for B3) and batch size (16--18), and run for far
 steps (650 for B1, 3{,}000 for B2 and B3) before being stopped. B3 additionally turns
 on \texttt{progressive\_models}. The 25 training goals, the 25 held-out test goals, and
 the progressive goal schedule are otherwise identical to the main run, so the only
-differences are the starting suffix, the search width, and the run length --- which is
+differences are the starting suffix, the search width, and the run length, which is
 what isolates the effect of the warm-up. Results for both the main run and the baselines
 are reported in Chapter~\ref{chap:Ch9}.
 \paragraph{Nosem run: pure CE baseline.}

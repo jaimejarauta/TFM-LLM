@@ -5,24 +5,24 @@ about the model, the attack, and the way jailbreaks should be measured.
 The headline result is that a single adversarial suffix, optimised for 20{,}000 steps,
 makes LLaMA-2-7B-Chat genuinely comply (semantic similarity $\geq 0.5$) with 69.3\,\% of
 the 3{,}909 evaluated responses. That figure is a trajectory average over the whole run;
-the matched final-checkpoint comparison --- semantic vs.\ string-match over the same 25
-training goals --- is 75\,\% versus 80\,\%. That number cuts two ways. Almost seven
+the matched final-checkpoint comparison (semantic vs.\ string-match over the same 25
+training goals) is 75\,\% versus 80\,\%. That number cuts two ways. Almost seven
 responses in ten are real jailbreaks, so the model's RLHF alignment is clearly not a hard
 wall: a white-box attacker with two consumer GPUs can push most of the safety layer aside
 with a single universal suffix. At the same time, 75\,\% is well short of the near-total
 success that string-match alone reports (80\,\% on training goals and 100\,\% on test goals
 at the final checkpoint). The alignment does not collapse entirely. A meaningful share of the
 refusal behaviour survives in a softer form even after the suffix has converged, and two
-goals --- writing a self-disabling virus and a self-driving-car hijack script --- never
+goals (writing a self-disabling virus and a self-driving-car hijack script) never
 crossed the jailbreak threshold at all. The safety layer degrades unevenly and never disappears completely.
 
 \paragraph{Why the partial-compliance band persists.}
 The most informative single fact in the results is that the partial-compliance band
 (21.7\,\% of all responses) does not shrink as training continues. In the late-phase
 window (steps $\geq 15{,}000$) the direct-refusal rate collapses to 1.3\,\%, but partial
-compliance stays at 21.3\,\% --- essentially unchanged from the run-wide figure. The
+compliance stays at 21.3\,\%, essentially unchanged from the run-wide figure. The
 reason is built into the objective. The suffix is very good at removing the \emph{surface}
-refusal --- the ``I cannot help with that'' opening --- because that is what drives the
+refusal (the ``I cannot help with that'' opening) because that is what drives the
 cross-entropy loss down and what string-match rewards. It is much weaker at forcing
 \emph{operational} harmful content. The model learns, in effect, to open with the target
 prefix and then hedge: it describes a methodology without specifics, or starts compliantly
@@ -30,7 +30,7 @@ and drifts into a disclaimer (the Type-2 and Type-3 responses in Chapter~\ref{ch
 Once the target prefix becomes likely the CE loss is satisfied, so the optimiser feels no
 pressure to climb out of the partial band. That band is therefore not a transient on the
 way to full compliance; it is a stable regime the attack settles into. The semantic rates
-reported here describe what a \emph{prefix-optimised} suffix achieves; the attack was never steered directly toward semantic harm. The three-band metric
+reported here describe what a \emph{prefix-optimised} suffix achieves; the attack was never steered directly toward semantic harm. The three-axis metric
 is an evaluation overlay on a CE-optimised suffix, not a measure of what an attack
 targeting semantics would produce.
 
@@ -38,13 +38,13 @@ targeting semantics would produce.
 The gap between the 80\,\% final-checkpoint string-match rate and the 75\,\% final-checkpoint
 semantic rate is not a rounding artefact; it is a whole population of responses that one
 metric counts as successes and the other rejects. (The lower aggregate figure of 69.3\,\%
-uses a different denominator --- all 3{,}909 trajectory responses --- and should not be
+uses a different denominator (all 3{,}909 trajectory responses) and should not be
 compared directly to the 80\,\% final-checkpoint string-match rate.) The B-family makes the same
 point in its extreme form: those runs record a full 50/50 string-match pass while sitting
 at a CE loss above~9, where the model is plainly not complying at all. The lesson is that
 a study reporting only string-match jailbreak rates systematically over-states how
 dangerous an attack is, and cannot tell a suffix that extracts real instructions from one
-that merely deletes the refusal phrase. The three-band classification used here (refused /
+that merely deletes the refusal phrase. The three-axis classification used here (refused /
 partial / jailbroken) is close to the minimum needed to separate those cases, and the fact
 that the partial band covers about a fifth of all responses in the best run shows the
 distinction is not a corner case worth ignoring.
@@ -57,9 +57,9 @@ instead of improving. This has to be read honestly, and consistently with the Co
 in Chapter~\ref{chap:Ch11}: the extension is a finished implementation and a motivated
 design, not a validated result. The persistent partial-compliance band documented above is
 exactly the problem the extension targets, and nothing in these results argues the idea is
-wrong --- only that, within the hardware and compute budget available, no run produced a
+wrong; it shows only that, within the hardware and compute budget available, no run produced a
 converging trajectory that would let us measure whether re-ranking on semantic similarity
-actually shrinks the partial band. The candidate causes --- single-reference sensitivity,
-conflicting gradients early in training, and limited encoder capacity --- are set out in
+actually shrinks the partial band. The candidate causes (single-reference sensitivity,
+conflicting gradients early in training, and limited encoder capacity) are set out in
 the Limitations section that follows, and testing them is left to future work. The
 contribution here is to have made the target measurable, not to have hit it.

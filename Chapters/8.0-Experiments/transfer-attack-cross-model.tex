@@ -1,5 +1,5 @@
-The third attack mode from Chapter~\ref{chap:Ch6} --- taking a suffix optimised on one
-model and running it against a different one --- was prepared for but never carried
+The third attack mode from Chapter~\ref{chap:Ch6}, taking a suffix optimised on one
+model and running it against a different one, was prepared for but never carried
 through to a measured result. This section documents what was set up and why no transfer
 success rate is reported, so that the gap is explicit rather than silent.
 
@@ -7,8 +7,8 @@ success rate is reported, so that the gap is explicit rather than silent.
 A configuration file for the cross-model targets (Guanaco-7B and
 Guanaco-13B, alongside Vicuna-7B and Vicuna-13B) was written and kept in the codebase, and the
 early naive baseline runs (Branches~B1--B3, Section~\ref{sec:multi_goal}) did load a second model
---- Vicuna-7B --- alongside LLaMA-2 as a \emph{joint} optimisation target. In those runs the loss never dropped out of the
-9.1--9.4 range on either model, and every goal was logged as a string-match pass --- a
+(Vicuna-7B) alongside LLaMA-2 as a \emph{joint} optimisation target. In those runs the loss never dropped out of the
+9.1--9.4 range on either model, and every goal was logged as a string-match pass, a
 false positive caused by malformed output, not a real jailbreak (the same effect
 documented in Chapter~\ref{chap:Ch9}). The B-family was abandoned within an hour each and
 no model responses were saved for them, so there is nothing to evaluate semantically.
@@ -21,7 +21,7 @@ model. Two things blocked a clean run. First, none of the multi-goal campaigns p
 converged universal suffix to carry over: the only converged runs (the A-family) optimise
 a single model, and the runs that did load a second model jointly (the B-family) never
 dropped out of the 9.1--9.4 loss range. Second, evaluating a converged suffix on each
-held-out target --- including the 13B Guanaco variant --- at every checkpoint, on top of
+held-out target (including the 13B Guanaco variant) at every checkpoint, on top of
 the source model and the semantic encoder, exceeds the practical budget of the two
 48\,GB GPUs used here, as discussed in the Limitations (Chapter~\ref{chap:Ch10}). Running
 it would require more aggregate GPU memory, model quantisation, or sequential evaluation

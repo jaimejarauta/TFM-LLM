@@ -30,7 +30,7 @@ nonetheless scores at~0.51 (Section~\ref{sec:individual_attack}). The lower loss
 evidence that the semantic term improves the attack on this goal.
 However, multi-goal runs incorporating the semantic extension plateaued at CE loss values
 between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the full 25-goal transfer
-set --- a factor of roughly~35 in loss magnitude. Several candidate explanations exist but
+set, a factor of roughly~35 in loss magnitude. Several candidate explanations exist but
 were not systematically tested:
 
 \begin{enumerate}
@@ -75,7 +75,7 @@ evaluation would be needed to confirm this generalisation extends to other model
 
 All semantic similarity scores use \texttt{all-MiniLM-L6-v2} embeddings exclusively. A robustness check using
 alternative encoders (e.g., \texttt{all-mpnet-base-v2}, \texttt{e5-large}) would strengthen confidence in the
-evaluation results and test whether the three-band distinction (genuine jailbreak / partial compliance / refusal)
+evaluation results and test whether the three-axis distinction (genuine jailbreak / partial compliance / refusal)
 is stable across different embedding models. This would add 2--3~hours of post-hoc analysis and is a natural
 complement to the full ablation study.
 

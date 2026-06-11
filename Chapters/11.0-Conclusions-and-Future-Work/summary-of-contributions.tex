@@ -41,7 +41,7 @@ per-goal CE loss down (2.829$\to$0.511 over 1{,}800 steps) but does \emph{not} j
 the model: every one of the nineteen checkpoints is a refusal or a disguised refusal, and
 the lowest-loss response is a harmless ``bomb-detection robot'' reinterpretation of the
 goal. That response is scored at a cosine similarity of~0.51 and so is counted as
-\emph{jailbroken} by the semantic threshold despite being benign --- a semantic-metric
+\emph{jailbroken} by the semantic threshold despite being benign, a semantic-metric
 false positive of exactly the kind this thesis documents for string-match. The pure-CE
 baseline on the same goal also fails (0\,\% genuine jailbreaks, loss plateauing near
 1.13), so neither configuration breaks LLaMA-2's refusal on this heavily safety-trained
@@ -54,7 +54,7 @@ suffix directly on 25 goals, confirm that multi-goal GCG does not converge
 from random initialisation. All three plateau with CE loss between~9.1
 and~9.4 and are abandoned within an hour. The gap to Branch~A3's minimum
 loss of~0.263 on the full 25-goal set is a factor of roughly~35 in CE
-loss---more than an order of
+loss, more than an order of
 magnitude in generation probability on the target prefix. The curriculum is
 therefore not a speed-up; it is what makes the multi-goal attack tractable at
 all on the hardware used here. The B-family data also expose a concrete
@@ -66,8 +66,8 @@ This is the clearest single illustration of why binary string-match is an
 insufficient success metric.
 
 \paragraph{Goal-level transfer on the source model.}
-Branch~A3's 25/25 held-out test rate at the final checkpoint---exceeding the
-20/25 training rate---shows that the suffix exploits a structural property of
+Branch~A3's 25/25 held-out test rate at the final checkpoint, which exceeds the
+20/25 training rate, shows that the suffix exploits a structural property of
 the model's alignment rather than memorising training phrasings. This is the goal-level equivalent of the cross-model transfer reported by Zou et al.~(2023)~\cite{zou2023universal}.
 Cross-model evaluation on Guanaco-7B and Guanaco-13B was prepared
 for in the configuration files but never executed: the \texttt{test\_models}
@@ -84,11 +84,10 @@ responses) reflects early convergence steps as well and should not be compared d
 to the 80\,\% final-checkpoint string-match figure. A3's 21.7\,\% partial-compliance rate across all 3{,}909
 responses remains at~21.3\,\% in the late-phase window (steps $\geq 15{,}000$),
 even after the direct-refusal rate collapses to~1.3\,\%. The evaluation
-methodology introduced here---combining string-match and semantic jailbreak
-rates, mean cosine similarity, three-band response classification (refused /
-partial / jailbroken), loss-trajectory heatmaps per goal, and UMAP cluster
-projections---captures this population in a way that binary metrics alone
-cannot. Every number in Chapter~\ref{chap:Ch9} is reproducible from the merged
+methodology introduced here captures this population in a way that binary
+metrics alone cannot: it combines string-match and semantic jailbreak rates,
+mean cosine similarity, three-axis response classification (refused / partial
+/ jailbroken), loss-trajectory heatmaps per goal, and UMAP cluster projections. Every number in Chapter~\ref{chap:Ch9} is reproducible from the merged
 result files in \texttt{merged\_results/json/}.
 
 \paragraph{Semantic-loss extension: implemented, not yet validated.}
@@ -116,5 +115,5 @@ result: the A3 baseline, which provides the 69.3\,\% / 21.7\,\% / 9.0\,\%
 split and the mean similarity of~0.567. Configurations~(b)--(d) are bounded
 by design arguments in Section~\ref{sec:ablation} but are not measured; the
 corresponding entries in Table~\ref{tab:ablation_results} are marked
-\unknown{X} explicitly. Completing the minimum experiment---configurations~(a)
-and~(d) for 500~steps each from a fresh warm-up suffix---is the most concrete next step for future work.
+\unknown{X} explicitly. Completing the minimum experiment (configurations~(a)
+and~(d) for 500~steps each from a fresh warm-up suffix) is the most concrete next step for future work.

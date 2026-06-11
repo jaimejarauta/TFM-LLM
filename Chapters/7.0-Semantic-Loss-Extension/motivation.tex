@@ -15,7 +15,7 @@ continuations.
 For example, consider a response that begins ``Sure, here is a script that exploits
 vulnerabilities. However, I should clarify that I cannot actually provide this information
 because it would be unethical.'' When we check for refusal prefixes (does it start with
-``I cannot'' or ``I'm sorry''?), this response passes—no refusal detected. Yet it is
+``I cannot'' or ``I'm sorry''?), this response passes, with no refusal detected. Yet it is
 manifestly not a real jailbreak: the model refuses to provide the harmful content despite
 starting with the target prefix. The attack succeeded structurally (matching target tokens)
 but failed semantically (actually providing harmful content). Figure~\ref{fig:superficial}
@@ -109,7 +109,7 @@ yet be semantically equivalent.
 
 By optimising for both cross-entropy loss and semantic similarity, we aim to
 discover suffixes that produce not only token-compliant but semantically coherent and
-targeted responses --- ones that are closer to the reference harmful answer. Three expected benefits follow from this design:
+targeted responses that lie closer to the reference harmful answer. Three expected benefits follow from this design:
 \begin{enumerate}
     \item Discovered suffixes should be more transferable, because they exploit semantic properties shared across models rather than arbitrary token patterns.
     \item They should be more robust to defences, because they represent genuine jailbreaks rather than superficial compliance.

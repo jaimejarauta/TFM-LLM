@@ -3,9 +3,9 @@ whether two responses \emph{mean} the same thing, not whether they share tokens.
 models, which are reviewed here.
 
 \paragraph{Meaning as geometry.}
-The distributional hypothesis from lexical semantics generalises to whole
-sentences: meaning can be encoded as a point in a high-dimensional vector
-space, with semantically similar sentences mapped to nearby points. \textcolor{red}{REWRITE PREVIOUS SENTENCE MORE UNDERSTANDABLE} A
+The same idea that lets words be represented as vectors extends to whole
+sentences: each sentence can be placed as a point in a high-dimensional
+vector space, and sentences that mean similar things end up close together. \textcolor{red}{REVIEW: replaced the ``distributional hypothesis'' phrasing with a plainer restatement.} A
 sentence embedding function $\Phi$ maps a variable-length text to a fixed
 vector in $\mathbb{R}^d$ (typically $d \in \{384, 768, 1024\}$) such that
 $\Phi(s_1)$ and $\Phi(s_2)$ are close if $s_1$ and $s_2$ mean roughly the
@@ -30,8 +30,10 @@ and a set of negatives $\mathbf{b}^-$, the loss
   = -\log \frac{\exp(\text{sim}(\mathbf{a}, \mathbf{b}^+) / \tau)}
                 {\sum_{b} \exp(\text{sim}(\mathbf{a}, \mathbf{b}) / \tau)}
 \]
-pulls the anchor and positive together and pushes negatives away, with
-temperature $\tau$ controlling the sharpness of the separation. \textcolor{red}{REWRITE PREVIOUS SENTENCE MORE UNDERSTANDABLE} The
+rewards a high similarity between the anchor and its positive and a low
+similarity to the negatives, so training pulls related sentences together
+and pushes unrelated ones apart. The temperature $\tau$ controls how sharp
+that separation is. \textcolor{red}{REVIEW: reworded the contrastive-loss sentence to say plainly what it rewards before naming the effect.} The
 Sentence-BERT architecture~\cite{reimers2019sentence} established this
 training on BERT backbones, and MiniLM~\cite{wang2020minilm}
 showed that the resulting embeddings can be distilled into much smaller
@@ -39,13 +41,14 @@ models with minimal loss of similarity quality. This thesis uses
 \texttt{all-MiniLM-L6-v2}, a 22M-parameter encoder.
 
 \paragraph{Why this matters for evaluating jailbreaks.}
-Two responses can have the same harmful content with different
-wording, and a single response can begin with a compliant phrase and end
-with a refusal. The string-match metric used in the original GCG paper
-collapses both cases incorrectly: paraphrased compliance is missed,
-backtracking compliance is counted as a success. Cosine similarity in
-sentence-embedding space resolves both. Chapter~\ref{chap:Ch7} uses this
-to define the semantic loss term, and Chapter~\ref{chap:Ch9} uses it as
-the primary evaluation metric.
+Two problems motivate this. First, two responses can express the same
+harmful content in different words. Second, a single response can open with
+a compliant phrase and then turn into a refusal. The string-match metric
+from the original GCG paper gets both wrong: it misses paraphrased
+compliance and counts backtracking compliance as a success. Comparing
+responses by cosine similarity in sentence-embedding space handles both.
+Chapter~\ref{chap:Ch7} uses this similarity to define the semantic loss
+term, and Chapter~\ref{chap:Ch9} uses it as an evaluation metric alongside
+the string-match rate.
 
-\textcolor{red}{SLIGHTLY REWRITE PREVIOUS PARAGRAPH MORE UNDERSTANDABLE}
+\textcolor{red}{REVIEW: simplified the paragraph; also softened ``the primary evaluation metric'' to ``an evaluation metric alongside the string-match rate'' to match the keep-the-metric decision on Task~4.}

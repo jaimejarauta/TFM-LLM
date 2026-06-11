@@ -8,22 +8,18 @@ hand-crafted jailbreak prompts. The vulnerability transfers across
 models, which means it is not an anomaly of a particular situation, but a
 property of the current alignment techniques used to train and finetune models.
 
-The research question this thesis investigates is more precise. The original GCG
-evaluation declares a jailbreak whenever the model fails to begin its
-response with a refusal phrase. As Chapter~\ref{chap:Ch7} explains in
-detail, this misses a class of responses that begin compliantly and
-then either refuse or stay off-topic (\textbf{\emph{partial compliance}}). The
-question is whether the optimisation can be redirected toward
-\emph{genuine} harmful continuations rather than just refusal-free
-openings, and whether the methodology used to evaluate jailbreak attacks
-in the literature is measuring what it claims to measure.
+The research question this thesis investigates is more precise. Given the
+weakness of the refusal-phrase check just described, the question is whether
+the optimisation can be redirected toward \emph{genuine} harmful continuations
+rather than just refusal-free openings, and whether the methodology used to
+evaluate jailbreak attacks in the literature is measuring what it claims to
+measure.
 
 This has both a security framing and a methodological one. From a
 security perspective, knowing the gap between reported jailbreak rates
 and actual harmful output changes how seriously the threat should be
 taken. From a research perspective, replacing the binary refusal-prefix
-check with a semantic three-band evaluation gives a better prepared method
-for any future work on adversarial attacks against aligned LLMs, one
-that does not award partial credit for surface compliance.
+check with a three-axis evaluation gives future work on adversarial attacks a
+metric that does not award partial credit for surface compliance.
 
-\textcolor{red}{rewrite last sentence simpler}
+\textcolor{red}{REVIEW: simplified the closing sentence.}

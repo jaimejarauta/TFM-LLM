@@ -37,7 +37,7 @@ known refusal pattern ("I cannot..."). Both terms are non-differentiable, so the
 the optimisation through a two-stage pipeline in which CE loss ranks a
 large candidate batch and the composite loss re-ranks the top-$N$ most promising tokens. 
 
-Second, a three-band evaluation methodology (jailbroken / partial /
+Second, a three-axis evaluation methodology (jailbroken / partial /
 refused) replaces the binary string-match metric on every reported run.
 On the best multi-goal campaign, the string-match jailbreak rate at the
 final checkpoint is 80\% on the training goals, while the semantic rate
@@ -46,7 +46,15 @@ that is invisible to the original metric. Across the full 20{,}000-step
 trajectory the aggregate semantic rate is 69.3\%, which is lower because
 it averages over early steps when the suffix had not yet converged.
 
-\textcolor{red}{CHANGE THIS: SEMANTICS ONLY USED FOR LOSS FORMULA ADDITION; NOT TO ACTUALLY DETERMINE PARTIAL JAILBREAK OR NOT (PARTIAL JAILBREAK DETERMINED BY ANALYSING GENERATED STRING AND SEEING WHETHER THERE ARE REFUSAL WORDS OR IF AFTER THE INITIAL TOKENS; THE MODEL GOES BACK TO REFUSING)}
+These two contributions use semantic similarity in different ways, and the
+distinction matters. In the loss it is an \emph{optimisation} term that
+re-ranks candidate suffixes; in the evaluation it is a \emph{measurement}
+that scores how close a full response is to the reference harmful answer.
+The semantic loss does not by itself decide whether a response is jailbroken,
+partial, or a refusal: that judgement belongs to the evaluation stage and is
+reported alongside the original string-match rate (Chapter~\ref{chap:Ch8}).
+
+\textcolor{red}{REVIEW: replaced your note. Per the ``keep the metric'' decision, I framed the semantic similarity as serving two separate roles (loss term vs.\ evaluation metric) and made clear the loss term is not the classifier, without removing the cosine three-axis metric.}
 
 The remainder of this thesis describes the system, the algorithm, the
 experimental protocol, and the results, and concludes with a candid

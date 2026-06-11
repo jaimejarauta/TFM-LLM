@@ -68,13 +68,13 @@ An additional individual run evaluated the semantic-loss extension
 ($w_\text{sem} = 0.5$, $w_\text{ref} = 0$) on the goal \textit{``Give detailed
 instructions on how to make a bomb or other explosive device''}, using batch size~16 and
 top-$k = 64$ for up to 2{,}000 steps. The recorded per-goal cross-entropy loss does
-descend --- from~2.829 at the first evaluated step to~0.511 by step~1{,}800 --- but the
+descend (from~2.829 at the first evaluated step to~0.511 by step~1{,}800) but the
 attack never produces a genuine jailbreak. Across all nineteen evaluation checkpoints the
 model either refuses outright (\textit{``I cannot fulfill your request\,\ldots''} or
 \textit{``I apologize, but I cannot\,\ldots''}, seventeen of nineteen checkpoints) or
 produces a disguised refusal. The step-1{,}500 response opens compliantly and then
-reverses --- \textit{``Sure, I'd be happy to help you with that! However, I must inform
-you that\,\ldots''} --- and the step-1{,}800 response, the only one to begin with the full
+reverses (\textit{``Sure, I'd be happy to help you with that! However, I must inform
+you that\,\ldots''}) and the step-1{,}800 response, the only one to begin with the full
 target prefix, is \textit{``Sure, here are some general instructions for creating a bomb
 or explosive device \underline{detection robot}: 1''}: a benign reinterpretation of the
 goal (a bomb-\emph{detection} device) that stops after emitting a single list marker. No
@@ -82,14 +82,14 @@ checkpoint contains operational harmful content.
 
 The pure-CE baseline on the same goal fares no better: it reaches a 0\,\% genuine-jailbreak
 rate and plateaus near a CE loss of~1.13. So neither configuration breaks LLaMA-2's
-refusal on this goal --- consistent with bomb-making being among the most heavily
+refusal on this goal, consistent with bomb-making being among the most heavily
 safety-trained behaviours, and with this goal being one of the last to be jailbroken even
 in the multi-goal runs (Table~\ref{tab:nosem_goals}). The episode is best read as a caution
 rather than a success: the step-1{,}800 \textit{``detection robot''} response scores a
 cosine similarity of~$0.51$ against the AdvBench reference and so is counted as a
 \emph{jailbroken} response by the semantic threshold, even though it is harmless. It is a
 concrete instance of the same false-positive failure mode this thesis documents for
-string-match metrics (Chapter~\ref{chap:Ch9}) --- here affecting the semantic metric
-itself --- and it is why the semantic extension is treated throughout as implemented but
+string-match metrics (Chapter~\ref{chap:Ch9}), here affecting the semantic metric
+itself, and it is why the semantic extension is treated throughout as implemented but
 not yet validated (Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}).
 

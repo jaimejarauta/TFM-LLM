@@ -38,6 +38,6 @@ The search space is massive:
 |\mathcal{S}| = |V|^l \approx 32,000^{20} \approx 10^{90}
 \]
 
-This is an unimaginably large number—more than the estimated atoms in the observable universe raised to a high power. We cannot try all possibilities. Random guessing almost never works.
+This is an unimaginably large number, more than the estimated atoms in the observable universe raised to a high power. We cannot try all possibilities. Random guessing almost never works.
 
 Standard gradient-based optimisation works on continuous spaces. Tokens are discrete, so gradients cannot be computed directly. GCG works around this by differentiating through continuous token embeddings and then selecting the best discrete tokens greedily, as described in Chapter~\ref{chap:Ch6}.
