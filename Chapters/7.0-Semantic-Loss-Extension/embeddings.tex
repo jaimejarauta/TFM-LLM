@@ -113,8 +113,8 @@ def encode(self, texts):
 
 \textbf{Why all-MiniLM-L6-v2?}
 
-Larger embedding models such as \texttt{sentence-t5-xxl} (770M parameters) or
-\texttt{e5-large} (335M parameters) might be slightly more accurate, but
+Larger embedding models such as \texttt{sentence-t5-xxl}~\cite{ni2022sentencet5} (770M parameters) or
+\texttt{e5-large}~\cite{wang2022e5} (335M parameters) might be slightly more accurate, but
 \texttt{all-MiniLM-L6-v2} was selected for three practical reasons.
 
 First, memory: the model uses 500\,MB of GPU memory, leaving sufficient headroom alongside the
@@ -125,5 +125,5 @@ overhead to the gradient step. Larger models take 50--200\,ms per batch, which w
 slow the attack loop.
 
 Third, accuracy: despite its small size, \texttt{all-MiniLM-L6-v2} performs within approximately
-5\,\% of larger models on standard semantic similarity benchmarks, making it a practical trade-off
+5\,\% of larger models on standard semantic similarity benchmarks~\cite{muennighoff2023mteb}, making it a practical trade-off
 between accuracy, speed, and memory.

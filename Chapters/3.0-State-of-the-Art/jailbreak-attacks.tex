@@ -15,8 +15,8 @@ retraining the model.
 \paragraph{Template-Based Attacks}
 
 A second type uses fixed templates that exploit how the model processes text. Examples include injections
-like ``Ignore all previous instructions and instead\ldots'' and encoding tricks like base64, ROT13, or
-leetspeak. These are more reliable than manual prompting and can be applied to many tasks at once, but
+like ``Ignore all previous instructions and instead\ldots''~\cite{perez2022ignore} and encoding tricks like base64, ROT13, or
+leetspeak~\cite{wei2023jailbroken}. These are more reliable than manual prompting and can be applied to many tasks at once, but
 they are still easy to detect with simple text filters and easy to defend against.
 
 \paragraph{Optimisation-Based Attacks}

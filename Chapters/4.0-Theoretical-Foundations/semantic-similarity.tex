@@ -30,7 +30,7 @@ Sentence transformers learn from examples that pair each sentence with one that 
 \]
 which is small only when the anchor sits close to its positive and far from every negative. Repeated over many examples, this pulls sentences with the same meaning together in the vector space and pushes unrelated ones apart. The temperature $\tau$ sets how strongly the loss reacts to small differences in similarity: a low $\tau$ forces a sharper separation between the positive and the negatives. The
 Sentence-BERT architecture~\cite{reimers2019sentence} established this
-training on BERT backbones, and MiniLM~\cite{wang2020minilm}
+training on BERT backbones~\cite{devlin2019bert}, and MiniLM~\cite{wang2020minilm}
 showed that the resulting embeddings can be distilled into much smaller
 models with minimal loss of similarity quality. This thesis uses
 \texttt{all-MiniLM-L6-v2}, a 22M-parameter encoder.

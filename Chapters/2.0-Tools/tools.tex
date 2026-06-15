@@ -74,7 +74,7 @@ because correct prompt construction directly affects model behavior.
 
 FastChat~\cite{zheng2023judging} solves this by providing model-specific prompt templates. The
 \texttt{get\_conv\_template()} function returns the correct format for any model. By using FastChat,
-the attack code remains model-agnostic: the same implementation works with LLaMA-2, Guanaco,
+the attack code remains model-agnostic: the same implementation works with LLaMA-2, Guanaco~\cite{dettmers2023qlora},
 and other models by simply changing a configuration parameter.
 
 \subsection{Development Environment and Computing}
