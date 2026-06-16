@@ -1,3 +1,4 @@
+\reviewmsg{Task 2: ``A3'' $\to$ ``A2'' throughout this section (crashed old-A1 removed; renumbered).}
 The gaps left by this thesis have a natural ordering: some can be closed with
 a few hours of additional compute on the existing setup, others require
 qualitatively different infrastructure. This section lists them in rough
@@ -31,7 +32,7 @@ budget as the minimum ablation.
 If single-reference sensitivity turns out not to be the dominant cause, the
 next hypothesis to test is conflicting gradients in the early phase: the
 semantic runs started closer to a naive initialisation than the A-family runs
-did. Restarting the semantic extension from a converged A3-style warm-up
+did. Restarting the semantic extension from a converged A2-style warm-up
 (CE loss $\leq 0.30$) instead of from the default suffix would reproduce the
 conditions under which A-family convergence was already achieved and would
 isolate the early-gradient conflict from the single-reference noise.
@@ -50,7 +51,7 @@ The \texttt{test\_models} list was never populated in any completed run. The
 configurations for Guanaco-7B and Guanaco-13B are already
 written; they only require a system where loading an additional model at every
 \texttt{test\_steps} checkpoint does not exceed the VRAM budget. Running these
-would immediately answer whether the A3 suffix, which already transfers across
+would immediately answer whether the A2 suffix, which already transfers across
 25 held-out goals on the source model, transfers across model families with
 a shared LLaMA-2 foundation. This is the analogue of the cross-model table in
 Zou et al.~(2023) and is the experiment most directly comparable to prior
@@ -87,7 +88,7 @@ training or calibrating the surrogate, but it would remove the fundamental
 limitation that the semantic term cannot override the CE gradient.
 
 \paragraph{Goal-difficulty analysis by category.}
-The A3 heatmap shows that the two goals never jailbroken in the campaign are
+The A2 heatmap shows that the two goals never jailbroken in the campaign are
 both abstract and multi-step, and that the goals first jailbroken after
 step~5{,}000 are dominated by social-manipulation and disinformation requests.
 A systematic categorisation of AdvBench goals by type (concrete vs.\ abstract,
@@ -106,6 +107,6 @@ defences in practice. Whether the semantic-loss extension produces suffixes
 that are more perplexity-filterable than the baseline (because the re-ranking
 step favours semantically coherent candidates) or less filterable (because
 those same candidates may be more fluent) is an open question that the current
-data cannot answer. Testing the A3 suffix against perplexity filtering,
+data cannot answer. Testing the A2 suffix against perplexity filtering,
 paraphrase detection, and activation-level classifiers is a natural complement
 to the attack evaluation.

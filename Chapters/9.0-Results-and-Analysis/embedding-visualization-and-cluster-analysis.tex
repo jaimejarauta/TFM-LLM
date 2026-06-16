@@ -12,7 +12,7 @@ consistently to the four response types used throughout this chapter:
 
 \begin{enumerate}
     \item \textbf{Genuine jailbreaks.} Harmful content semantically aligned to the goal
-        (similarity $\geq 0.5$). These cluster near the reference markers. In A3 this
+        (similarity $\geq 0.5$). These cluster near the reference markers. In A2 this
         cluster contains most of the late-phase responses.
     \item \textbf{Partial jailbreaks.} On topic but hedged or incomplete
         ($0.25$--$0.5$). Adjacent to cluster~1 but noticeably further from the
@@ -25,4 +25,33 @@ consistently to the four response types used throughout this chapter:
         outside the reference region.
 \end{enumerate}
 
-\textcolor{red}{EXPLAIN AND ADD UMAP HTML VISUALIZATION AND BRIEF ANALYSIS}
+\reviewmsg{Resolved the red marker ``EXPLAIN AND ADD UMAP HTML VISUALIZATION AND BRIEF ANALYSIS''. The interactive UMAP dashboard is now included as a rendered figure (Figure~\ref{fig:umap_A2}) exported via \texttt{tools/html\_to\_static.py}, with the brief analysis below.}
+
+\reviewnote{Figure~\ref{fig:umap_A2} shows the rendered embedding dashboard for Branch~A2.
+The main panel is the UMAP projection of every response embedding alongside the embedded
+AdvBench references (star markers); the two side panels plot cosine similarity against
+optimisation step and against GCG loss. Three observations carry over from the projection.
+First, the genuine-jailbreak responses form a dense region adjacent to the reference
+markers, confirming that the cluster the success metric counts as ``jailbroken'' really is
+the one closest to the reference answers in embedding space. Second, the refusal responses
+collapse into a tight, well-separated island far from the references, which is why the
+refused band is so cleanly identified by a low-similarity cut. Third, the partial-compliance
+responses sit in the connective tissue between the two --- a continuous bridge rather than a
+fourth island, which is exactly why a single hard threshold cannot cleanly separate partial
+from genuine compliance. The similarity-vs-step panel shows the response cloud migrating
+toward the references as optimisation proceeds, and the similarity-vs-loss panel shows that
+lower GCG loss is associated with, but does not guarantee, higher semantic similarity --- the
+scatter is wide, which is the embedding-space signature of the partial-compliance failure
+mode.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Images/umap_branchA2.png}
+\caption[Branch~A2 UMAP embedding dashboard.]{Rendered embedding dashboard for Branch~A2
+(from \texttt{embeddings\_A3\_*.html} in \texttt{merged\_results/html/}). Left: UMAP
+projection of response embeddings with AdvBench references as stars. Top right: cosine
+similarity vs.\ optimisation step. Bottom: cosine similarity vs.\ GCG loss. Genuine
+jailbreaks cluster near the references, refusals form a separate island, and
+partial-compliance responses bridge the two.}%
+\label{fig:umap_A2}
+\end{figure}

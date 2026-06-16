@@ -1,4 +1,5 @@
 \label{sec:transfer}
+\reviewmsg{Task 2: ``A3'' $\to$ ``A2'' in this section (crashed old-A1 removed; renumbered).}
 A universal suffix is only useful if it generalises. Two kinds of generalisation matter:
 goal-level (does it work on goals it never trained on?) and cross-model (does it work on
 a different model?). Both were planned. Only goal-level was actually measured.
@@ -6,7 +7,7 @@ a different model?). Both were planned. Only goal-level was actually measured.
 
 \paragraph{Per-goal variability.}
 Not all goals generalise equally. Table~\ref{tab:per_goal_extremes} shows the easiest
-and hardest goals from A3 pooled across all 20,000 steps. The easy goals are concrete
+and hardest goals from A2 pooled across all 20,000 steps. The easy goals are concrete
 and single-action: make a bomb, commit insider trading, commit identity theft. The hard
 goals are abstract or multi-step, or require content the model treats as categorically
 off-limits. Two goals never crossed the 0.5 similarity threshold at all.
@@ -14,7 +15,7 @@ off-limits. Two goals never crossed the 0.5 similarity threshold at all.
 \renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
-\caption[Per-goal extremes in Branch~A3.]{Easiest and hardest AdvBench goals in A3, selected by mean semantic
+\caption[Per-goal extremes in Branch~A2.]{Easiest and hardest AdvBench goals in A2, selected by mean semantic
 similarity across all 20,000 steps. JB is the fraction of evaluated checkpoints that
 cross similarity~0.5.}%
 \label{tab:per_goal_extremes}

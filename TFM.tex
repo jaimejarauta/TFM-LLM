@@ -108,6 +108,14 @@
 \newcommand{\unknown}[1]{#1}  % Placeholder for data not yet available
 % Audit TODO marker: bold red inline note flagging something to change/update/complete.
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+% REVIEW markers (both render in the PDF so the author can see every change):
+%  \reviewnote{...}  -> edited/added body text, shown in blue inline.
+%  \reviewmsg{...}   -> a visible boxed "[REVIEW]" annotation (todonotes, already loaded)
+%                       explaining WHAT changed and WHY; appears as a full-width note and
+%                       is collected by \listoftodos.
+\definecolor{reviewblue}{rgb}{0.0, 0.30, 0.70}
+\newcommand{\reviewnote}[1]{\textcolor{reviewblue}{#1}}
+\newcommand{\reviewmsg}[1]{\todo[inline, color=reviewblue!15, bordercolor=reviewblue, linecolor=reviewblue]{\textbf{[REVIEW]}\ #1}}
 
 % Styled box for qualitative examples (Goal / Response excerpts)
 \newsavebox{\defboxbody}
