@@ -13,33 +13,3 @@ w_{\text{sem}} \cdot L_{\text{sem}}^{\max} = 0.5 \cdot 2 = 1.0 \quad \text{vs.} 
 This way neither term completely drowns out the other. CE loss still dominates in practice
 (it drives the gradient search), but semantic loss has enough influence to matter during
 re-ranking. The refusal weight is set to $w_{\text{ref}} = 1.0$, roughly matching the CE scale.
-
-\textbf{Ablation Study Design.}
-
-To see what each component actually contributes, we compare four configurations:
-
-\begin{align}
-\text{(a) Baseline:} \quad & w_{\text{sem}} = 0, \, w_{\text{ref}} = 0 \\
-\text{(b) +Refusal:} \quad & w_{\text{sem}} = 0, \, w_{\text{ref}} = 1.0 \\
-\text{(c) +Semantic:} \quad & w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 0 \\
-\text{(d) Full:} \quad & w_{\text{sem}} = 0.5, \, w_{\text{ref}} = 1.0
-\end{align}
-
-All four use identical hyperparameters otherwise. We measure jailbreak rate, mean semantic
-similarity of successful jailbreaks, and convergence speed.
-
-\textbf{Expected Outcomes.}
-
-These four configurations were planned as an ablation, but only the baseline (a) was run
-(see Chapter~\ref{chap:Ch9}); the outcomes below are predictions for future work, not
-measured results. We would expect the full configuration (d) to produce fewer but
-higher-quality jailbreaks than the baseline, which is the trade-off the extension is
-designed to make. Adding just the refusal penalty (b) should help a little on jailbreak
-rate, since it directly blocks obvious refusals. Adding just semantic loss (c) should
-improve response quality but have less impact on the raw jailbreak rate.
-
-We also expect the weights to be fairly forgiving: values of $w_{\text{sem}}$ between 0.3
-and 0.7 should behave similarly, with little effect below 0.3 and growing interference
-with the main optimisation above 0.7. The refusal weight is kept at 1.0 because it is
-binary anyway, so changing its scale should not matter much. None of these weight claims
-have been tested yet; confirming them is part of the ablation left for future work.

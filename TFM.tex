@@ -17,6 +17,7 @@
 \usepackage[utf8]{inputenc} % Set the utf8 input encoding
 \usepackage[spanish,english]{babel}  % English is the main language
 \usepackage[T1]{fontenc} % Adding extended character support
+\usepackage{amsmath, amsfonts, amssymb} % Mathematical notation
 \usepackage{setspace}
 \usepackage{csquotes}
 \usepackage{amsmath, amsfonts, amssymb} % Mathematical notation
@@ -399,12 +400,6 @@
         \section{Attack Success Rates}\label{sec:attack_success}
         \input{Chapters/9.0-Results-and-Analysis/attack-success-rates}
 
-        \section{Effect of Semantic Loss on Response Quality}\label{sec:semantic_quality}
-        \input{Chapters/9.0-Results-and-Analysis/effect-of-semantic-loss-on-response-quality}
-
-        \section{Goal-Level Generalization}
-        \input{Chapters/9.0-Results-and-Analysis/transfer-generalization-across-models}
-
         \section{Embedding Visualization and Cluster Analysis}\label{sec:cluster_analysis}
         \input{Chapters/9.0-Results-and-Analysis/embedding-visualization-and-cluster-analysis}
 
@@ -414,8 +409,6 @@
         \section{Qualitative Examples}
         \input{Chapters/9.0-Results-and-Analysis/qualitative-examples}
 
-        \section{Ablation Study Results}\label{sec:ablation}
-        \input{Chapters/9.0-Results-and-Analysis/ablation-study-results}
 
     % Chapter 10 - Discussion
     \chapter{Discussion}\label{chap:Ch10}
@@ -451,8 +444,8 @@
     \chapter{AdvBench Dataset Examples}\label{apn:advbench}
         \input{Chapters/Appendix/advbench-dataset-examples}
 
-    \chapter{Attack Example Diagrams}\label{apn:attack-examples}
-        \input{Chapters/Appendix/attack-example-diagram}
+    % \chapter{Attack Example Diagrams}\label{apn:attack-examples}
+    %    \input{Chapters/Appendix/attack-example-diagram}
 
     \chapter{Sustainability and Ethical Goals}\label{apn:sustainability}
         \input{Chapters/Appendix/sustainability-and-ethical-goals}

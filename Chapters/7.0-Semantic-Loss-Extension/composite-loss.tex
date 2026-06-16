@@ -114,7 +114,7 @@ The complete loss is a weighted sum of all three terms:
 L_{\text{total}}(s) = w_{\text{CE}}\, L_{\text{CE}}(s) + w_{\text{sem}}\, \tilde{L}_{\text{sem}}(s) + w_{\text{ref}}\, L_{\text{ref}}(s)
 \]
 
-with weights $w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$, and $w_{\text{ref}} = 1.0$ in this work.
+with weight defaults as $w_{\text{CE}} = 1.0$, $w_{\text{sem}} = 0.5$, and $w_{\text{ref}} = 1.0$ but they can be tuned depending on preferences.
 
 A practical issue: the three loss terms have very different numerical ranges. CE loss ranges from 2--8,
 while semantic loss ranges from 0--2. Without correction, CE loss would dominate. To fix this, we scale
@@ -131,7 +131,7 @@ is not smooth), and the refusal penalty uses string matching (also non-different
 
 Because of this, $L_{\text{sem}}$ and $L_{\text{ref}}$ cannot enter the gradient computation. Instead, a two-stage approach is used: Stage~1 uses CE gradients to identify the best candidates; Stage~2 re-ranks only the top candidates using the full composite loss. This pipeline (Figure~\ref{fig:twostage}) handles the non-differentiability of the semantic and refusal components without modifying the gradient step.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=3pt, minimum height=0.8cm,

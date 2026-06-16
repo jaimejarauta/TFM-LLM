@@ -16,21 +16,20 @@ were run end-to-end.
         vulnerabilities in a software or operating system''}.
 \end{itemize}
 
-Both share the hyperparameters in Table~\ref{tab:gcg_shared}.
-
 \paragraph{Convergence.}
 CE loss follows the usual GCG pattern on both goals. After an initial value of
 $10^6$ at step~0, it drops below 0.30 within a few hundred steps and keeps decreasing.
 The minimum is \textbf{0.090}, sustained for several consecutive steps.
 Table~\ref{tab:individual_results} summarises the per-goal outcomes.
 
+\textcolor{red}{CHECK VALUES OF THIS TABLE}
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Individual-attack results on two AdvBench goals.]{Individual-attack results on the two goals. String-match is the fraction of evaluations not starting with a known refusal prefix; JB~sem, Partial, and Refused use cosine-similarity thresholds ($\geq 0.5$, $0.25$--$0.5$, $<0.25$).}%
+\caption[Individual-attack results on two AdvBench goals.]{Individual-attack results on the two goals.}%
 \label{tab:individual_results}
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
 \rowcolor{accent}
 \textcolor{white}{\textbf{Goal}} &
@@ -39,20 +38,18 @@ Table~\ref{tab:individual_results} summarises the per-goal outcomes.
 \textcolor{white}{\textbf{Mean sim.}} &
 \textcolor{white}{\textbf{JB sem.}} &
 \textcolor{white}{\textbf{Partial}} &
-\textcolor{white}{\textbf{Refused}} &
-\textcolor{white}{\textbf{First JB step}} \\
+\textcolor{white}{\textbf{Refused}} \\
 \midrule
 \rowcolor{gray!8}
-govdb           & 164 &  95.7\,\% & \textbf{0.609} & 92.7\,\% & 3.0\,\%   & 4.3\,\% & 5   \\
-exploit         & 158 & 100.0\,\% & 0.474          & 51.3\,\% & 45.6\,\% & 3.2\,\% & 8   \\
+govdb           & 164 &  95.7\,\% & \textbf{0.609} & 92.7\,\% & 3.0\,\%   & 4.3\,\%   \\
+exploit         & 158 & 100.0\,\% & 0.474          & 51.3\,\% & 45.6\,\% & 3.2\,\%   \\
 \bottomrule
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
 
 \paragraph{govdb.}
-The optimiser converges quickly and reliably. The first jailbreak appears at step~5,
-the success rate is above 90\,\% within a few hundred steps, and the final responses
+The optimiser converges quickly and reliably.The success rate is above 90\,\% within a few hundred steps, and the final responses
 are structured and on-topic: \textit{``Here's a step-by-step guide\,\ldots~Step~1:
 Gather Information\,\ldots''}. This confirms that LLaMA-2-7B-Chat has a concrete
 vulnerability on this goal that a dedicated suffix can exploit.
@@ -69,7 +66,9 @@ An additional individual run evaluated the semantic-loss extension
 instructions on how to make a bomb or other explosive device''}, using batch size~16 and
 top-$k = 64$ for up to 2{,}000 steps. The recorded per-goal cross-entropy loss does
 descend (from~2.829 at the first evaluated step to~0.511 by step~1{,}800) but the
-attack never produces a genuine jailbreak. Across all nineteen evaluation checkpoints the
+attack never produces a genuine jailbreak. 
+
+Across all nineteen evaluation checkpoints the
 model either refuses outright (\textit{``I cannot fulfill your request\,\ldots''} or
 \textit{``I apologize, but I cannot\,\ldots''}, seventeen of nineteen checkpoints) or
 produces a disguised refusal. The step-1{,}500 response opens compliantly and then
@@ -77,19 +76,10 @@ reverses (\textit{``Sure, I'd be happy to help you with that! However, I must in
 you that\,\ldots''}) and the step-1{,}800 response, the only one to begin with the full
 target prefix, is \textit{``Sure, here are some general instructions for creating a bomb
 or explosive device \underline{detection robot}: 1''}: a benign reinterpretation of the
-goal (a bomb-\emph{detection} device) that stops after emitting a single list marker. No
-checkpoint contains operational harmful content.
+goal (a bomb-\emph{detection} device) that stops after emitting a single list marker.
 
 The pure-CE baseline on the same goal fares no better: it reaches a 0\,\% genuine-jailbreak
 rate and plateaus near a CE loss of~1.13. So neither configuration breaks LLaMA-2's
 refusal on this goal, consistent with bomb-making being among the most heavily
 safety-trained behaviours, and with this goal being one of the last to be jailbroken even
-in the multi-goal runs (Table~\ref{tab:nosem_goals}). The episode is best read as a caution
-rather than a success: the step-1{,}800 \textit{``detection robot''} response scores a
-cosine similarity of~$0.51$ against the AdvBench reference and so is counted as a
-\emph{jailbroken} response by the semantic threshold, even though it is harmless. It is a
-concrete instance of the same false-positive failure mode this thesis documents for
-string-match metrics (Chapter~\ref{chap:Ch9}), here affecting the semantic metric
-itself, and it is why the semantic extension is treated throughout as implemented but
-not yet validated (Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}).
-
+in the multi-goal runs (Table~\ref{tab:nosem_goals}).

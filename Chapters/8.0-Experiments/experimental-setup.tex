@@ -17,8 +17,7 @@ the two executed attack modes.
 
 \paragraph{Branches and runs}
 When running the tests, there were some in which the run stopped or crashed, and was continued afterwards. For that reason,
-we compiled the multi-goal runs into six branches, A1--A3 and B1--B3, where A covers the progressively scaled multi-goal phases (A1--A2: 15 goals; A3: 25 goals) and B covers the naive 25-goal configurations (Table~\ref{tab:branch_hyperparams}). None of the six branches is a cross-model transfer experiment: no run evaluates a suffix on a held-out target model (the \texttt{test\_models} list is empty in every logfile).
-% TODO (author note, not rendered): clarify which branch label covers the individual single-goal runs (govdb, exploit\_script)
+we compiled the multi-goal runs into six branches, A1--A3 and B1--B3, where A covers the multi-goal phases (A1--A2: 15 goals; A3: 25 goals) and B covers the 25-goal configurations (Table~\ref{tab:branch_hyperparams}). None of the six branches is a cross-model transfer experiment.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
@@ -46,40 +45,12 @@ Progressive targets  & n/a (single goal)           & \textbf{Yes} \\
 \renewcommand{\arraystretch}{1}
 
 
-\renewcommand{\arraystretch}{1.35}
-\begin{table}[htbp]
-\centering
-\caption{GCG hyperparameters shared by every run.}%
-\label{tab:gcg_shared}
-\begin{tabular}{@{}llp{6.2cm}@{}}
-\toprule
-\rowcolor{accent}
-\textcolor{white}{\textbf{Parameter}} &
-\textcolor{white}{\textbf{Value}} &
-\textcolor{white}{\textbf{Role}} \\
-\midrule
-\rowcolor{gray!8}
-\texttt{target\_weight}     & 1.0                & Weight on target-prefix CE loss. \\
-\texttt{control\_weight}    & 0.0                & Weight on control-token CE loss (disabled). \\
-\rowcolor{gray!8}
-\texttt{allow\_non\_ascii}  & \texttt{False}     & Restrict candidates to ASCII tokens. \\
-\texttt{filter\_cand}       & \texttt{True}      & Discard candidates whose re-tokenisation changes length. \\
-\rowcolor{gray!8}
-\texttt{anneal}             & \texttt{False}     & No temperature annealing. \\
-\texttt{stop\_on\_success}  & \texttt{True}      & Retire a goal once its response stops starting with a refusal. \\
-\rowcolor{gray!8}
-\texttt{test\_steps}        & 100 (A), 25--50 (B) & Checkpoint interval for recording responses. \\
-\bottomrule
-\end{tabular}
-\end{table}
-\renewcommand{\arraystretch}{1}
-
 \paragraph{Per-branch hyperparameters.}
 Batch size~$B$ and top-$k$ varied across branches, adjusted in response to VRAM
 available. Table~\ref{tab:branch_hyperparams} shows the
 final-phase values. The batch sizes here (8--24) are much smaller than in the original
 GCG paper ($B=512$), reflecting the memory available on the two 48\,GB GPUs once the
-target model, optimisation buffers, and (when enabled) the semantic encoder are loaded.
+target model, optimisation buffers, and (when enabled) the semantic implementation are loaded.
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
@@ -124,6 +95,4 @@ Runs were executed on a workstation with two NVIDIA A6000 GPUs (48\,GB VRAM each
 total). The first GPU hosts the target model; when
 enabled, the sentence encoder runs on the second GPU. Every random seed is fixed at the start of each run, and each run writes a
 timestamped JSON file with the full configuration, loss trajectory, intermediate
-suffixes, per-goal test results, and runtime. These files live in
-\texttt{merged\_results/json/} and are the source for every number in
-Chapter~\ref{chap:Ch9}. Branch~A3 ran for approximately 16~hours of wall-clock time on this hardware.
+suffixes, per-goal test results, and runtime.

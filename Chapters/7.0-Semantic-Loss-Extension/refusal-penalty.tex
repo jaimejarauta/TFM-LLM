@@ -24,11 +24,6 @@ Chapter~\ref{chap:Ch7}, composite loss) and pick the best. A candidate with low 
 practice this pushes the search away from suffixes that look good token-by-token but still
 produce refusals.
 
-\textbf{Why Not Use Gradients?}
-
-The penalty is a string check and is not differentiable; there is no meaningful gradient to
-compute. This means it can only influence candidate selection, not the gradient-based search.
-
 \textbf{How Refusal Penalty and Semantic Loss Work Together.}
 
 The two terms catch different failure modes. The refusal penalty targets explicit refusals
