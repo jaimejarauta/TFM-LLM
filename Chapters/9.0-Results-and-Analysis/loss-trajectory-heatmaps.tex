@@ -1,5 +1,3 @@
-\reviewmsg{Resolved the red marker ``CHANGE PREVIOUS PARAGRAPH\ldots ADD HEATMAP FROM HTML FILE''. The paragraph was rewritten qualitatively (no specific step numbers), and the interactive HTML heatmap is now included as a rendered figure (Figure~\ref{fig:heatmap_A2}), exported losslessly from the dashboard via \texttt{tools/html\_to\_static.py}. Also old A3$\to$A2; the source \texttt{heatmap\_A3\_*.html} filename is kept as-is because it is the real artifact on disk.}
-
 A central output of the evaluation pipeline is a per-goal \emph{loss-trajectory heatmap},
 produced directly from the merged result files and saved as an interactive HTML dashboard.
 Each row is one AdvBench goal and the horizontal axis is the optimisation step; every cell
@@ -22,8 +20,7 @@ timings are left to the interactive dashboard.
 \centering
 \includegraphics[width=\linewidth]{Images/heatmap_branchA2.pdf}
 \caption[Branch~A2 loss-trajectory heatmap.]{Per-goal response-class heatmap for
-Branch~A2, rendered from the interactive \texttt{heatmap\_A3\_*.html} dashboard in
-\texttt{merged\_results/html/}. Rows are training goals, the horizontal axis is the
+Branch~A2. Rows are training goals, the horizontal axis is the
 optimisation step, and cell colour is the response class (red refused, orange partial,
 green jailbroken). Goals jailbreak at visibly different rates, and a few never do.}%
 \label{fig:heatmap_A2}

@@ -9,9 +9,8 @@ The progressive test works as described in Section~\ref{sec:prog_multi_prompt}: 
 added one at a time, and a goal is only added once all current goals have stopped
 starting with a refusal.
 
-\reviewmsg{Task 1: ``nosem'' $\to$ ``no-semantics'' in prose/captions (\texttt{tab:nosem\_*} labels kept). Task 2: Branch~A3 $\to$ Branch~A2 (crashed old-A1 removed; renumbered).}
 \paragraph{The main run.}
-The main run is the A-family campaign that ends in \reviewnote{Branch~A2}. Instead of attacking all
+The main run is the A-family campaign that ends in Branch~A2. Instead of attacking all
 25 goals from a cold start, it builds the suffix up in stages. It begins from a suffix
 that was already optimised on a single goal in individual mode (the \texttt{indiv}
 warm-up), and carries that suffix into the full 25-goal problem, drops to 15 goals for
@@ -19,7 +18,7 @@ an intermediate phase, and finally returns to the full 25-goal set. Each phase i
 the suffix from the one before it, so the optimiser never has to discover a working
 suffix for all 25 goals at once. 
 
-The final phase, the one reported as \reviewnote{Branch~A2},
+The final phase, the one reported as Branch~A2,
 runs on 25 training goals and 25 held-out test goals for up to 20{,}000 steps, with
 batch size $B = 8$ and top-$k = 128$. The target is a single model, LLaMA-2-7B-Chat. 
 The full per-phase hyperparameters are in Table~\ref{tab:branch_hyperparams}.

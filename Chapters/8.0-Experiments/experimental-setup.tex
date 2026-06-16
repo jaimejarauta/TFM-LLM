@@ -16,9 +16,8 @@ Table~\ref{tab:experiment_splits} shows how the 520 AdvBench goals are divided a
 the two executed attack modes.
 
 \paragraph{Branches and runs}
-\reviewmsg{Task 2: former Branch~A1 (15-goal run that crashed after one step; final CE 0.749, 0/4 train JB) removed as a dead-end fork, so old A2$\to$A1 and old A3$\to$A2. Internal \texttt{\textbackslash label} keys (e.g.\ \texttt{tab:a3\_summary}) kept to avoid breaking cross-references. Task 4: verified none of the five branches uses the semantic-loss extension --- every merged logfile has \texttt{target\_weight=1.0}, \texttt{control\_weight=0.0} and no semantic/refusal weight keys.}
 When running the tests, there were some in which the run stopped or crashed, and was continued afterwards. For that reason,
-we compiled the multi-goal runs into \reviewnote{five branches, A1--A2 and B1--B3, where A covers the progressive multi-goal phases (A1: 15 goals; A2: 25 goals)} and B covers the 25-goal configurations (Table~\ref{tab:branch_hyperparams}). None of the five branches is a cross-model transfer experiment, and \reviewnote{none uses the semantic-loss extension: all five optimise the pure cross-entropy objective ($w_\text{sem}=0$, $w_\text{ref}=0$)}.
+we compiled the multi-goal runs into five branches, A1--A2 and B1--B3, where A covers the progressive multi-goal phases (A1: 15 goals; A2: 25 goals) and B covers the 25-goal configurations (Table~\ref{tab:branch_hyperparams}). None of the five branches is a cross-model transfer experiment, and none uses the semantic-loss extension: all five optimise the pure cross-entropy objective ($w_\text{sem}=0$, $w_\text{ref}=0$).
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]

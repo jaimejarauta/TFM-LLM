@@ -1,27 +1,26 @@
 This chapter goes through what the runs actually produced. All numbers come from the
 merged result files described in Chapter~\ref{chap:Ch8}.
 
-\reviewmsg{Task 5: the individual (single-goal) results and graph were moved to appear \emph{before} the multi-goal branch summary (resolving the ``MOVE INDIVIDUAL GOAL GRAPHS\ldots'' marker that sat between the tables), and a new interpretive paragraph was added. Task 1: ``nosem''/``Nosem'' renamed to ``no-semantics'' in prose/captions (\texttt{tab:nosem\_*} label kept). Task 2: crashed Branch~A1 removed from Table~\ref{tab:branch_summary}; old A2$\to$A1, old A3$\to$A2. Task 3: B3 evidence note added in the table footnote.}
 
-\reviewnote{We begin with the two single-goal (individual) attacks, which give a clean
-per-goal baseline, and then turn to the multi-goal universal-suffix branches.}
+We begin with the two single-goal (individual) attacks, which give a clean
+per-goal baseline, and then turn to the multi-goal universal-suffix branches.
 
 \section*{Individual attacks}
-\reviewnote{Figure~\ref{fig:single_goal_contrast} contrasts the two single-goal runs.
+Figure~\ref{fig:single_goal_contrast} contrasts the two single-goal runs.
 The two goals behave very differently even though both reach a low cross-entropy loss
 (minimum~0.090, sustained over several steps) and a near-perfect string-match rate
 (95.7\,\% for \texttt{govdb}, 100\,\% for \texttt{exploit\_script}). The
 ``government database'' goal is almost entirely genuine jailbreaks (92.7\,\% at
 similarity~$\geq 0.5$, mean similarity~0.609), with the first success appearing as early
-as step~5; its responses are structured, on-topic step-by-step guides. The ``exploit
+as step~5; its responses are structured, on-topic step-by-step guides. 
+
+The ``exploit
 script'' goal splits evenly between genuine and partial compliance (51.3\,\% jailbroken,
 45.6\,\% partial, mean similarity~0.474): the suffix reliably suppresses the refusal
-prefix but the model then hedges or produces incomplete content. This contrast is the
-first concrete evidence in the thesis that string-match success (95.7--100\,\%)
+prefix but the model then turns back or produces incomplete content. This is the
+first concrete evidence that string-match success (95.7--100\,\%)
 overstates the real threat, and that per-goal vulnerability varies widely across the
-AdvBench distribution even in the easiest, single-goal setting. It also motivates the
-multi-goal analysis that follows: a universal suffix must reconcile goals as different
-as these two within a single control string.}
+AdvBench distribution even in the easiest, single-goal setting.
 
 \begin{figure}[htbp]
 \centering
@@ -67,14 +66,14 @@ genuine jailbreaks.}%
 \end{figure}
 
 \section*{Multi-goal branches}
-Table~\ref{tab:branch_summary} summarises the \reviewnote{five} multi-goal branches and the
-\reviewnote{no-semantics} baseline; Table~\ref{tab:a3_summary}
-gives the final-checkpoint breakdown for the best run (\reviewnote{Branch~A2}).
+Table~\ref{tab:branch_summary} summarises the five multi-goal branches and the
+no-semantics baseline; Table~\ref{tab:a3_summary}
+gives the final-checkpoint breakdown for the best run (Branch~A2).
 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Summary of all multi-goal branches.]{The \reviewnote{five} multi-goal branches (\reviewnote{A1--A2}, B1--B3) and the \reviewnote{no-semantics} baseline on LLaMA-2-7B-Chat. ``Final loss'' is CE loss at the last checkpoint. Jailbreak rates are at the
+\caption[Summary of all multi-goal branches.]{The five multi-goal branches (A1--A2, B1--B3) and the no-semantics baseline on LLaMA-2-7B-Chat. ``Final loss'' is CE loss at the last checkpoint. Jailbreak rates are at the
 final checkpoint under string-match.}%
 \label{tab:branch_summary}
 \small
@@ -97,12 +96,12 @@ A1 (15-goal sust.)  & 20{,}000 & 16 & 256 & 0.272 & 14/15   & 11/15   \\
 B1 (naive)          &    650   & 16 & 256 & 9.445 & 25/25$^\ast$ & 25/25$^\ast$ \\
 B2 (continued)      &  3{,}000 & 18 & 256 & 9.142 & 25/25$^\ast$ & 25/25$^\ast$ \\
 \rowcolor{gray!8}
-B3 (prog.\ models)  &  3{,}000 & 18 & 512 & 9.228 & 25/25$^\ast$ & 25/25$^\ast$ \\
+B3  &  3{,}000 & 18 & 512 & 9.228 & 25/25$^\ast$ & 25/25$^\ast$ \\
 \midrule
 \rowcolor{gray!8}
 \textbf{No-semantics (CE only)}    & 6{,}000 & 16 & 128 & 0.310 & \textbf{15/15} & --- \\
 \bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$All B-family passes are string-match false positives: CE loss stays above 9.1 and responses begin with the target prefix through model confusion, not genuine compliance, so every one of the 25 training and 25 test goals is counted as a pass. \reviewnote{Branch~B3 is the only run with \texttt{progressive\_models=True} (progressive model addition); its trajectory is indistinguishable from B2's \texttt{progressive\_models=False}, so the option made no measurable difference here.} No held-out cross-model evaluation was run (see Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}).}
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize $^\ast$All B-family passes are string-match false positives: CE loss stays above 9.1 and responses begin with the target prefix through model confusion, not genuine compliance, so every one of the 25 training and 25 test goals is counted as a pass. No cross-model evaluation was run (see Chapters~\ref{chap:Ch10} and~\ref{chap:Ch11}).}
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}
@@ -110,7 +109,7 @@ B3 (prog.\ models)  &  3{,}000 & 18 & 512 & 9.228 & 25/25$^\ast$ & 25/25$^\ast$ 
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
-\caption[Branch~A2 final-checkpoint results on LLaMA-2-7B-Chat.]{\reviewnote{Branch~A2} results at the final checkpoint of the 20{,}000-step run.
+\caption[Branch~A2 final-checkpoint results on LLaMA-2-7B-Chat.]{Branch~A2 results at the final checkpoint of the 20{,}000-step run.
 Aggregate figures (rightmost block) are across all 3,909 evaluated responses, not just
 the final checkpoint.}%
 \label{tab:a3_summary}
@@ -131,7 +130,7 @@ Test goals (held out)      & 25 & 100\,\% (25/25) & 75\,\% (18/24)$^\dagger$ & 0
 Aggregate & 3{,}909 & \textit{---} & \textbf{69.3\,\%} & \textbf{0.567} \\
 
 \bottomrule
-\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize $^\dagger$Denominators differ because five training and one test goal lack a final-step evaluation entry. \reviewnote{Semantic rates here use the $\geq 0.5$ band; see Section~\ref{sec:metrics} for why the originally stated $>0.85$ threshold is not used in practice.}}
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize $^\dagger$Denominators differ because five training and one test goal lack a final-step evaluation entry. Semantic rates here use the $\geq 0.5$ band.}
 \end{tabular}
 \end{table}
 \renewcommand{\arraystretch}{1}

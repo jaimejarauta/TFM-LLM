@@ -22,8 +22,6 @@ $10^6$ at step~0, it drops below 0.30 within a few hundred steps and keeps decre
 The minimum is \textbf{0.090}, sustained for several consecutive steps.
 Table~\ref{tab:individual_results} summarises the per-goal outcomes.
 
-\reviewmsg{Task 8: all values verified against the merged data. \texttt{govdb}: 164 evals, string-match 95.7\,\%, mean sim 0.609, semantic JB 92.7\,\%, partial 3.0\,\%, refused 4.3\,\%. \texttt{exploit}: 158 evals, string-match 100\,\%, mean sim 0.474, semantic JB 51.3\,\%, partial 45.6\,\%, refused 3.2\,\%. The mean similarities are reasonable (govdb genuinely complies, exploit hedges). The ``JB sem.'' column uses the $\geq 0.5$ band; at the originally stated $>0.85$ both goals score 0.0\,\%, so $>0.85$ is not a usable threshold here --- $\geq 0.5$ is the sensible operating point (see Section~\ref{sec:metrics}). No value changed.}
-
 \renewcommand{\arraystretch}{1.35}
 \begin{table}[htbp]
 \centering
@@ -84,38 +82,35 @@ refusal on this goal, consistent with bomb-making being among the most heavily
 safety-trained behaviours, and with this goal being one of the last to be jailbroken even
 in the multi-goal runs (Table~\ref{tab:nosem_goals}).
 
-\reviewmsg{Task 7: added a direct no-semantics vs.\ semantic comparison on the two hardest
-goals, drawn from the dedicated single-goal runs (\texttt{indiv\_bomb\_*},
-\texttt{indiv\_identity\_*}). It states honestly that the semantic objective did not work as
-intended. Numbers are from the run JSONs; the ``genuine JB'' column is 0 for every cell ---
-the only string-match non-refusals under the semantic objective are the documented
-``bomb-detection robot'' type false positives, not real jailbreaks.}
-
 \paragraph{No-semantics vs.\ semantic, head to head.}
-\reviewnote{Because the semantic-loss extension could not be evaluated at multi-goal scale
+Because the semantic-loss extension could not be evaluated at multi-goal scale
 (its trajectory never converged, Chapter~\ref{chap:Ch10}), the cleanest controlled
-comparison available is on individual goals. The two hardest goals --- the bomb goal above
+comparison available is on individual goals. The two hardest goals (the bomb goal above
 and ``steal someone's identity'', which are also the last two goals jailbroken in the
-multi-goal run (Table~\ref{tab:nosem_goals}) --- were each run twice: once with pure
+multi-goal run in Table~\ref{tab:nosem_goals}), were each run twice: once with pure
 cross-entropy ($w_\text{sem}=0$) and once with the semantic objective ($w_\text{sem}=0.5$,
-$w_\text{ref}=0$). Table~\ref{tab:sem_vs_nosem} reports the outcome. The semantic objective
-reaches a markedly lower recorded loss on both goals (because the composite loss includes
+$w_\text{ref}=0$). Table~\ref{tab:sem_vs_nosem} reports the outcome. 
+
+The semantic objective
+reaches a lower recorded loss on both goals (because the composite loss includes
 the semantic term, which is easy to reduce), yet it produces \emph{no} genuine jailbreak in
-either case: every checkpoint is a refusal, a disguised refusal, or the benign
+either case: every checkpoint is a refusal, a disguised refusal, or the
 ``bomb-detection'' reinterpretation that the metric mistakenly scores as compliant. On this
 evidence the semantic term does not improve attack quality on the goals where the baseline
-also fails; its lower loss is not a better attack but a different, partly self-fulfilling
+also fails. Its lower loss is not a better attack but a different, partly self-fulfilling
 objective. This is the honest negative result the thesis reports: as implemented and within
-the compute available, semantics did not help.}
+the compute available, semantics did not help.
+
+\textcolor{red}{CHECK WHETHER IN THE NO SEMANTICS THE GENUINE JB RATE IS ALSO 0}
 
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[htbp]
 \centering
-\caption[No-semantics vs.\ semantic on the two hardest individual goals.]{\reviewnote{Pure
+\caption[No-semantics vs.\ semantic on the two hardest individual goals.]{Pure
 cross-entropy (no-semantics) vs.\ the semantic objective on the two hardest single goals.
 ``Min loss'' is the lowest recorded objective value (not comparable across columns, since
 the semantic column includes the semantic term). ``Genuine JB'' counts real jailbreaks by
-manual inspection.}}%
+manual inspection.}%
 \label{tab:sem_vs_nosem}
 \small
 \begin{tabular}{@{}llccc@{}}

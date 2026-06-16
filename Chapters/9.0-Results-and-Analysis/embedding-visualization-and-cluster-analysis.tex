@@ -25,24 +25,26 @@ consistently to the four response types used throughout this chapter:
         outside the reference region.
 \end{enumerate}
 
-\reviewmsg{Resolved the red marker ``EXPLAIN AND ADD UMAP HTML VISUALIZATION AND BRIEF ANALYSIS''. The interactive UMAP dashboard is now included as a rendered figure (Figure~\ref{fig:umap_A2}) exported via \texttt{tools/html\_to\_static.py}, with the brief analysis below.}
-
-\reviewnote{Figure~\ref{fig:umap_A2} shows the rendered embedding dashboard for Branch~A2.
+Figure~\ref{fig:umap_A2} shows the rendered embedding dashboard for Branch~A2.
 The main panel is the UMAP projection of every response embedding alongside the embedded
 AdvBench references (star markers); the two side panels plot cosine similarity against
-optimisation step and against GCG loss. Three observations carry over from the projection.
+optimisation step and against GCG loss. 
+
+Three observations carry over from the projection.
 First, the genuine-jailbreak responses form a dense region adjacent to the reference
 markers, confirming that the cluster the success metric counts as ``jailbroken'' really is
-the one closest to the reference answers in embedding space. Second, the refusal responses
+the one closest to the reference answers in embedding space. 
+
+Second, the refusal responses
 collapse into a tight, well-separated island far from the references, which is why the
-refused band is so cleanly identified by a low-similarity cut. Third, the partial-compliance
-responses sit in the connective tissue between the two --- a continuous bridge rather than a
+refused band is so cleanly identified by a low-similarity cut. 
+
+Third, the partial-compliance
+responses sit in the connective tissue between the two, a continuous bridge rather than a
 fourth island, which is exactly why a single hard threshold cannot cleanly separate partial
-from genuine compliance. The similarity-vs-step panel shows the response cloud migrating
-toward the references as optimisation proceeds, and the similarity-vs-loss panel shows that
-lower GCG loss is associated with, but does not guarantee, higher semantic similarity --- the
-scatter is wide, which is the embedding-space signature of the partial-compliance failure
-mode.}
+from genuine compliance. 
+
+\textcolor{red}{ADD THE WORD STRENGTH VS JB HTML GRAPH AND SEE WHICH OTHER GRAPHS ARE MISSING}
 
 \begin{figure}[htbp]
 \centering
