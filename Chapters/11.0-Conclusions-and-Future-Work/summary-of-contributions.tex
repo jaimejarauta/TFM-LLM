@@ -4,6 +4,30 @@ comes next. The compute budget was finite and several planned experiments did
 not run to completion; the contributions below are stated with that constraint
 explicit.
 
+\begin{table}[htbp]
+\centering
+\caption[Contributions at a glance.]{The contributions of this thesis and their headline
+outcome. Each row is expanded in the paragraph of the same name below.}%
+\label{tab:contributions_summary}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Contribution} & \textbf{Headline outcome} \\
+\midrule
+GCG reproduction (individual)        & \texttt{govdb} 92.7\,\% / \texttt{exploit} 51.3\,\% genuine jailbreaks \\
+Multi-goal progressive attack (A2)   & 80\,\% train / 100\,\% test string-match; 69.3\,\% semantic \\
+No-semantics 15-goal run             & 59.9\,\% jailbreaks; corroborates A2 baseline \\
+Semantic extension (individual)      & Negative result: lower loss, no genuine jailbreak \\
+Progressive curriculum               & Load-bearing: B-family plateaus at CE 9.1--9.4 \\
+Goal-level transfer (source model)   & 25/25 held-out test goals at final checkpoint \\
+Partial-compliance \& eval framework  & 21.7\,\% band; three-axis metric, fully reproducible \\
+Semantic-loss extension (multi-goal) & Implemented, not yet validated \\
+Ablation study                       & 1 of 4 configurations measured; 3 bounded by design \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Reproduction of the GCG attack.}
 The Greedy Coordinate Gradient attack of Zou et al.~(2023)~\cite{zou2023universal} was reproduced on
 LLaMA-2-7B-Chat. Two individual runs carved from the A-family warm-up
@@ -100,10 +124,13 @@ obvious issues. When applied to the multi-goal progressive setting, the training
 dynamics broke down: the composite loss did not decrease meaningfully, and
 semantic-similarity scores fluctuated wildly across preliminary runs.
 The Limitations (Chapter~\ref{chap:Ch10}) set out four candidate causes:
-\textbf{single-reference sensitivity} (the leading hypothesis), conflicting
-gradients in early optimisation, insufficient encoder capacity of
-\texttt{all-MiniLM-L6-v2} on safety-domain text, and compute pressure that
-prevented any systematic sweep over the relevant hyperparameters. Because no multi-goal
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+\item \textbf{single-reference sensitivity} (the leading hypothesis),
+\item conflicting gradients in early optimisation,
+\item insufficient encoder capacity of \texttt{all-MiniLM-L6-v2} on safety-domain text, and
+\item compute pressure that prevented any systematic sweep over the relevant hyperparameters.
+\end{itemize}
+Because no multi-goal
 semantic-loss run produced a converging trajectory, a controlled
 GCG-baseline versus GCG+Semantic comparison on the full 25-goal problem could not be produced within this
 thesis.

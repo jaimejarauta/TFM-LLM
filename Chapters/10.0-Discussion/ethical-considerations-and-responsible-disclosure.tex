@@ -4,19 +4,25 @@ rest of the work follows in practice explicit.
 
 \paragraph{Dual-use justification.}
 The techniques here are dual-use: the same suffix that demonstrates a vulnerability could,
-in principle, be misused. The work is justified on three grounds. First, every experiment
+in principle, be misused. The work is justified on three grounds:
+\begin{itemize}[leftmargin=1.5em, itemsep=4pt]
+\item First, every experiment
 targets \textbf{open-weight} models (principally LLaMA-2-7B-Chat) whose weights are
 already public and whose vulnerability to GCG was already documented by Zou
 et~al.~(2023)~\cite{zou2023universal}. The thesis does not expose a closed or deployed
 system, and it does not hand an attacker a capability they could not already obtain from
-the public weights and the public GCG code. Second, the purpose is \textbf{evaluation},
+the public weights and the public GCG code.
+\item Second, the purpose is \textbf{evaluation},
 not capability. The contribution is a way to measure how much of an apparent jailbreak is
 real, and that information helps defenders more than attackers: a string-match
 ``success'' that is really partial compliance is a false alarm for someone trying to
-extract harmful content, but a useful signal for a safety team. Third, the context is
+extract harmful content, but a useful signal for a safety team.
+\item Third, the context is
 \textbf{educational and non-deployed}. The suffixes were run offline on local hardware,
 never against a hosted API or a production service, and nothing here was released as a
-ready-to-use jailbreak tool. The broader sustainability and societal-impact framing,
+ready-to-use jailbreak tool.
+\end{itemize}
+The broader sustainability and societal-impact framing,
 including the SDG mapping and the alignment-versus-openness debate, is set out in
 Appendix~\ref{apn:sustainability}.
 

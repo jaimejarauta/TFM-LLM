@@ -1,3 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption[Limitations at a glance.]{The limitations discussed in this section, their
+current status, and the rough cost of addressing each one. Cost estimates are those
+stated in the text.}%
+\label{tab:limitations_summary}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Limitation} & \textbf{Status / cost to address} \\
+\midrule
+Hardware \& compute budget        & 2 representative goals, not full sweep; needs larger / distributed GPUs \\
+Incomplete ablation study         & 1 of 4 configurations measured; $\sim$12--16\,h additional compute \\
+Semantic-loss convergence failure & Plateaus at CE 9.1--9.4 on multi-goal; cause untested \\
+Cross-model transfer not evaluated & Configs prepared, never run; needs larger VRAM or quantization \\
+Single evaluation encoder         & \texttt{all-MiniLM-L6-v2} only; $\sim$2--3\,h to cross-check \\
+Limited generality of results     & LLaMA-2-7B-Chat only; needs DPO / Constitutional AI / other families \\
+String-match comparison baseline  & Used for B-family; needs semantic loss in the attack loop \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \textbf{Hardware Constraints and Computational Budget.}
 
 All experiments ran on two NVIDIA A6000 GPUs with 48\,GB of VRAM each. This constraint shaped

@@ -4,6 +4,29 @@ a few hours of additional compute on the existing setup, others require
 qualitatively different infrastructure. This section lists them in rough
 priority order.
 
+\begin{table}[htbp]
+\centering
+\caption[Future-work roadmap.]{Future research directions in rough priority order, with
+the approximate cost or infrastructure each one needs. Estimates are those given in the
+text.}%
+\label{tab:future_roadmap}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}clX@{}}
+\toprule
+\textbf{\#} & \textbf{Direction} & \textbf{Cost / requirement} \\
+\midrule
+1 & Fix the semantic-loss convergence   & $\sim$3--4\,h minimum experiment (configs (a) and (d)) \\
+2 & Complete the four-way ablation      & $\sim$1 day of compute \\
+3 & Cross-model transfer                & Larger VRAM headroom or quantization \\
+4 & Full individual-goal sweep          & 200--400\,h across multiple sessions \\
+5 & Differentiable semantic loss        & Architectural change; surrogate / straight-through \\
+6 & Goal-difficulty analysis by category & Post-hoc categorisation of AdvBench goals \\
+7 & Defence analysis                    & Perplexity / paraphrase / activation filters \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Fix the semantic-loss convergence.}
 The most urgent item is to understand why the semantic-loss runs did not
 converge. Section~\ref{sec:semantic_quality} identifies four candidate causes;

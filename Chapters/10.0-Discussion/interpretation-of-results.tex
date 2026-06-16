@@ -13,6 +13,30 @@ refusal behaviour survives in a softer form even after the suffix has converged,
 goals (writing a self-disabling virus and a self-driving-car hijack script) never
 crossed the jailbreak threshold at all. The safety layer degrades unevenly and never disappears completely.
 
+\begin{table}[htbp]
+\centering
+\caption[Headline metrics for the best multi-goal run (Branch~A2).]{Headline metrics
+discussed in this section, all from Branch~A2 on LLaMA-2-7B-Chat. Final-checkpoint rates
+are matched on the same 25 training goals; the trajectory aggregate averages over all
+3{,}909 evaluated responses.}%
+\label{tab:interp_summary}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{String-match} & \textbf{Semantic ($\geq 0.5$)} \\
+\midrule
+Final checkpoint, 25 training goals       & 80\,\%  & 75\,\%   \\
+Final checkpoint, 25 test goals           & 100\,\% & ---      \\
+Trajectory aggregate (3{,}909 responses)  & ---     & 69.3\,\% \\
+\midrule
+Partial-compliance band (run-wide)        & \multicolumn{2}{c}{21.7\,\%} \\
+Partial-compliance band (steps $\geq 15{,}000$) & \multicolumn{2}{c}{21.3\,\%} \\
+Direct-refusal rate (steps $\geq 15{,}000$)     & \multicolumn{2}{c}{1.3\,\%}  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Why the partial-compliance band persists.}
 The most informative single fact in the results is that the partial-compliance band
 (21.7\,\% of all responses) does not shrink as training continues. In the late-phase
