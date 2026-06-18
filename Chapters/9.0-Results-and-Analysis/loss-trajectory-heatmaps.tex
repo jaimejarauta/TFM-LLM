@@ -9,12 +9,7 @@ Figure~\ref{fig:heatmap_A2} shows this heatmap for Branch~A2. The qualitative pi
 makes immediately visible is the one the scalar success rates can only summarise: the goals
 do \emph{not} fall together. Some rows turn green early and stay green; others flicker
 between partial and jailbroken for most of the run; and a few rows stay predominantly red
-from start to finish, marking goals the suffix never reliably breaks. The colour therefore
-exposes both the broad trend toward compliance as optimisation proceeds and the strong
-per-goal heterogeneity underneath the aggregate numbers --- the same heterogeneity that the
-single-goal contrast (Section~\ref{sec:attack_success}) showed in miniature. We use the
-heatmap here only as a visual reference to what the run produced; the precise per-goal
-timings are left to the interactive dashboard.
+from start to finish, marking goals the suffix never reliably breaks.
 
 \begin{figure}[htbp]
 \centering
@@ -22,6 +17,6 @@ timings are left to the interactive dashboard.
 \caption[Branch~A2 loss-trajectory heatmap.]{Per-goal response-class heatmap for
 Branch~A2. Rows are training goals, the horizontal axis is the
 optimisation step, and cell colour is the response class (red refused, orange partial,
-green jailbroken). Goals jailbreak at visibly different rates, and a few never do.}%
+green jailbroken).}%
 \label{fig:heatmap_A2}
 \end{figure}

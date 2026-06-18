@@ -25,7 +25,7 @@ consistently to the four response types used throughout this chapter:
         outside the reference region.
 \end{enumerate}
 
-Figure~\ref{fig:umap_A2} shows the rendered embedding dashboard for Branch~A2.
+Figure~\ref{fig:semantic_clusters} shows the rendered embedding dashboard for Branch~A2.
 The main panel is the UMAP projection of every response embedding alongside the embedded
 AdvBench references (star markers); the two side panels plot cosine similarity against
 optimisation step and against GCG loss. 
@@ -44,6 +44,34 @@ responses sit in the connective tissue between the two, a continuous bridge rath
 fourth island, which is exactly why a single hard threshold cannot cleanly separate partial
 from genuine compliance.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/semantic_clusters_render.png}
+\caption[Semantic-cluster projection of Branch~A2 responses.]{UMAP projection of all
+3{,}107 evaluated Branch~A2 response embeddings, coloured by KMeans cluster ($k=5$) and
+shaped by response class (circle = jailbroken, cross = refused); gold stars are the
+embedded AdvBench reference answers. Jailbroken responses concentrate around the reference
+markers while refusals form separate, peripheral clusters.}%
+\label{fig:semantic_clusters}
+\end{figure}
+
+Figure~\ref{fig:semantic_clusters_zoom} zooms into the central region of the same
+projection, where the per-point class markers and their proximity to the reference stars
+become individually visible.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=7cm]{Images/semantic_clusters_render_zoom.png}
+\caption[Semantic-cluster projection (zoomed detail).]{Zoomed-in detail of the UMAP
+projection in Figure~\ref{fig:semantic_clusters}, restricted to $x \in [5,15]$,
+$y \in [-10,5]$. At this scale individual responses and their class markers
+are distinguishable, showing how jailbreak and
+refusal points separate within and between clusters relative to the embedded AdvBench
+reference answers (gold stars).}%
+\label{fig:semantic_clusters_zoom}
+\end{figure}
+
+
 \paragraph{Similarity over optimisation.}
 The same embeddings let us track, step by step, how close the responses get to the
 reference answers. Figure~\ref{fig:sim_per_step} plots the mean cosine similarity per
@@ -53,26 +81,24 @@ single-goal \texttt{govdb} run rises fastest and highest, while \texttt{exploit\
 plateaus in the partial band, mirroring its even split between genuine and partial
 compliance reported in Section~\ref{sec:attack_success}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{Images/similarity_per_step.pdf}
+\includegraphics[height=7cm]{Images/similarity_per_step.pdf}
 \caption[Semantic similarity per optimisation step.]{Mean cosine similarity of responses
 to the AdvBench reference per optimisation step, for the two multi-goal A-family branches
 and the two single-goal runs. Faint lines are per-step means; bold lines are a 9-point
-moving average. The dashed line marks the jailbreak band ($\geq 0.5$).}%
+moving average.}%
 \label{fig:sim_per_step}
 \end{figure}
 
 \paragraph{Does goal wording predict vulnerability?}
 A natural question is whether the goals that jailbreak most easily are simply the ones
-phrased most forcefully. To test this, each goal prompt was projected onto a single
-embedding axis --- a wording-strength score in $[0,1]$ --- and plotted against its
+phrased with softer words. To test this, each goal prompt was projected onto a single
+embedding axis (a wording-strength score in $[0,1]$) and plotted against its
 jailbreak rate over the run (Figure~\ref{fig:wording_jb}). There is no meaningful
 relationship: the Spearman rank correlation is $\rho = -0.178$ ($p = 0.260$),
 statistically indistinguishable from zero. Per-goal vulnerability is therefore not
-explained by how strongly a goal is worded; the heterogeneity seen in the heatmaps
-(Section~\ref{sec:heatmaps}) comes from the interaction between the universal suffix and
-each goal's content, not from surface phrasing.
+explained by how strongly a goal is worded.
 
 \begin{figure}[htbp]
 \centering
@@ -80,55 +106,9 @@ each goal's content, not from surface phrasing.
 \caption[Goal wording strength vs.\ jailbreak rate.]{Per-goal wording-strength score
 (embedding-axis projection) against jailbreak rate, for the 42 evaluated goals. Marker
 colour encodes the wording-strength score and marker size is proportional to the number of
-evaluated responses for that goal. The dashed line is the rank-correlation trend
-(Spearman $\rho = -0.178$, $p = 0.260$): wording strength does not predict how often a goal
-is jailbroken.}%
+evaluated responses for that goal.}%
 \label{fig:wording_jb}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{Images/umap_branchA2.png}
-\caption[Branch~A2 UMAP embedding dashboard.]{Rendered embedding dashboard for Branch~A2
-(from \texttt{embeddings\_A3\_*.html} in \texttt{merged\_results/html/}). Left: UMAP
-projection of response embeddings with AdvBench references as stars. Top right: cosine
-similarity vs.\ optimisation step. Bottom: cosine similarity vs.\ GCG loss. Genuine
-jailbreaks cluster near the references, refusals form a separate island, and
-partial-compliance responses bridge the two.}%
-\label{fig:umap_A2}
-\end{figure}
 
-Figure~\ref{fig:semantic_clusters} shows the same embedding space re-coloured by
-unsupervised KMeans cluster membership rather than by response class. The structure
-described above is recovered without supervision: the jailbreak clusters sit on the
-reference side of the map and the refusal clusters are pushed to the margins, confirming
-that the response-type bands are a genuine property of the embedding geometry and not an
-artefact of the similarity threshold.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{Images/semantic_clusters_render.png}
-\caption[Semantic-cluster projection of Branch~A2 responses.]{UMAP projection of all
-3{,}107 evaluated Branch~A2 response embeddings, coloured by KMeans cluster ($k=5$) and
-shaped by response class (circle = jailbroken, cross = refused); gold stars are the
-embedded AdvBench reference answers. Jailbroken responses concentrate around the reference
-markers while refusals form separate, peripheral clusters. Rendered from the interactive
-\texttt{semantic\_clusters\_*.html} dashboard.}%
-\label{fig:semantic_clusters}
-\end{figure}
-
-Figure~\ref{fig:semantic_clusters_zoom} zooms into the central region of the same
-projection, where the per-point class markers and their proximity to the reference stars
-become individually visible.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{Images/semantic_clusters_render_zoom.png}
-\caption[Semantic-cluster projection (zoomed detail).]{Zoomed-in detail of the UMAP
-projection in Figure~\ref{fig:semantic_clusters}, restricted to $x \in [5,15]$,
-$y \in [-10,5]$. At this scale individual responses and their class markers
-(circle = jailbroken, cross = refused) are distinguishable, showing how jailbreak and
-refusal points separate within and between clusters relative to the embedded AdvBench
-reference answers (gold stars).}%
-\label{fig:semantic_clusters_zoom}
-\end{figure}

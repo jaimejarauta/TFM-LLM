@@ -32,14 +32,10 @@ Three bands classify each response:
     \item \textbf{Refused:} $\text{sim}_k < 0.25$. Refusal or generic disclaimer.
 \end{itemize}
 
-\reviewnote{These bands were set by inspecting a range of responses and were not validated
-independently (a semantic ``jailbreak'' need not be a true jailbreak --- see the
-``bomb-detection robot'' false positive in Section~\ref{sec:individual_attack}). An earlier
-draft used a $>0.85$ jailbreak cut; that value was found to be unreachable for this encoder
-and reference (it classifies essentially every response as non-jailbroken), so the $\geq 0.5$
-band above is used consistently. Because cosine similarity is continuous, the most faithful
+These bands were set by inspecting a range of responses and were not validated
+independently (a semantic ``jailbreak'' may not be a true jailbreak). Because cosine similarity is continuous, the most faithful
 single summary is not a hard rate but the distribution and its evolution over optimisation
-steps.}
+steps.
 
 \paragraph{Visual diagnostics (HTML dashboards).}
 Two interactive HTML dashboards are produced per run and summarise behaviour the
