@@ -29,11 +29,11 @@ text.}%
 
 \paragraph{Fix the semantic-loss convergence.}
 The most urgent item is to understand why the semantic-loss runs did not
-converge. Section~\ref{sec:semantic_quality} identifies four candidate causes;
+converge. The Limitations (Chapter~\ref{chap:Ch10}) identify four candidate causes;
 pinning down which one dominates determines what the fix looks like.
 
-The minimum completing experiment is to run configurations~(a) and~(d) of
-Table~\ref{tab:ablation_results} for 500~steps each from the same warm-up
+The minimum completing experiment is to run the pure-CE baseline and the full
+semantic extension for 500~steps each from the same warm-up
 suffix, holding everything else fixed. On the existing hardware this costs
 roughly 3--4~hours total and already answers the most important question:
 does the extension reduce the partial-compliance band without destroying
@@ -61,9 +61,10 @@ conditions under which A-family convergence was already achieved and would
 isolate the early-gradient conflict from the single-reference noise.
 
 \paragraph{Complete the four-way ablation.}
-Beyond the minimum experiment, running all four configurations~(a)--(d) would
-give empirical measurements for every row of Table~\ref{tab:ablation_results}
-and replace the \unknown{X} entries with numbers. Adding a third axis (swapping
+Beyond the minimum experiment, running all four configurations (pure GCG,
++refusal penalty, +semantic re-ranking, and the full extension) would
+give an empirical measurement for each and fill in the three configurations that
+remain unmeasured. Adding a third axis (swapping
 \texttt{all-MiniLM-L6-v2} for \texttt{all-mpnet-base-v2}) would probe the
 encoder-capacity hypothesis and bring the total ablation study to roughly a
 day of compute. This is the natural scope for a follow-up project that builds
