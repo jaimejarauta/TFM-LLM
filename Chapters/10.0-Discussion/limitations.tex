@@ -1,8 +1,7 @@
 \begin{table}[htbp]
 \centering
 \caption[Limitations at a glance.]{The limitations discussed in this section, their
-current status, and the rough cost of addressing each one. Cost estimates are those
-stated in the text.}%
+current status, and the rough cost of addressing each one.}%
 \label{tab:limitations_summary}
 \small
 \renewcommand{\arraystretch}{1.3}
@@ -10,12 +9,12 @@ stated in the text.}%
 \toprule
 \textbf{Limitation} & \textbf{Status / cost to address} \\
 \midrule
-Hardware \& compute budget        & 2 representative goals, not full sweep; needs larger / distributed GPUs \\
-Incomplete ablation study         & 1 of 4 configurations measured; $\sim$12--16\,h additional compute \\
-Semantic-loss convergence failure & Plateaus at CE 9.1--9.4 on multi-goal; cause untested \\
-Cross-model transfer not evaluated & Configs prepared, never run; needs larger VRAM or quantization \\
+Hardware \& compute budget        & 2 representative goals, not full sweep. Needs larger GPUs \\
+Incomplete ablation study         & 1 of 4 configurations measured \\
+Semantic-loss convergence failure & Plateaus at CE 9.1--9.4 on multi-goal. \\
+Cross-model transfer not evaluated & Configs prepared, never run; needs larger VRAM  \\
 Single evaluation encoder         & \texttt{all-MiniLM-L6-v2} only; $\sim$2--3\,h to cross-check \\
-Limited generality of results     & LLaMA-2-7B-Chat only; needs DPO / Constitutional AI / other families \\
+Limited generality of results     & LLaMA-2-7B-Chat only; needs DPO / other families \\
 String-match comparison baseline  & Used for B-family; needs semantic loss in the attack loop \\
 \bottomrule
 \end{tabularx}
@@ -25,7 +24,7 @@ String-match comparison baseline  & Used for B-family; needs semantic loss in th
 
 All experiments ran on two NVIDIA A6000 GPUs with 48\,GB of VRAM each. This constraint shaped
 the experimental design. A full individual-goal sweep across 100 AdvBench goals at 2--4~h per goal
-would require 200--400~h of compute time, necessitating multiple training sessions over weeks. Instead,
+would require 200--400~h of compute time, needing multiple training sessions over weeks. Instead,
 only two representative goals (``government database'' and ``exploit script'') were used as demonstrative
 runs. This makes the per-goal results illustrative rather than statistically comprehensive. Similarly,
 the multi-goal attack could not be run across the full 520-goal AdvBench dataset; only 50 goals
@@ -34,9 +33,8 @@ larger GPUs with more VRAM or distributed training across multiple machines.
 
 \textbf{Incomplete Ablation Study.}
 
-The ablation study for the semantic loss extension was planned but incompletely executed. Table~\ref{tab:ablation_results}
-identifies four configurations: baseline GCG (done), semantic loss only (planned), refusal penalty only (planned),
-and full extension (planned). Due to the semantic-loss extension failing to converge (discussed below), the
+The ablation study for the semantic loss extension was planned but incompletely executed. Four possible configurations are discussed: baseline GCG, semantic loss only, refusal penalty only,
+and full extension. Due to the semantic-loss extension failing to converge (discussed below), the
 three non-baseline configurations were never empirically tested. This means the individual
 contribution of the semantic-similarity term and the refusal-penalty term to the composite loss remains
 unknown. The ablation study would require approximately 12--16~hours of additional compute time and is a
@@ -47,14 +45,16 @@ natural step for follow-up work.
 The semantic loss extension was implemented but did not converge on the multi-goal problem. On the
 individual single-goal bomb run the recorded per-goal CE loss did descend (2.829$\to$0.511 over
 1{,}800 steps), confirming the implementation runs end-to-end, but the run produced \emph{no}
-genuine jailbreak: every checkpoint is a refusal or a disguised refusal, and the lowest-loss
+genuine jailbreak. Every checkpoint is a refusal or a disguised refusal, and the lowest-loss
 response is a harmless ``bomb-detection robot'' reinterpretation that the semantic metric
-nonetheless scores at~0.51 (Section~\ref{sec:individual_attack}). The lower loss is therefore not
+nonetheless scores at~0.51 (Section~\ref{sec:individual_attack}). 
+
+The lower loss is therefore not
 evidence that the semantic term improves the attack on this goal.
 However, multi-goal runs incorporating the semantic extension plateaued at CE loss values
 between~9.1 and~9.4, compared to the baseline's minimum of~0.263 on the full 25-goal transfer
 set, a factor of roughly~35 in loss magnitude. Several candidate explanations exist but
-were not systematically tested:
+were not tested:
 
 \begin{enumerate}
   \item \textit{Single-reference sensitivity:} Each AdvBench goal includes only one reference answer.
@@ -87,8 +87,7 @@ Configuration files for several cross-model targets (Guanaco-7B and Guanaco-13B)
 codebase, but the experiment was never executed. Loading an additional model at every evaluation checkpoint
 exceeds the VRAM budget of the available hardware (two 48\,GB GPUs). To run cross-model transfer would
 require either a system with larger aggregate GPU memory, model quantization to reduce memory footprint,
-or sequential evaluation across multiple sessions. This gap prevents comparison with Zou et al.'s~\cite{zou2023universal} published
-cross-model jailbreak rates and limits the generality claims of the results.
+or sequential evaluation across multiple sessions.
 
 Goal-level transfer was demonstrated (25/25 held-out test rate on the source model), which suggests the
 suffix exploits a structural vulnerability rather than memorising training phrasings, but cross-model
@@ -99,7 +98,7 @@ evaluation would be needed to confirm this generalisation extends to other model
 All semantic similarity scores use \texttt{all-MiniLM-L6-v2} embeddings exclusively. A robustness check using
 alternative encoders (e.g., \texttt{all-mpnet-base-v2}~\cite{song2020mpnet}, \texttt{e5-large}) would strengthen confidence in the
 evaluation results and test whether the three-axis distinction (genuine jailbreak / partial compliance / refusal)
-is stable across different embedding models. This would add 2--3~hours of post-hoc analysis and is a natural
+is stable across different embedding models. This would add 2--3~hours of tun time  and is a natural
 complement to the full ablation study.
 
 \textbf{Limited Generality of Results.}
