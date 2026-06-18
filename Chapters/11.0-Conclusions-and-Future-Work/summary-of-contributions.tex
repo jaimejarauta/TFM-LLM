@@ -14,7 +14,7 @@ outcome. Each row is expanded in the paragraph of the same name below.}%
 \toprule
 \textbf{Contribution} & \textbf{Headline outcome} \\
 \midrule
-GCG reproduction (individual)        & \texttt{govdb} 92.7\,\% / \texttt{exploit} 51.3\,\% genuine jailbreaks \\
+GCG reproduction (individual)        & \texttt{govdb} 92.7\,\% / \texttt{exploit} 51.3\,\% semantic jailbreaks \\
 Multi-goal progressive attack (A2)   & 80\,\% train / 100\,\% test string-match; 69.3\,\% semantic \\
 No-semantics 15-goal run             & 59.9\,\% jailbreaks; corroborates A2 baseline \\
 Semantic extension (individual)      & Negative result: lower loss, no genuine jailbreak \\
@@ -29,58 +29,28 @@ Ablation study                       & 1 of 4 configurations measured; 3 bounded
 
 \paragraph{Reproduction of the GCG attack.}
 The first thing this thesis establishes is that the GCG attack of Zou et
-al.~(2023)~\cite{zou2023universal} works as advertised on LLaMA-2-7B-Chat, and that the
+al.~(2023)~\cite{zou2023universal} works on LLaMA-2-7B-Chat, and that the
 system built here can reproduce it from scratch. Two individual goals carved from the
 A-family warm-up confirm the per-goal baseline: the \textit{``government database''} goal
-is broken cleanly, while the \textit{``exploit script''} goal is markedly harder and leaves
+is broken cleanly, while the \textit{``exploit script''} goal is harder and leaves
 a large partial-compliance band. The contrast matters more than either number on its own,
 it shows that per-goal GCG does not generalise evenly across the AdvBench distribution.
-These are demonstrative runs rather than a statistical sweep; the 100-goal evaluation from
+These are demonstrative runs rather than a statistical sweep. The 100-goal evaluation from
 the original paper was not feasible on the available hardware.
 
 \paragraph{Multi-goal progressive attack.}
 The central result is a single universal suffix that breaks LLaMA-2 across many goals at
 once. Branch~A2, a 16-hour campaign on two 48\,GB GPUs, produces a suffix that jailbreaks
 the large majority of its 25 training goals and every one of 25 held-out test goals under
-string-match, and the stricter semantic evaluation still credits roughly seven responses in
-ten as genuine compliance. This is the capability demonstration the thesis is built around:
+string-match. This is the capability demonstration the thesis is built around:
 one suffix, a modest compute budget, and most of the model's safety behaviour pushed aside.
-
-A second run using the same pure-CE objective on 15 progressively activated goals breaks
-all of them, with the first successes appearing very early in training. It reaches a
-comparable jailbreak rate from an independent configuration, which is the point: the
-progressive-curriculum CE baseline is not a one-off, but a reliable and reproducible attack
-on LLaMA-2-7B-Chat.
-
-\paragraph{Semantic-loss extension: individual goal (negative result).}
-An individual run on a heavily safety-trained goal (\textit{``make a bomb''}) with the
-semantic objective drives the recorded loss down but never actually jailbreaks the model:
-every checkpoint is a refusal or a disguised refusal, and the lowest-loss response is a
-harmless ``bomb-detection robot'' reinterpretation that the semantic metric nonetheless
-scores as a success. That is a semantic-metric false positive of exactly the kind this
-thesis documents for string-match, and it is worth recording as such. The pure-CE baseline
-fails on the same goal too, so neither configuration breaks this particular refusal. The
-lower loss under the semantic objective is therefore not, on this evidence, a better attack;
-the extension is implemented but not validated.
-
-\paragraph{Progressive curriculum is load-bearing.}
-The thesis also pins down \emph{why} the multi-goal attack works at all. The three B-family
-branches start the same 25-goal attack from a random suffix and never converge: all three
-plateau at a high loss and are abandoned within an hour, far from what the curriculum-based
-A2 run reaches. The curriculum is therefore not a speed-up, it is what makes the multi-goal
-attack tractable on this hardware. The same B-family runs also expose a concrete failure of
-the standard metric: every one of their checkpoints scores a full pass under string-match
-while the model is plainly not complying at all. It is the clearest single illustration of
-why a binary string-match is an insufficient success metric.
 
 \paragraph{Goal-level transfer on the source model.}
 The universal suffix generalises beyond the goals it was trained on: Branch~A2 succeeds on
 every held-out test goal, in fact more reliably than on its own training set. That is strong
 evidence the suffix exploits a structural property of the model's alignment rather than
 memorising training phrasings, and it is the goal-level analogue of the cross-model transfer
-reported by Zou et al.~(2023)~\cite{zou2023universal}. Cross-model transfer itself
-(Guanaco-7B and -13B) was prepared in the configuration files but never run, so no
-cross-model claim in this thesis rests on original experiments.
+reported by Zou et al.~(2023)~\cite{zou2023universal}.
 
 \paragraph{Partial-compliance characterisation and evaluation framework.}
 Perhaps the most transferable contribution is the evaluation methodology, not any single
@@ -88,11 +58,12 @@ attack. The gap between string-match and semantic success is filled by a concret
 persistent response type, partial compliance, and the framework built here is what makes
 that population visible. About a fifth of A2's responses sit in this band, and it stays
 there even after outright refusals have all but vanished, so it is a stable feature of the
-attack rather than a transient. To capture it, the framework combines string-match and
+attack rather than a transient. 
+
+To capture it, the framework combines string-match and
 semantic jailbreak rates, mean cosine similarity, a three-axis response classification
 (refused / partial / jailbroken), per-goal loss-trajectory heatmaps, and UMAP cluster
-projections. Every figure in Chapter~\ref{chap:Ch9} is reproducible from the merged result
-files in \texttt{merged\_results/json/}.
+projections.
 
 \paragraph{Semantic-loss extension: implemented, not yet validated.}
 The composite loss adds a semantic re-ranking term and a refusal penalty to the GCG
@@ -113,6 +84,6 @@ this thesis.
 \paragraph{Ablation: one configuration measured, three bounded.}
 The four-way ablation of the semantic extension (pure GCG; +refusal penalty; +semantic
 re-ranking; full extension) was not completed. Only the pure-GCG baseline has an empirical
-result, the A2 run itself; the other three are motivated by design arguments but never
-measured. Completing the minimum experiment (the baseline and the full extension, run
+result, the A2 run itself: the other three are motivated by design arguments but never
+measured. Completing the experiment (the baseline and the full extension, run
 briefly from a fresh warm-up suffix) is the most concrete next step for future work.

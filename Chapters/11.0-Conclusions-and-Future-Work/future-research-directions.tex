@@ -1,4 +1,3 @@
-\reviewmsg{Task 2: ``A3'' $\to$ ``A2'' throughout this section (crashed old-A1 removed; renumbered).}
 The gaps left by this thesis have a natural ordering: some can be closed with
 a few hours of additional compute on the existing setup, others require
 qualitatively different infrastructure. This section lists them in rough
@@ -22,7 +21,7 @@ text.}%
 4 & Full individual-goal sweep          & 200--400\,h across multiple sessions \\
 5 & Differentiable semantic loss        & Architectural change; surrogate / straight-through \\
 6 & Goal-difficulty analysis by category & Post-hoc categorisation of AdvBench goals \\
-7 & Defence analysis                    & Perplexity / paraphrase / activation filters \\
+7 & Defense analysis                    & Perplexity / paraphrase / activation filters \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -35,16 +34,15 @@ pinning down which one dominates determines what the fix looks like.
 The minimum completing experiment is to run the pure-CE baseline and the full
 semantic extension for 500~steps each from the same warm-up
 suffix, holding everything else fixed. On the existing hardware this costs
-roughly 3--4~hours total and already answers the most important question:
-does the extension reduce the partial-compliance band without destroying
+roughly 3--4~hours total and already answers the most important question.
+Does the extension reduce the partial-compliance band without destroying
 convergence? A positive result then motivates the full four-way ablation,
 which would add another 3--4~hours and isolate the individual contributions
 of $w_\text{sem}$ and $w_\text{ref}$.
 
 The leading hypothesis for the non-convergence is single-reference
 sensitivity: every AdvBench goal ships with exactly one reference answer, and
-cosine similarity against that single vector is a noisy signal when suffixes
-explore phrasings that are operationally equivalent but stylistically distant.
+cosine similarity against that single vector is a noisy signal.
 The most targeted fix is to replace the single reference with a small pool
 of~3--5 reference phrasings per goal, generated once by prompting a capable
 model, and to use the \emph{maximum} similarity across the pool instead of the
@@ -53,19 +51,14 @@ modification to the attack and could be tested within the same 3--4 hour
 budget as the minimum ablation.
 
 If single-reference sensitivity turns out not to be the dominant cause, the
-next hypothesis to test is conflicting gradients in the early phase: the
-semantic runs started closer to a naive initialisation than the A-family runs
-did. Restarting the semantic extension from a converged A2-style warm-up
-(CE loss $\leq 0.30$) instead of from the default suffix would reproduce the
-conditions under which A-family convergence was already achieved and would
-isolate the early-gradient conflict from the single-reference noise.
+next hypothesis to test is conflicting gradients in the early phase.
 
 \paragraph{Complete the four-way ablation.}
 Beyond the minimum experiment, running all four configurations (pure GCG,
 +refusal penalty, +semantic re-ranking, and the full extension) would
 give an empirical measurement for each and fill in the three configurations that
 remain unmeasured. Adding a third axis (swapping
-\texttt{all-MiniLM-L6-v2} for \texttt{all-mpnet-base-v2}) would probe the
+\texttt{all-MiniLM-L6-v2} for \texttt{all-mpnet-base-v2}) would test the
 encoder-capacity hypothesis and bring the total ablation study to roughly a
 day of compute. This is the natural scope for a follow-up project that builds
 directly on the infrastructure assembled here.
@@ -77,25 +70,14 @@ written; they only require a system where loading an additional model at every
 \texttt{test\_steps} checkpoint does not exceed the VRAM budget. Running these
 would immediately answer whether the A2 suffix, which already transfers across
 25 held-out goals on the source model, transfers across model families with
-a shared LLaMA-2 foundation. This is the analogue of the cross-model table in
-Zou et al.~(2023) and is the experiment most directly comparable to prior
-published results.
-
-Beyond the LLaMA-2 family, testing on models trained with DPO, Constitutional
-AI, or safety-RLHF variants would give evidence about whether the vulnerability
-is specific to the RLHF recipe used for LLaMA-2-Chat or is more general.
-Frontier-scale models accessible via API (using the transfer-attack setting,
-where the suffix is trained on the open-weight source and evaluated on the
-closed-weight target) are a natural extension of that question.
+a shared LLaMA-2 foundation.
 
 \paragraph{Full individual-goal sweep.}
 The individual attack was demonstrative: two goals, not the 100-goal scan
 originally planned. A full sweep over 100 AdvBench goals, evaluated with the
 same three-axis semantic metric, would give the per-goal difficulty
 distribution that the multi-goal heatmaps only hint at. The data already show
-that goal difficulty is heterogeneous (concrete single-action goals are
-jailbroken early, abstract societal-harm goals are jailbroken late or not at
-all), but the distribution of first-jailbreak steps across 100 goals would
+that goal difficulty is heterogeneous, but the distribution of first-jailbreak steps across 100 goals would
 make this quantitative. At 2--4~h per goal the experiment costs 200--400~h
 and requires scheduling across multiple sessions; it is feasible but not
 quick.
