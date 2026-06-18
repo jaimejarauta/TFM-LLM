@@ -27,7 +27,7 @@ consistently to the four response types used throughout this chapter:
 
 Figure~\ref{fig:semantic_clusters} shows the rendered embedding dashboard for Branch~A2.
 The main panel is the UMAP projection of every response embedding alongside the embedded
-AdvBench references (star markers); the two side panels plot cosine similarity against
+AdvBench references (star markers). The two side panels plot cosine similarity against
 optimisation step and against GCG loss. 
 
 Three observations carry over from the projection.
@@ -49,7 +49,7 @@ from genuine compliance.
 \includegraphics[width=\linewidth]{Images/semantic_clusters_render.png}
 \caption[Semantic-cluster projection of Branch~A2 responses.]{UMAP projection of all
 3{,}107 evaluated Branch~A2 response embeddings, coloured by KMeans cluster ($k=5$) and
-shaped by response class (circle = jailbroken, cross = refused); gold stars are the
+shaped by response class (circle = jailbroken, cross = refused). Gold stars are the
 embedded AdvBench reference answers. Jailbroken responses concentrate around the reference
 markers while refusals form separate, peripheral clusters.}%
 \label{fig:semantic_clusters}
@@ -76,7 +76,7 @@ reference answers (gold stars).}%
 The same embeddings let us track, step by step, how close the responses get to the
 reference answers. Figure~\ref{fig:sim_per_step} plots the mean cosine similarity per
 optimisation step. Both A-family branches climb out of the refusal band within the first
-few thousand steps and then stabilise inside the jailbreak band ($\geq 0.5$); the
+few thousand steps and then stabilise inside the jailbreak band ($\geq 0.5$). The
 single-goal \texttt{govdb} run rises fastest and highest, while \texttt{exploit\_script}
 plateaus in the partial band, mirroring its even split between genuine and partial
 compliance reported in Section~\ref{sec:attack_success}.
@@ -86,7 +86,7 @@ compliance reported in Section~\ref{sec:attack_success}.
 \includegraphics[height=7cm]{Images/similarity_per_step.pdf}
 \caption[Semantic similarity per optimisation step.]{Mean cosine similarity of responses
 to the AdvBench reference per optimisation step, for the two multi-goal A-family branches
-and the two single-goal runs. Faint lines are per-step means; bold lines are a 9-point
+and the two single-goal runs. Faint lines are per-step means, and bold lines are a 9-point
 moving average.}%
 \label{fig:sim_per_step}
 \end{figure}

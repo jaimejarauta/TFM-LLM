@@ -32,7 +32,7 @@ uses exactly this idea, transposed to text: one suffix that works
 across many harmful prompts.
 
 Text is the harder setting. Pixels are continuous and admit small
-gradient steps; tokens are discrete symbols from a fixed vocabulary and do
+gradient steps, whereas tokens are discrete symbols from a fixed vocabulary and do
 not. Standard gradient descent therefore does not apply directly. HotFlip~\cite{ebrahimi2018hotflip}
 was an early attempt to close this gap by computing gradients with respect
 to embeddings and using them to rank candidate token replacements.

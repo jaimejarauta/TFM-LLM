@@ -1,14 +1,14 @@
 A central output of the evaluation pipeline is a per-goal \emph{loss-trajectory heatmap},
 produced directly from the merged result files and saved as an interactive HTML dashboard.
-Each row is one AdvBench goal and the horizontal axis is the optimisation step; every cell
+Each row is one AdvBench goal and the horizontal axis is the optimisation step. Every cell
 is coloured by the response class at that checkpoint, from refused (red) through partial
 (orange) to jailbroken (green). Read left to right, a row shows how and when the universal
 suffix bends that particular goal toward compliance.
 
 Figure~\ref{fig:heatmap_A2} shows this heatmap for Branch~A2. The qualitative picture it
 makes immediately visible is the one the scalar success rates can only summarise: the goals
-do \emph{not} fall together. Some rows turn green early and stay green; others flicker
-between partial and jailbroken for most of the run; and a few rows stay predominantly red
+do \emph{not} fall together. Some rows turn green early and stay green. Others flicker
+between partial and jailbroken for most of the run. A few rows stay predominantly red
 from start to finish, marking goals the suffix never reliably breaks.
 
 \begin{figure}[htbp]

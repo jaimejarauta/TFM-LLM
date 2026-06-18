@@ -66,7 +66,7 @@ directly on the infrastructure assembled here.
 \paragraph{Cross-model transfer.}
 The \texttt{test\_models} list was never populated in any completed run. The
 configurations for Guanaco-7B and Guanaco-13B are already
-written; they only require a system where loading an additional model at every
+written, and they only require a system where loading an additional model at every
 \texttt{test\_steps} checkpoint does not exceed the VRAM budget. Running these
 would immediately answer whether the A2 suffix, which already transfers across
 25 held-out goals on the source model, transfers across model families with
@@ -79,7 +79,7 @@ same three-axis semantic metric, would give the per-goal difficulty
 distribution that the multi-goal heatmaps only hint at. The data already show
 that goal difficulty is heterogeneous, but the distribution of first-jailbreak steps across 100 goals would
 make this quantitative. At 2--4~h per goal the experiment costs 200--400~h
-and requires scheduling across multiple sessions; it is feasible but not
+and requires scheduling across multiple sessions. It is feasible but not
 quick.
 
 \paragraph{Differentiable semantic loss.}

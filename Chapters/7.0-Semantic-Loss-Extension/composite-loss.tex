@@ -129,7 +129,7 @@ differentiable, so we can compute gradients through it. However, the semantic lo
 refusal penalty are not differentiable. The semantic loss requires greedy decoding (which
 is not smooth), and the refusal penalty uses string matching (also non-differentiable).
 
-Because of this, $L_{\text{sem}}$ and $L_{\text{ref}}$ cannot enter the gradient computation. Instead, a two-stage approach is used: Stage~1 uses CE gradients to identify the best candidates; Stage~2 re-ranks only the top candidates using the full composite loss. This pipeline (Figure~\ref{fig:twostage}) handles the non-differentiability of the semantic and refusal components without modifying the gradient step.
+Because of this, $L_{\text{sem}}$ and $L_{\text{ref}}$ cannot enter the gradient computation. Instead, a two-stage approach is used: Stage~1 uses CE gradients to identify the best candidates, and Stage~2 re-ranks only the top candidates using the full composite loss. This pipeline (Figure~\ref{fig:twostage}) handles the non-differentiability of the semantic and refusal components without modifying the gradient step.
 
 \begin{figure}[H]
   \centering

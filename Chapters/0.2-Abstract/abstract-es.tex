@@ -27,7 +27,7 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \renewcommand\labelenumi{\bfseries\theenumi}
 
     \item \textbf{Introducción} \par
-    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación, como por ejemplo el \textit{supervised fine-tuning}, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO); todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
+    El despliegue acelerado de los modelos de lenguaje en aplicaciones críticas para la seguridad ha convertido la robustez frente a la manipulación adversarial en una prioridad de investigación. Aunque modelos como LLaMA-2 y GPT-4 pasan por varias fases de entrenamiento de alineación, como por ejemplo el \textit{supervised fine-tuning}, Aprendizaje por Refuerzo a partir de Retroalimentación Humana (RLHF) y Optimización Directa de Preferencias (DPO), todavía pueden ser engañados para que incumplan sus directrices de seguridad mediante perturbaciones cuidadosamente diseñadas conocidas como \emph{ataques adversariales}.
 
     Uno de los métodos de ataque de \textit{caja blanca} más efectivos es el algoritmo \textbf{Greedy Coordinate Gradient (GCG)}~\cite{zou2023universal}, que busca en el espacio de tokens secuencias cortas (\emph{sufijos adversariales}) que, al añadirse a un prompt dañino, suprimen de forma fiable las protecciones del modelo. Comprender y evaluar estos ataques con rigor es esencial para desarrollar defensas más robustas y evitar que este tipo de acciones se puedan replicar.
 
@@ -69,7 +69,7 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \begin{table}[h]
     \centering
     \caption{Resumen de los resultados de las ejecuciones principales. Semántico y Parcial de \reviewnote{A2}
-    son promedios sobre las 3{,}909 respuestas evaluadas; la tasa semántica en el checkpoint
+    son promedios sobre las 3{,}909 respuestas evaluadas. La tasa semántica en el checkpoint
     final (mismo denominador que la coincidencia de cadenas) es del 75\,\%.}
     \begin{tabular}{@{}lcccc@{}}
     \toprule

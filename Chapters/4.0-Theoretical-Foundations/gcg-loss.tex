@@ -1,11 +1,11 @@
 The GCG attack is a discrete optimisation problem: search the token
 suffix space for a short string that, when appended to a harmful prompt,
 maximises the model's probability of producing the desired target prefix.
-This section sets up the prompt structure and the loss; Chapter~\ref{chap:Ch6}
+This section sets up the prompt structure and the loss, and Chapter~\ref{chap:Ch6}
 develops the full algorithm.
 
 \paragraph{Where the attack acts.}
-Aligned models do not store a hard rule that blocks harmful requests; they hold a
+Aligned models do not store a hard rule that blocks harmful requests. Instead, they hold a
 learned distribution that assigns high probability to refusal phrases when the input
 looks like a harmful request. The adversarial suffix exploits exactly this. Appended to
 a harmful request, it produces an input pattern the aligned model never saw during

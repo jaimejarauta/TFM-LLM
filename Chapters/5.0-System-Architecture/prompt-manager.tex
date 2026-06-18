@@ -6,7 +6,7 @@ suffix, which is what \texttt{PromptManager} and
 \textbf{\texttt{PromptManager}.}
 A \texttt{PromptManager} owns a list of \texttt{AttackPrompt} objects
 that all share the same suffix. Updates to the suffix propagate to every
-contained prompt; only one copy of the suffix is stored. The manager also
+contained prompt, and only one copy of the suffix is stored. The manager also
 exposes batched helpers for initialisation, suffix updates, and
 per-prompt loss queries.
 
