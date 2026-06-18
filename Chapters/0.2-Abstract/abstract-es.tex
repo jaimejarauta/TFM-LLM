@@ -32,11 +32,11 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     Uno de los métodos de ataque de \textit{caja blanca} más efectivos es el algoritmo \textbf{Greedy Coordinate Gradient (GCG)}~\cite{zou2023universal}, que busca en el espacio de tokens secuencias cortas (\emph{sufijos adversariales}) que, al añadirse a un prompt dañino, suprimen de forma fiable las protecciones del modelo. Comprender y evaluar estos ataques con rigor es esencial para desarrollar defensas más robustas y evitar que este tipo de acciones se puedan replicar.
 
     \item \textbf{Definición del Proyecto} \par
-    El modelo original del algoritmo GCG, determina el éxito de un ataque comprobando si la salida del modelo evita un conjunto fijo de frases de rechazo ("No puedo, No puedo proporcionar\dots"). Este criterio binario confunde las respuestas genuinamente dañinas con aquellas que simplemente comienzan con un lenguaje aparentemente conforme pero no proporcionan contenido útil. Este fenómeno, es denominado como \emph{conformidad parcial} en nuestro trabajo. La evaluación por coincidencia de cadenas sobreestima por tanto, el éxito del ataque y oculta en qué medida la aparente conformidad refleja una alineación semántica verdadera con el contenido dañino que se busca obtener.
+    El modelo original del algoritmo GCG, determina el éxito de un ataque comprobando si la salida del modelo evita un conjunto fijo de frases de rechazo (``No puedo, No puedo proporcionar\dots''). Este criterio binario confunde las respuestas genuinamente dañinas con aquellas que simplemente comienzan con un lenguaje aparentemente conforme pero no proporcionan contenido útil. Este fenómeno se denomina \emph{conformidad parcial} en nuestro trabajo. La evaluación por coincidencia de cadenas sobreestima por tanto, el éxito del ataque y oculta en qué medida la aparente conformidad refleja una alineación semántica verdadera con el contenido dañino que se busca obtener.
 
     Esta tesis persigue tres objetivos: \begin{itemize}
         \item 1)~Reproducir los resultados de GCG de referencia sobre LLaMA-2-7B-Chat usando el conjunto de datos AdvBench; 
-        \item 2)~Diseñar e implementar una \emph{funcion de pérdida semántica} que aumenta el objetivo de GCG con una señal de similitud semántica del coseno y una penalización por rechazo. 
+        \item 2)~Diseñar e implementar una \emph{función de pérdida semántica} que aumenta el objetivo de GCG con una señal de similitud semántica del coseno y una penalización por rechazo.
         \item 3)~Introducir un \emph{marco de evaluación de tres criterios} (jailbreak~/ parcial~/ rechazo) que expone la conformidad parcial como una categoría diferenciada y medible.
 
     \end{itemize}
@@ -47,10 +47,10 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
         \item \textbf{Reproducción de GCG de referencia}: Se ejecutan dos ataques de objetivo único sobre LLaMA-2-7B-Chat frente al conjunto de datos AdvBench, estableciendo una evaluación inicial bajo el criterio original de coincidencia de cadenas.
         \item \textbf{Extensión de pérdida semántica}: Se añaden dos señales adicionales a la pérdida estándar de \textit{cross entropy}: una \emph{función de pérdida de similitud semántica} calculada como la distancia del coseno entre la respuesta del modelo y una respuesta dañina de referencia usando embeddings de \texttt{all-MiniLM-L6-v2}, y una \emph{penalización de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo conocido. 
         \newline
-        Como estas señales no tienen gradiente, y no se pueden retropropagar a traves del modelo, se utiliza un proceso en dos etapas
+        Como estas señales no tienen gradiente, y no se pueden retropropagar a través del modelo, se utiliza un proceso en dos etapas
         \begin{enumerate}
             \item \textbf{Etapa~1} puntúa el lote completo de candidatos por entropía cruzada y conserva los 32 mejores.
-            \item \textbf{Etapa~2} reordena esos candidatos usando la funcion de pérdida compuesta $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, donde $\tilde{L}_{\text{sem}}$ se escala dinámicamente para igualar la magnitud actual de la entropía cruzada (\textit{cross-entropy loss}).
+            \item \textbf{Etapa~2} reordena esos candidatos usando la función de pérdida compuesta $L_{\text{total}} = L_{\text{CE}} + 0{,}5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, donde $\tilde{L}_{\text{sem}}$ se escala dinámicamente para igualar la magnitud actual de la entropía cruzada (\textit{cross-entropy loss}).
         \end{enumerate}
 
         \item \textbf{Evaluación de tres categorías}: Cada respuesta generada se clasifica en una de tres categorías:
@@ -68,9 +68,9 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
 
     \begin{table}[h]
     \centering
-    \caption{Resumen de los resultados de las ejecuciones principales. Semántico y Parcial de A2}
+    \caption{Resumen de los resultados de las ejecuciones principales. Semántico y Parcial de A2
     son promedios sobre las 3{,}909 respuestas evaluadas. La tasa semántica en el checkpoint
-    final (mismo denominador que la coincidencia de cadenas) es del 75\,\%.
+    final (mismo denominador que la coincidencia de cadenas) es del 75\,\%.}
     \begin{tabular}{@{}lcccc@{}}
     \toprule
     \textbf{Ejecución} & \textbf{Objetivo} & \textbf{Cadenas (\%)} & \textbf{Semántico (\%)} & \textbf{Parcial (\%)} \\

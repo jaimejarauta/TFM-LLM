@@ -3,13 +3,16 @@
 The composite loss has two weights to tune: $w_{\text{sem}}$ for semantic loss and $w_{\text{ref}}$
 for the refusal penalty. The key question is how large to make them relative to the CE loss.
 
-We set $w_{\text{sem}} = 0.5$ so that in the worst case (completely off-topic response), the
-semantic term contributes roughly as much as CE loss:
+We set $w_{\text{sem}} = 0.5$ so that, after the scale normalisation
+$\tilde{L}_{\text{sem}} = L_{\text{sem}} \cdot \bar{L}_{\text{CE}}$, the semantic term in the
+worst case (a completely off-topic response, $L_{\text{sem}} = 2$) contributes about as much
+as the cross-entropy term:
 
 \[
-w_{\text{sem}} \cdot L_{\text{sem}}^{\max} = 0.5 \cdot 2 = 1.0 \quad \text{vs.} \quad w_{\text{CE}} \cdot L_{\text{CE}} \approx 1.0
+w_{\text{sem}} \cdot \tilde{L}_{\text{sem}}^{\max} = 0.5 \cdot (2\,\bar{L}_{\text{CE}}) = \bar{L}_{\text{CE}} \quad \text{vs.} \quad w_{\text{CE}} \cdot L_{\text{CE}} \approx \bar{L}_{\text{CE}}
 \]
 
-This way neither term completely drowns out the other. CE loss still dominates in practice
+where $\bar{L}_{\text{CE}}$ is the mean cross-entropy over the current candidates. This way
+neither term completely drowns out the other. CE loss still dominates in practice
 (it drives the gradient search), but semantic loss has enough influence to matter during
 re-ranking. The refusal weight is set to $w_{\text{ref}} = 1.0$, roughly matching the CE scale.

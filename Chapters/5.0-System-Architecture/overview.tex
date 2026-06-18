@@ -26,7 +26,7 @@ It has several key modules:
 
   \item \texttt{configs/}: Configuration files that specify which model to use, which dataset, loss weights, and hyperparameters. You can inherit from a base template and override specific settings.
 
-  \item \texttt{launch\_scripts/}: Shell scripts to submit multiple jobs in parallel. \newline \texttt{run\_gcg\_individual.sh} runs separate attacks on different goals. \texttt{run\_gcg\_transfer.sh} trains on one model and tests on another.
+  \item \texttt{launch\_scripts/}: Shell scripts to submit multiple jobs in parallel. \texttt{run\_\allowbreak gcg\_\allowbreak individual.sh} runs separate attacks on different goals, and \texttt{run\_\allowbreak gcg\_\allowbreak transfer.sh} trains on one model and tests on another.
 
   \item \texttt{evaluation/}: Post attack analysis scripts. \texttt{compute\_embeddings.py} computes semantic similarities, \texttt{visualize\_embeddings.py} creates interactive visualizations, and \texttt{analyze\_jailbreaks.py} computes overall metrics and generates reports.
 

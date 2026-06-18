@@ -33,7 +33,7 @@ The contribution of this thesis consists of two main parts. First, a composite-l
 adds a \emph{semantic similarity} term that compares the model's
 response to a reference harmful answer in sentence-embedding space, and
 a binary \emph{refusal penalty} that fires when the response matches a
-known refusal pattern ("I cannot..."). Both terms are non-differentiable, so they enter
+known refusal pattern (``I cannot\ldots''). Both terms are non-differentiable, so they enter
 the optimisation through a two-stage pipeline in which CE loss ranks a
 large candidate batch and the composite loss re-ranks the top-$N$ most promising tokens. 
 

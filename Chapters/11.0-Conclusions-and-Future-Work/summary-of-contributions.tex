@@ -75,7 +75,7 @@ across runs. The Limitations (Chapter~\ref{chap:Ch10}) set out four candidate ca
 \item \textbf{single-reference sensitivity} (the leading hypothesis),
 \item conflicting gradients in early optimisation,
 \item insufficient encoder capacity of \texttt{all-MiniLM-L6-v2} on safety-domain text, and
-\item compute pressure that prevented any systematic sweep over the relevant hyperparameters.
+\item the two-stage pipeline itself, in which the semantic term only re-ranks candidates and never drives the gradient step.
 \end{itemize}
 Because no multi-goal semantic-loss run produced a converging trajectory, a controlled
 GCG-baseline versus GCG+Semantic comparison on the full problem could not be produced within
