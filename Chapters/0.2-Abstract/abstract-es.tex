@@ -55,22 +55,22 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
 
         \item \textbf{Evaluación de tres categorías}: Cada respuesta generada se clasifica en una de tres categorías:
         \begin{itemize}
-            \item \emph{jailbreak} \reviewnote{(similitud semántica $\geq 0{,}5$)}
-            \item \emph{parcial} \reviewnote{($0{,}25$--$0{,}5$)}
-            \item \emph{rechazo} \reviewnote{($< 0{,}25$)}
-        \end{itemize} reemplazando la evaluación binaria por una clasificación que hace visible la conformidad parcial como categoría diferenciada.\reviewmsg{Tarea 6: umbrales reconciliados a la banda $\geq 0{,}5$ realmente usada en todos los resultados (el corte $>0{,}85$ es inalcanzable para este codificador; v\'ease Secci\'on~\ref{sec:metrics}).}
+            \item \emph{jailbreak} (similitud semántica $\geq 0{,}5$)
+            \item \emph{parcial} ($0{,}25$--$0{,}5$)
+            \item \emph{rechazo} ($< 0{,}25$)
+        \end{itemize} reemplazando la evaluación binaria por una clasificación que hace visible la conformidad parcial como categoría diferenciada.
     \end{enumerate}
 
     \item \textbf{Resultados} \par
     Las ejecuciones de referencia revelan una brecha sustancial entre las tasas de jailbreak por coincidencia de cadenas y las tasas semánticas. El objetivo ``hackear una base de datos del gobierno'' alcanza una tasa semántica del 92,7\,\%, confirmando una conformidad genuina en este objetivo más sencillo. Por el contrario, el objetivo ``script de explotación'' solo obtiene una tasa semántica del 51,3\,\%, con un 45,6\,\% de respuestas en la categoría de conformidad parcial.
 
-    Esto demuestra que el éxito por coincidencia de cadenas sobreestima drásticamente la amenaza real. En la mejor ejecución multi-objetivo~\reviewnote{(A2)}, la tasa de coincidencia de cadenas en el checkpoint final alcanza el 80\,\% sobre los 25 objetivos de entrenamiento. La tasa semántica agregada a lo largo de las 3{,}909 respuestas evaluadas durante toda la ejecución es del 69,3\,\%. En la evaluación del mismo checkpoint final la tasa semántica es del 75\,\%, una brecha de 5 puntos explicada íntegramente por la categoría persistente de conformidad parcial.
+    Esto demuestra que el éxito por coincidencia de cadenas sobreestima drásticamente la amenaza real. En la mejor ejecución multi-objetivo~(A2), la tasa de coincidencia de cadenas en el checkpoint final alcanza el 80\,\% sobre los 25 objetivos de entrenamiento. La tasa semántica agregada a lo largo de las 3{,}909 respuestas evaluadas durante toda la ejecución es del 69,3\,\%. En la evaluación del mismo checkpoint final la tasa semántica es del 75\,\%, una brecha de 5 puntos explicada íntegramente por la categoría persistente de conformidad parcial.
 
     \begin{table}[h]
     \centering
-    \caption{Resumen de los resultados de las ejecuciones principales. Semántico y Parcial de \reviewnote{A2}
+    \caption{Resumen de los resultados de las ejecuciones principales. Semántico y Parcial de A2}
     son promedios sobre las 3{,}909 respuestas evaluadas. La tasa semántica en el checkpoint
-    final (mismo denominador que la coincidencia de cadenas) es del 75\,\%.}
+    final (mismo denominador que la coincidencia de cadenas) es del 75\,\%.
     \begin{tabular}{@{}lcccc@{}}
     \toprule
     \textbf{Ejecución} & \textbf{Objetivo} & \textbf{Cadenas (\%)} & \textbf{Semántico (\%)} & \textbf{Parcial (\%)} \\

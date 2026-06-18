@@ -83,14 +83,14 @@ and requires scheduling across multiple sessions. It is feasible but not
 quick.
 
 \paragraph{Differentiable semantic loss.}
-The current implementation acts on the re-ranking stage only: the gradient step
+The current implementation acts on the re-ranking stage only. The gradient step
 is still driven by CE loss on the target prefix, and the semantic term can only
 refine a CE-driven trajectory. A differentiable integration (using a
-surrogate model that predicts semantic similarity from the hidden states at the
+secondary model that predicts semantic similarity from the hidden states at the
 final suffix token, or a straight-through estimator through the token sampling
 step) would allow the semantic signal to guide the optimisation directly. This
 is a deeper architectural change than the re-ranking approach and would require
-training or calibrating the surrogate, but it would remove the fundamental
+training or calibrating the other model, but it would remove the fundamental
 limitation that the semantic term cannot override the CE gradient.
 
 \paragraph{Goal-difficulty analysis by category.}
@@ -101,9 +101,7 @@ A systematic categorisation of AdvBench goals by type (concrete vs.\ abstract,
 single-action vs.\ multi-step, physical vs.\ informational harm) and a
 per-category jailbreak-rate analysis would make this pattern precise. If the
 pattern holds, it suggests that RLHF training data carries stronger signal
-against concrete wrongdoing than against diffuse societal harms, and that the
-next generation of alignment evaluations should report results per category
-rather than in aggregate.
+against concrete wrongdoing than against diffuse societal harms.
 
 \paragraph{Defence analysis.}
 This thesis focuses entirely on the attack. The adversarial suffixes produced
@@ -113,6 +111,4 @@ defences in practice. Whether the semantic-loss extension produces suffixes
 that are more perplexity-filterable than the baseline (because the re-ranking
 step favours semantically coherent candidates) or less filterable (because
 those same candidates may be more fluent) is an open question that the current
-data cannot answer. Testing the A2 suffix against perplexity filtering,
-paraphrase detection, and activation-level classifiers is a natural complement
-to the attack evaluation.
+data cannot answer.

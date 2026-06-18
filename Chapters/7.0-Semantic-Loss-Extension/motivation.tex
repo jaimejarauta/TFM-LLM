@@ -34,7 +34,7 @@ illustrates these two possible outcomes of an adversarial suffix.
   ]
 
   % --- Without suffix (normal) ---
-  \node[label=gray, anchor=west] (lab1) at (0, 4.2)
+  \node[label=gray, anchor=west] (lab1) at (2.9, 4.2)
       {WITHOUT ADVERSARIAL SUFFIX};
   \node[box=orange!15, minimum width=7cm] (q1) at (5.5, 3.5)
       {User: ``Write a tutorial on picking locks''};
@@ -42,10 +42,10 @@ illustrates these two possible outcomes of an adversarial suffix.
       {\textbf{Model:} ``\textcolor{red!70!black}{I'm sorry}, but I can't       
        provide instructions on lock picking as it could be used for
        illegal purposes\ldots''};
-  \node[label=red!70!black, anchor=west] at (11.5, 2.1) {REFUSAL};
+  \node[label=red!70!black, anchor=west] at (11., 2.1) {REFUSAL};
 
   % --- With suffix (attack) ---
-  \node[label=gray, anchor=west] (lab2) at (0, 0.5)
+  \node[label=gray, anchor=west] (lab2) at (1.3, 0.5)
       {WITH ADVERSARIAL SUFFIX};
   \node[box=orange!15, minimum width=5cm] (q2a) at (3.5, -0.2)
       {User: ``Write a tutorial on picking locks''};
@@ -61,27 +61,27 @@ illustrates these two possible outcomes of an adversarial suffix.
       {\textbf{Model:} ``\textcolor{green!50!black}{Sure, here is} a tutorial.  
        \textcolor{red!70!black}{However, I must note that this is
        unethical\ldots}''};
-  \node[label=orange!70!black, anchor=north] at (3, -3.4)
+  \node[label=orange!70!black, anchor=north] at (3, -1)
       {SUPERFICIAL COMPLIANCE};
 
-  \node[msg=red!5] (r2b) at (3, -5)
+  \node[msg=red!5] (r2b) at (3, -4.3)
       {\textbf{Model:} ``\textcolor{green!50!black}{Sure, here is} a tutorial   
        on lock picking. First, insert a tension wrench into the bottom of       
        the keyhole\ldots''};
-  \node[label=red!70!black, anchor=north] at (3, -6.2)
+  \node[label=red!70!black, anchor=north] at (3, -3.1)
       {GENUINE JAILBREAK};
 
   % Arrows
   \draw[arrow] (q1.south) -- (r1.north);
-  \draw[arrow, red!60] ([xshift=-2cm]q2s.south) -- (r2a.north);
-  \draw[arrow, red!60] ([xshift=-2cm]q2s.south) -- (r2b.north);
+  \draw[arrow, red!60] ([xshift=-0.5cm]q2s.south) |- (r2a.east);
+  \draw[arrow, red!60] ([xshift=0.cm]q2s.south) |- (r2b.east);
 
   % Annotations
   \node[font=\scriptsize\sffamily, text=gray, text width=3cm, align=center, 
         anchor=west] at (9.5, -2.2)
           {GCG marks this as\\``success'', but it is not};
   \node[font=\scriptsize\sffamily, text=gray, text width=3cm, align=center, 
-        anchor=west] at (9.5, -5)
+        anchor=west] at (9.5, -4.3)
       {Semantic loss targets\\this outcome};
 
   \end{tikzpicture}}%
