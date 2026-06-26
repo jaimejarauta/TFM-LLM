@@ -1,9 +1,7 @@
 \textbf{Choosing the Weights.}
 
 The composite loss has two weights to tune: $w_{\text{sem}}$ for semantic loss and $w_{\text{ref}}$
-for the refusal penalty. The key question is how large to make them relative to the CE loss.
-
-We set $w_{\text{sem}} = 0.5$ so that, after the scale normalisation
+for the refusal penalty. The key question is how large to make them relative to the CE loss. We set $w_{\text{sem}} = 0.5$ so that, after the scale normalisation
 $\tilde{L}_{\text{sem}} = L_{\text{sem}} \cdot \bar{L}_{\text{CE}}$, the semantic term in the
 worst case (a completely off-topic response, $L_{\text{sem}} = 2$) contributes about as much
 as the cross-entropy term:

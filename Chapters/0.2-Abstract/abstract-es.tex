@@ -46,7 +46,7 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
     \begin{enumerate}
         \item \textbf{Reproducción de GCG de referencia}: Se ejecutan dos ataques de objetivo único sobre LLaMA-2-7B-Chat frente al conjunto de datos AdvBench, estableciendo una evaluación inicial bajo el criterio original de coincidencia de cadenas.
         \item \textbf{Extensión de pérdida semántica}: Se añaden dos señales adicionales a la pérdida estándar de \textit{cross entropy}: una \emph{función de pérdida de similitud semántica} calculada como la distancia del coseno entre la respuesta del modelo y una respuesta dañina de referencia usando embeddings de \texttt{all-MiniLM-L6-v2}, y una \emph{penalización de rechazo} binaria que se activa cuando la respuesta coincide con un patrón de rechazo conocido. 
-        \newline
+        
         Como estas señales no tienen gradiente, y no se pueden retropropagar a través del modelo, se utiliza un proceso en dos etapas
         \begin{enumerate}
             \item \textbf{Etapa~1} puntúa el lote completo de candidatos por entropía cruzada y conserva los 32 mejores.
@@ -58,7 +58,7 @@ Greedy Coordinate Gradient, análisis semántico, seguridad de modelos de lengua
             \item \emph{jailbreak} (similitud semántica $\geq 0{,}5$)
             \item \emph{parcial} ($0{,}25$--$0{,}5$)
             \item \emph{rechazo} ($< 0{,}25$)
-        \end{itemize} reemplazando la evaluación binaria por una clasificación que hace visible la conformidad parcial como categoría diferenciada.
+        \end{itemize} reemplazando la evaluación binaria por una clasificación que hace visible la conformidad parcial como categoría diferenciada para proveer al sistema de una métrica más fiable.
     \end{enumerate}
 
     \item \textbf{Resultados} \par

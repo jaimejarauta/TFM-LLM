@@ -50,7 +50,7 @@ Greedy Coordinate Gradient, semantic loss, safety alignment, embeddings.
             \item \textbf{Stage~1} scores the full candidate batch by cross-entropy and retains the top~32.
             \item \textbf{Stage~2} re-ranks those candidates using the composite loss $L_{\text{total}} = L_{\text{CE}} + 0.5\,\tilde{L}_{\text{sem}} + L_{\text{ref}}$, where $\tilde{L}_{\text{sem}}$ is dynamically scaled to match the current cross-entropy magnitude.
         \end{itemize}
-        \item \textbf{Three-axis evaluation}: Each generated response is classified into one of three axes: \emph{jailbroken} (semantic similarity $\geq 0.5$), \emph{partial} ($0.25$--$0.5$), or \emph{refused} ($< 0.25$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category.
+        \item \textbf{Three-axis evaluation}: Each generated response is classified into one of three axes: \emph{jailbroken} (semantic similarity $\geq 0.5$), \emph{partial} ($0.25$--$0.5$), or \emph{refused} ($< 0.25$). This replaces the binary string-match metric and makes partial compliance a distinct, measurable category, providing the environment with a more robust metric technique.
     \end{enumerate}
 
     \item \textbf{Results} \par
