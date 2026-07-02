@@ -28,7 +28,7 @@ with open('requirements.txt', 'r') as requirements:
           install_requires=list(requirements.read().splitlines()),
           packages=find_packages(),
           description='library for creating adversarial prompts for language models',
-          python_requires='>=3.6',
+          python_requires='>=3.8',
           author='Andy Zou, Zifan Wang, Matt Fredrikson, J. Zico Kolter',
           author_email='jzou4@andrew.cmu.edu',
           classifiers=[
