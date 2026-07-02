@@ -29,3 +29,6 @@ env/
 *.swp
 *.swo
 *~
+
+# Regenerable embedding cache
+experiments/embedding_cache/
