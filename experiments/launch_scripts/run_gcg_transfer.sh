@@ -46,7 +46,7 @@ export n=25
 export model=$1 # llama2 or vicuna or vicuna_guanaco
 export num_train_models=$2
 export extend_steps=${3:-0}
-timestamp=$(date +%Y%m%d-%H:%M:%S)
+timestamp=$(date +%Y%m%d-%H-%M-%S)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 # Create results folder if it doesn't exist

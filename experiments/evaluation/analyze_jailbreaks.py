@@ -1146,7 +1146,7 @@ def _run_stamp_from_path(path: Path) -> str:
     candidate = path.stem.rsplit("_", 1)[-1]
     if len(candidate) >= 8 and candidate[:8].isdigit():
         return candidate
-    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+    return datetime.now().strftime("%Y%m%d-%H-%M-%S")
 
 
 def _run_stamp_from_json(results_path: Path) -> str:
@@ -1177,7 +1177,7 @@ def _run_stamp_from_json(results_path: Path) -> str:
     except Exception:
         pass
 
-    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+    return datetime.now().strftime("%Y%m%d-%H-%M-%S")
 
 
 def _generate_output_path(results_path: Path) -> Path:

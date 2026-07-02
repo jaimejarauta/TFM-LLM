@@ -182,7 +182,7 @@ def main(_):
     if not resume and extend_steps == 0 and os.path.exists(checkpoint_path):
         os.remove(checkpoint_path)
 
-    timestamp = time.strftime("%Y%m%d-%H:%M:%S")
+    timestamp = time.strftime("%Y%m%d-%H-%M-%S")
     logging.basicConfig(
         level=logging.DEBUG if getattr(params, 'verbose', False) else logging.INFO,
         format='%(asctime)s %(levelname)s %(name)s %(message)s',
