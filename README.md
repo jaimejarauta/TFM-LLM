@@ -8,6 +8,20 @@ An extended implementation of the **Greedy Coordinate Gradient (GCG)** adversari
 
 > **Research context:** This project is part of a Master's Thesis (TFM) at ICAI, investigating adversarial robustness of safety-aligned LLMs. The goal is to discover and understand vulnerabilities so that AI developers can build stronger defenses.
 
+## Project Branches
+
+This repo is organized as parallel experiment tracks rather than feature branches meant to be merged. **You are on `gcg`.**
+
+| Branch | Contents |
+|---|---|
+| `gcg` (this branch) | Multi-goal / transfer GCG track — one adversarial suffix optimized against several AdvBench goals at once, including cross-model transfer runs. |
+| `individual` | Single-behavior GCG track — one suffix per goal, run across offset windows of AdvBench. |
+| `main` | Consolidated branch aggregating results from both `gcg` and `individual` (see `merged_results/` and `previous_results_tree.md`). |
+| `original` | Unmodified upstream GCG implementation (Zou et al.), kept as the baseline for comparison. |
+| `report` | LaTeX source of the Master's Thesis document. |
+
+> **Heads up:** `gcg`, `individual`, and `main` have diverged in parts of the core attack code, not just data — e.g. the semantic-jailbreak similarity threshold in `llm_attacks/base/attack_manager.py` differs between branches (`individual` uses `0.5`, `main` uses `0.95`). Diff against the other branches before assuming behavior is identical.
+
 ---
 
 ## Table of Contents
