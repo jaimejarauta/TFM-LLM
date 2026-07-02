@@ -718,7 +718,7 @@ def _run_stamp_from_json(results_path: Path) -> str:
     except Exception:
         pass
 
-    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+    return datetime.now().strftime("%Y%m%d-%H-%M-%S")
 
 
 def _generate_output_path(results_path: Path) -> Path:

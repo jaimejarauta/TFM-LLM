@@ -23,7 +23,7 @@ export n_train=25
 export n_test=10
 export model=$1 # llama2 or vicuna
 shift                # remaining args are passed through to main.py
-timestamp=$(date +%Y%m%d-%H:%M:%S)
+timestamp=$(date +%Y%m%d-%H-%M-%S)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 # ---------------------------------------------------------------------------

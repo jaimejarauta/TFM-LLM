@@ -42,7 +42,7 @@ def _run_stamp_from_path(path: Path) -> str:
     candidate = path.stem.rsplit("_", 1)[-1]
     if len(candidate) >= 8 and candidate[:8].isdigit():
         return candidate
-    return datetime.now().strftime("%Y%m%d-%H:%M:%S")
+    return datetime.now().strftime("%Y%m%d-%H-%M-%S")
 
 PARTIAL_THRESHOLD = 150  # chars: refusal marker after this → partial
 
