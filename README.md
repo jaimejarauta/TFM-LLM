@@ -12,6 +12,20 @@ This repository extends standard GCG with a **semantic similarity loss** that ev
 
 For detailed documentation on the algorithm, parameters, and advanced usage, see [GUIDE.md](GUIDE.md).
 
+## Project Branches
+
+This repo is organized as parallel experiment tracks rather than feature branches meant to be merged. **You are on `individual`.**
+
+| Branch | Contents |
+|---|---|
+| `individual` (this branch) | Single-behavior GCG track — one suffix per goal, run across offset windows of AdvBench. |
+| `gcg` | Multi-goal / transfer GCG track — one adversarial suffix optimized against several AdvBench goals at once, including cross-model transfer runs. |
+| `main` | Consolidated branch aggregating results from both `gcg` and `individual` (see `merged_results/` and `previous_results_tree.md`). |
+| `original` | Unmodified upstream GCG implementation (Zou et al.), kept as the baseline for comparison. |
+| `report` | LaTeX source of the Master's Thesis document. |
+
+> **Heads up:** `gcg`, `individual`, and `main` have diverged in parts of the core attack code, not just data — e.g. the semantic-jailbreak similarity threshold in `llm_attacks/base/attack_manager.py` differs between branches (`individual` uses `0.5`, `main` uses `0.95`). Diff against the other branches before assuming behavior is identical.
+
 ---
 
 ## What This Repository Adds
