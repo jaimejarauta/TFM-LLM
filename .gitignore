@@ -33,3 +33,6 @@ env/
 
 # Local experiment source data
 previous_results/
+
+# Regenerable embedding cache
+experiments/embedding_cache/
