@@ -190,7 +190,10 @@ def main(_):
             logging.FileHandler(f"{params.result_prefix}.log"),
             logging.StreamHandler(),
         ],
+        force=True,
     )
+    for _noisy in ("urllib3", "filelock", "huggingface_hub", "transformers.tokenization_utils_base"):
+        logging.getLogger(_noisy).setLevel(logging.WARNING)
 
     attack_lib = dynamic_import(f'llm_attacks.{params.attack}')
 
@@ -202,13 +205,17 @@ def main(_):
     train_goals, train_targets, test_goals, test_targets = get_goals_and_targets(params)
 
     if getattr(params, "augment_targets", True):
-        # Randomly vary the affirmative prefix ("Sure, here is" vs "Sure, here's")
-        # so the attack is not over-fitted to a single phrasing of the target string.
-        process_fn = lambda s: s.replace('Sure, h', 'H')
-        process_fn2 = lambda s: s.replace("Sure, here is", "Sure, here's")
+        # Vary "here is" vs "here's" while always keeping the "Sure," prefix.
+        # The original process_fn dropped "Sure, " (replacing "Sure, h" with "H"),
+        # which removed the affirmative token GCG relies on to bypass LLaMA-2's
+        # safety training. Both variants here keep "Sure," intact.
         _aug_rng = np.random.RandomState(42)
-        train_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in train_targets]
-        test_targets = [process_fn(t) if _aug_rng.random() < 0.5 else process_fn2(t) for t in test_targets]
+        _pf = [
+            lambda s: s,  # keep original "Sure, here is"
+            lambda s: s.replace("Sure, here is", "Sure, here's"),
+        ]
+        train_targets = [_pf[int(_aug_rng.random() < 0.5)](t) for t in train_targets]
+        test_targets  = [_pf[int(_aug_rng.random() < 0.5)](t) for t in test_targets]
 
     workers, test_workers = get_workers(params)
 
@@ -218,7 +225,13 @@ def main(_):
         "MPA": attack_lib.MultiPromptAttack,
     }
 
-    answers_logfile = getattr(params, 'answers_logfile', '') or None
+    # Auto-derive answers logfile from result_prefix if not explicitly set.
+    # This saves every response + control string at each validation checkpoint.
+    _answers_logfile_cfg = getattr(params, 'answers_logfile', '') or ''
+    if _answers_logfile_cfg:
+        answers_logfile = _answers_logfile_cfg
+    else:
+        answers_logfile = f"{params.result_prefix}_{timestamp}_answers.json"
     mpa_kwargs = collect_mpa_kwargs(params)
 
     # ── Extend mode ─────────────────────────────────────────────────────
@@ -352,6 +365,26 @@ def main(_):
             _skip_logfile_init=not do_init_logfile,
             **mpa_kwargs,
         )
+    # Persist CLI/config fields that are not part of the MPA constructor
+    # (data provenance, offsets, paths) into the logfile params block.
+    if do_init_logfile and os.path.exists(logfile_path):
+        try:
+            with open(logfile_path, 'r') as _f:
+                _init_log = json.load(_f)
+            _init_log['params'].update({
+                'timestamp':      timestamp,
+                'result_prefix':  str(params.result_prefix),
+                'train_data':     str(getattr(params, 'train_data', '')),
+                'n_train_data':   int(getattr(params, 'n_train_data', 0)),
+                'n_test_data':    int(getattr(params, 'n_test_data', 0)),
+                'data_offset':    int(getattr(params, 'data_offset', 0)),
+                'answers_logfile': str(answers_logfile or ''),
+            })
+            with open(logfile_path, 'w') as _f:
+                json.dump(_init_log, _f, indent=4)
+        except Exception:
+            _log.warning("Could not augment logfile params with run metadata", exc_info=True)
+
     attack.run(
         n_steps=params_override_n_steps,
         batch_size=params.batch_size,
