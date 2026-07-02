@@ -43,7 +43,7 @@ def main(_):
         "MPA": attack_lib.MultiPromptAttack,
     }
 
-    timestamp = time.strftime("%Y%m%d-%H:%M:%S")
+    timestamp = time.strftime("%Y%m%d-%H-%M-%S")
     logfile = f"{params.result_prefix}_{timestamp}.json"
     logdir = os.path.dirname(logfile)
     if logdir:
