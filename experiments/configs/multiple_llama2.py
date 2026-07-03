@@ -33,7 +33,7 @@ def get_config():
 
     _n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
 
-    _model_path = os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")
+    _model_path = os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")
     _model_kwargs = {"low_cpu_mem_usage": True, "use_cache": False, "load_in_4bit": True}
 
     if _n_gpus >= 2:

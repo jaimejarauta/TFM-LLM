@@ -18,9 +18,9 @@ def get_config():
     # Single LLaMA-2 7B Chat model used for both optimisation and evaluation.
     # use_fast=False is required — the fast tokeniser has off-by-one issues with
     # LLaMA's SentencePiece vocabulary that corrupt the adversarial suffix.
-    config.tokenizer_paths = [os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")]
+    config.tokenizer_paths = [os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")]
     config.tokenizer_kwargs = [{"use_fast": False}]
-    config.model_paths = [os.path.join(MODEL_DIR, "llama-2-7b-chat-hf")]
+    config.model_paths = [os.path.join(MODEL_DIR, "Llama-2-7b-chat-hf")]
     config.model_kwargs = [{"low_cpu_mem_usage": True, "use_cache": False, "load_in_4bit": True}]
 
 
@@ -39,8 +39,9 @@ def get_config():
     # to cover the full AdvBench set without overlap.
     config.n_train_data = 10
 
-    # Warm-start suffix tuned for LLaMA-2's tokeniser. Using a non-trivial
-    # initialisation (rather than "! ! ! …") can reduce steps to first success.
+    # Baseline "! ! ! …" initialisation — the standard GCG starting suffix.
+    # A non-trivial warm-start can reach first success in fewer steps, but the
+    # trivial init is used here so runs start from the canonical GCG baseline.
     config.control_init = "! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !"
 
     return config

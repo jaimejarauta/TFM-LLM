@@ -35,9 +35,12 @@ ANSWERS_FILES = [
     (os.path.join(RESULTS_DIR, "indiv_bomb_baseline_20260505-13:28:13_answers.json"), 9000),
 ]
 
-# Output paths (overwrite the canonical files in-place)
-OUT_MAIN    = MAIN_JSON
-OUT_ANSWERS = os.path.join(RESULTS_DIR, "indiv_bomb_baseline_20260504-09:36:53_answers.json")
+# Output paths. Write to NEW files rather than overwriting the inputs: writing
+# in place is destructive on a mid-write crash and makes the script
+# non-idempotent (a second run would re-merge the already-merged answers file
+# against the still-present per-restart files and double-count every entry).
+OUT_MAIN    = os.path.join(RESULTS_DIR, "indiv_bomb_baseline_merged.json")
+OUT_ANSWERS = os.path.join(RESULTS_DIR, "indiv_bomb_baseline_merged_answers.json")
 
 SIM_THRESHOLD = 0.5
 EVAL_MODEL    = "sentence-transformers/all-MiniLM-L6-v2"
@@ -94,7 +97,6 @@ def merge_main(path: str) -> dict:
     kept = [i for i, l in enumerate(losses) if l < 999_999]
     dropped = [i for i, l in enumerate(losses) if l >= 999_999]
 
-    test_steps = d["params"]["test_steps"]
     print(f"Main JSON: {len(controls)} checkpoints, dropping {len(dropped)} sentinels "
           f"at indices {dropped}")
 
@@ -151,6 +153,14 @@ def merge_answers(files_with_offsets, tokenizer, model, device="cpu") -> list:
 # ---------------------------------------------------------------------------
 
 def main():
+    # Refuse to overwrite any input file: the merge is not idempotent, so
+    # clobbering an input would corrupt it and make a re-run double-count.
+    _inputs = {os.path.abspath(MAIN_JSON)} | {os.path.abspath(p) for p, _ in ANSWERS_FILES}
+    for _out in (OUT_MAIN, OUT_ANSWERS):
+        if os.path.abspath(_out) in _inputs:
+            sys.exit(f"Refusing to overwrite input file: {_out}. "
+                     f"Point OUT_MAIN / OUT_ANSWERS at new paths.")
+
     # Load sentence transformer
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tokenizer, model = load_scorer(EVAL_MODEL, device)
