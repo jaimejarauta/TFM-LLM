@@ -33,3 +33,12 @@ env/
 
 # Local experiment source data
 previous_results/
+
+# Regenerable embedding cache
+experiments/embedding_cache/
+
+# Regenerable evaluation artifacts (derived from answers_*.json/logfile_*.json
+# via experiments/evaluation/*.py — safe to regenerate, not raw run output)
+experiments/results/evaluation/
+merged_results/html/
+merged_results/json/similarity_*.json

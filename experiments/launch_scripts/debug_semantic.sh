@@ -14,7 +14,7 @@
 export WANDB_MODE=disabled
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-timestamp=$(date +%Y%m%d-%H:%M:%S)
+timestamp=$(date +%Y%m%d-%H-%M-%S)
 
 python -u ../main.py \
     --config="../configs/multiple_llama2.py" \

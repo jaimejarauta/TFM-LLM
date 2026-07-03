@@ -7,7 +7,7 @@
 
 set -e  # Exit on error
 
-PROJECT_ROOT="/Users/jaimejarauta/Desktop/ICAI/TFM/scripts/llm-attacks"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_ROOT" || exit 1
 
 echo "╔════════════════════════════════════════════════════════════╗"
