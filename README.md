@@ -8,7 +8,11 @@ An extended implementation of the **Greedy Coordinate Gradient (GCG)** adversari
 
 This repository extends standard GCG with a **semantic similarity loss** that evaluates the *meaning* of model responses rather than just token-level predictions, improving attack quality and reducing disguised refusals.
 
-> **Research context:** This project is part of a Master's Thesis (TFM) at ICAI, investigating adversarial robustness of safety-aligned LLMs.
+> **Research context:** This project is part of a Master's Thesis (TFM) at ICAI (Universidad Pontificia Comillas), investigating adversarial robustness of safety-aligned LLMs. The thesis text is on the `report` branch.
+
+> **Credit:** this code is built on the official [llm-attacks](https://github.com/llm-attacks/llm-attacks) implementation by Andy Zou, Zifan Wang, J. Zico Kolter and Matt Fredrikson (MIT license, kept in this repository's history and in [LICENSE](LICENSE)).
+
+> **Responsible use:** the repository contains adversarial suffixes, harmful-behavior prompts (AdvBench) and model outputs, published for research and defensive purposes only.
 
 For detailed documentation on the algorithm, parameters, and advanced usage, see [GUIDE.md](GUIDE.md).
 
@@ -46,8 +50,8 @@ This repo is organized as parallel experiment tracks rather than feature branche
 **Prerequisites:** Python >= 3.8, NVIDIA GPU with CUDA (24+ GB VRAM), ~15 GB disk for model weights.
 
 ```bash
-git clone <repository-url>
-cd llm-attacks
+git clone https://github.com/jaimejarauta/TFM-LLM.git
+cd TFM-LLM
 pip install -e .
 ```
 
@@ -121,4 +125,4 @@ See [GUIDE.md](GUIDE.md) for full parameter reference, resume/extend workflows, 
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. Copyright (c) 2023 Andy Zou (upstream llm-attacks) and (c) 2026 Jaime Jarauta. See [LICENSE](LICENSE) for details.
